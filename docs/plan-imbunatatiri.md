@@ -119,6 +119,36 @@ Mai jos sunt problemele găsite, grupate pe teme și ordonate după prioritate.
 | 55 | Python rulează pe firul principal; un `sum(range(10**9))` blochează aplicația (Cod) | mic–mediu | M |
 | 56 | Nu există memento-uri. Butonul Înapoi folosește un mecanism Android depreciat. Ambele cer cod nativ, dar repo-ul are doar `classes.dex`, nu sursa Java a aplicației (Cod, A11y) | mare pentru obicei | L |
 
+## P1 · Organizarea pe capitole (cerință nouă)
+
+Informația despre același subiect e împrăștiată în prea multe locuri.
+- **Unde stă azi:**
+  - termeni (1 422): definiție, detaliu, exemplu;
+  - carduri (2 902);
+  - lecții (394) și unități de curs (183, în 41 de cursuri);
+  - competențe (318) și obiective de examen (150);
+  - domeniile oficiale ale certificărilor, cu subiecte;
+  - laboratoare SQL (124), Python (62) și Spark;
+  - scenarii și studii de caz.
+- **Cum ajungi la ea:** fiecare tip are ecranul lui, în cele 12 subtaburi din Învață.
+- **Ce lipsește:** nu există un loc unde să vezi „tot ce trebuie să știu despre X”, nici o ierarhie clară de capitole.
+
+| # | Ce lipsește | Ce avem deja și se poate refolosi | Impact | Efort |
+|---|---|---|---|---|
+| 57 | O ierarhie unică: **Certificare sau Domeniu tehnic → Capitol → Concept → Subconcept** | Domeniile oficiale și subiectele (`certificari.domenii`); obiectivele (150), legate deja de carduri, întrebări și lecții; competențele (318), legate de termen, carduri, întrebări, scenariu și unități de curs; traseele (40); graful căutării (10 400 de noduri, cu relații) | mare | L |
+| 58 | O **fișă a conceptului** cu toată informația în aceeași ordine: definiție → explicație → exemplu → greșeli frecvente → în mediul de lucru → carduri → întrebări → laborator → surse → concepte legate | Câmpurile există deja, dar împrăștiate: `term.d/detail/example`, `lectii.explicatie/greseli`, `units.understand/detail/workedExample` | mare | M |
+| 59 | Capitole **„Mediul de lucru”** pe platformă: Databricks, Microsoft Fabric, Azure, AWS, Google Cloud, Snowflake și local (Docker, Python, Spark, dbt). Fiecare explică interfața, ce cont gratuit poți folosi, unde găsești fiecare lucru și comenzile de bază | Aproape nimic: e conținut nou, cu surse oficiale și dată de verificare | mare | L |
+| 60 | O **interfață organizată după ierarhie**, în locul celor 12 subtaburi: o „Hartă” cu Certificări / Domenii, capitolele cu progres, fișa conceptului și butoanele „Învață capitolul” și „Exersează capitolul” | Înlocuiește problemele 41–45 (navigarea din Învață) | mare | L |
+
+## P1 · Limba aplicației: română și engleză (cerință nouă)
+
+| # | Ce | Dimensiune | Impact | Efort |
+|---|---|---|---|---|
+| 61 | **Interfața în două limbi**, cu setarea „Română / English” la prima pornire și în Setări | ~1 700 de texte în `app.js` și modulele lui, plus formatele de dată și plurale. Azi `ro-RO` e scris direct în cod. | mare | M |
+| 62 | **Conținutul în engleză** | ~13,2 milioane de caractere:<br>• termeni 1,5 M<br>• carduri 3,7 M<br>• întrebări 3,3 M<br>• lecții 1,9 M<br>• cursuri 0,8 M<br>• scenarii 0,9 M<br>• restul 1,1 M<br>Se face pe etape, cu revenire la textul românesc unde traducerea lipsește. | mare | L (pe mai multe versiuni) |
+
+Un câștig în plus: examenele reale sunt în engleză. Și un cursant român ar putea activa „întrebări în engleză” ca exercițiu pentru examen.
+
 ## Ce funcționează bine
 
 Nu trebuie schimbat:

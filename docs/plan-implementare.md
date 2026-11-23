@@ -2,9 +2,11 @@
 
 Pornește de la `docs/plan-imbunatatiri.md`; numerele dintre paranteze trimit la problemele de acolo.
 
-Codul și conținutul se lucrează pe **două piste paralele**:
-- **Pista A, aplicația:** câte o versiune pe etapă, fiecare cu testele ei.
-- **Pista B, conținutul:** loturi rescrise sau scrise de agenți, verificate automat înainte să intre în aplicație.
+Lucrul e împărțit pe **patru piste**:
+- **Pista A, aplicația:** fundament, motor, planul zilei, accesibilitate.
+- **Pista B, conținutul:** loturi rescrise sau scrise de agenți, verificate automat.
+- **Pista C, capitolele:** Certificare sau Domeniu → Capitol → Concept → Subconcept, cu fișa conceptului și interfața nouă.
+- **Pista D, limba:** română și engleză, întâi interfața, apoi conținutul pe etape.
 
 ## Reguli comune pentru fiecare versiune
 
@@ -172,14 +174,114 @@ Nu schimbă nimic vizibil pentru utilizator.
 3. B6 și B10: intră în 1.56.0.
 4. B7, B8 și B9: câte un lot pe versiune.
 
+---
+
+## Pista C · Capitole: certificări și domenii organizate pe concepte (57–60)
+
+### Modelul de date: Atlas
+
+Un fișier generat, `app/assets/atlas163.js`, construit de `tools/build_atlas.py`, cu noduri de forma:
+
+```
+{ id, tip: "certificare" | "domeniu" | "capitol" | "concept" | "subconcept",
+  titlu: { ro, en }, rezumat: { ro, en }, parinte, copii: [...], ordine,
+  pondere,            // la capitolele de certificare: ponderea oficială
+  preRechizite: [...], // concepte care trebuie știute înainte
+  itemi: { termeni, carduri, lectii, unitati, intrebari, laboratoare: { sql, python, spark },
+           scenarii, mediu, surse },
+  verificatLa }
+```
+
+**Cum se construiesc nivelurile:**
+- **Certificări (9):**
+  - capitolul = domeniul oficial, cu pondere;
+  - conceptul = obiectivul oficial (cele 150 de obiective, care au deja `cardIds`, `questionIds` și `lessonIds`) sau un subiect din `domenii.subiecte`;
+  - subconceptul = competența sau termenul.
+- **Domenii tehnice:**
+  - cele 71 de decks se grupează în ~12 arii: SQL și modelare, Python, Spark, Delta și lakehouse, streaming, orchestrare, cloud (Azure, AWS, GCP, Snowflake), calitate și guvernanță, infrastructură (Docker, IaC, rețele, securitate), observabilitate și performanță, AI, carieră și interviu;
+  - capitolul = traseul (40) sau nivelul de curs;
+  - conceptul = competența (318);
+  - subconceptul = termenul.
+- **Un concept, mai multe locuri:** un concept poate apărea în mai multe capitole (de exemplu Auto Loader în DE Associate cap. 2, în DP-750 cap. 3 și în domeniul Ingestie). Are o singură fișă, cu „apare în: …”.
+- **Legăturile** se iau din obiective, competențe, `termCompetencyLinks`, unitățile de curs și relațiile din graful căutării.
+
+**Raportul de construire** (`docs/atlas-acoperire.md`):
+- itemi orfani, legați de niciun concept;
+- concepte goale;
+- concepte fără definiție, explicație, exemplu, întrebări sau laborator.
+
+**Ținte:**
+- ≥ 98% din întrebările din băncile de examen sunt legate de un concept;
+- fiecare termen e accesibil;
+- fiecare concept de certificare are cel puțin definiție, explicație și 3 întrebări.
+
+### Etape
+
+| Etapă | Versiune | Ce | Verificare |
+|---|---|---|---|
+| C1 | 1.57.0 | `build_atlas.py` + `atlas163.js` + raportul de acoperire; tabul nou **Hartă** (Certificări / Domenii → capitole cu progres → concepte), deocamdată doar pentru citire, lângă ecranele vechi | `tools/test_atlas.js`: capitolele fiecărei certificări sunt exact domeniile oficiale; ținta de 98%; fiecare fișă se deschide fără erori; drumul de navigare și butonul Înapoi funcționează |
+| C2 | 1.57.0 | **Fișa conceptului** cu secțiunile fixe: Definiție · Explicație · Exemplu · Greșeli frecvente · În mediul de lucru · Carduri · Întrebări (pe nivel) · Laborator · Surse · Concepte legate; chipuri de navigare între secțiuni | fișa se randează pentru toate conceptele; nicio secțiune goală afișată |
+| C3 | conținut, 1.57–1.58 | **Completarea golurilor:** agenți pe capitole scriu definițiile, explicațiile și exemplele lipsă, împart conceptele prea mari în subconcepte și leagă itemii orfani, într-un fișier de corecții `content/atlas_overrides.json` | validator: id-uri existente, surse oficiale, ș/ț corecte, fără duplicate; raportul de acoperire crește |
+| C4 | 1.59.0 | **Mediul de lucru:** un capitol pe platformă (Databricks, Fabric, Azure, AWS, Google Cloud, Snowflake, local), cu concepte de tip „unde găsești X în interfață”, „ce cont gratuit folosești”, „comenzile de bază (CLI/SQL)”; fiecare cu sursă oficială și dată de verificare | agent + revizuire; avertisment după 90 de zile fără verificare (B10) |
+| C5 | 1.59.0 | **Învață capitolul / Exersează capitolul:** sesiuni construite din capitol (lecții în ordinea prerechizitelor + termeni; carduri, întrebări și laboratoare amestecate); progresul pe nod vine din motorul unificat (A2) | `test_atlas.js` extins: sesiunea conține doar itemi din capitol; progresul crește |
+| C6 | 1.60.0 | **Interfața nouă:**<br>• bara de jos devine Azi · Hartă · Exersează · Statistici · Setări;<br>• cele 12 subtaburi din Învață și tabul Carduri se mută în Hartă și Exersează;<br>• vocabularul se unifică (A5);<br>• ecranele vechi rămân accesibile o versiune, apoi se scot | `qa_app.js` + `test_tabmodes.js` adaptate; înălțimea paginilor; poziția restaurată după Înapoi |
+
+Pista C absoarbe etapa A5 (navigare și claritate). Planul zilei din A3 și pregătirea pentru examen vor folosi capitolele: „azi: capitolul 2 · Ingestie, conceptele X și Y”.
+
+---
+
+## Pista D · Română și engleză (61–62)
+
+### Interfața
+
+- **Funcția de traducere:** `i18n.js`, cu `t(cheie, parametri)` și reguli de plural pentru română (one / few / other) și engleză (one / other). Formatele de dată și numere vin din limba aleasă (azi `ro-RO` e scris direct în cod).
+- **Extragerea textelor:** `tools/extract_strings.js` găsește textele din `app.js` și module (~1 700) și generează `i18n/ro.json`. Codul trece pe `t()` modul cu modul. `i18n/en.json` se traduce cu un glosar fix: numele de produse și API-urile rămân în engleză.
+- **Setarea:** „Limba aplicației: Română / English” la prima pornire și în Setări. Implicit, limba se ia din `navigator.language`. Atributul `<html lang>` se actualizează.
+
+### Conținutul
+
+- **Fișiere separate pe limbă:** `app/assets/i18n-en-*.js`, câte unul pe tip de conținut, cu forma `{ id: { câmp: text } }`. Se încarcă doar când limba e engleza, deci memoria nu se dublează.
+- **Când lipsește traducerea:** se arată textul românesc cu eticheta „RO”.
+- **Statusul fiecărei traduceri:** „tradus automat” sau „verificat”.
+- **Opțiune pentru cursanții români:** „Întrebările de examen în engleză”, ca exercițiu pentru examenul real.
+- **Validatorul fiecărui lot verifică:**
+  - aceleași id-uri și câmpuri;
+  - blocurile de cod și `inline code` identice;
+  - Markdown păstrat;
+  - fără diacritice românești în engleză;
+  - raportul de lungime între 0,7 și 1,5;
+  - termenii din glosar respectați.
+- **Verificare manuală:** citesc eu 5% din fiecare lot.
+
+### Etape
+
+| Etapă | Versiune | Ce | Dimensiune | Verificare |
+|---|---|---|---|---|
+| D1 | 1.56.0 | `i18n.js`, extragerea textelor, setarea de limbă; interfața complet în engleză, conținutul încă în română cu eticheta „RO” | ~1 700 de texte | `tools/test_i18n.js`: nicio cheie lipsă; în engleză, interfața nu are text românesc (în afara conținutului marcat RO); fără depășiri la 360 px; date în formatul limbii |
+| D2 | 1.57–1.58 | Titlurile și rezumatele din Atlas, certificările, termenii (1 422) | ~1,6 M caractere | validator + 5% verificat |
+| D3 | 1.59–1.60 | Întrebările de examen, pe certificare, începând cu examenul țintă al utilizatorului | ~3,3 M caractere | validator; teste per bancă |
+| D4 | 1.61+ | Lecțiile, unitățile de curs, cardurile | ~6,4 M caractere | validator |
+| D5 | 1.62+ | Scenariile, studiile de caz, laboratoarele, Atelierul, Modele mentale | ~1,9 M caractere | validator; laboratoarele rulate din nou în engleză (`qa_sql_labs`, `qa_python_labs`) |
+
+**Ritm:**
+- Câte 3 agenți în paralel, loturi de ~100 de itemi.
+- Traducerea conținutului se întinde pe mai multe sesiuni. E cel mai mare volum de lucru din plan.
+- Interfața (D1) se face înaintea capitolelor (C), ca ecranele noi să fie scrise de la început cu `t()`.
+- Dimensiunea APK-ului crește cu ~4 MB comprimat pentru engleză.
+
+---
+
 ## Calendarul pe scurt
 
 | Versiune | Aplicația | Conținutul |
 |---|---|---|
 | 1.54.0 | A0 + A1 · fundament sigur | B1, B2, B3, B5 |
 | 1.55.0 | A2 · motorul corect | B4 |
-| 1.56.0 | A3 · un singur plan pentru azi + examenul țintă | B6, B10 |
-| 1.57.0 | A4 · accesibilitate | B7 (primul lot) |
-| 1.58.0 | A5 · navigare | B8 |
-| 1.59.0 | A6 · încredere, Python separat | B9 |
+| 1.56.0 | D1 · interfața în română și engleză | B10 |
+| 1.57.0 | C1 + C2 · Atlas, tabul Hartă, fișa conceptului | C3 (primele capitole), D2 (început) |
+| 1.58.0 | A3 · planul zilei și examenul țintă, pe capitole | B6, C3, D2 |
+| 1.59.0 | C4 + C5 · mediul de lucru, Învață/Exersează capitolul | D3 (examenul țintă) |
+| 1.60.0 | C6 · interfața nouă pe Hartă (include A5) | B7 (primul lot), D3 |
+| 1.61.0 | A4 · accesibilitate | B8, D4 |
+| 1.62.0 | A6 · încredere, Python separat | B9, D4–D5 |
 | decizie | A7 · shell Android cu memento-uri | — |
