@@ -7,7 +7,8 @@ const fs = require("fs"), path = require("path");
   const fail = m => { console.log("EȘEC:", m); process.exitCode = 1; };
   // 1. Fișierele: cards.js nu mai conține graful, index.html nu încarcă fișierul întârziat.
   const head = fs.readFileSync(path.join(dir, "cards.js"), "utf8");
-  if (head.includes('"knowledgeGraph":') || head.includes('"questionArchive":')) fail("cards.js conține încă graful sau arhiva");
+  if (head.includes('"knowledgeGraph":')) fail("cards.js conține încă graful");
+  if (!head.includes('"questionArchive":')) fail("arhiva de întrebări trebuie să fie în cards.js (simulările salvate depind de ea la pornire)");
   if (fs.readFileSync(path.join(dir, "index.html"), "utf8").includes("seed-lazy162.js")) fail("index.html încarcă seed-lazy162.js la pornire");
   console.log("cards.js:", (fs.statSync(path.join(dir, "cards.js")).size / 1e6).toFixed(1), "MB · seed-lazy162.js:", (fs.statSync(path.join(dir, "seed-lazy162.js")).size / 1e6).toFixed(1), "MB");
 
@@ -46,6 +47,19 @@ const fs = require("fs"), path = require("path");
   if (r.unitsMissing) fail(r.unitsMissing + " lecții de curs lipsesc din căutare");
   if (!r.archived) fail("întrebările din arhivă nu se mai găsesc");
   if (!r.search) fail("căutarea nu întoarce rezultate");
+  // 4. Regresie 1.52.0: o simulare salvată pe un formular vechi (întrebări din arhivă) supraviețuiește repornirii.
+  const kept = await p2.evaluate(() => {
+    const D = window.DECARDS; D.state.settings.setup = true; const su = document.getElementById("setup"); if (su) su.hidden = true;
+    D.startSimulation("form-dbrp-a"); D.finishSimulation(false); D.save(true);
+    return Object.keys(D.state.exams.sessions);
+  });
+  // Repornire reală a paginii: migrate() rulează la pornire, înainte de fișierul întârziat.
+  await p2.reload();
+  await p2.waitForFunction(() => window.DECARDS && window.DECARDS.state, null, { timeout: 90000 });
+  await p2.waitForFunction(() => !!window.SEED.knowledgeGraph, null, { timeout: 30000 });
+  const after = await p2.evaluate(ids => ids.length > 0 && ids.every(id => !!window.DECARDS.state.exams.sessions[id]), kept);
+  console.log("simulare veche după repornire:", after ? "păstrată" : "ȘTEARSĂ", "(" + kept.length + " salvate)");
+  if (!after) fail("simularea pe formularul vechi a fost ștearsă la repornire");
   console.log("erori:", errs.length ? errs : "niciuna");
   if (errs.length) process.exitCode = 1;
   await b.close();

@@ -1,6 +1,6 @@
 # Raport de calitate a aplicației
 
-Generat de `tools/qa_app.js` la 2026-11-20.
+Generat de `tools/qa_app.js` la 2026-11-23.
 
 Ecrane verificate: Azi, Statistici, Setări, Carduri, toate cele 11 taburi din Învață în ambele moduri, o sesiune Atelier și sertarul Materiale, la 360 px și 412 px, în temă întunecată și luminoasă.
 
@@ -38,7 +38,7 @@ Niciuna.
 
 ### pornire (1)
 
-- aplicația e gata în 813 ms
+- aplicația e gata în 672 ms
 
 ### backup (1)
 

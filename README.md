@@ -4,7 +4,7 @@ DataEng Learn: o aplicație Android offline, în limba română, pentru învăț
 
 ## Conținut
 
-- `app/assets/`: codul aplicației (versiunea 1.53.0, cu conținutul din 1.48.0 plus conținutul nou din 1.48.4–1.53.0), cu îmbunătățirile pentru învățarea termenilor deja aplicate.
+- `app/assets/`: codul aplicației (versiunea 1.53.1, cu conținutul din 1.48.0 plus conținutul nou din 1.48.4–1.53.0), cu îmbunătățirile pentru învățarea termenilor deja aplicate.
 - `app/assets/dictionary156.js`: inventarul dicționarului (generat).
 - `tools/build_dictionary.js`: generează inventarul: unde apare fiecare termen și ce termeni din conținut nu au fișă.
 - `tools/patch_dictionary.py`: adaugă ecranul Dicționar în `app.js` și `index.html`. Se aplică după `patch_terms.py`.
@@ -44,7 +44,7 @@ DataEng Learn: o aplicație Android offline, în limba română, pentru învăț
 - `content/seed/cards.js`: conținutul de bază complet (31 MB). `tools/split_seed.py` îl împarte în `app/assets/cards.js` (încărcat la pornire) și `app/assets/seed-lazy162.js` (graful căutării comune și arhiva de întrebări vechi, încărcate după primul ecran). `tools/patch_lazy.py` face aplicația să aștepte graful acolo unde e nevoie de el.
 - `tools/test_terms.js`: test Playwright pentru exercițiile noi.
 - APK-ul nu mai stă în repo: îl construiește și îl semnează GitHub la fiecare versiune nouă (vezi „Semnarea APK-ului”). Se descarcă din pagina de Releases.
-- `app/AndroidManifest.xml`: manifestul binar cu versiunea 1.53.0; `tools/build_apk.py` îl folosește în locul celui din APK-ul original.
+- `app/AndroidManifest.xml`: manifestul binar cu versiunea 1.53.1; `tools/build_apk.py` îl folosește în locul celui din APK-ul original.
 
 ## Recapitulare din greșeli și pregătire pentru examene (1.53.0)
 
@@ -81,10 +81,10 @@ Pornirea măsurată în Chromium, cu procesorul încetinit de 4 ori, ca pe un te
 | | Înainte | Acum |
 |---|---:|---:|
 | Până la primul ecran | ~2,2 s | ~1,3 s |
-| `cards.js` | 31,5 MB | 20,9 MB |
+| `cards.js` | 31,5 MB | 20,9 MB (23,4 MB din 1.53.1) |
 | Corecturile Etapei D (`balance161.js`) | ~260 ms | ~40 ms |
 
-- **Căutarea comună (10 400 de noduri) și arhiva de întrebări vechi** se încarcă după primul ecran, din `seed-lazy162.js`:
+- **Căutarea comună (10 400 de noduri)** se încarcă după primul ecran, din `seed-lazy162.js`. În 1.52.0–1.53.0 și arhiva de întrebări vechi era întârziată, ceea ce ștergea la pornire simulările salvate pe formularele DE Professional, AWS, GCP și Snowflake; din 1.53.1 arhiva se încarcă din nou la pornire, iar `tools/test_lazy.js` verifică asta.
   - dacă deschizi căutarea înainte să ajungă datele, ea apare imediat după aceea;
   - legăturile „Vezi conceptul” se adaugă la locul lor când sosește graful.
 - **Corecturile din Etapa D** se calculează la construire, inclusiv cuvintele lipite. La pornire se aplică doar valorile finale, iar rezultatul e identic cu cel din 1.51.0.
