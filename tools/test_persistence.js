@@ -23,9 +23,10 @@ const path = require("path"), device = require("./device.js");
   // Valoarea coruptă se scrie înainte să pornească aplicația, într-o pagină nouă, după ce prima pagină
   // s-a închis complet (la închidere, pagehide salvează progresul și ar scrie peste valoarea coruptă).
   await p.close();
-  await ctx.addInitScript(() => { if (!localStorage.getItem("corrupt164")) { localStorage.setItem("corrupt164", "1"); localStorage.setItem("decards.state", '{"v":1,"learn":{"xp":1234'); } });
+  // Doar la adresa cu ?c164: o repornire ulterioară (adresa simplă) nu mai poate primi valoarea coruptă.
+  await ctx.addInitScript(() => { if (location.search === "?c164" && !localStorage.getItem("corrupt164")) { localStorage.setItem("corrupt164", "1"); localStorage.setItem("decards.state", '{"v":1,"learn":{"xp":1234'); } });
   p = await ctx.newPage(); hook(p);
-  await p.goto(url); await ready();
+  await p.goto(url + "?c164"); await ready();
   await p.waitForSelector("#recovery164", { timeout: 10000 }).catch(() => fail("ecranul de recuperare nu apare"));
   await p.evaluate(() => window.DECARDS.save(true));
   const kept = await p.evaluate(() => ({ raw: localStorage.getItem("decards.state"), bak: Object.keys(localStorage).filter(k => k.startsWith("decards.state.bak-")).length }));
@@ -35,7 +36,7 @@ const path = require("path"), device = require("./device.js");
   await p.click("#recovery164-fresh");
   const fresh = await p.evaluate(() => { try { return JSON.parse(localStorage.getItem("decards.state")).v; } catch (e) { return null; } });
   if (fresh !== 1) fail("după „Pornește de la zero” progresul nou nu se salvează");
-  await skipSetup();
+  await p.goto(url); await ready(); await skipSetup();
 
   // 2. Salvare eșuată: mesaj vizibil, fără excepții.
   expected.push(/Salvarea progresului a eșuat/);

@@ -25,6 +25,7 @@
     while ((n = w.nextNode())) {
       if (n.parentNode && /^(SCRIPT|STYLE|CODE|PRE)$/.test(n.parentNode.nodeName)) continue;
       k = n.nodeValue.trim(); if (k && has.call(D, k)) n.nodeValue = n.nodeValue.replace(k, D[k]);
+      else if (k && /\s\s/.test(k)) { var kn = k.replace(/\s+/g, " "); if (has.call(D, kn)) n.nodeValue = n.nodeValue.replace(k, D[kn]); } // texte HTML pe mai multe rânduri
     }
     ["aria-label", "placeholder", "title", "alt"].forEach(function (a) {
       Array.prototype.forEach.call(root.querySelectorAll("[" + a + "]"), function (e) { var v = e.getAttribute(a); if (has.call(D, v)) e.setAttribute(a, D[v]); });

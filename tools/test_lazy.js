@@ -15,7 +15,7 @@ const fs = require("fs"), path = require("path");
   const b = await chromium.launch();
   const errs = [];
   async function open() {
-    const p = await b.newPage({ viewport: { width: 400, height: 860 } });
+    const p = await b.newPage({ viewport: { width: 400, height: 860 }, locale: "ro-RO" });
     p.on("pageerror", e => errs.push(String(e))); p.on("console", m => { if (m.type() === "error") errs.push(m.text()); });
     await p.goto("file://" + dir + "/index.html");
     await p.waitForFunction(() => window.DECARDS && window.DECARDS.state, null, { timeout: 90000 });

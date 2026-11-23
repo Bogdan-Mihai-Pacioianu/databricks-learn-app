@@ -134,7 +134,7 @@
       p.courses[c.id]={lastUnitId:next || null,scroll:0};if(complete)p.courses[c.id].completedAt=Date.now();
       active={courseId:c.id,unitId:null};var body=surface(complete?__t("Curs parcurs"):__t("Progres în curs"));
       body.appendChild(node("h2",null,(complete?__t("Ai parcurs materialele · "):__t("Ai ajuns la finalul traseului · "))+c.name));
-      body.appendChild(node("p",null,complete?__t("Lectura este încheiată. Poți reveni la explicații, continua proiectul sau alege explicit practica de examen."):__t("Ai parcurs ")+progress(c).read+" din "+seq.length+__t(" lecții. Celelalte rămân disponibile; poți continua cu prima lecție neparcursă.")));
+      body.appendChild(node("p",null,complete?__t("Lectura este încheiată. Poți reveni la explicații, continua proiectul sau alege explicit practica de examen."):__t("Ai parcurs ")+progress(c).read+__t(" din ")+seq.length+__t(" lecții. Celelalte rămân disponibile; poți continua cu prima lecție neparcursă.")));
       if(next)body.appendChild(button(__t("Continuă prima lecție neparcursă"),function(){open(c.id,next);},"btn primary"));
       body.appendChild(button(__t("Continuă proiectul"),function(){project(c.id);},"btn secondary"));body.appendChild(button(__t("Recapitulează cursul"),function(){intro(c);}));
       (c.certIds || []).filter(function(id){return c.status!=="historical"&&(S.teste[id] || []).length;}).forEach(function(id){body.appendChild(button(__t("Alege practica pentru examen"),function(){api.examPractice(id);}));});

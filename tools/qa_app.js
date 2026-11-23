@@ -54,7 +54,7 @@ async function audit(p, label) {
 (async () => {
   const b = await chromium.launch();
   for (const width of [360, 412]) for (const theme of ["dark", "light"]) {
-    const p = await b.newPage({ viewport: { width, height: 800 } });
+    const p = await b.newPage({ viewport: { width, height: 800 }, locale: "ro-RO" });
     const cons = []; p.on("pageerror", e => cons.push(String(e))); p.on("console", m => { if (m.type() === "error") cons.push(m.text()); });
     const t0 = Date.now();
     await p.goto("file://" + dir + "/index.html");
@@ -88,7 +88,7 @@ async function audit(p, label) {
 
   // ---- Backup și restaurare: progresul complet supraviețuiește ----
   {
-    const p = await b.newPage({ viewport: { width: 400, height: 800 } });
+    const p = await b.newPage({ viewport: { width: 400, height: 800 }, locale: "ro-RO" });
     await p.goto("file://" + dir + "/index.html");
     await p.waitForFunction(() => window.DECARDS && window.DECARDS.state, null, { timeout: 90000 });
     const r = await p.evaluate(() => {
@@ -110,7 +110,7 @@ async function audit(p, label) {
 
   // ---- Reluarea sesiunii după reîncărcarea paginii, pentru fiecare tip de exercițiu ----
   {
-    const ctx = await b.newContext({ viewport: { width: 400, height: 800 } }), p = await ctx.newPage();
+    const ctx = await b.newContext({ viewport: { width: 400, height: 800 }, locale: "ro-RO" }), p = await ctx.newPage();
     await p.goto("file://" + dir + "/index.html");
     await p.waitForFunction(() => window.DECARDS && window.DECARDS.state, null, { timeout: 90000 });
     const kinds = await p.evaluate(() => {

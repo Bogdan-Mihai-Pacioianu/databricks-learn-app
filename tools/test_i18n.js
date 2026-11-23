@@ -5,7 +5,7 @@ const path = require("path"), device = require("./device.js");
 (async () => {
   const dir = path.resolve(process.argv[2] || "app/assets"), url = "file://" + dir + "/index.html";
   const fail = m => { console.log("EȘEC:", m); process.exitCode = 1; };
-  const b = await chromium.launch(), ctx = await b.newContext(Object.assign({ locale: "en-GB" }, device.check));
+  const b = await chromium.launch(), ctx = await b.newContext(Object.assign({}, device.check, { locale: "en-GB" }));
   const errs = [];
   // Primă pornire pe un telefon în engleză: fără progres salvat, limba vine din navigator.language.
   const p = await ctx.newPage(); p.on("pageerror", e => errs.push(String(e))); p.on("console", m => { if (m.type() === "error") errs.push(m.text()); });
@@ -19,11 +19,13 @@ const path = require("path"), device = require("./device.js");
   for (const screen of ["home", "learn", "browse", "stats", "settings"]) {
     report[screen] = await p.evaluate(sc => {
       const D = window.DECARDS, dict = window.I18N_EN164; D.show(sc);
+      // conținutul (nume de deck din SEED) se traduce în D2, nu e text de interfață
+      const content = new Set((window.SEED.decks || []).map(d => d.name));
       const sec = document.getElementById("sc-" + sc), left = [];
       const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null); let n;
       while ((n = w.nextNode())) {
         const el = n.parentElement; if (!el || el.closest("[hidden]") || /^(SCRIPT|STYLE|CODE|PRE)$/.test(el.nodeName)) continue;
-        const k = n.nodeValue.trim(); if (k && Object.prototype.hasOwnProperty.call(dict, k) && dict[k] !== k) left.push(k);
+        const k = n.nodeValue.trim(); if (k && Object.prototype.hasOwnProperty.call(dict, k) && dict[k] !== k && !content.has(k)) left.push(k);
       }
       return { untranslated: [...new Set(left)].slice(0, 8), overflow: document.documentElement.scrollWidth > window.innerWidth + 1,
                nav: [...document.querySelectorAll("#nav button, #nav a")].map(x => x.textContent.trim()).join(" | ") };

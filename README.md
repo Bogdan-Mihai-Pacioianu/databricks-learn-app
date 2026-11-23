@@ -46,6 +46,15 @@ DataEng Learn: o aplicație Android offline, în limba română, pentru învăț
 - APK-ul nu mai stă în repo: îl construiește și îl semnează GitHub la fiecare versiune nouă (vezi „Semnarea APK-ului”). Se descarcă din pagina de Releases.
 - `app/AndroidManifest.xml`: manifestul binar cu versiunea 1.55.0; `tools/build_apk.py` îl folosește în locul celui din APK-ul original.
 
+## Interfața în română și engleză (1.56.0)
+
+- **Cum alege limba:** la prima pornire (fără progres salvat), din `navigator.language`; apoi din `state.settings.uiLang`, setată în Setări → Limba aplicației. Schimbarea reîncarcă aplicația și păstrează progresul.
+- **Cum funcționează:** textul în română e cheia. Codul cheamă `__t("text", {param})` (`app/assets/i18n164.js`), care întoarce traducerea din `window.I18N_EN164` sau textul român. HTML-ul static se traduce la pornire, nod cu nod. Datele și numerele folosesc `__t.locale`.
+- **Surse:** traducerile sunt în `content/i18n/en-ui.json` (1 517 texte). `tools/i18n_codemod.js --list` găsește textele din cod; `python3 tools/build_i18n.py app/assets` generează `i18n-en164.js` și eșuează dacă lipsește vreo traducere. CI verifică că fișierul generat corespunde sursei.
+- **Text nou în interfață:** învelește-l în `__t(...)`, adaugă traducerea în `en-ui.json` și rulează `build_i18n.py`.
+- **Test:** `tools/test_i18n.js` pe profilul Galaxy S26 Ultra: pornire în engleză, niciun text de interfață netradus pe ecranele principale, nicio depășire la 412 px, schimbarea limbii păstrează progresul.
+- **Încă în română:** conținutul (carduri, termeni, lecții, întrebări, laboratoare). Se traduce în etapele D2–D5.
+
 ## Motorul de învățare corect și grile fără indicii (1.55.0)
 
 **Motorul**

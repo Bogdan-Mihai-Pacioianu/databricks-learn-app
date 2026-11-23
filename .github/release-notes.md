@@ -1,5 +1,6 @@
 ## Ce e nou
 
+- **1.56.0 · Română sau engleză / Romanian or English:** interfața aplicației e disponibilă în engleză. La prima pornire, limba vine din limba telefonului; o schimbi oricând din Setări → Limba aplicației, fără să pierzi progresul. În această versiune se traduc meniurile, butoanele, mesajele și setările; conținutul (carduri, lecții, întrebări) rămâne în română și se traduce în versiunile următoare. / The app interface is now available in English, picked from the phone language on first run and switchable in Settings. Learning content is still in Romanian and will be translated in upcoming versions.
 - **1.55.0 · Motor corect și grile fără indicii:**
   - Un termen greșit nu-și mai recapătă imediat intervalul lung.
   - Atelierul crește stăpânirea doar la exercițiile scadente.

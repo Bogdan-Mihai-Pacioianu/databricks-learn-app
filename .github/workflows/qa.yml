@@ -39,7 +39,8 @@ jobs:
           python3 tools/split_seed.py content/seed/cards.js app/assets
           python3 content/balance161.py app/assets > /dev/null
           python3 content/fixes164.py app/assets > /dev/null
-          git diff --stat --exit-code app/assets/cards.js app/assets/seed-lazy162.js app/assets/balance161.js app/assets/fixes164.js
+          python3 tools/build_i18n.py app/assets
+          git diff --stat --exit-code app/assets/cards.js app/assets/seed-lazy162.js app/assets/balance161.js app/assets/fixes164.js app/assets/i18n-en164.js
       - name: Rulează toate verificările
         run: bash tools/run_all_tests.sh app/assets qa-reports
       - name: Publică rapoartele

@@ -8,18 +8,22 @@ const DIR = path.join(__dirname, "..", "app", "assets");
 // career142.js și practice141.js sunt conținut (se traduc cu conținutul, etapa D4); py.js conține cod Python în șiruri.
 const FILES = ["app.js", "courses145.js", "discovery129.js", "glossary133.js"];
 const RO = /[ăâîșțĂÂÎȘȚşţ]/;
+const RO_WORD = /(^|[^\w-])(din|de|cu|si|sau|pentru|la|nu|rezolvate|rezolvat|scenarii|intrebari|lectii|zile|zi|carduri|termeni|ore|minute|repetat|corecte|gresite|vezi|deschide|inchide)(?=$|[^\w-])/;
 const SKIP_CALLS = /^(querySelector|querySelectorAll|getElementById|closest|matches|addEventListener|removeEventListener|getAttribute|removeAttribute|hasAttribute|toggleAttribute|indexOf|lastIndexOf|includes|startsWith|endsWith|split|match|test|search|getItem|setItem|removeItem|add|remove|toggle|contains|createElement|createElementNS|postMessage|require|dayKey)$/;
 
 function isUiText(v) {
   if (typeof v !== "string") return false;
   const s = v.trim();
   if (s.length < 2 || !/[A-Za-zăâîșțĂÂÎȘȚ]/.test(s)) return false;
+  if (/\\w|^[\wăâîșț]+_[\wăâîșț]+$/.test(s)) return false; // regex sau identificator
   if (/^(https?:|mailto:|file:|data:|#|\.|\[|\/\/)/.test(s)) return false;
   if (/^<svg|^<path/.test(s)) return false;
   if (/</.test(s) && !/[A-Za-zăâîșțĂÂÎȘȚ]{2,}/.test(s.replace(/<[^>]*>?/g, " ").replace(/^[^<]*>/, " "))) return false; // doar marcaj HTML/SVG
   if (/^[\w.-]+\.(js|css|png|svg|json|html|py)$/.test(s)) return false;
   if (/^[a-z0-9:;\s-]+:[^;]*;?$/.test(s) && /;/.test(s)) return false; // CSS inline
   if (RO.test(s)) return true;
+  // cuvinte românești fără diacritice („ din ”, „cu indicii”, „rezolvate”): text de interfață, nu clase CSS
+  if (RO_WORD.test(s) && (/\s/.test(v) || /^[A-Z]/.test(s))) return true; // un singur cuvânt mic fără spațiu poate fi nume de pictogramă
   if (/\s/.test(s)) { // mai multe cuvinte: nu liste de clase CSS (doar litere mici, cifre, -)
     if (/^[a-z0-9_\- ]+$/.test(s) && s.split(/\s+/).every(w => /-|\d/.test(w) || w.length <= 12)) {
       // o listă de clase („btn primary”, „unit domain-row”) — păstrată, decât dacă e frază cu majusculă
@@ -52,7 +56,8 @@ function excluded(node, parent, key) {
     const c = parent.callee, name = c.type === "Identifier" ? c.name : c.type === "MemberExpression" && c.property ? c.property.name : "";
     const idx = parent.arguments.indexOf(node);
     if (name === "RegExp" || SKIP_CALLS.test(name || "")) return true;
-    if (name === "el" && idx < 2) return true;                 // el(tag, clasă, text): doar textul
+    if (name === "el" && idx < 2) return true;
+    if ((name === "ico" || name === "gol") && idx === 0) return true; // nume de pictogramă                 // el(tag, clasă, text): doar textul
     if (name === "setAttribute" && idx === 0) return true;
     if (name === "setAttribute" && idx === 1) {
       const a = parent.arguments[0]; if (!(a.type === "Literal" && /^(aria-label|title|placeholder|alt|aria-description|aria-roledescription)$/.test(a.value))) return true;
@@ -96,6 +101,14 @@ if (mode === "--report") {
     for (const h of hits) src = src.slice(0, h.s) + "__t(" + src.slice(h.s, h.e) + ")" + src.slice(h.e);
     src = src.replace(/(["'])ro-RO\1/g, "__t.locale");
     fs.writeFileSync(p, src); console.log(f, "învelite:", hits.length);
+  }
+} else if (mode === "--write-more") {
+  // a doua trecere: învelește doar ce a rămas neînvelit (argumentele lui __t sunt excluse)
+  for (const f of FILES) {
+    const p = path.join(DIR, f); let { src, hits } = scan(f);
+    hits = hits.filter(h => !h.tpl).sort((a, b) => b.s - a.s);
+    for (const h of hits) src = src.slice(0, h.s) + "__t(" + src.slice(h.s, h.e) + ")" + src.slice(h.e);
+    fs.writeFileSync(p, src); console.log(f, "învelite acum:", hits.length);
   }
 } else if (mode === "--list") {
   const out = {};

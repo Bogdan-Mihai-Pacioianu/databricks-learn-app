@@ -6,7 +6,7 @@ const { chromium } = require("playwright");
 const fs = require("fs"), path = require("path");
 const dir = path.resolve(process.argv[2] || "app/assets"), reportPath = process.argv[3];
 (async () => {
-  const b = await chromium.launch(), p = await b.newPage();
+  const b = await chromium.launch(), p = await b.newPage({ locale: "ro-RO" });
   await p.goto("file://" + dir + "/index.html");
   await p.waitForFunction(() => window.DECARDS && window.DECARDS.state, null, { timeout: 90000 });
   await p.evaluate(() => window.DECARDS.loadSql());
