@@ -160,10 +160,10 @@
   },
   "t158-snowcore-4eda05679c": {
    "o": [
-    "Time Travel a expirat; rămâne Fail-safe, doar prin Support.",
+    "Time Travel a expirat; nu mai poate.",
     "Îl recuperează singur cu `UNDROP TABLE`.",
-    "Îl citește cu `AT`, cu starea de acum 3 zile.",
-    "Fail-safe e accesibil oricărui utilizator cu rolul ACCOUNTADMIN."
+    "Îl recuperează interogând tabelul `AT` cu 3 zile în urmă.",
+    "Îl recuperează prin Fail-safe, accesibil oricărui ACCOUNTADMIN."
    ]
   },
   "t158-gcppde-3aee35786d": {

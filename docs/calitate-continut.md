@@ -5,7 +5,7 @@ Generat de `tools/qa_content.js` la 2026-11-23.
 | | Număr |
 |---|---:|
 | Erori | 0 |
-| Avertismente | 20 |
+| Avertismente | 11 |
 
 ## Erori
 
@@ -13,27 +13,12 @@ Niciuna.
 
 ## Avertismente
 
-### raportul de lungime (7)
+### raportul de lungime (4)
 
 - test dbra: corecta / media greșitelor = 1.16 (ținta 0,85–1,15)
 - test dp700: corecta / media greșitelor = 1.21 (ținta 0,85–1,15)
-- test dbrp: corecta / media greșitelor = 0.84 (ținta 0,85–1,15)
 - test sparkcert: corecta / media greșitelor = 1.24 (ținta 0,85–1,15)
 - test examen: corecta / media greșitelor = 1.24 (ținta 0,85–1,15)
-- test awsdea: corecta / media greșitelor = 0.74 (ținta 0,85–1,15)
-- test gcppde: corecta / media greșitelor = 0.82 (ținta 0,85–1,15)
-
-### tiparul Da/Nu (4)
-
-- test dbrp: corect „Nu” în 96%, corecta e singura de felul ei în 100% (din 25)
-- test awsdea: corect „Nu” în 96%, corecta e singura de felul ei în 100% (din 27)
-- test gcppde: corect „Nu” în 100%, corecta e singura de felul ei în 100% (din 32)
-- test snowcore: corect „Nu” în 100%, corecta e singura de felul ei în 92% (din 13)
-
-### lungimea variantelor (invers) (2)
-
-- test awsdea: corecta e cea mai scurtă în 54%
-- test gcppde: corecta e cea mai scurtă în 60%
 
 ### domeniu de examen subreprezentat (2)
 
@@ -59,12 +44,12 @@ Niciuna.
 - test dp750: corecta e cea mai lungă în 21% și cea mai scurtă în 24% din 331
 - test dbra: corecta e cea mai lungă în 24% și cea mai scurtă în 16% din 308
 - test dp700: corecta e cea mai lungă în 32% și cea mai scurtă în 15% din 158
-- test dbrp: corecta e cea mai lungă în 10% și cea mai scurtă în 34% din 150
+- test dbrp: corecta e cea mai lungă în 21% și cea mai scurtă în 17% din 150
 - test sparkcert: corecta e cea mai lungă în 19% și cea mai scurtă în 19% din 177
 - test examen: corecta e cea mai lungă în 24% și cea mai scurtă în 3% din 33
-- test awsdea: corecta e cea mai lungă în 6% și cea mai scurtă în 54% din 123
-- test gcppde: corecta e cea mai lungă în 17% și cea mai scurtă în 60% din 110
-- test snowcore: corecta e cea mai lungă în 20% și cea mai scurtă în 33% din 211
+- test awsdea: corecta e cea mai lungă în 22% și cea mai scurtă în 20% din 123
+- test gcppde: corecta e cea mai lungă în 24% și cea mai scurtă în 20% din 110
+- test snowcore: corecta e cea mai lungă în 24% și cea mai scurtă în 18% din 211
 - Atelier: corecta e cea mai lungă în 27% din 56
 
 ### raportul de lungime (10)
@@ -73,19 +58,12 @@ Niciuna.
 - test dp750: corecta / media greșitelor = 1.10
 - test dbra: corecta / media greșitelor = 1.16
 - test dp700: corecta / media greșitelor = 1.21
-- test dbrp: corecta / media greșitelor = 0.84
+- test dbrp: corecta / media greșitelor = 1.02
 - test sparkcert: corecta / media greșitelor = 1.24
 - test examen: corecta / media greșitelor = 1.24
-- test awsdea: corecta / media greșitelor = 0.74
-- test gcppde: corecta / media greșitelor = 0.82
-- test snowcore: corecta / media greșitelor = 0.95
-
-### tiparul Da/Nu (4)
-
-- test dbrp: 25 întrebări Da/Nu · corect „Nu” în 96% · corecta e singura de felul ei în 100%
-- test awsdea: 27 întrebări Da/Nu · corect „Nu” în 96% · corecta e singura de felul ei în 100%
-- test gcppde: 32 întrebări Da/Nu · corect „Nu” în 100% · corecta e singura de felul ei în 100%
-- test snowcore: 13 întrebări Da/Nu · corect „Nu” în 100% · corecta e singura de felul ei în 92%
+- test awsdea: corecta / media greșitelor = 0.99
+- test gcppde: corecta / media greșitelor = 1.10
+- test snowcore: corecta / media greșitelor = 1.02
 
 ### acoperire examen (44)
 

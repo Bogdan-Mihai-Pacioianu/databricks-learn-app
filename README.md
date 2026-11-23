@@ -4,7 +4,7 @@ DataEng Learn: o aplicație Android offline, în limba română, pentru învăț
 
 ## Conținut
 
-- `app/assets/`: codul aplicației (versiunea 1.54.0, cu conținutul din 1.48.0 plus conținutul nou din 1.48.4–1.53.0), cu îmbunătățirile pentru învățarea termenilor deja aplicate.
+- `app/assets/`: codul aplicației (versiunea 1.55.0, cu conținutul din 1.48.0 plus conținutul nou din 1.48.4–1.53.0), cu îmbunătățirile pentru învățarea termenilor deja aplicate.
 - `app/assets/dictionary156.js`: inventarul dicționarului (generat).
 - `tools/build_dictionary.js`: generează inventarul: unde apare fiecare termen și ce termeni din conținut nu au fișă.
 - `tools/legacy/patch_dictionary.py`: adaugă ecranul Dicționar în `app.js` și `index.html`. Se aplică după `patch_terms.py`.
@@ -44,7 +44,41 @@ DataEng Learn: o aplicație Android offline, în limba română, pentru învăț
 - `content/seed/cards.js`: conținutul de bază complet (31 MB). `tools/split_seed.py` îl împarte în `app/assets/cards.js` (încărcat la pornire) și `app/assets/seed-lazy162.js` (graful căutării comune și arhiva de întrebări vechi, încărcate după primul ecran). `tools/legacy/patch_lazy.py` face aplicația să aștepte graful acolo unde e nevoie de el.
 - `tools/test_terms.js`: test Playwright pentru exercițiile noi.
 - APK-ul nu mai stă în repo: îl construiește și îl semnează GitHub la fiecare versiune nouă (vezi „Semnarea APK-ului”). Se descarcă din pagina de Releases.
-- `app/AndroidManifest.xml`: manifestul binar cu versiunea 1.54.0; `tools/build_apk.py` îl folosește în locul celui din APK-ul original.
+- `app/AndroidManifest.xml`: manifestul binar cu versiunea 1.55.0; `tools/build_apk.py` îl folosește în locul celui din APK-ul original.
+
+## Motorul de învățare corect și grile fără indicii (1.55.0)
+
+**Motorul**
+- **Termeni:**
+  - o greșeală la un termen bine știut (forța 3+) îi înjumătățește forța, iar în aceeași zi forța nu mai crește;
+  - primul răspuns corect după greșeală programează termenul la cel mult o zi;
+  - potrivirile recunosc termenul, dar nu îi cresc forța.
+- **Atelier:**
+  - stăpânirea crește doar când exercițiul e scadent sau a fost greșit ultima dată;
+  - o coroană nouă cere o rezolvare fără indiciu într-o zi diferită de prima;
+  - coroanele câștigate până acum rămân.
+- **Recapitularea greșelilor:**
+  - copiile aceleiași întrebări din băncile mai multor examene au o singură intrare;
+  - intrările existente se unesc o dată, păstrând cutia cea mai mică;
+  - intervalele sunt 1, 3, 7, 16, 35 și 90 de zile, iar întrebările nu mai ies din listă.
+- **Pregătire:**
+  - contează ultimul răspuns *valid*: primul, unul dat la cel puțin o zi după cel precedent sau unul din simulare (cu pondere 1,5);
+  - acoperirea cere 30% din domeniu (între 8 și 25 de întrebări);
+  - în simulări, întrebările fără răspuns contează greșite.
+- **XP:** nu se mai primește pentru reluarea imediată a aceleiași întrebări. Provocarea „lecție” se bifează doar din lecții de termeni, iar simulările cresc seria.
+- **Modul „greșite” din teste** folosește rezultatul comun al copiilor.
+- **Test nou:** `tools/test_engine.js`.
+
+**Grile:** 319 întrebări AWS, Google, DE Professional și Snowflake au fost rescrise în două treceri, cu verificare automată după fiecare. Răspunsul corect și ordinea variantelor sunt neschimbate. Datele sunt în `content/balance165_overrides.json`.
+
+| Bancă | Corecta cea mai scurtă, înainte → acum | Corecta cea mai lungă, acum | Tiparul Da/Nu |
+|---|---:|---:|---|
+| AWS DEA-C01 | 54% → 20% | 22% | eliminat (era 96% „Nu”) |
+| Google PDE | 60% → 20% | 24% | eliminat (era 100% „Nu”) |
+| DE Professional | 34% → 17% | 21% | eliminat (era 96% „Nu”) |
+| SnowPro Core | 33% → 18% | 24% | eliminat (era 100% „Nu”) |
+
+Rescrierile pentru întrebările adăugate de `enrich157.js` trec prin `fixes164.json`, care rulează după acesta (`content/route_overrides.py`).
 
 ## Fundament sigur (1.54.0)
 
