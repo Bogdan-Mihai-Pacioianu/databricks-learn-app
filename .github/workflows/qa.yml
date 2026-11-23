@@ -40,7 +40,8 @@ jobs:
           python3 content/balance161.py app/assets > /dev/null
           python3 content/fixes164.py app/assets > /dev/null
           python3 tools/build_i18n.py app/assets
-          git diff --stat --exit-code app/assets/cards.js app/assets/seed-lazy162.js app/assets/balance161.js app/assets/fixes164.js app/assets/i18n-en164.js
+          node tools/build_atlas.js app/assets
+          git diff --stat --exit-code app/assets/cards.js app/assets/seed-lazy162.js app/assets/balance161.js app/assets/fixes164.js app/assets/i18n-en164.js app/assets/atlas163.js docs/atlas-acoperire.md
       - name: Rulează toate verificările
         run: bash tools/run_all_tests.sh app/assets qa-reports
       - name: Publică rapoartele

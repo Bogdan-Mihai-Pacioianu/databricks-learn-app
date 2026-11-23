@@ -188,6 +188,22 @@ try {
 const atelierLongest = (() => { let n = 0, l = 0; A.exercises.forEach(e => { const gs = e.type === "tradeoff" ? [e.payload.options] : e.type === "diagnose" ? [e.payload.hypotheses, e.payload.tests] : []; gs.forEach(g => { const ok = g.find(o => o.ok); n++; if (g.filter(o => !o.ok).every(o => o.t.length < ok.t.length)) l++; }); }); return [l, n]; })();
 if (atelierLongest[1]) { const pct = Math.round(atelierLongest[0] / atelierLongest[1] * 100); info.push(["lungimea variantelor", "Atelier: corecta e cea mai lungă în " + pct + "% din " + atelierLongest[1]]); if (pct > 35) err("lungimea variantelor (Atelier)", pct + "%"); }
 
+// ---- B10 · prospețime: informațiile despre examene și sursele trebuie reverificate la cel mult 90 de zile ----
+{
+  const DAYS = 90, now = Date.now(), age = d => { const t = Date.parse(d); return isNaN(t) ? null : Math.floor((now - t) / 86400000); };
+  // „examen” (Tehnica de examen) e un modul propriu, fără examen oficial de verificat.
+  (S.certificari || []).filter(c => c.id !== "examen").forEach(c => {
+    const a = age(c.formatReviewedOn);
+    if (a === null) warn("certificare fără dată de verificare", c.id);
+    else if (a > DAYS) warn("certificare de reverificat", c.id + ": verificată acum " + a + " zile (" + c.formatReviewedOn + ")");
+  });
+  const old = (list, key) => (list || []).filter(x => { const a = age(x[key]); return a !== null && a > DAYS; }).length;
+  const none = (list, key) => (list || []).filter(x => !x[key]).length;
+  info.push(["prospețime", "obiective de examen: " + old(S.objectives, "reviewedOn") + " verificate acum peste " + DAYS + " de zile, " + none(S.objectives, "reviewedOn") + " fără dată"]);
+  info.push(["prospețime", "competențe: " + old(S.competencies, "reviewedOn") + " peste " + DAYS + " de zile, " + none(S.competencies, "reviewedOn") + " fără dată"]);
+  info.push(["prospețime", "termeni: " + old(S.terms, "reviewedOn") + " peste " + DAYS + " de zile, " + none(S.terms, "reviewedOn") + " fără dată"]);
+}
+
 // ---- Raport ----
 const group = list => { const g = {}; list.forEach(([k, m]) => (g[k] = g[k] || []).push(m)); return g; };
 const lines = ["# Raport de calitate a conținutului", "", "Generat de `tools/qa_content.js` la " + new Date().toISOString().slice(0, 10) + ".", "",

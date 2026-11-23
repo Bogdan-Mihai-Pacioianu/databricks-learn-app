@@ -46,6 +46,20 @@ DataEng Learn: o aplicație Android offline, în limba română, pentru învăț
 - APK-ul nu mai stă în repo: îl construiește și îl semnează GitHub la fiecare versiune nouă (vezi „Semnarea APK-ului”). Se descarcă din pagina de Releases.
 - `app/AndroidManifest.xml`: manifestul binar cu versiunea 1.55.0; `tools/build_apk.py` îl folosește în locul celui din APK-ul original.
 
+## Hartă: capitole și concepte (1.57.0)
+
+- **Unde:** Învață → Hartă. Două vederi: Certificări și Domenii. Butonul Înapoi urcă fișă → capitol → certificare → hartă.
+- **Modelul:** `tools/build_atlas.js` generează `app/assets/atlas163.js` (`window.ATLAS163`, ~370 KB) și raportul `docs/atlas-acoperire.md`.
+  - certificare → capitol (domeniul oficial, cu ponderea din fișa examenului) → concept (obiectivul oficial; la examenele fără obiective, subiectul domeniului) → subconcepte (competențe și termeni);
+  - arie tehnică (11, grupare fixă în generator) → capitol (deck) → concept (competența) → termeni; termenii fără competență apar la capitol, deci fiecare termen e accesibil;
+  - întrebările băncilor de examen: legătura explicită din obiectiv sau competență; altfel conceptul din același capitol cu cele mai multe cuvinte rare comune (`qa`, afișate ca „legate automat”). Acoperire: 99,6%.
+- **Corecturi editoriale:** `content/atlas_overrides.json`, cu `questions` (`{ qid: conceptId }`) și `concepts` (`{ id: { def, expl, ex, pit, env, src } }`, texte în `ro`/`en`). Id-urile necunoscute opresc construirea.
+- **Engleză (D2, început):** titlurile din Atlas sunt în `content/i18n/en-atlas.json` (573) și ajung în `atlas163.js`, câmpul `en`.
+- **Fișa conceptului:** secțiunile apar doar când au conținut; chipurile de sus duc la secțiuni. Progresul: carduri în repetare, termeni cu tărie ≥ 3, întrebări corecte la ultimul răspuns valid.
+- **Prospețime (B10):** data verificării pe certificare și pe concept; avertisment după 90 de zile. `qa_content.js` raportează certificările de reverificat și numărul de obiective, competențe și termeni vechi sau fără dată.
+- **Test:** `tools/test_atlas.js`: capitolele = domeniile oficiale, ≥ 98% întrebări legate, toate cele 472 de fișe se deschid fără erori și fără secțiuni goale, Înapoi, sesiunea capitolului conține doar itemi din capitol, fără depășire la 412 px, engleză.
+- **Rulare:** după schimbări în conținut: `node tools/build_atlas.js app/assets` (CI verifică fișierul generat).
+
 ## Interfața în română și engleză (1.56.0)
 
 - **Cum alege limba:** la prima pornire (fără progres salvat), din `navigator.language`; apoi din `state.settings.uiLang`, setată în Setări → Limba aplicației. Schimbarea reîncarcă aplicația și păstrează progresul.

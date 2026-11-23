@@ -98,3 +98,9 @@ Niciuna.
 
 - validatorul pachetelor trece
 
+### prospețime (3)
+
+- obiective de examen: 0 verificate acum peste 90 de zile, 0 fără dată
+- competențe: 0 peste 90 de zile, 0 fără dată
+- termeni: 0 peste 90 de zile, 206 fără dată
+

@@ -7079,24 +7079,327 @@
     if(data.coverageAudit){var mapped=data.coverageAudit,coverage=el("details","unit career-official-coverage142");coverage.id="career-official-coverage142";coverage.appendChild(el("summary",null,__t("Obiective de certificare: materialele legate și golurile")));coverage.appendChild(el("p","muted",__t("Registrul local leagă 150 de obiective de materiale existente. O asociere locală nu dovedește concordanța integrală cu versiunea curentă a examenului. Revizia integrală a ghidurilor curente rămâne deschisă.")));(mapped.examSummary || []).forEach(function(ex){var section=el("details","career-material142");section.setAttribute("data-career-exam-coverage142",ex.exam);var cert=examenById(ex.exam);section.appendChild(el("summary",null,(cert?cert.cod:ex.exam)+" · "+ex.mappedLocal+__t(" asociate local · ")+ex.partialLocal+__t(" parțiale")));(mapped.objectives || []).filter(function(o){return o.exam===ex.exam;}).forEach(function(o){var item=el("details","career-material142");item.setAttribute("data-career-objective142",o.id);item.appendChild(el("summary",null,o.title));item.appendChild(el("p","muted",o.status==="mapped-local"?__t("Materiale locale asociate; acoperirea examenului curent este de verificat."):__t("Acoperire locală parțială.")));(o.missing || []).forEach(function(text){item.appendChild(el("p","muted",__t("De completat: ")+text));});[["lessonIds","lessons",SEED.lectii],["exerciseIds","courseExercises",SEED.exercitii],["questionIds","questions",careerCollections142().questions],["cardIds","cards",allCards()]].forEach(function(pair){(o[pair[0]] || []).forEach(function(id){var m=pair[2].filter(function(x){return x.id===id;})[0];if(!m)return;var open=el("button","mat-row");open.appendChild(el("span",null,m.titlu || m.q || id));open.onclick=function(){careerOpen142(pair[1],m);};item.appendChild(open);});});section.appendChild(item);});coverage.appendChild(section);});hub.appendChild(coverage);}
     var audit=careerAudit142(),missing=Object.keys(audit.unassigned).reduce(function(n,k){return n+audit.unassigned[k].length;},0)+audit.unassignedDecks.length;var inventory=el("details","unit career-inventory142");inventory.id="career-inventory142";inventory.appendChild(el("summary",null,__t("Inventarul bibliotecii locale")));Object.keys(audit.counts).forEach(function(k){var labels={cards:__t("Cartonașe"),terms:__t("Termeni"),lessons:__t("Lecții"),courseExercises:__t("Exerciții de curs"),caseStudies:__t("Studii de caz"),scenarios:__t("Scenarii"),competencies:__t("Competențe"),projects:__t("Proiecte"),sql:__t("Exerciții SQL"),python:__t("Exerciții Python"),spark:__t("Cazuri PySpark"),kata:__t("Kata"),questions:__t("Întrebări unice"),examForms:__t("Simulări"),miniTests:"Mini-teste",recaps:__t("Recapitulări")};inventory.appendChild(el("p",null,(labels[k] || k)+": "+audit.counts[k]+__t(" · fără etapă: ")+audit.unassigned[k].length));});inventory.appendChild(el("p","muted",audit.note));if(missing)inventory.appendChild(el("p","rau",missing+__t(" materiale sau categorii necesită asociere explicită.")));hub.appendChild(inventory);root.appendChild(hub);
   }
+  // ---------------------------------------------------------------- Hartă (1.57.0): Atlas pe capitole și concepte
+  // Certificare → capitol (domeniul oficial) → concept (obiectivul) → fișă. Arie → capitol (deck) → concept (competența) → fișă.
+  var atlasNav163 = { mode: "certs", cert: null, area: null, ch: null, concept: null, from: null };
+  var ATLAS_STALE_DAYS163 = 90;
+  function atlas163() { return window.ATLAS163 || null; }
+  /** Titlurile din Atlas în limba aplicației (traducerile de conținut sunt în atlas163.js, câmpul en). */
+  function tc163(s) { var A = atlas163(); return __t.lang === "en" && A && A.en && A.en[s] || s; }
+  function atlasConcept163(id) { var A = atlas163(); return A && A.c[id] || null; }
+  function atlasQuestions163(c) { return (c.q || []).concat(c.qa || []); }
+  /** Progresul unui concept: carduri învățate, termeni știuți, întrebări corecte la ultimul răspuns. */
+  function atlasProgress163(c) {
+    var done = 0, total = 0;
+    (c.cd || []).forEach(function (id) { if (!cardById(id)) return; total++; if (sched(id).st === "review") done++; });
+    (c.tm || []).forEach(function (id) { if (!termById(id)) return; total++; if (termStrength(id) >= 3) done++; });
+    atlasQuestions163(c).forEach(function (id) { var q = questionById(id); if (!q) return; total++; var r = examResult162(q); if (r && r.correct) done++; });
+    return { done: done, total: total, pct: total ? Math.round(done / total * 100) : 0 };
+  }
+  function atlasSum163(ids) {
+    var done = 0, total = 0;
+    ids.forEach(function (id) { var c = atlasConcept163(id); if (!c) return; var p = atlasProgress163(c); done += p.done; total += p.total; });
+    return { done: done, total: total, pct: total ? Math.round(done / total * 100) : 0 };
+  }
+  function atlasRow163(title, sub, pct, onclick, attr) {
+    var b = el("button", "unit atlas-row163");
+    if (attr) b.setAttribute(attr[0], attr[1]);
+    b.appendChild(el("span", "atlas-title163", title));
+    if (sub) b.appendChild(el("span", "deck-desc", sub));
+    if (pct !== null && pct !== undefined) {
+      var bar = el("progress"); bar.max = 100; bar.value = pct; bar.setAttribute("aria-label", title + ": " + pct + "%"); b.appendChild(bar);
+    }
+    b.onclick = onclick; return b;
+  }
+  function atlasStale163(dateStr) {
+    if (!dateStr) return false;
+    var t = Date.parse(dateStr); return !isNaN(t) && (Date.now() - t) / DAY > ATLAS_STALE_DAYS163;
+  }
+  function atlasDate163(dateStr) {
+    var t = Date.parse(dateStr); if (isNaN(t)) return dateStr;
+    return new Date(t).toLocaleDateString(__t.locale, { day: "numeric", month: "long", year: "numeric" });
+  }
+  function atlasFresh163(host, dateStr) {
+    if (!dateStr) return;
+    var p = el("p", "muted atlas-fresh163" + (atlasStale163(dateStr) ? " stale" : ""),
+      atlasStale163(dateStr) ? __t("Verificat ultima dată la {d}. Au trecut peste 90 de zile: confirmă detaliile în sursa oficială.", { d: atlasDate163(dateStr) })
+                             : __t("Verificat la {d}.", { d: atlasDate163(dateStr) }));
+    host.appendChild(p);
+  }
+  function atlasCrumbs163(host) {
+    var A = atlas163(), parts = [], nav = atlasNav163;
+    parts.push([__t("Hartă"), function () { nav.cert = nav.area = nav.ch = nav.concept = null; }]);
+    var cert = nav.cert && A.certs.filter(function (c) { return c.id === nav.cert; })[0];
+    var area = nav.area && A.areas.filter(function (a) { return a.id === nav.area; })[0];
+    if (cert) parts.push([cert.cod, function () { nav.ch = nav.concept = null; }]);
+    if (area) parts.push([tc163(area.n), function () { nav.ch = nav.concept = null; }]);
+    if (nav.ch !== null && (cert || area)) {
+      var chName = tc163(cert ? cert.ch[nav.ch].n : area.ch[nav.ch].n);
+      parts.push([chName, function () { nav.concept = null; }]);
+    }
+    if (parts.length < 2) return;
+    var bar = el("nav", "atlas-crumbs163"); bar.setAttribute("aria-label", __t("Drumul în hartă"));
+    parts.forEach(function (p, i) {
+      if (i) bar.appendChild(el("span", "muted", " › "));
+      var b = el("button", "atlas-link163", p[0]); b.onclick = function () { p[1](); renderLearn(); }; bar.appendChild(b);
+    });
+    host.appendChild(bar);
+  }
+  /** Înapoi în hartă: fișă → capitol → certificare/arie → listă. Întoarce true dacă a făcut un pas. */
+  function atlasBack163() {
+    var nav = atlasNav163;
+    if (nav.concept) { nav.concept = null; }
+    else if (nav.ch !== null) { nav.ch = null; }
+    else if (nav.cert || nav.area) { nav.cert = nav.area = null; }
+    else return false;
+    renderLearn(); return true;
+  }
+  function renderAtlas163(root) {
+    var A = atlas163();
+    if (!A) { root.appendChild(el("p", "muted", __t("Harta nu e disponibilă în această versiune."))); return; }
+    var host = el("div", "atlas163"); host.id = "atlas163"; root.appendChild(host);
+    atlasCrumbs163(host);
+    var nav = atlasNav163;
+    if (nav.concept && atlasConcept163(nav.concept)) return renderAtlasConcept163(host, nav.concept);
+    if (nav.cert) return renderAtlasCert163(host);
+    if (nav.area) return renderAtlasArea163(host);
+    var seg = el("div", "seg atlas-mode163");
+    [["certs", __t("Certificări")], ["areas", __t("Domenii")]].forEach(function (m) {
+      var b = el("button", "seg-b" + (nav.mode === m[0] ? " on" : ""), m[1]); b.id = "atlas-mode-" + m[0];
+      b.setAttribute("aria-pressed", String(nav.mode === m[0]));
+      b.onclick = function () { nav.mode = m[0]; renderLearn(); }; seg.appendChild(b);
+    });
+    host.appendChild(seg);
+    if (nav.mode === "certs") {
+      host.appendChild(el("p", "muted", __t("Fiecare certificare e împărțită în capitolele oficiale, cu ponderea lor. În fiecare capitol găsești conceptele cerute, cu definiții, explicații, carduri, întrebări și laboratoare.")));
+      A.certs.forEach(function (cert) {
+        var ids = [].concat.apply([], cert.ch.map(function (ch) { return ch.c; })), p = atlasSum163(ids);
+        var row = atlasRow163(cert.cod + " · " + tc163(cert.n), __t("{n} capitole · {c} concepte · {p}% stăpânit", { n: cert.ch.length, c: ids.length, p: p.pct }), p.pct,
+          function () { nav.cert = cert.id; nav.area = null; nav.ch = null; renderLearn(); }, ["data-atlas-cert", cert.id]);
+        if (atlasStale163(cert.v)) row.appendChild(el("span", "atlas-stale163", __t("de reverificat")));
+        host.appendChild(row);
+      });
+    } else {
+      host.appendChild(el("p", "muted", __t("Domeniile tehnice, grupate pe arii. Capitolele sunt domeniile de studiu, iar conceptele sunt competențele, cu termenii lor.")));
+      A.areas.forEach(function (area) {
+        var ids = [].concat.apply([], area.ch.map(function (ch) { return ch.c; })), p = atlasSum163(ids);
+        var terms = area.ch.reduce(function (a, ch) { return a + ch.tm.length; }, 0);
+        host.appendChild(atlasRow163(tc163(area.n), __t("{n} capitole · {c} concepte · {t} alți termeni", { n: area.ch.length, c: ids.length, t: terms }), p.pct,
+          function () { nav.area = area.id; nav.cert = null; nav.ch = null; renderLearn(); }, ["data-atlas-area", area.id]));
+      });
+    }
+  }
+  function renderAtlasCert163(host) {
+    var nav = atlasNav163, A = atlas163(), cert = A.certs.filter(function (c) { return c.id === nav.cert; })[0];
+    if (!cert) { nav.cert = null; return renderAtlas163(host); }
+    if (nav.ch === null) {
+      host.appendChild(el("h2", "atlas-h163", cert.cod + " · " + tc163(cert.n)));
+      atlasFresh163(host, cert.v);
+      cert.ch.forEach(function (ch, i) {
+        var p = atlasSum163(ch.c);
+        host.appendChild(atlasRow163(__t("Capitolul {i} · ", { i: i + 1 }) + tc163(ch.n),
+          (ch.w ? __t("Pondere oficială: ") + ch.w + " · " : "") + __t("{c} concepte · {p}% stăpânit", { c: ch.c.length, p: p.pct }), p.pct,
+          function () { nav.ch = i; renderLearn(); }, ["data-atlas-chapter", String(i)]));
+      });
+      return;
+    }
+    var ch = cert.ch[nav.ch];
+    host.appendChild(el("h2", "atlas-h163", __t("Capitolul {i} · ", { i: nav.ch + 1 }) + ch.n));
+    if (ch.w) host.appendChild(el("p", "muted", __t("Pondere oficială: ") + ch.w));
+    atlasChapterPractice163(host, ch.c, cert.cod + " · " + tc163(ch.n));
+    ch.c.forEach(function (id) {
+      var c = atlasConcept163(id), p = atlasProgress163(c);
+      host.appendChild(atlasRow163(tc163(c.t), __t("{q} întrebări · {k} carduri · {p}% stăpânit", { q: atlasQuestions163(c).length, k: (c.cd || []).length, p: p.pct }), p.pct,
+        function () { nav.concept = id; renderLearn(); }, ["data-atlas-concept", id]));
+    });
+  }
+  function renderAtlasArea163(host) {
+    var nav = atlasNav163, A = atlas163(), area = A.areas.filter(function (a) { return a.id === nav.area; })[0];
+    if (!area) { nav.area = null; return renderAtlas163(host); }
+    if (nav.ch === null) {
+      host.appendChild(el("h2", "atlas-h163", tc163(area.n)));
+      area.ch.forEach(function (ch, i) {
+        var p = atlasSum163(ch.c);
+        host.appendChild(atlasRow163(tc163(ch.n), __t("{c} concepte · {t} alți termeni · {p}% stăpânit", { c: ch.c.length, t: ch.tm.length, p: p.pct }), p.pct,
+          function () { nav.ch = i; renderLearn(); }, ["data-atlas-chapter", String(i)]));
+      });
+      return;
+    }
+    var ch = area.ch[nav.ch];
+    host.appendChild(el("h2", "atlas-h163", tc163(ch.n)));
+    atlasChapterPractice163(host, ch.c, tc163(ch.n));
+    ch.c.forEach(function (id) {
+      var c = atlasConcept163(id), p = atlasProgress163(c);
+      host.appendChild(atlasRow163(tc163(c.t), __t("{m} termeni · {q} întrebări · {p}% stăpânit", { m: (c.tm || []).length, q: atlasQuestions163(c).length, p: p.pct }), p.pct,
+        function () { nav.concept = id; renderLearn(); }, ["data-atlas-concept", id]));
+    });
+    if (ch.tm.length) {
+      var d = el("details", "unit atlas-terms163"); d.appendChild(el("summary", null, __t("Alți termeni din capitol · ") + ch.tm.length));
+      ch.tm.forEach(function (tid) { var t = termById(tid); if (!t) return; var b = el("button", "btn ghost atlas-term163", t.t); b.onclick = function () { openRelatedExplanation("term", tid); }; d.appendChild(b); });
+      host.appendChild(d);
+    }
+  }
+  /** Exersează capitolul: greșelile și întrebările neîncercate întâi, apoi cardurile scadente (cel mult 15). */
+  function atlasChapterPractice163(host, ids, title) {
+    var items = atlasPracticeItems163(ids, 15);
+    var b = el("button", "btn primary atlas-practice163", items.length ? __t("Exersează capitolul · ") + items.length : __t("Nimic de exersat în capitol"));
+    b.id = "atlas-practice163"; b.disabled = !items.length;
+    b.onclick = function () { startRun(atlasPracticeItems163(ids, 15), { titlu: title }); };
+    host.appendChild(b);
+  }
+  function atlasPracticeItems163(ids, max) {
+    var wrong = [], fresh = [], cards = [], seen = {};
+    ids.forEach(function (id) {
+      var c = atlasConcept163(id); if (!c) return;
+      atlasQuestions163(c).forEach(function (qid) {
+        var q = questionById(qid); if (!q || seen[canonQ164(qid)]) return; seen[canonQ164(qid)] = true;
+        var r = examResult162(q), item = { type: "exam", q: q, exam: c.ex || null };
+        if (!r) fresh.push(item); else if (!r.correct) wrong.push(item);
+      });
+      (c.cd || []).forEach(function (cid) { var card = cardById(cid); if (!card || seen[cid]) return; seen[cid] = true; var s = sched(cid); if (s.st === "new" || s.due <= Date.now()) cards.push({ type: "card", card: card }); });
+    });
+    var seed = dayKey(); fresh.sort(function (a, b) { return hash162(a.q.id + seed) - hash162(b.q.id + seed); });
+    return wrong.concat(fresh, cards).slice(0, max);
+  }
+  function atlasSection163(host, id, title, chips) {
+    var s = el("section", "unit atlas-sec163"); s.id = "atlas-sec-" + id; s.setAttribute("data-atlas-section", id);
+    s.appendChild(el("h3", null, title)); host.appendChild(s); chips.push([id, title]); return s;
+  }
+  function atlasText163(x, key) { if (!x) return ""; var v = x[key]; if (!v) return ""; if (typeof v === "string") return v; return v[__t.lang] || v.ro || ""; }
+  function renderAtlasConcept163(host, id) {
+    var c = atlasConcept163(id), x = c.x || null, chips = [];
+    var terms = (c.tm || []).map(termById).filter(Boolean), main = terms[0] || null;
+    var A = atlas163(), cert = c.ex && A.certs.filter(function (k) { return k.id === c.ex; })[0];
+    host.appendChild(el("p", "muted atlas-eyebrow163", c.k === "o" ? __t("Concept de examen") + (cert ? " · " + cert.cod : "") : __t("Concept · competență")));
+    host.appendChild(el("h2", "atlas-h163", tc163(c.t)));
+    var p = atlasProgress163(c);
+    var bar = el("progress"); bar.max = 100; bar.value = p.pct; bar.setAttribute("aria-label", __t("Stăpânire: ") + p.pct + "%"); host.appendChild(bar);
+    host.appendChild(el("p", "muted", __t("{d} din {t} materiale stăpânite · {p}%", { d: p.done, t: p.total, p: p.pct })));
+    var chipBar = el("nav", "atlas-chips163"); chipBar.setAttribute("aria-label", __t("Secțiunile fișei")); host.appendChild(chipBar);
+    var body = el("div", "atlas-body163"); host.appendChild(body);
+
+    // Definiție
+    var def = atlasText163(x, "def") || (c.k === "s" && main ? main.d : "");
+    if (def || (c.k === "o" && terms.length)) {
+      var sDef = atlasSection163(body, "def", __t("Definiție"), chips);
+      if (def) { var dd = el("div", "md"); dd.innerHTML = renderMd(def); sDef.appendChild(dd); }
+      if (c.k === "o") {
+        sDef.appendChild(el("p", "muted", __t("Ce cere examenul: ") + tc163(c.t)));
+        terms.slice(0, 6).forEach(function (t) {
+          var row = el("p", "atlas-termdef163"); var b = el("button", "atlas-link163", t.t); b.onclick = function () { openRelatedExplanation("term", t.id); };
+          row.appendChild(b); row.appendChild(document.createTextNode(" — " + t.d)); sDef.appendChild(row);
+        });
+      }
+    }
+    // Explicație
+    var lessons = (c.ls || []).map(function (lid) { return relatedResource("lesson", lid); }).filter(Boolean);
+    var expl = atlasText163(x, "expl") || (c.k === "s" && main ? main.detail : "") || (lessons[0] && lessons[0].explicatie ? String(lessons[0].explicatie).slice(0, 1400) : "");
+    if (expl || lessons.length) {
+      var sEx = atlasSection163(body, "expl", __t("Explicație"), chips);
+      if (expl) { var de = el("div", "md"); de.innerHTML = renderMd(expl); sEx.appendChild(de); }
+      lessons.forEach(function (l) { var b = el("button", "btn secondary", __t("Lecția: ") + l.titlu); b.onclick = function () { openRelatedExplanation("lesson", l.id); }; sEx.appendChild(b); });
+    }
+    // Exemplu
+    var ex = atlasText163(x, "ex") || (main ? main.example : "");
+    if (ex) { var sX = atlasSection163(body, "ex", __t("Exemplu"), chips); var dx = el("div", "md"); dx.innerHTML = renderMd(ex); sX.appendChild(dx); }
+    // Greșeli frecvente
+    var pit = atlasText163(x, "pit");
+    if (pit) { var sP = atlasSection163(body, "pit", __t("Greșeli frecvente"), chips); var dp = el("div", "md"); dp.innerHTML = renderMd(pit); sP.appendChild(dp); }
+    // În mediul de lucru
+    var env = atlasText163(x, "env");
+    if (env) { var sE = atlasSection163(body, "env", __t("În mediul de lucru"), chips); var dv = el("div", "md"); dv.innerHTML = renderMd(env); sE.appendChild(dv); }
+    // Verifică-te (din fișa termenului)
+    if (main && main.check && main.check.q) {
+      var sC = atlasSection163(body, "check", __t("Verifică-te"), chips);
+      sC.appendChild(el("p", null, main.check.q));
+      var det = el("details"); det.appendChild(el("summary", null, __t("Vezi răspunsul"))); det.appendChild(el("p", null, main.check.a || "")); sC.appendChild(det);
+    }
+    // Carduri
+    var cards = (c.cd || []).map(cardById).filter(Boolean);
+    if (cards.length) {
+      var sK = atlasSection163(body, "cards", __t("Carduri"), chips);
+      var learned = cards.filter(function (k) { return sched(k.id).st === "review"; }).length;
+      sK.appendChild(el("p", "muted", __t("{n} carduri · {l} învățate", { n: cards.length, l: learned })));
+      var bk = el("button", "btn secondary", __t("Repetă cardurile")); bk.setAttribute("data-atlas-cards", id);
+      bk.onclick = function () { startRun(cards.map(function (k) { return { type: "card", card: k }; }), { titlu: tc163(c.t) }); }; sK.appendChild(bk);
+    }
+    // Întrebări
+    var qs = (c.q || []).map(questionById).filter(Boolean), qa = (c.qa || []).map(questionById).filter(Boolean);
+    if (qs.length || qa.length) {
+      var sQ = atlasSection163(body, "questions", __t("Întrebări"), chips), all = qs.concat(qa), right = 0, tried = 0;
+      all.forEach(function (q) { var r = examResult162(q); if (r) { tried++; if (r.correct) right++; } });
+      sQ.appendChild(el("p", "muted", __t("{n} întrebări · {t} încercate · {r} corecte la ultimul răspuns", { n: all.length, t: tried, r: right })));
+      if (qa.length) sQ.appendChild(el("p", "muted", __t("{a} dintre ele sunt legate automat de concept, după cuvintele comune; pot ține de un concept vecin din același capitol.", { a: qa.length })));
+      var bq = el("button", "btn primary", __t("Exersează întrebările")); bq.setAttribute("data-atlas-questions", id);
+      bq.onclick = function () {
+        var first = atlasPracticeItems163([id], 15).filter(function (it) { return it.type === "exam"; }), got = {};
+        first.forEach(function (it) { got[it.q.id] = true; });
+        var rest = all.filter(function (q) { return !got[q.id]; }).map(function (q) { return { type: "exam", q: q, exam: c.ex || null }; });
+        startRun(first.concat(rest).slice(0, 15), { titlu: tc163(c.t) });
+      };
+      sQ.appendChild(bq);
+    }
+    // Laborator și exerciții
+    var xs = (c.xs || []).map(function (xid) { return relatedResource("exercise", xid); }).filter(Boolean);
+    var sc = c.sc && relatedResource("scenario", c.sc);
+    if (xs.length || sc) {
+      var sL = atlasSection163(body, "lab", __t("Laborator și exerciții"), chips);
+      xs.forEach(function (e) { var b = el("button", "btn secondary", __t("Exercițiu: ") + materialTitle("exercise", e)); b.onclick = function () { openRelatedExplanation("exercise", e.id); }; sL.appendChild(b); });
+      if (sc) { var bs = el("button", "btn secondary", __t("Scenariu: ") + (sc.titlu || "")); bs.onclick = function () { launchRelatedPractice("scenario", c.sc); }; sL.appendChild(bs); }
+    }
+    // Surse
+    var src = (x && x.src) || c.src || [];
+    terms.slice(0, 3).forEach(function (t) { (t.s || []).forEach(function (s) { src = src.concat([s]); }); });
+    var seenSrc = {}; src = src.filter(function (s) { if (!s || !s[1] || seenSrc[s[1]]) return false; seenSrc[s[1]] = true; return true; }).slice(0, 6);
+    if (src.length || c.v) {
+      var sS = atlasSection163(body, "src", __t("Surse"), chips);
+      src.forEach(function (s) { var a = el("a", "atlas-src163", s[0]); a.href = s[1]; a.target = "_blank"; a.rel = "noopener"; sS.appendChild(a); });
+      atlasFresh163(sS, c.v);
+    }
+    // Concepte legate
+    var rel = (c.k === "o" ? c.sk : c.u || []).filter(atlasConcept163);
+    if (rel.length || (c.k === "s" && terms.length > 1)) {
+      var sR = atlasSection163(body, "rel", c.k === "o" ? __t("Subconcepte") : __t("Concepte legate"), chips);
+      rel.forEach(function (rid) {
+        var rc = atlasConcept163(rid), b = el("button", "btn ghost atlas-rel163", tc163(rc.t) + (rc.ex ? " · " + rc.ex : ""));
+        b.onclick = function () { atlasOpenConcept163(rid); }; sR.appendChild(b);
+      });
+      if (c.k === "s") terms.slice(1).forEach(function (t) { var b = el("button", "btn ghost atlas-term163", t.t); b.onclick = function () { openRelatedExplanation("term", t.id); }; sR.appendChild(b); });
+    }
+    chips.forEach(function (ch) {
+      var b = el("button", "chip atlas-chip163", ch[1]); b.setAttribute("aria-controls", "atlas-sec-" + ch[0]);
+      b.onclick = function () { var t = document.getElementById("atlas-sec-" + ch[0]); if (t) t.scrollIntoView({ behavior: "smooth", block: "start" }); }; chipBar.appendChild(b);
+    });
+    if (!chips.length) body.appendChild(el("p", "muted", __t("Conceptul nu are încă materiale proprii.")));
+  }
+  /** Deschide fișa unui concept din orice loc: fixează certificarea/aria și capitolul ca drumul să fie corect. */
+  function atlasOpenConcept163(id) {
+    var A = atlas163(), c = atlasConcept163(id); if (!c) return false;
+    var nav = atlasNav163; nav.concept = id; nav.cert = nav.area = null; nav.ch = null;
+    if (c.k === "o") { nav.cert = c.ex; nav.ch = c.ch; nav.mode = "certs"; }
+    else A.areas.forEach(function (a) { a.ch.forEach(function (ch, i) { if (ch.c.indexOf(id) >= 0) { nav.area = a.id; nav.ch = i; nav.mode = "areas"; } }); });
+    learnTab = "map"; show("learn"); return true;
+  }
+
   function renderLearn() {
     var root = $("#learn-body");
     root.innerHTML = "";
     discoveryEntry129(root,"learn-search-all");
 
     var seg = el("div", "seg learning-tabs");
-    [["paths", __t("Cursuri")], ["career", __t("Parcurs")], ["concepts", __t("Concepte")], ["terms", __t("Termeni")], ["scen", __t("Scenarii")], ["sql", "SQL"], ["py", __t("Python")],
+    [["map", __t("Hartă")], ["paths", __t("Cursuri")], ["career", __t("Parcurs")], ["concepts", __t("Concepte")], ["terms", __t("Termeni")], ["scen", __t("Scenarii")], ["sql", "SQL"], ["py", __t("Python")],
      ["cert", __t("Certificări")], ["projects", __t("Proiecte")], ["workshop", __t("Atelier")], ["saved", __t("Salvate")]]
       .forEach(function (pair) {
         var b = el("button", "seg-b" + (learnTab === pair[0] ? " on" : ""), pair[1]);
         b.id = "seg-" + pair[0];
         b.setAttribute("aria-pressed",String(learnTab===pair[0]));
-        var tabIcons={concepts:"graf",career:"tinta",paths:"carte",terms:"carte",scen:"balon",sql:"baza",py:"terminal",cert:"insigna",projects:"cub",workshop:"cheie",saved:"carduri"};
+        var tabIcons={map:"graf",concepts:"graf",career:"tinta",paths:"carte",terms:"carte",scen:"balon",sql:"baza",py:"terminal",cert:"insigna",projects:"cub",workshop:"cheie",saved:"carduri"};
         b.textContent="";b.appendChild(ico(tabIcons[pair[0]],"cozy-tab-icon"));b.appendChild(el("span",null,pair[1]));
         b.onclick = function () { learnTab = pair[0]; renderLearn(); };
         seg.appendChild(b);
       });
     root.appendChild(seg);
+    if (learnTab === "map") { renderAtlas163(root); return; }
 
     var mode156 = tabMode156(learnTab);
     var modeSeg = el("div", "seg term-mode156");
@@ -7118,7 +7421,7 @@
     if (learnTab === "paths") { if (practice156) renderTabPractice156(root, "paths"); else if(courses145Api())courses145Api().render(root);else renderCurriculum(root); return; }
     if (learnTab === "concepts") { if (practice156) renderTabPractice156(root, "concepts"); else { resButton156(root, null, __t("Bibliotecă de resurse externe")); renderCurriculum(root); } return; }
     if (learnTab === "projects") { if (practice156) renderProjectPractice156(root); else renderProjects(root); return; }
-    if (learnTab === "saved") { if (practice156) renderSavedPractice156(root); else { renderSaved(root); root.querySelectorAll("button").forEach(function (b) { if (b.textContent === "Repetă favoritele") b.remove(); }); } return; }
+    if (learnTab === "saved") { if (practice156) renderSavedPractice156(root); else { renderSaved(root); root.querySelectorAll("button").forEach(function (b) { if (b.textContent === __t("Repetă favoritele")) b.remove(); }); } return; }
 
     if (learnTab === "cert") { if (practice156) renderCertPractice156(root); else { renderCertPath(root); root.querySelectorAll("[data-cert-test141]").forEach(function (b) { b.remove(); });
       root.querySelectorAll("[data-exam]").forEach(function (row) { var id = row.getAttribute("data-exam"), actions = row.querySelector(".cert-actions141") || row; resButton156(actions, [id], __t("Resurse oficiale")); }); } return; }
@@ -7126,7 +7429,7 @@
     if (learnTab === "sql") { if(courses145Api())courses145Api().returnBanner(root); if (practice156) { renderLabPath(root); renderTabPractice156(root, "sql"); } else renderCourseLearn156(root, ["sql", "relational"]); return; }
     if (learnTab === "scen") { if (practice156) renderScenPath(root); else renderScenLearn156(root); return; }
     if (practice156) { renderTermPractice156(root); return; }
-    var glossary = el("button", "btn big secondary", __t("Caută în glosar · ") + allTerms().length + " concepte");
+    var glossary = el("button", "btn big secondary", __t("Caută în glosar · ") + allTerms().length + __t(" concepte"));
     glossary.id = "open-glossary";
     glossary.style.cssText = __t("width:100%;margin:10px 0 16px");
     glossary.onclick = openGlossary; root.appendChild(glossary);
@@ -7654,6 +7957,7 @@
     if (!$("#lab").hidden) { inchideLaborator(); return true; }
     if (!$("#lesson").hidden) { endLesson(); return true; }
     if (!$("#study").hidden) { endSession(); return true; }
+    if (ui.screen === "learn" && learnTab === "map" && atlasBack163()) return true;
     if (ui.screen !== "home") { show("home"); return true; }
     return false;
   };
@@ -8128,6 +8432,7 @@
   }
   // expus pentru teste
   window.DECARDS = {
+    atlasOpenConcept163: atlasOpenConcept163, atlasBack163: atlasBack163, atlasProgress163: atlasProgress163, get atlasNav163() { return atlasNav163; },
     qReviewDue162: qReviewDue162, qReviewState162: qReviewState162, qReview162: qReview162, canonQ164: canonQ164, examResult162: examResult162, startReview162: startReview162, readiness162: readiness162, startReadiness162: startReadiness162,
     get courses145(){return courses145Api();},
     get state() { return state; },

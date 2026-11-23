@@ -278,7 +278,7 @@ Pista C absoarbe etapa A5 (navigare și claritate). Planul zilei din A3 și preg
 | 1.54.0 | A0 + A1 · fundament sigur | B1, B2, B3, B5 |
 | 1.55.0 | A2 · motorul corect | B4 |
 | 1.56.0 | D1 · interfața în română și engleză (publicată) | — (B10 mutat în 1.57.0) |
-| 1.57.0 | C1 + C2 · Atlas, tabul Hartă, fișa conceptului | B10, C3 (primele capitole), D2 (început) |
+| 1.57.0 | C1 + C2 · Atlas, tabul Hartă, fișa conceptului (publicată) | B10, D2 (titlurile Atlas); C3 trece în 1.58.0 |
 | 1.58.0 | A3 · planul zilei și examenul țintă, pe capitole | B6, C3, D2 |
 | 1.59.0 | C4 + C5 · mediul de lucru, Învață/Exersează capitolul | D3 (examenul țintă) |
 | 1.60.0 | C6 · interfața nouă pe Hartă (include A5) | B7 (primul lot), D3 |
