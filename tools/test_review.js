@@ -25,6 +25,7 @@ const path = require("path");
   if (seeded.due.length !== 3) fail("greșelile existente nu au intrat în recapitulare");
   if (!seeded.card || !/De recapitulat azi \(3\)/.test(seeded.title || "")) fail("cardul de recapitulare lipsește de pe Azi");
   // 2. Sesiunea: răspuns corect → cutia 2, revine peste 3 zile; răspuns greșit → cutia 1, revine mâine.
+  await p.evaluate(() => { const m = document.getElementById("today-more166"); if (m) m.open = true; }); // 1.58: sub „Mai mult”
   await p.click("#review-start162");
   await p.waitForSelector("#lesson:not([hidden])");
   async function answer(correct) {
@@ -71,6 +72,7 @@ const path = require("path");
   if (!ready.weak) fail("nu e recomandat niciun domeniu");
   if (!ready.card || !/DP-750 · \d+% · /.test(ready.card)) fail("cardul de pregătire lipsește de pe Azi");
   // 5. Sesiunea recomandată pornește pe domeniul slab, iar pagina examenului arată detaliile.
+  await p.evaluate(() => { const m = document.getElementById("today-more166"); if (m) m.open = true; });
   await p.click("#readiness-card162 [data-readiness-start='dp750']");
   await p.waitForSelector("#lesson:not([hidden])");
   const sess = await p.evaluate(() => { const items = window.DECARDS.L.lesson.items, rows = window.DECARDS.examDomainMastery("dp750").rows, weak = window.DECARDS.readiness162("dp750").weak;

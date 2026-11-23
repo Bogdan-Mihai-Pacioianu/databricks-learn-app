@@ -138,6 +138,23 @@ for (const [id, name, decks] of AREAS) {
   areas.push({ id, n: name, ch: chs });
   report.areas.push({ id, n: name, decks: chs.length, concepts: chs.reduce((a, c) => a + c.c.length, 0), terms: chs.reduce((a, c) => a + c.tm.length, 0) });
 }
+// C4 (1.59): Mediul de lucru — câte un capitol pe platformă (content/workspace167.json), concepte practice bilingve.
+const WS_PATH = path.join(ROOT, "content", "workspace167.json"), wsTitles = {};
+if (fs.existsSync(WS_PATH)) {
+  const ws = JSON.parse(fs.readFileSync(WS_PATH, "utf8")), chs = [];
+  ws.forEach(pl => {
+    wsTitles[pl.name.ro] = pl.name.en;
+    pl.concepts.forEach(c => {
+      wsTitles[c.t.ro] = c.t.en;
+      concepts[c.id] = { k: "w", t: c.t.ro, pl: pl.id, x: { def: c.def, expl: c.expl, env: c.env, pit: c.pit, ex: c.ex }, src: c.src || [], v: c.verifiedOn || "2026-11-23" };
+    });
+    chs.push({ d: pl.id, n: pl.name.ro, c: pl.concepts.map(c => c.id), tm: [] });
+  });
+  wsTitles["Mediul de lucru"] = "Workspace";
+  areas.push({ id: "workspace", n: "Mediul de lucru", ch: chs });
+  report.areas.push({ id: "workspace", n: "Mediul de lucru", decks: chs.length, concepts: chs.reduce((a, c) => a + c.c.length, 0), terms: 0 });
+}
+
 // legăturile inverse: în ce obiective apare o competență
 Object.keys(concepts).forEach(id => { const c = concepts[id]; if (c.k === "o") c.sk.forEach(s => { if (concepts[s]) (concepts[s].u = concepts[s].u || []).push(id); }); });
 
@@ -155,7 +172,7 @@ const missingDecks = S.decks.filter(d => (termsByDeck[d.id] || []).length && !in
 
 // D2: titlurile în engleză (content/i18n/en-atlas.json, { "titlu ro": "title en" })
 const EN_PATH = path.join(ROOT, "content", "i18n", "en-atlas.json");
-const enAll = fs.existsSync(EN_PATH) ? JSON.parse(fs.readFileSync(EN_PATH, "utf8")) : {};
+const enAll = Object.assign({}, wsTitles, fs.existsSync(EN_PATH) ? JSON.parse(fs.readFileSync(EN_PATH, "utf8")) : {});
 const titles = new Set(); certs.forEach(c => { titles.add(c.n); c.ch.forEach(ch => titles.add(ch.n)); });
 areas.forEach(a => { titles.add(a.n); a.ch.forEach(ch => titles.add(ch.n)); }); Object.values(concepts).forEach(c => titles.add(c.t));
 const en = {}; let enMissing = 0;

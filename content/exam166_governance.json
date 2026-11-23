@@ -1,0 +1,618 @@
+[
+ {
+  "exam": "dbra",
+  "dom": "Guvernanță și securitate",
+  "src": "https://docs.databricks.com/aws/en/data-governance/unity-catalog/",
+  "q": "Un analist trebuie să citească tabelul `main.vanzari.comenzi`, dar nu are niciun privilegiu acordat. Ce set minim de privilegii îi permite `SELECT` pe tabel?",
+  "ok": "`USE CATALOG` pe `main`, `USE SCHEMA` pe schemă și `SELECT` pe tabel.",
+  "bad": [
+   [
+    "Doar `SELECT` pe tabel, fiindcă privilegiul se aplică direct obiectului.",
+    "Fără `USE CATALOG` și `USE SCHEMA` accesul eșuează."
+   ],
+   [
+    "`ALL PRIVILEGES` pe metastore, pentru a acoperi toate nivelurile.",
+    "Acordă mult prea mult, contrar minimului necesar."
+   ],
+   [
+    "`MODIFY` pe tabel și `CREATE TABLE` pe schema `vanzari`.",
+    "Aceste privilegii permit scrierea, nu citirea."
+   ]
+  ],
+  "e": "Accesul la un tabel cere `USE CATALOG` și `USE SCHEMA` pe containerele părinte, pe lângă `SELECT`, deoarece privilegiile nu dau acces implicit la nivelurile superioare."
+ },
+ {
+  "exam": "dbra",
+  "dom": "Guvernanță și securitate",
+  "src": "https://docs.databricks.com/aws/en/data-governance/unity-catalog/manage-privileges/",
+  "q": "Grupul `analisti` a primit `SELECT` pe schema `main.vanzari`. Echipa vrea ca grupul să citească și tabelele create în schemă pe viitor, fără alte comenzi. Ce se întâmplă?",
+  "ok": "Privilegiul se moștenește, deci grupul poate citi și tabelele noi din schemă.",
+  "bad": [
+   [
+    "Grupul trebuie să primească `SELECT` separat pe fiecare tabel nou.",
+    "Privilegiile acordate pe schemă sunt moștenite de obiectele din ea."
+   ],
+   [
+    "Tabelele noi sunt vizibile doar proprietarului schemei, până la un `REFRESH`.",
+    "Nu există un astfel de pas de reîmprospătare."
+   ],
+   [
+    "Grupul poate citi doar tabelele care existau la momentul comenzii `GRANT`.",
+    "Moștenirea include și obiectele create ulterior."
+   ]
+  ],
+  "e": "În Unity Catalog privilegiile se moștenesc descendent, așa că `SELECT` pe schemă acoperă și tabelele viitoare din ea."
+ },
+ {
+  "exam": "dbra",
+  "dom": "Guvernanță și securitate",
+  "src": "https://docs.databricks.com/aws/en/data-governance/unity-catalog/manage-privileges/",
+  "q": "Un inginer a plecat din echipă și este proprietarul (owner) tabelului `main.finante.bugete`, utilizat de mai multe joburi. Administratorul vrea să transfere responsabilitatea unui grup. Ce comandă o realizează?",
+  "ok": "`ALTER TABLE main.finante.bugete OWNER TO `grup_finante``, preluat de grup.",
+  "bad": [
+   [
+    "`GRANT OWNERSHIP ON main.finante.bugete TO `grup_finante``, ca pentru orice privilegiu",
+    "Proprietatea se schimbă cu `OWNER TO`, nu cu `GRANT`."
+   ],
+   [
+    "`REVOKE OWNER FROM `inginer``, după care grupul preia automat tabelul",
+    "`REVOKE` nu desemnează un nou proprietar."
+   ],
+   [
+    "`DROP TABLE` urmat de recrearea tabelului sub contul grupului",
+    "Ar șterge datele și ar strica joburile dependente."
+   ]
+  ],
+  "e": "Proprietatea unui obiect se transferă cu `ALTER ... OWNER TO`, iar noul proprietar poate fi un grup, ceea ce evită dependența de o persoană."
+ },
+ {
+  "exam": "dbra",
+  "dom": "Guvernanță și securitate",
+  "src": "https://docs.databricks.com/aws/en/data-governance/unity-catalog/manage-privileges/",
+  "q": "Echipa de audit cere ca utilizatorul `ana@firma.ro` să nu mai poată citi tabelul `main.hr.salarii`, deși rămâne în grupul `hr_all`, care are `SELECT` pe el. Ana este singura vizată. Cum se rezolvă corect?",
+  "ok": "Eliminarea Anei din `hr_all` sau crearea unui grup nou pentru ceilalți.",
+  "bad": [
+   [
+    "`REVOKE SELECT ON TABLE main.hr.salarii FROM `ana@firma.ro``, care suprascrie grupul.",
+    "Revocarea nu anulează privilegiul primit prin grup."
+   ],
+   [
+    "`DENY SELECT` pentru Ana pe tabel, care are prioritate față de grup.",
+    "Unity Catalog nu oferă o comandă `DENY`."
+   ],
+   [
+    "`ALTER TABLE ... OWNER TO ana@firma.ro`, pentru a-i limita accesul.",
+    "Proprietarul are control deplin, deci accesul crește."
+   ]
+  ],
+  "e": "Unity Catalog este bazat doar pe acordări, fără `DENY`, deci accesul primit prin grup se retrage doar modificând apartenența sau acordarea grupului."
+ },
+ {
+  "exam": "dbra",
+  "dom": "Guvernanță și securitate",
+  "src": "https://docs.databricks.com/aws/en/data-governance/unity-catalog/",
+  "q": "O echipă are fișiere CSV și imagini pe care le ingerează în pipeline-uri și vrea să le guverneze în Unity Catalog cu permisiuni ca pentru tabele, adresându-le prin căi de tip `/Volumes/...`. Ce obiect alege?",
+  "ok": "Un volum Unity Catalog, creat în schemă, pentru date non-tabulare.",
+  "bad": [
+   [
+    "Un tabel Delta extern, pentru a stoca fișierele ca rânduri.",
+    "Tabelul păstrează date tabulare, nu fișiere arbitrare."
+   ],
+   [
+    "Un catalog separat, deoarece doar catalogul poate conține fișiere.",
+    "Fișierele se află în volume, în interiorul unei scheme."
+   ],
+   [
+    "Rădăcina DBFS, cu permisiuni setate pe fiecare fișier.",
+    "DBFS root nu este guvernat de Unity Catalog."
+   ]
+  ],
+  "e": "Volumele guvernează fișiere non-tabulare și apar la nivelul schemei, cu căi `/Volumes/catalog/schema/volum`."
+ },
+ {
+  "exam": "dbra",
+  "dom": "Guvernanță și securitate",
+  "src": "https://docs.databricks.com/aws/en/data-governance/unity-catalog/",
+  "q": "O organizație cu mai multe regiuni cloud vrea ca fiecare regiune să aibă un singur loc de stocare a metadatelor Unity Catalog, partajat între workspace-urile din regiunea respectivă. Ce componentă folosește?",
+  "ok": "Câte un metastore pe regiune, atașat tuturor workspace-urilor din acea regiune.",
+  "bad": [
+   [
+    "Un metastore pentru fiecare workspace, pentru a izola utilizatorii.",
+    "Un metastore se partajează între workspace-uri din regiune."
+   ],
+   [
+    "Un catalog pe regiune, creat în Hive metastore, iar metastore-ul rămâne opțional.",
+    "Metastore-ul este containerul de top al Unity Catalog."
+   ],
+   [
+    "Un singur metastore global, atașat workspace-urilor din toate regiunile.",
+    "Un metastore aparține unei singure regiuni cloud."
+   ]
+  ],
+  "e": "Metastore-ul este containerul de top al metadatelor și se creează câte unul pe regiune, atașat mai multor workspace-uri."
+ },
+ {
+  "exam": "dbra",
+  "dom": "Guvernanță și securitate",
+  "src": "https://docs.databricks.com/aws/en/data-governance/unity-catalog/filters-and-masks/",
+  "q": "Tabelul `main.clienti.persoane` conține coloana `cnp`. Doar membrii grupului `conformitate` trebuie să o vadă în clar, ceilalți primesc un text mascat, fără a crea un view separat. Ce folosește echipa?",
+  "ok": "O mască de coloană, funcție SQL atașată lui `cnp` cu `is_account_group_member`.",
+  "bad": [
+   [
+    "Un filtru pe rând, care ascunde rândurile pentru utilizatorii din afara grupului.",
+    "Filtrul ascunde rânduri, nu transformă valoarea coloanei."
+   ],
+   [
+    "Un view dinamic separat, pe care doar grupul îl poate interoga.",
+    "Cerința exclude crearea unui view separat."
+   ],
+   [
+    "`REVOKE SELECT` pe coloană pentru toți ceilalți utilizatori ai tabelului.",
+    "Ar bloca complet citirea, în loc să mascheze valoarea."
+   ]
+  ],
+  "e": "Masca de coloană înlocuiește valoarea la citire pe baza identității utilizatorului, fără structuri suplimentare lângă tabel."
+ },
+ {
+  "exam": "dbra",
+  "dom": "Guvernanță și securitate",
+  "src": "https://docs.databricks.com/aws/en/data-governance/unity-catalog/filters-and-masks/",
+  "q": "Tabelul `main.vanzari.comenzi` are coloana `regiune`. Fiecare agent de vânzări trebuie să vadă doar comenzile din regiunea lui, iar interogările rămân neschimbate. Care este soluția potrivită?",
+  "ok": "Un filtru pe rând, funcție SQL setată cu `SET ROW FILTER`.",
+  "bad": [
+   [
+    "O mască de coloană pe `regiune`, care elimină rândurile nepotrivite.",
+    "Masca schimbă valori, nu elimină rânduri."
+   ],
+   [
+    "`GRANT SELECT` pe câte o coloană, separat pentru fiecare regiune.",
+    "Privilegiile nu restricționează rânduri după valori."
+   ],
+   [
+    "Câte un tabel copiat pentru fiecare regiune, actualizat de un job.",
+    "Duplicarea cere întreținere și risc de date învechite."
+   ]
+  ],
+  "e": "Filtrul pe rând evaluează o funcție la fiecare interogare și returnează doar rândurile permise utilizatorului."
+ },
+ {
+  "exam": "dbra",
+  "dom": "Guvernanță și securitate",
+  "src": "https://docs.databricks.com/aws/en/data-governance/unity-catalog/data-lineage",
+  "q": "După o modificare a coloanei `pret` din tabelul sursă `main.bronze.produse`, echipa vrea să afle ce tabele, notebook-uri și dashboard-uri din aval depind de ea. Ce facilitate folosește?",
+  "ok": "Lineage din Unity Catalog, la nivel de tabel și de coloană, automat.",
+  "bad": [
+   [
+    "`DESCRIBE HISTORY` pe tabelul sursă, care listează dependențele din aval.",
+    "Istoricul arată versiuni ale tabelului, nu consumatorii."
+   ],
+   [
+    "Jurnalele driverului clusterului, filtrate după numele tabelului.",
+    "Nu oferă o vedere completă și guvernată a dependențelor."
+   ],
+   [
+    "`SHOW GRANTS` pe tabel, care afișează obiectele dependente de el.",
+    "Comanda listează privilegii, nu dependențe."
+   ]
+  ],
+  "e": "Lineage din Unity Catalog este capturat automat la nivel de tabel și coloană și include notebook-uri, joburi și dashboard-uri."
+ },
+ {
+  "exam": "dbra",
+  "dom": "Guvernanță și securitate",
+  "src": "https://docs.databricks.com/aws/en/admin/users-groups/service-principals",
+  "q": "Un job programat rulează acum sub contul personal al unui inginer, iar la plecarea acestuia execuția s-ar opri. Echipa vrea o identitate stabilă, fără parolă de persoană fizică. Ce recomandă Databricks?",
+  "ok": "Rularea jobului ca service principal, cu privilegii minime acordate.",
+  "bad": [
+   [
+    "Păstrarea contului personal și schimbarea parolei la fiecare plecare.",
+    "Leagă automatizarea de o persoană și complică rotirea."
+   ],
+   [
+    "Rularea jobului sub un cont de administrator de account, comun echipei.",
+    "Oferă privilegii excesive, contrar minimului necesar."
+   ],
+   [
+    "Un grup de utilizatori, deoarece un grup se poate autentifica la API.",
+    "Grupurile nu se autentifică, doar identitățile le fac."
+   ]
+  ],
+  "e": "Service principal-ul este o identitate pentru automatizări, independentă de oameni, căreia i se pot acorda privilegii minime."
+ },
+ {
+  "exam": "dbra",
+  "dom": "Guvernanță și securitate",
+  "src": "https://docs.databricks.com/aws/en/delta-sharing/",
+  "q": "Un partener extern, care nu are workspace Databricks, trebuie să primească zilnic un tabel Delta actualizat fără a copia datele. Ce mecanism de partajare se potrivește?",
+  "ok": "Delta Sharing cu open sharing, cu destinatar autentificat prin token.",
+  "bad": [
+   [
+    "Exportul zilnic al tabelului în CSV și trimiterea fișierului prin e-mail.",
+    "Duplică datele și pierde actualitatea tabelului."
+   ],
+   [
+    "Adăugarea partenerului ca utilizator în workspace, cu `SELECT` pe tabel.",
+    "Cere un cont în workspace, ceea ce partenerul nu are."
+   ],
+   [
+    "Un volum Unity Catalog partajat public, cu fișierele Parquet ale tabelului.",
+    "Nu oferă controlul accesului pe un tabel Delta."
+   ]
+  ],
+  "e": "Delta Sharing partajează date live fără copiere, iar open sharing permite destinatarilor fără Databricks să le citească cu un client compatibil."
+ },
+ {
+  "exam": "dbra",
+  "dom": "Guvernanță și securitate",
+  "src": "https://docs.databricks.com/aws/en/admin/system-tables/",
+  "q": "Un auditor vrea să afle cine a citit tabelul `main.hr.salarii` în ultima lună și de unde. Ce sursă folosește, fără să parcurgă jurnalele manual din cloud?",
+  "ok": "Tabelele de sistem de audit, de exemplu `system.access.audit`, cu SQL.",
+  "bad": [
+   [
+    "`DESCRIBE DETAIL` pe tabel, care afișează utilizatorii care l-au citit.",
+    "Comanda arată metadate fizice, nu accesările."
+   ],
+   [
+    "`SHOW GRANTS` pe tabel, care conține istoricul citirilor.",
+    "Listează privilegii acordate, nu activitate efectivă."
+   ],
+   [
+    "Istoricul Delta al tabelului, filtrat după operațiile de tip `READ`.",
+    "Istoricul înregistrează scrieri, nu citiri."
+   ]
+  ],
+  "e": "Tabelul `system.access.audit` păstrează evenimentele de acces din account și se interoghează cu SQL obișnuit, după ce schema `access` este activată."
+ },
+ {
+  "exam": "dbra",
+  "dom": "Guvernanță și securitate",
+  "src": "https://docs.databricks.com/aws/en/data-governance/unity-catalog/manage-privileges/",
+  "q": "Un utilizator vrea să creeze tabele noi în schema `main.sandbox`. Are deja `USE CATALOG` pe `main` și `USE SCHEMA` pe schemă. Ce privilegiu îi lipsește pentru `CREATE TABLE`?",
+  "ok": "`CREATE TABLE` acordat pe schema `main.sandbox`, în plus.",
+  "bad": [
+   [
+    "`SELECT` pe schema, care include implicit dreptul de creare.",
+    "`SELECT` permite doar citirea datelor existente."
+   ],
+   [
+    "`MODIFY` pe catalogul `main`, pentru crearea tabelelor.",
+    "`MODIFY` se referă la scrierea în tabele existente."
+   ],
+   [
+    "`CREATE CATALOG` pe metastore, de care depind tabelele.",
+    "Permite crearea de cataloage, nu a tabelelor."
+   ]
+  ],
+  "e": "Crearea unui tabel cere privilegiul `CREATE TABLE` pe schema-țintă, în plus față de `USE CATALOG` și `USE SCHEMA`."
+ },
+ {
+  "exam": "dbra",
+  "dom": "Guvernanță și securitate",
+  "src": "https://docs.databricks.com/aws/en/data-governance/unity-catalog/",
+  "q": "Un tabel `main.vanzari.comenzi` a fost creat ca tabel gestionat (managed). La `DROP TABLE`, echipa vrea să înțeleagă ce se întâmplă cu fișierele de date. Care afirmație este corectă?",
+  "ok": "Datele se șterg din stocare, dar `UNDROP` rămâne posibil temporar.",
+  "bad": [
+   [
+    "Fișierele rămân în stocare permanent, iar doar metadatele sunt șterse.",
+    "Așa se comportă tabelele externe, nu cele gestionate."
+   ],
+   [
+    "Fișierele se mută automat într-un volum Unity Catalog numit `trash`.",
+    "Nu există un astfel de volum creat automat."
+   ],
+   [
+    "Comanda este refuzată, deoarece tabelele gestionate nu pot fi șterse.",
+    "Tabelele gestionate pot fi șterse de proprietar."
+   ]
+  ],
+  "e": "Pentru tabele gestionate, Unity Catalog controlează ciclul de viață al datelor și le păstrează temporar pentru `UNDROP` după ștergere."
+ },
+ {
+  "exam": "dbra",
+  "dom": "Guvernanță și securitate",
+  "src": "https://docs.databricks.com/aws/en/delta-sharing/",
+  "q": "Două workspace-uri Databricks din organizații diferite, ambele cu Unity Catalog, vor să partajeze un tabel fără copiere, păstrând guvernanța. Ce tip de partajare este potrivit?",
+  "ok": "Delta Sharing Databricks-to-Databricks, pe baza identificatorului metastore.",
+  "bad": [
+   [
+    "Open sharing cu token, deoarece tokenul este singura metodă între organizații.",
+    "Pentru destinatari Databricks există varianta dedicată."
+   ],
+   [
+    "Un `CLONE` al tabelului pe stocarea partenerului, actualizat săptămânal.",
+    "Duplică datele și nu păstrează actualitatea."
+   ],
+   [
+    "Un volum comun, în care ambele organizații scriu fișiere Parquet.",
+    "Pierde guvernanța și contractul de partajare."
+   ]
+  ],
+  "e": "Pentru destinatari cu Unity Catalog, Databricks-to-Databricks oferă partajare fără copiere și fără gestionarea de tokenuri."
+ },
+ {
+  "exam": "dbra",
+  "dom": "Guvernanță și securitate",
+  "src": "https://docs.databricks.com/aws/en/admin/users-groups/service-principals",
+  "q": "Un service principal trebuie să ruleze un job care citește `main.vanzari.comenzi`. Jobul eșuează cu eroare de permisiuni. Care este prima verificare corectă?",
+  "ok": "Dacă are `USE CATALOG`, `USE SCHEMA` și `SELECT` pe obiectele folosite.",
+  "bad": [
+   [
+    "Dacă parola service principal-ului a expirat, deoarece toate erorile vin de acolo.",
+    "Service principals nu folosesc parole interactive."
+   ],
+   [
+    "Dacă proprietarul jobului este administrator de metastore, altfel citirea eșuează.",
+    "Nu este necesar un rol de administrator."
+   ],
+   [
+    "Dacă tabelul este stocat în format Parquet, nu în format Delta.",
+    "Formatul nu explică o eroare de permisiuni."
+   ]
+  ],
+  "e": "Un service principal are nevoie de aceleași privilegii explicite ca orice altă identitate, deci acordările trebuie verificate la fiecare nivel."
+ },
+ {
+  "exam": "dbra",
+  "dom": "Guvernanță și securitate",
+  "src": "https://docs.databricks.com/aws/en/data-governance/unity-catalog/data-lineage",
+  "q": "O reglementare cere dovada de unde provine fiecare coloană dintr-un raport financiar, de la tabelele brute până la raport. Echipa folosește Unity Catalog. Ce capabilitate acoperă cerința?",
+  "ok": "Lineage pe coloane, capturat automat din interogări pe compute compatibil.",
+  "bad": [
+   [
+    "Comentariile scrise manual pe fiecare coloană, actualizate la fiecare release.",
+    "Sunt întreținute manual și pot fi incomplete."
+   ],
+   [
+    "`OPTIMIZE` pe tabelele sursă, care păstrează istoricul transformărilor.",
+    "Comanda compactează fișiere, nu urmărește proveniența."
+   ],
+   [
+    "Un tabel `audit_manual`, completat de fiecare pipeline cu surse declarate.",
+    "Duplică munca și poate diverge de realitate."
+   ]
+  ],
+  "e": "Lineage este colectat automat și arată dependențele pe coloane, ceea ce susține cerințele de trasabilitate fără întreținere manuală."
+ },
+ {
+  "exam": "dbra",
+  "dom": "Guvernanță și securitate",
+  "src": "https://docs.databricks.com/aws/en/admin/system-tables/",
+  "q": "Administratorul vrea să identifice cine a modificat privilegiile pe `main.finante` în ultimele 7 zile. Care interogare este potrivită?",
+  "ok": "Interogare pe `system.access.audit`, filtrată după `event_time` și acțiune.",
+  "bad": [
+   [
+    "`DESCRIBE HISTORY main.finante`, care listează modificările de privilegii.",
+    "Istoricul este pentru tabele Delta, nu pentru scheme."
+   ],
+   [
+    "`SHOW TABLES IN main.finante`, urmat de o comparație manuală a rezultatelor.",
+    "Nu arată cine a schimbat privilegii."
+   ],
+   [
+    "`SELECT * FROM information_schema.columns`, filtrat după utilizator.",
+    "Vedeți metadate de coloane, nu evenimente de audit."
+   ]
+  ],
+  "e": "Evenimentele de administrare, inclusiv schimbările de permisiuni, ajung în jurnalul de audit din tabelele de sistem."
+ },
+ {
+  "exam": "dbra",
+  "dom": "Guvernanță și securitate",
+  "src": "https://docs.databricks.com/aws/en/data-governance/unity-catalog/",
+  "q": "Un catalog `main` este folosit de mai multe echipe, iar compania vrea ca datele unei echipe să stea într-o locație de stocare dedicată, nu în cea implicită a metastore-ului. Ce setare folosește?",
+  "ok": "O managed location setată pe catalog sau pe schema echipei respective.",
+  "bad": [
+   [
+    "Un `CREATE VOLUME` pentru fiecare tabel al echipei, pentru a muta datele.",
+    "Volumele nu schimbă locația tabelelor gestionate."
+   ],
+   [
+    "O variabilă de mediu pe cluster, care indică calea de stocare dorită.",
+    "Locația nu se controlează din cluster."
+   ],
+   [
+    "Un `GRANT USE CATALOG`, care mută automat datele în stocarea echipei.",
+    "Privilegiile nu mută date și nu schimbă stocarea."
+   ]
+  ],
+  "e": "O managed location pe catalog sau schemă suprascrie locația implicită a metastore-ului pentru tabelele gestionate create sub ele."
+ },
+ {
+  "exam": "dbra",
+  "dom": "Guvernanță și securitate",
+  "src": "https://docs.databricks.com/aws/en/data-governance/unity-catalog/filters-and-masks/",
+  "q": "Un filtru pe rând este definit pe tabelul `main.vanzari.comenzi`, iar funcția folosește `is_account_group_member('regiune_nord')`. Un membru al grupului rulează interogarea. Ce vede?",
+  "ok": "Doar rândurile la care funcția returnează `TRUE` pentru utilizator.",
+  "bad": [
+   [
+    "Toate rândurile, pentru că filtrul se aplică doar proprietarului tabelului.",
+    "Filtrul se aplică utilizatorilor interogării, conform funcției."
+   ],
+   [
+    "Niciun rând, deoarece filtrele pe rând blochează orice citire directă.",
+    "Filtrul păstrează rândurile permise, nu le blochează pe toate."
+   ],
+   [
+    "Rândurile filtrate la sfârșit, dar doar după un `REFRESH TABLE`.",
+    "Evaluarea are loc la interogare, fără reîmprospătare."
+   ]
+  ],
+  "e": "Funcția filtrului rulează la interogare și păstrează doar rândurile pentru care returnează `TRUE`, conform identității utilizatorului."
+ },
+ {
+  "exam": "dbrp",
+  "dom": "Ingestie și achiziție",
+  "src": "https://docs.databricks.com/aws/en/ingestion/cloud-object-storage/auto-loader/",
+  "q": "Un director cu milioane de fișiere noi pe zi este ingerat cu Auto Loader, iar listarea directorului încetinește. Ce mod reduce costul de descoperire a fișierelor la scară mare?",
+  "ok": "Notificările de fișiere (`cloudFiles.useNotifications`), pe baza cozilor cloud.",
+  "bad": [
+   [
+    "Creșterea `cloudFiles.maxFilesPerTrigger` la o valoare foarte mare, pentru listări rare.",
+    "Limitează loturile, nu schimbă metoda de descoperire."
+   ],
+   [
+    "Trecerea la `spark.read` cu `INSERT OVERWRITE`, pentru a citi tot directorul zilnic.",
+    "Reciteste toate datele și pierde procesarea incrementală."
+   ],
+   [
+    "Dezactivarea checkpoint-ului, pentru a evita stocarea stării de descoperire.",
+    "Fără checkpoint se pierde starea și apar duplicate."
+   ]
+  ],
+  "e": "Notificările pe fișier evită listarea completă a directorului, deci descoperirea scalează mai bine cu numărul de fișiere."
+ },
+ {
+  "exam": "dbrp",
+  "dom": "Ingestie și achiziție",
+  "src": "https://docs.databricks.com/aws/en/ingestion/cloud-object-storage/auto-loader/",
+  "q": "Un flux Auto Loader citește JSON în care furnizorul adaugă ocazional câmpuri noi. Echipa vrea ca pipeline-ul să nu piardă câmpurile necunoscute și să nu eșueze. Ce setare alege?",
+  "ok": "Evoluția schemei (`cloudFiles.schemaEvolutionMode`) plus coloana `_rescued_data`.",
+  "bad": [
+   [
+    "`cloudFiles.inferColumnTypes` dezactivat, fiindcă ignoră orice câmp nou apărut.",
+    "Controlează tipurile, nu salvarea câmpurilor noi."
+   ],
+   [
+    "Schema fixă în cod, care aruncă automat rândurile cu câmpuri necunoscute.",
+    "Pierde date, contrar cerinței."
+   ],
+   [
+    "`failOnUnknownFields` activat, ca jobul să se oprească și să notifice.",
+    "Oprește pipeline-ul, contrar cerinței de continuitate."
+   ]
+  ],
+  "e": "Coloana `_rescued_data` păstrează câmpurile care nu se potrivesc schemei, iar modul de evoluție permite adăugarea lor controlată."
+ },
+ {
+  "exam": "dbrp",
+  "dom": "Ingestie și achiziție",
+  "src": "https://docs.databricks.com/aws/en/ingestion/lakeflow-connect/",
+  "q": "O companie vrea să ingereze incremental date dintr-o aplicație SaaS (de exemplu Salesforce) în Delta, fără a scrie cod de conector propriu și cu autentificare gestionată. Ce folosește?",
+  "ok": "Un conector gestionat Lakeflow Connect, cu o conexiune Unity Catalog.",
+  "bad": [
+   [
+    "Un job cu `requests` Python care citește API-ul la fiecare oră, scris manual.",
+    "Cere cod propriu, contrar cerinței."
+   ],
+   [
+    "`COPY INTO` direct din URL-ul aplicației SaaS, cu parola în notebook.",
+    "`COPY INTO` citește fișiere din stocare, nu din API-uri SaaS."
+   ],
+   [
+    "Un volum Unity Catalog în care utilizatorii încarcă manual exporturi CSV.",
+    "Proces manual, fără ingestie incrementală."
+   ]
+  ],
+  "e": "Lakeflow Connect oferă conectori gestionați pentru surse SaaS și baze de date, cu încărcare incrementală și acces guvernat prin conexiuni Unity Catalog."
+ },
+ {
+  "exam": "dbrp",
+  "dom": "Ingestie și achiziție",
+  "src": "https://docs.databricks.com/aws/en/query-federation/",
+  "q": "Echipa vrea să interogheze o bază PostgreSQL externă din Databricks, fără a copia datele, cu permisiuni gestionate în Unity Catalog. Ce creează?",
+  "ok": "Un catalog federat (foreign catalog) peste conexiunea PostgreSQL.",
+  "bad": [
+   [
+    "Un tabel extern Delta care indică direct fișierele de date ale PostgreSQL.",
+    "PostgreSQL nu expune fișiere Delta."
+   ],
+   [
+    "Un job zilnic care copiază tabelele în Delta și șterge sursa originală.",
+    "Copiază date și șterge sursa, contrar cerinței."
+   ],
+   [
+    "Un volum Unity Catalog montat pe serverul PostgreSQL printr-un script.",
+    "Volumele guvernează fișiere, nu interogări de baze."
+   ]
+  ],
+  "e": "Un catalog federat expune tabelele externe în Unity Catalog și execută interogări pe sursă, fără a muta datele."
+ },
+ {
+  "exam": "dbrp",
+  "dom": "Manipularea datelor",
+  "src": "https://docs.databricks.com/aws/en/delta/merge",
+  "q": "Un tabel dimensiune trebuie sincronizat cu un lot de modificări: rândurile existente se actualizează, cele noi se inserează, iar cele marcate `sters = true` se elimină. Ce instrucțiune folosește?",
+  "ok": "`MERGE INTO` cu `WHEN MATCHED ... DELETE`, `UPDATE` și `INSERT`.",
+  "bad": [
+   [
+    "`INSERT OVERWRITE` cu lotul complet, care înlocuiește rândurile identice.",
+    "Șterge tot și nu tratează selectiv modificările."
+   ],
+   [
+    "`UPDATE` urmat de `INSERT`, în două tranzacții separate pe același tabel.",
+    "Nu e atomic și nu tratează ștergerile."
+   ],
+   [
+    "`COPY INTO` din lot, care aplică automat ștergerile marcate în sursă.",
+    "Încarcă fișiere, nu aplică reguli de ștergere."
+   ]
+  ],
+  "e": "`MERGE` combină `UPDATE`, `INSERT` și `DELETE` într-o singură operație atomică, cu condiții pe fiecare clauză."
+ },
+ {
+  "exam": "dbrp",
+  "dom": "Manipularea datelor",
+  "src": "https://docs.databricks.com/aws/en/delta/delta-change-data-feed",
+  "q": "Un tabel Delta `silver.clienti` trebuie să transmită doar rândurile modificate către un tabel gold, inclusiv ștergerile, fără recitirea întregului tabel. Ce activează echipa?",
+  "ok": "Change data feed (`delta.enableChangeDataFeed`), citit cu `table_changes`.",
+  "bad": [
+   [
+    "`OPTIMIZE ZORDER BY`, care urmărește rândurile modificate de la ultima rulare.",
+    "Optimizează dispunerea fișierelor, nu înregistrează modificările."
+   ],
+   [
+    "`VACUUM RETAIN 0 HOURS`, pentru a păstra doar rândurile schimbate recent.",
+    "Șterge fișiere vechi și periclitează interogările."
+   ],
+   [
+    "`DESCRIBE DETAIL`, care returnează rândurile adăugate sau șterse.",
+    "Arată metadate, nu conținutul modificărilor."
+   ]
+  ],
+  "e": "Change data feed înregistrează inserările, actualizările și ștergerile, iar `table_changes` le expune ca tip de modificare per rând."
+ },
+ {
+  "exam": "dbrp",
+  "dom": "Manipularea datelor",
+  "src": "https://docs.databricks.com/aws/en/ldp/expectations",
+  "q": "Într-un pipeline Lakeflow Spark Declarative Pipelines, rândurile cu `id IS NULL` trebuie eliminate din tabel, cu numărătoarea lor raportată în metrici. Ce folosește echipa?",
+  "ok": "O expectation `ON VIOLATION DROP ROW` pe condiția `id IS NOT NULL`.",
+  "bad": [
+   [
+    "Un `ASSERT` în notebook, care oprește pipeline-ul la primul rând invalid.",
+    "Oprește execuția, în loc să elimine rândurile."
+   ],
+   [
+    "O expectation cu `ON VIOLATION FAIL UPDATE`, care ignoră rândurile invalide.",
+    "Eșuează actualizarea, nu elimină doar rândurile."
+   ],
+   [
+    "Un `UPDATE` care șterge ulterior rândurile nule, după încărcarea tabelului.",
+    "Nu raportează metrici de calitate și rulează mai târziu."
+   ]
+  ],
+  "e": "Cu `DROP ROW`, rândurile invalide sunt eliminate, iar metricile expectation-ului înregistrează câte au fost respinse."
+ },
+ {
+  "exam": "dbrp",
+  "dom": "Manipularea datelor",
+  "src": "https://docs.databricks.com/aws/en/delta/merge",
+  "q": "O sursă livrează evenimente cu duplicate pe `eveniment_id`, iar tabelul țintă trebuie să păstreze o singură înregistrare per `eveniment_id` la reluări. Ce tipar este potrivit?",
+  "ok": "`MERGE INTO` pe `eveniment_id` cu `WHEN NOT MATCHED THEN INSERT`.",
+  "bad": [
+   [
+    "`INSERT INTO` simplu, deoarece Delta elimină automat duplicatele la scriere.",
+    "Delta nu impune unicitate pe coloane obișnuite."
+   ],
+   [
+    "`OPTIMIZE`, care compactează fișierele și șterge rândurile duplicate.",
+    "Compactează fișiere, nu elimină duplicate logice."
+   ],
+   [
+    "`VACUUM`, care curăță rândurile cu același `eveniment_id` din tabel.",
+    "Șterge fișiere neutilizate, nu duplicate logice."
+   ]
+  ],
+  "e": "`MERGE` cu `WHEN NOT MATCHED` face inserarea idempotentă, deci reluările nu adaugă din nou aceleași evenimente."
+ }
+]

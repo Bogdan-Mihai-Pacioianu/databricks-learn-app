@@ -840,6 +840,20 @@ section:not([hidden]) > .wrap{animation:intra .18s ease-out}
 .atlas-practice163{width:100%;margin:0 0 12px}
 .atlas-term163,.atlas-rel163{margin:4px 4px 0 0}
 </style>
+<style id="plan166-css">
+/* 1.58: planul zilei, examenul țintă, configurarea și acțiunile examenului */
+.short166{width:100%;margin-top:8px}
+.target166 progress{width:100%;height:8px}
+.target-count166{font-size:1.25em;font-weight:700;margin:4px 0}
+.target-est166{margin:6px 0}
+.target166 .btn{width:100%;margin-top:8px}
+.more166>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600}
+.su-field166{display:flex;flex-direction:column;gap:6px;margin:12px 0}
+.su-field166 select,.su-field166 input{min-height:48px;font:inherit;padding:8px;border-radius:10px}
+.exam-dock166{position:fixed;left:0;right:0;bottom:0;z-index:5;display:flex;gap:8px;padding:10px 16px calc(10px + var(--sab,0px));background:var(--surface,#162030);border-top:1px solid var(--line,#2a3a52)}
+.exam-dock166 .btn{flex:1;min-height:48px}
+.has-dock166{padding-bottom:96px}
+</style>
 <style id="safety164">
 /* 1.54.0: ecranul de recuperare și mesajul de eroare al unui ecran */
 .recovery164{position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.72);display:flex;align-items:center;justify-content:center;padding:16px}
@@ -966,6 +980,16 @@ section:not([hidden]) > .wrap{animation:intra .18s ease-out}
           <option value="en">English</option>
         </select>
       </div>
+    </div>
+    <div class="srow" id="set-target-row166">
+      <div class="srow-h"><span>Examen țintă</span>
+        <select id="set-target166" aria-label="Examen țintă"><option value="">Niciunul (curs)</option></select>
+      </div>
+      <div class="srow-h"><span>Data examenului</span><input type="date" id="set-target-date166" aria-label="Data examenului"></div>
+      <div class="srow-h"><span>Minute pe zi</span>
+        <select id="set-minutes166" aria-label="Minute pe zi"><option value="10">10 min</option><option value="15">15 min</option><option value="20">20 min</option><option value="30">30 min</option><option value="45">45 min</option><option value="60">60 min</option></select>
+      </div>
+      <div class="muted" style="margin-top:6px">Planul zilei se construiește după examen și minutele alese.</div>
     </div>
     <div class="srow">
       <div class="srow-h"><span>Aspect</span>

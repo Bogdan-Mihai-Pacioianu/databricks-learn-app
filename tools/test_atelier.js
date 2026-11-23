@@ -76,6 +76,7 @@ const path = require("path");
   await p.evaluate(() => window.DECARDS.show("home"));
   if (!(await p.$("#repair-card159"))) fail("lipsește „Repară lacunele” pe ecranul Azi");
   console.log("Azi:", await p.textContent("#repair-card159 h2"));
+  await p.evaluate(() => { const m = document.getElementById("today-more166"); if (m) m.open = true; }); // 1.58: cardurile secundare sunt sub „Mai mult”
   await p.click("#repair-start159");
   await p.waitForSelector("#lesson:not([hidden]) .fx-head159");
   console.log("sesiune de reparat:", await p.evaluate(() => window.DECARDS.L.lesson.items.length), "exerciții");

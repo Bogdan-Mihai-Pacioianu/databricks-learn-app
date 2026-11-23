@@ -1,0 +1,1461 @@
+[
+ {
+  "id": "databricks",
+  "name": {
+   "ro": "Databricks",
+   "en": "Databricks"
+  },
+  "concepts": [
+   {
+    "id": "ws-databricks-free-edition",
+    "t": {
+     "ro": "Cont gratuit: Databricks Free Edition",
+     "en": "Free account: Databricks Free Edition"
+    },
+    "def": {
+     "ro": "Free Edition este varianta gratuită, fără card, a Databricks, destinată învățării. Primești un workspace real, cu Unity Catalog și compute serverless, dar cu cote zilnice de utilizare.",
+     "en": "Free Edition is the free, no-card version of Databricks built for learning. You get a real workspace with Unity Catalog and serverless compute, but with daily usage quotas."
+    },
+    "expl": {
+     "ro": "1. Deschide pagina Databricks Free Edition și alege Sign up.\n2. Autentifică-te cu Google, Microsoft sau e-mail.\n3. Așteaptă crearea automată a workspace-ului (câteva minute).\n4. Notează URL-ul de forma `https://<id>.cloud.databricks.com`; îl vei folosi în CLI.\n5. Explorează meniul din stânga: Workspace, Catalog, Jobs & Pipelines, SQL Editor.",
+     "en": "1. Open the Databricks Free Edition page and choose Sign up.\n2. Sign in with Google, Microsoft or email.\n3. Wait for the workspace to be created automatically (a few minutes).\n4. Note the URL like `https://<id>.cloud.databricks.com`; you will use it in the CLI.\n5. Explore the left menu: Workspace, Catalog, Jobs & Pipelines, SQL Editor."
+    },
+    "env": {
+     "ro": "Pagina de înscriere: databricks.com → Try Databricks → `Free Edition`. După login: bara laterală stângă → `Workspace`. Cota de utilizare apare în notificările din workspace când o depășești.",
+     "en": "Sign-up page: databricks.com → Try Databricks → `Free Edition`. After login: left sidebar → `Workspace`. Quota warnings appear as notifications in the workspace when you exceed it."
+    },
+    "pit": {
+     "ro": "- Crezi că poți crea clustere clasice: Free Edition folosește doar compute serverless.\n- Ignori cotele zilnice și te miri când joburile se opresc până a doua zi.\n- Îl folosești pentru date de producție sau sensibile: e doar pentru învățare.",
+     "en": "- Expecting classic clusters: Free Edition uses serverless compute only.\n- Ignoring daily quotas, then wondering why jobs stop until the next day.\n- Using it for production or sensitive data: it is for learning only."
+    },
+    "src": [
+     [
+      "Databricks Free Edition",
+      "https://docs.databricks.com/getting-started/free-edition"
+     ]
+    ],
+    "verifiedOn": "2026-11-23"
+   },
+   {
+    "id": "ws-databricks-ui-map",
+    "t": {
+     "ro": "Harta interfeței: unde se află fiecare obiect",
+     "en": "UI map: where every object lives"
+    },
+    "def": {
+     "ro": "Interfața Databricks este organizată în jurul unei bare laterale: fiecare capacitate majoră (date, compute, orchestrare, SQL) are propria intrare.",
+     "en": "The Databricks UI is organized around a left sidebar: each major capability (data, compute, orchestration, SQL) has its own entry."
+    },
+    "expl": {
+     "ro": "1. `Workspace`: notebook-uri, foldere, fișiere, repo-uri Git.\n2. `Catalog`: Catalog Explorer pentru catalogs, schemas, tables, volumes.\n3. `Jobs & Pipelines`: Lakeflow Jobs și Lakeflow Spark Declarative Pipelines.\n4. `Compute`: clustere și SQL warehouses.\n5. `SQL Editor`, `Dashboards`, `Genie`: analiză și BI.\n6. Căutarea globală (Ctrl/Cmd+P) găsește rapid orice obiect.",
+     "en": "1. `Workspace`: notebooks, folders, files, Git repos.\n2. `Catalog`: Catalog Explorer for catalogs, schemas, tables, volumes.\n3. `Jobs & Pipelines`: Lakeflow Jobs and Lakeflow Spark Declarative Pipelines.\n4. `Compute`: clusters and SQL warehouses.\n5. `SQL Editor`, `Dashboards`, `Genie`: analytics and BI.\n6. Global search (Ctrl/Cmd+P) finds any object quickly."
+    },
+    "env": {
+     "ro": "Căi utile: `Catalog → workspace → default`, `Jobs & Pipelines → Create`, `SQL Editor → New query`. Numele exacte ale intrărilor pot varia ușor între versiuni ale interfeței.",
+     "en": "Useful paths: `Catalog → workspace → default`, `Jobs & Pipelines → Create`, `SQL Editor → New query`. Exact menu labels may vary slightly between UI versions."
+    },
+    "pit": {
+     "ro": "- Cauți tabelele în `Workspace`: ele se văd doar în `Catalog`.\n- Confunzi un notebook (cod) cu un job (execuția lui programată).\n- Uiți să selectezi compute-ul atașat notebook-ului înainte de rulare.",
+     "en": "- Looking for tables in `Workspace`: they appear only in `Catalog`.\n- Confusing a notebook (code) with a job (its scheduled execution).\n- Forgetting to select the compute attached to the notebook before running."
+    },
+    "src": [
+     [
+      "Databricks UI: workspace navigation",
+      "https://docs.databricks.com/getting-started/"
+     ]
+    ],
+    "verifiedOn": "2026-11-23"
+   },
+   {
+    "id": "ws-databricks-compute",
+    "t": {
+     "ro": "Compute: serverless, clustere și SQL warehouses",
+     "en": "Compute: serverless, clusters and SQL warehouses"
+    },
+    "def": {
+     "ro": "Compute este puterea de calcul care rulează codul. Pe Free Edition folosești serverless; în conturi plătite poți alege și clustere clasice și SQL warehouses.",
+     "en": "Compute is the processing power that runs your code. On Free Edition you use serverless; paid accounts also offer classic clusters and SQL warehouses."
+    },
+    "expl": {
+     "ro": "1. Într-un notebook, selectează `Serverless` din selectorul de compute (dreapta sus).\n2. Pentru SQL, folosește un SQL warehouse serverless din `SQL Editor`.\n3. În conturi plătite: `Compute → Create compute`, alege runtime-ul și dimensiunea.\n4. Setează întotdeauna auto-terminarea (de ex. 10–30 minute).\n5. Serverless pornește în secunde și se oprește singur.",
+     "en": "1. In a notebook, select `Serverless` from the compute selector (top right).\n2. For SQL, use a serverless SQL warehouse from `SQL Editor`.\n3. On paid accounts: `Compute → Create compute`, pick the runtime and size.\n4. Always set auto-termination (for example 10-30 minutes).\n5. Serverless starts in seconds and stops by itself."
+    },
+    "env": {
+     "ro": "UI: `Compute → Create compute → Auto termination`. SQL: `SQL Warehouses → Create → Auto stop`. Rulare pe serverless: selectorul `Connect` din notebook.",
+     "en": "UI: `Compute → Create compute → Auto termination`. SQL: `SQL Warehouses → Create → Auto stop`. Serverless run: the `Connect` selector in the notebook."
+    },
+    "pit": {
+     "ro": "- Lași clustere clasice pornite peste noapte, fără auto-terminare.\n- Alegi un warehouse mare pentru interogări mici.\n- Crezi că un notebook ținut deschis consumă mereu: contează compute-ul atașat, nu fila deschisă.",
+     "en": "- Leaving classic clusters running overnight with no auto-termination.\n- Choosing a large warehouse for small queries.\n- Assuming an open notebook always costs money: the attached compute matters, not the open tab."
+    },
+    "src": [
+     [
+      "Databricks compute",
+      "https://docs.databricks.com/compute/"
+     ]
+    ],
+    "verifiedOn": "2026-11-23"
+   },
+   {
+    "id": "ws-databricks-unity-catalog",
+    "t": {
+     "ro": "Unity Catalog: catalog, schema, tabel, volum",
+     "en": "Unity Catalog: catalog, schema, table, volume"
+    },
+    "def": {
+     "ro": "Unity Catalog este stratul de guvernanță al Databricks. Datele sunt adresate pe trei niveluri: catalog.schema.obiect, iar fișierele brute stau în volumes.",
+     "en": "Unity Catalog is the Databricks governance layer. Data is addressed on three levels: catalog.schema.object, and raw files live in volumes."
+    },
+    "expl": {
+     "ro": "1. Deschide `Catalog` și alege catalogul workspace-ului tău.\n2. Creează o schemă: `CREATE SCHEMA IF NOT EXISTS workspace.demo;`.\n3. Creează un volum pentru fișiere: `CREATE VOLUME IF NOT EXISTS workspace.demo.raw;`.\n4. Încarcă un CSV în volum din interfață (Upload to this volume).\n5. Citește-l cu `/Volumes/workspace/demo/raw/fisier.csv`.",
+     "en": "1. Open `Catalog` and pick your workspace catalog.\n2. Create a schema: `CREATE SCHEMA IF NOT EXISTS workspace.demo;`.\n3. Create a volume for files: `CREATE VOLUME IF NOT EXISTS workspace.demo.raw;`.\n4. Upload a CSV into the volume from the UI (Upload to this volume).\n5. Read it with `/Volumes/workspace/demo/raw/file.csv`."
+    },
+    "env": {
+     "ro": "SQL: `SHOW CATALOGS;`, `USE CATALOG workspace;`, `SHOW TABLES IN workspace.demo;`. UI: `Catalog → workspace → demo → Create → Volume`. Numele complet al unui tabel: `catalog.schema.tabel`.",
+     "en": "SQL: `SHOW CATALOGS;`, `USE CATALOG workspace;`, `SHOW TABLES IN workspace.demo;`. UI: `Catalog → workspace → demo → Create → Volume`. A table's full name: `catalog.schema.table`."
+    },
+    "pit": {
+     "ro": "- Scrii tabele fără prefix de catalog și ajung în schema greșită.\n- Folosești căi DBFS vechi în loc de `/Volumes/...`.\n- Dai drepturi pe tabel dar uiți `USE SCHEMA`/`USE CATALOG` pentru utilizator.",
+     "en": "- Writing tables without a catalog prefix so they land in the wrong schema.\n- Using legacy DBFS paths instead of `/Volumes/...`.\n- Granting rights on the table but forgetting `USE SCHEMA`/`USE CATALOG` for the user."
+    },
+    "src": [
+     [
+      "What is Unity Catalog?",
+      "https://docs.databricks.com/data-governance/unity-catalog/"
+     ]
+    ],
+    "verifiedOn": "2026-11-23"
+   },
+   {
+    "id": "ws-databricks-cli",
+    "t": {
+     "ro": "Databricks CLI: autentificare și comenzi de bază",
+     "en": "Databricks CLI: authentication and basic commands"
+    },
+    "def": {
+     "ro": "Databricks CLI permite controlul workspace-ului din terminal: autentificare, listarea obiectelor, deploy de bundles. E baza automatizării și a CI/CD.",
+     "en": "The Databricks CLI controls your workspace from the terminal: authentication, listing objects, deploying bundles. It is the basis of automation and CI/CD."
+    },
+    "expl": {
+     "ro": "1. Instalează CLI-ul (macOS: `brew install databricks`; Windows: `winget install Databricks.DatabricksCLI`).\n2. Autentifică-te prin OAuth: `databricks auth login --host <URL>`.\n3. Verifică identitatea cu `databricks current-user me`.\n4. Explorează: `databricks catalogs list`.\n5. Pornește un proiect cu `databricks bundle init`.",
+     "en": "1. Install the CLI (macOS: `brew install databricks`; Windows: `winget install Databricks.DatabricksCLI`).\n2. Authenticate with OAuth: `databricks auth login --host <URL>`.\n3. Check your identity with `databricks current-user me`.\n4. Explore: `databricks catalogs list`.\n5. Start a project with `databricks bundle init`."
+    },
+    "env": {
+     "ro": "Comenzi: `databricks auth login --host https://<id>.cloud.databricks.com`, `databricks current-user me`, `databricks bundle deploy`. Profilurile sunt salvate în `~/.databrickscfg`.",
+     "en": "Commands: `databricks auth login --host https://<id>.cloud.databricks.com`, `databricks current-user me`, `databricks bundle deploy`. Profiles are stored in `~/.databrickscfg`."
+    },
+    "pit": {
+     "ro": "- Folosești un CLI vechi (versiunea 0.x Python): instalează CLI-ul nou, cel binar.\n- Pui token-uri personale în repo; preferă OAuth.\n- Rulezi pe profilul greșit: verifică cu `databricks auth profiles`.",
+     "en": "- Using the old Python CLI (0.x): install the new binary CLI.\n- Committing personal access tokens to a repo; prefer OAuth.\n- Running against the wrong profile: check with `databricks auth profiles`."
+    },
+    "src": [
+     [
+      "What is the Databricks CLI?",
+      "https://docs.databricks.com/dev-tools/cli/"
+     ]
+    ],
+    "verifiedOn": "2026-11-23"
+   },
+   {
+    "id": "ws-databricks-cost-access",
+    "t": {
+     "ro": "Costuri, cote și acces (identitate)",
+     "en": "Cost, quotas and access (identity)"
+    },
+    "def": {
+     "ro": "Pe conturi plătite costul se măsoară în DBU și se vede în system tables și buget. Accesul se dă prin utilizatori, grupuri și privilegii Unity Catalog.",
+     "en": "On paid accounts cost is measured in DBUs and visible in system tables and budgets. Access is granted through users, groups and Unity Catalog privileges."
+    },
+    "expl": {
+     "ro": "1. Folosește serverless sau clustere cu auto-terminare scurtă.\n2. Urmărește consumul: `SELECT * FROM system.billing.usage LIMIT 10;`.\n3. În account console, creează un budget cu alerte pe e-mail.\n4. Dă drepturi grupurilor, nu persoanelor: `GRANT SELECT ON TABLE workspace.demo.vanzari TO analysts;`.\n5. Pe Free Edition cotele sunt fixe și nu poți depăși plafonul.",
+     "en": "1. Use serverless or clusters with a short auto-termination.\n2. Track usage: `SELECT * FROM system.billing.usage LIMIT 10;`.\n3. In the account console, create a budget with email alerts.\n4. Grant rights to groups, not people: `GRANT SELECT ON TABLE workspace.demo.sales TO analysts;`.\n5. On Free Edition quotas are fixed and you cannot exceed the cap."
+    },
+    "env": {
+     "ro": "Account console: `Usage → Budgets`. SQL: `system.billing.usage`, `SHOW GRANTS ON TABLE workspace.demo.vanzari;`. Grupuri: `Settings → Identity and access → Groups`.",
+     "en": "Account console: `Usage → Budgets`. SQL: `system.billing.usage`, `SHOW GRANTS ON TABLE workspace.demo.sales;`. Groups: `Settings → Identity and access → Groups`."
+    },
+    "pit": {
+     "ro": "- Dai `ALL PRIVILEGES` pe catalog pentru comoditate.\n- Nu setezi niciun buget și afli factura la final de lună.\n- Accesezi `system.billing` fără drept: un admin de cont trebuie să activeze schema.",
+     "en": "- Granting `ALL PRIVILEGES` on the catalog for convenience.\n- Setting no budget and learning the bill at month end.\n- Querying `system.billing` without rights: an account admin must enable the schema."
+    },
+    "src": [
+     [
+      "Databricks budgets",
+      "https://docs.databricks.com/admin/account-settings/budgets"
+     ],
+     [
+      "Unity Catalog privileges",
+      "https://docs.databricks.com/data-governance/unity-catalog/manage-privileges/"
+     ]
+    ],
+    "verifiedOn": "2026-11-23"
+   },
+   {
+    "id": "ws-databricks-first-pipeline",
+    "t": {
+     "ro": "Primul pipeline în 15 minute",
+     "en": "First pipeline in 15 minutes"
+    },
+    "def": {
+     "ro": "Un pipeline minimal: încarci un CSV, îl transformi într-un tabel Delta și îl programezi ca Lakeflow Job. Parcurge tot ciclul ingestie, transformare, orchestrare.",
+     "en": "A minimal pipeline: upload a CSV, turn it into a Delta table and schedule it as a Lakeflow Job. It covers the full cycle of ingestion, transformation and orchestration."
+    },
+    "expl": {
+     "ro": "1. Creează schema și volumul (vezi Unity Catalog) și încarcă un CSV.\n2. Creează un notebook: `df = spark.read.csv(path, header=True)`.\n3. Curăță datele și scrie: `df.write.mode(\"overwrite\").saveAsTable(\"workspace.demo.vanzari\")`.\n4. Verifică în `Catalog` că tabelul există.\n5. `Jobs & Pipelines → Create → Job`, adaugă notebook-ul ca task.\n6. Adaugă un trigger programat și rulează manual pentru test.",
+     "en": "1. Create the schema and volume (see Unity Catalog) and upload a CSV.\n2. Create a notebook: `df = spark.read.csv(path, header=True)`.\n3. Clean the data and write: `df.write.mode(\"overwrite\").saveAsTable(\"workspace.demo.sales\")`.\n4. Check in `Catalog` that the table exists.\n5. `Jobs & Pipelines → Create → Job`, add the notebook as a task.\n6. Add a scheduled trigger and run it manually to test."
+    },
+    "env": {
+     "ro": "UI: `Jobs & Pipelines → Create → Job → Add task → Notebook`. Alternativ: `Create → ETL pipeline` pentru Lakeflow Spark Declarative Pipelines. Monitorizare: fila `Runs` a jobului.",
+     "en": "UI: `Jobs & Pipelines → Create → Job → Add task → Notebook`. Alternative: `Create → ETL pipeline` for Lakeflow Spark Declarative Pipelines. Monitoring: the job's `Runs` tab."
+    },
+    "pit": {
+     "ro": "- Scrii în `default` fără să știi catalogul curent.\n- Hardcodezi căi în notebook în loc de parametri de job.\n- Uiți să verifici fila Runs: un job eșuat tăcut nu alertează fără notificări setate.",
+     "en": "- Writing to `default` without knowing the current catalog.\n- Hardcoding paths in the notebook instead of job parameters.\n- Not checking the Runs tab: a failed job stays silent unless notifications are set."
+    },
+    "src": [
+     [
+      "Lakeflow Jobs",
+      "https://docs.databricks.com/jobs/"
+     ],
+     [
+      "Lakeflow Spark Declarative Pipelines",
+      "https://docs.databricks.com/ldp/"
+     ]
+    ],
+    "verifiedOn": "2026-11-23"
+   }
+  ]
+ },
+ {
+  "id": "fabric",
+  "name": {
+   "ro": "Microsoft Fabric",
+   "en": "Microsoft Fabric"
+  },
+  "concepts": [
+   {
+    "id": "ws-fabric-trial",
+    "t": {
+     "ro": "Trial Fabric și primul workspace",
+     "en": "Fabric trial and first workspace"
+    },
+    "def": {
+     "ro": "Microsoft Fabric oferă un trial gratuit de 60 de zile cu capacitate de testare. Ai nevoie de un cont Microsoft Entra (de lucru sau școală) și de portalul Fabric.",
+     "en": "Microsoft Fabric offers a free 60-day trial with trial capacity. You need a Microsoft Entra work or school account and the Fabric portal."
+    },
+    "expl": {
+     "ro": "1. Deschide `app.fabric.microsoft.com` și autentifică-te.\n2. Din contul tău (colț dreapta sus) alege `Start trial` (dacă tenant-ul permite).\n3. Creează un workspace: `Workspaces → New workspace`.\n4. În setări, atribuie licența `Trial` workspace-ului.\n5. Creează primele elemente: Lakehouse, Notebook, Pipeline.",
+     "en": "1. Open `app.fabric.microsoft.com` and sign in.\n2. From your account (top right) choose `Start trial` (if your tenant allows it).\n3. Create a workspace: `Workspaces → New workspace`.\n4. In its settings, assign the `Trial` license to the workspace.\n5. Create the first items: Lakehouse, Notebook, Pipeline."
+    },
+    "env": {
+     "ro": "Portal: `https://app.fabric.microsoft.com`. Meniu: `Workspaces → New workspace → Advanced → License mode → Trial`. Conturile personale Gmail/Outlook nu merg: e nevoie de un tenant Entra.",
+     "en": "Portal: `https://app.fabric.microsoft.com`. Menu: `Workspaces → New workspace → Advanced → License mode → Trial`. Personal Gmail/Outlook accounts do not work: an Entra tenant is required."
+    },
+    "pit": {
+     "ro": "- Folosești un e-mail personal: Fabric cere tenant Entra (poți crea unul gratuit).\n- Administratorul tenant-ului a dezactivat trial-ul: cere activarea în Admin portal.\n- Uiți că trial-ul expiră după 60 de zile și elementele devin inaccesibile.",
+     "en": "- Using a personal email: Fabric requires an Entra tenant (you can create one for free).\n- Tenant admin disabled trials: ask for it to be enabled in the Admin portal.\n- Forgetting the trial expires after 60 days and items become inaccessible."
+    },
+    "src": [
+     [
+      "Fabric trial capacity",
+      "https://learn.microsoft.com/fabric/fundamentals/fabric-trial"
+     ],
+     [
+      "Create a workspace",
+      "https://learn.microsoft.com/fabric/fundamentals/create-workspaces"
+     ]
+    ],
+    "verifiedOn": "2026-11-23"
+   },
+   {
+    "id": "ws-fabric-ui-items",
+    "t": {
+     "ro": "Harta interfeței: workspace, elemente, experiențe",
+     "en": "UI map: workspace, items, experiences"
+    },
+    "def": {
+     "ro": "În Fabric, totul este un item (element) într-un workspace: Lakehouse, Warehouse, Notebook, Pipeline, Semantic model. Experiențele se schimbă din comutatorul din stânga jos.",
+     "en": "In Fabric everything is an item inside a workspace: Lakehouse, Warehouse, Notebook, Pipeline, Semantic model. Experiences switch from the bottom-left switcher."
+    },
+    "expl": {
+     "ro": "1. Din workspace, `New item` listează tipurile de elemente.\n2. Lakehouse: fișiere + tabele Delta, cu endpoint SQL automat.\n3. Warehouse: T-SQL complet, tranzacțional.\n4. Notebook: PySpark, Spark SQL; se atașează unui Lakehouse.\n5. Data Factory pipeline: orchestrare și Copy data.\n6. Monitor hub: istoricul rulărilor pentru toate elementele.",
+     "en": "1. From a workspace, `New item` lists the item types.\n2. Lakehouse: files + Delta tables with an automatic SQL endpoint.\n3. Warehouse: full T-SQL, transactional.\n4. Notebook: PySpark, Spark SQL; attaches to a Lakehouse.\n5. Data Factory pipeline: orchestration and Copy data.\n6. Monitor hub: run history for all items."
+    },
+    "env": {
+     "ro": "UI: `Workspace → New item`, `OneLake catalog` (căutare date), `Monitor` în bara laterală. Un Lakehouse are secțiunile `Tables` (Delta) și `Files` (brute).",
+     "en": "UI: `Workspace → New item`, `OneLake catalog` (data discovery), `Monitor` in the sidebar. A Lakehouse has the sections `Tables` (Delta) and `Files` (raw)."
+    },
+    "pit": {
+     "ro": "- Pui fișiere în `Tables`: acolo merg doar tabele Delta; fișierele brute stau în `Files`.\n- Alegi Warehouse când ai nevoie doar de Spark (sau invers) fără să compari.\n- Uiți să atașezi Lakehouse-ul notebook-ului și primești erori de cale.",
+     "en": "- Putting files in `Tables`: only Delta tables go there; raw files belong in `Files`.\n- Picking Warehouse when you only need Spark (or vice versa) without comparing.\n- Forgetting to attach the Lakehouse to the notebook and getting path errors."
+    },
+    "src": [
+     [
+      "What is Microsoft Fabric?",
+      "https://learn.microsoft.com/fabric/fundamentals/microsoft-fabric-overview"
+     ]
+    ],
+    "verifiedOn": "2026-11-23"
+   },
+   {
+    "id": "ws-fabric-onelake",
+    "t": {
+     "ro": "OneLake: un singur loc pentru date",
+     "en": "OneLake: one place for your data"
+    },
+    "def": {
+     "ro": "OneLake este stratul de stocare unic al Fabric, bazat pe ADLS Gen2 și Delta/Parquet. Toate experiențele citesc aceleași date, fără copii.",
+     "en": "OneLake is Fabric's single storage layer, built on ADLS Gen2 and Delta/Parquet. All experiences read the same data without copies."
+    },
+    "expl": {
+     "ro": "1. Încarcă un fișier în `Files` din Lakehouse (Upload).\n2. Fă-l tabel: `Load to tables` din meniul fișierului.\n3. Interoghează tabelul din SQL analytics endpoint.\n4. Folosește OneLake file explorer pentru a vedea datele în Windows Explorer.\n5. Creează shortcuts către ADLS sau S3 pentru a evita copierea.",
+     "en": "1. Upload a file to `Files` in the Lakehouse (Upload).\n2. Turn it into a table: `Load to tables` from the file menu.\n3. Query the table from the SQL analytics endpoint.\n4. Use OneLake file explorer to see the data in Windows Explorer.\n5. Create shortcuts to ADLS or S3 to avoid copying."
+    },
+    "env": {
+     "ro": "Cale ABFS: `abfss://<workspace>@onelake.dfs.fabric.microsoft.com/<lakehouse>.Lakehouse/Files/`. UI: `Lakehouse → Files → ... → New shortcut`.",
+     "en": "ABFS path: `abfss://<workspace>@onelake.dfs.fabric.microsoft.com/<lakehouse>.Lakehouse/Files/`. UI: `Lakehouse → Files → ... → New shortcut`."
+    },
+    "pit": {
+     "ro": "- Copiezi date între workspace-uri când un shortcut ar fi suficient.\n- Folosești nume de workspace cu spații în căile ABFS.\n- Crezi că OneLake e separat de securitatea workspace-ului: rolurile se aplică și aici.",
+     "en": "- Copying data between workspaces when a shortcut would do.\n- Using workspace names with spaces in ABFS paths.\n- Assuming OneLake is separate from workspace security: roles apply here too."
+    },
+    "src": [
+     [
+      "OneLake overview",
+      "https://learn.microsoft.com/fabric/onelake/onelake-overview"
+     ]
+    ],
+    "verifiedOn": "2026-11-23"
+   },
+   {
+    "id": "ws-fabric-cli",
+    "t": {
+     "ro": "Fabric CLI (`fab`) și API-uri",
+     "en": "Fabric CLI (`fab`) and APIs"
+    },
+    "def": {
+     "ro": "Fabric CLI (`fab`) este o interfață în linie de comandă care navighează workspace-urile ca pe un sistem de fișiere. Se instalează cu pip și folosește autentificarea Entra.",
+     "en": "The Fabric CLI (`fab`) is a command-line interface that navigates workspaces like a file system. It installs with pip and uses Entra authentication."
+    },
+    "expl": {
+     "ro": "1. Instalează: `pip install ms-fabric-cli`.\n2. Autentifică-te: `fab auth login`.\n3. Listează workspace-urile: `fab ls`.\n4. Intră într-un workspace: `fab cd NumeWorkspace.Workspace`, apoi `fab ls`.\n5. Pentru automatizări complexe, folosește REST API-urile Fabric.",
+     "en": "1. Install: `pip install ms-fabric-cli`.\n2. Authenticate: `fab auth login`.\n3. List workspaces: `fab ls`.\n4. Enter a workspace: `fab cd MyWorkspace.Workspace`, then `fab ls`.\n5. For complex automation, use the Fabric REST APIs."
+    },
+    "env": {
+     "ro": "Comenzi: `fab auth login`, `fab ls`, `fab cd MyWorkspace.Workspace`. Pachet: `ms-fabric-cli`. Pentru Azure resurse separate (capacități F) folosești `az`.",
+     "en": "Commands: `fab auth login`, `fab ls`, `fab cd MyWorkspace.Workspace`. Package: `ms-fabric-cli`. For separate Azure resources (F capacities) you use `az`."
+    },
+    "pit": {
+     "ro": "- Confunzi `fab` cu `az`: `fab` gestionează elemente Fabric, `az` resurse Azure.\n- Omiți sufixele de tip (`.Workspace`, `.Lakehouse`) în căi.\n- Ai Python prea vechi: verifică cerințele de versiune din documentație.",
+     "en": "- Mixing up `fab` and `az`: `fab` manages Fabric items, `az` manages Azure resources.\n- Omitting type suffixes (`.Workspace`, `.Lakehouse`) in paths.\n- Using an outdated Python: check the version requirements in the docs."
+    },
+    "src": [
+     [
+      "Fabric command line interface",
+      "https://learn.microsoft.com/fabric/admin/fabric-command-line-interface"
+     ]
+    ],
+    "verifiedOn": "2026-11-23"
+   },
+   {
+    "id": "ws-fabric-capacity-cost",
+    "t": {
+     "ro": "Capacitate, costuri și pauză",
+     "en": "Capacity, cost and pausing"
+    },
+    "def": {
+     "ro": "Fabric se facturează prin capacitate (SKU F) măsurată în Capacity Units. Trial-ul e gratuit, dar o capacitate F plătită rulează continuu până o pui în pauză.",
+     "en": "Fabric is billed through capacity (F SKUs) measured in Capacity Units. The trial is free, but a paid F capacity keeps billing until you pause it."
+    },
+    "expl": {
+     "ro": "1. Pentru învățare, începe cu trial sau cu cel mai mic SKU F.\n2. Instalează aplicația Microsoft Fabric Capacity Metrics pentru a vedea consumul.\n3. Pentru F plătit: portal Azure → resursa Fabric capacity → `Pause`.\n4. Setează Azure Budget cu alertă pe grupul de resurse.\n5. Evită sarcini Spark mari în timpul testelor.",
+     "en": "1. For learning, start with the trial or the smallest F SKU.\n2. Install the Microsoft Fabric Capacity Metrics app to see usage.\n3. For paid F: Azure portal → Fabric capacity resource → `Pause`.\n4. Set an Azure Budget with an alert on the resource group.\n5. Avoid large Spark workloads while testing."
+    },
+    "env": {
+     "ro": "Azure CLI: `az fabric capacity suspend --resource-group rg-demo --capacity-name fabdemo`. Portal: `Cost Management → Budgets`. Admin: `Admin portal → Capacity settings`.",
+     "en": "Azure CLI: `az fabric capacity suspend --resource-group rg-demo --capacity-name fabdemo`. Portal: `Cost Management → Budgets`. Admin: `Admin portal → Capacity settings`."
+    },
+    "pit": {
+     "ro": "- Lași capacitatea F pornită după laborator: se taxează pe oră.\n- Nu monitorizezi consumul și te trezești cu throttling.\n- Crezi că trial-ul acoperă nelimitat: are limite și expiră.",
+     "en": "- Leaving the F capacity running after a lab: it bills hourly.\n- Not monitoring usage and hitting throttling.\n- Assuming the trial is unlimited: it has limits and expires."
+    },
+    "src": [
+     [
+      "Fabric capacity and SKUs",
+      "https://learn.microsoft.com/fabric/enterprise/licenses"
+     ],
+     [
+      "Pause and resume capacity",
+      "https://learn.microsoft.com/fabric/enterprise/pause-resume"
+     ]
+    ],
+    "verifiedOn": "2026-11-23"
+   },
+   {
+    "id": "ws-fabric-access",
+    "t": {
+     "ro": "Identitate și acces: roluri în workspace",
+     "en": "Identity and access: workspace roles"
+    },
+    "def": {
+     "ro": "Accesul în Fabric se bazează pe Microsoft Entra ID și pe roluri de workspace: Admin, Member, Contributor, Viewer. Se pot adăuga permisiuni fine pe element.",
+     "en": "Fabric access relies on Microsoft Entra ID and workspace roles: Admin, Member, Contributor, Viewer. Fine-grained permissions can be added per item."
+    },
+    "expl": {
+     "ro": "1. Deschide workspace-ul → `Manage access`.\n2. Adaugă un utilizator sau un grup Entra.\n3. Alege rolul minim necesar (Viewer pentru consumatori).\n4. Pentru partajare punctuală, folosește `Share` pe element.\n5. Pentru date sensibile, aplică securitate la nivel de rând/coloană în Warehouse.",
+     "en": "1. Open the workspace → `Manage access`.\n2. Add an Entra user or group.\n3. Pick the minimum role needed (Viewer for consumers).\n4. For one-off sharing, use `Share` on the item.\n5. For sensitive data, apply row/column-level security in the Warehouse."
+    },
+    "env": {
+     "ro": "UI: `Workspace → Manage access → Add people or groups`. Roluri: `Admin`, `Member`, `Contributor`, `Viewer`. Pe element: `... → Manage permissions`.",
+     "en": "UI: `Workspace → Manage access → Add people or groups`. Roles: `Admin`, `Member`, `Contributor`, `Viewer`. On an item: `... → Manage permissions`."
+    },
+    "pit": {
+     "ro": "- Dai rolul Admin tuturor: Contributor sau Viewer ajunge de obicei.\n- Adaugi persoane individuale în loc de grupuri Entra.\n- Uiți că Viewer poate citi datele prin endpoint-ul SQL doar cu drepturi suplimentare.",
+     "en": "- Giving everyone the Admin role: Contributor or Viewer is usually enough.\n- Adding individuals instead of Entra groups.\n- Forgetting that Viewer needs extra rights to read data via the SQL endpoint."
+    },
+    "src": [
+     [
+      "Roles in workspaces",
+      "https://learn.microsoft.com/fabric/fundamentals/roles-workspaces"
+     ]
+    ],
+    "verifiedOn": "2026-11-23"
+   },
+   {
+    "id": "ws-fabric-first-pipeline",
+    "t": {
+     "ro": "Primul pipeline în 15 minute",
+     "en": "First pipeline in 15 minutes"
+    },
+    "def": {
+     "ro": "Un pipeline simplu în Fabric: Data Factory Copy data aduce un CSV într-un Lakehouse, iar un notebook îl transformă într-un tabel Delta curat.",
+     "en": "A simple Fabric pipeline: Data Factory Copy data brings a CSV into a Lakehouse, and a notebook turns it into a clean Delta table."
+    },
+    "expl": {
+     "ro": "1. Creează un Lakehouse `lh_demo`.\n2. `New item → Data pipeline`, adaugă activitatea `Copy data`.\n3. Sursă: un URL HTTP cu CSV sau fișier încărcat; destinație: `Files` din Lakehouse.\n4. Adaugă o activitate `Notebook` după Copy.\n5. În notebook: `spark.read.csv(\"Files/raw.csv\", header=True).write.saveAsTable(\"vanzari\")`.\n6. Rulează pipeline-ul și verifică în `Monitor`.",
+     "en": "1. Create a Lakehouse `lh_demo`.\n2. `New item → Data pipeline`, add the `Copy data` activity.\n3. Source: an HTTP URL with a CSV or an uploaded file; destination: `Files` in the Lakehouse.\n4. Add a `Notebook` activity after Copy.\n5. In the notebook: `spark.read.csv(\"Files/raw.csv\", header=True).write.saveAsTable(\"sales\")`.\n6. Run the pipeline and check it in `Monitor`."
+    },
+    "env": {
+     "ro": "UI: `Workspace → New item → Data pipeline → Copy data`. Programare: `Schedule` în bara pipeline-ului. Rezultat: `lh_demo → Tables → vanzari`.",
+     "en": "UI: `Workspace → New item → Data pipeline → Copy data`. Scheduling: `Schedule` in the pipeline toolbar. Result: `lh_demo → Tables → sales`."
+    },
+    "pit": {
+     "ro": "- Nu atașezi Lakehouse-ul implicit notebook-ului și calea relativă nu merge.\n- Rulezi activitățile în paralel când a doua depinde de prima: leagă-le cu succes.\n- Uiți să activezi programarea: pipeline-ul rulează doar manual.",
+     "en": "- Not attaching the default Lakehouse to the notebook so the relative path fails.\n- Running activities in parallel when the second depends on the first: link them on success.\n- Forgetting to enable the schedule: the pipeline runs only manually."
+    },
+    "src": [
+     [
+      "Data Factory in Fabric",
+      "https://learn.microsoft.com/fabric/data-factory/"
+     ],
+     [
+      "Lakehouse overview",
+      "https://learn.microsoft.com/fabric/data-engineering/lakehouse-overview"
+     ]
+    ],
+    "verifiedOn": "2026-11-23"
+   }
+  ]
+ },
+ {
+  "id": "azure",
+  "name": {
+   "ro": "Microsoft Azure",
+   "en": "Microsoft Azure"
+  },
+  "concepts": [
+   {
+    "id": "ws-azure-free-account",
+    "t": {
+     "ro": "Cont Azure gratuit și subscription",
+     "en": "Free Azure account and subscription"
+    },
+    "def": {
+     "ro": "Contul gratuit Azure oferă credit pentru 30 de zile, servicii gratuite 12 luni și un set de servicii mereu gratuite. Totul trăiește într-un subscription.",
+     "en": "The Azure free account gives credit for 30 days, 12 months of free services and a set of always-free services. Everything lives inside a subscription."
+    },
+    "expl": {
+     "ro": "1. Intră pe pagina Azure free account și alege `Start free`.\n2. Autentifică-te cu un cont Microsoft și verifică telefonul și cardul (verificare, nu taxare).\n3. Deschide portalul `portal.azure.com`.\n4. Verifică în `Subscriptions` că ai `Azure subscription 1`.\n5. Creează un resource group pentru laboratoare.",
+     "en": "1. Open the Azure free account page and choose `Start free`.\n2. Sign in with a Microsoft account and verify phone and card (verification, not a charge).\n3. Open the portal `portal.azure.com`.\n4. Check in `Subscriptions` that you have `Azure subscription 1`.\n5. Create a resource group for labs."
+    },
+    "env": {
+     "ro": "Portal: `Subscriptions`, `Resource groups → Create`. Ierarhia: tenant → management group → subscription → resource group → resursă. Studenții pot folosi Azure for Students fără card.",
+     "en": "Portal: `Subscriptions`, `Resource groups → Create`. Hierarchy: tenant → management group → subscription → resource group → resource. Students can use Azure for Students without a card."
+    },
+    "pit": {
+     "ro": "- Confunzi tenant-ul (identitate) cu subscription-ul (facturare).\n- Creezi resurse fără resource group dedicat și nu le mai poți șterge ușor.\n- După expirarea creditului, resursele plătite continuă doar dacă treci la pay-as-you-go.",
+     "en": "- Mixing up the tenant (identity) with the subscription (billing).\n- Creating resources without a dedicated resource group, making cleanup hard.\n- After the credit ends, paid resources continue only if you upgrade to pay-as-you-go."
+    },
+    "src": [
+     [
+      "Azure free account",
+      "https://learn.microsoft.com/azure/cost-management-billing/manage/avoid-charges-free-account"
+     ],
+     [
+      "Azure portal overview",
+      "https://learn.microsoft.com/azure/azure-portal/azure-portal-overview"
+     ]
+    ],
+    "verifiedOn": "2026-11-23"
+   },
+   {
+    "id": "ws-azure-portal-map",
+    "t": {
+     "ro": "Harta portalului: resurse și servicii de date",
+     "en": "Portal map: resources and data services"
+    },
+    "def": {
+     "ro": "Portalul Azure grupează serviciile în categorii. Pentru data engineering contează storage (ADLS Gen2), Data Factory, Synapse/Databricks și monitorizarea.",
+     "en": "The Azure portal groups services into categories. For data engineering, storage (ADLS Gen2), Data Factory, Synapse/Databricks and monitoring matter most."
+    },
+    "expl": {
+     "ro": "1. Bara de căutare de sus găsește orice serviciu.\n2. `All resources` listează tot ce ai creat, cu filtre pe resource group.\n3. `Storage accounts` pentru ADLS Gen2 (activează hierarchical namespace).\n4. `Data factories` pentru pipeline-uri.\n5. `Monitor` pentru metrici, loguri, alerte.\n6. `Cost Management + Billing` pentru costuri.",
+     "en": "1. The top search bar finds any service.\n2. `All resources` lists everything you created, filterable by resource group.\n3. `Storage accounts` for ADLS Gen2 (enable hierarchical namespace).\n4. `Data factories` for pipelines.\n5. `Monitor` for metrics, logs, alerts.\n6. `Cost Management + Billing` for costs."
+    },
+    "env": {
+     "ro": "Portal: `Home → Storage accounts → Create → Advanced → Enable hierarchical namespace`. Linkuri rapide: `portal.azure.com/#home`. Etichetează resursele cu tag-uri (`env`, `owner`).",
+     "en": "Portal: `Home → Storage accounts → Create → Advanced → Enable hierarchical namespace`. Quick link: `portal.azure.com/#home`. Label resources with tags (`env`, `owner`)."
+    },
+    "pit": {
+     "ro": "- Uiți să activezi hierarchical namespace la creare: nu se poate adăuga ulterior ușor.\n- Alegi regiuni diferite pentru servicii care comunică, cu latență și costuri de transfer.\n- Nu pui tag-uri și nu mai știi ce poți șterge.",
+     "en": "- Forgetting to enable hierarchical namespace at creation: it is hard to add later.\n- Choosing different regions for services that talk to each other, adding latency and transfer cost.\n- Not tagging resources, so you no longer know what is safe to delete."
+    },
+    "src": [
+     [
+      "Azure Data Lake Storage Gen2",
+      "https://learn.microsoft.com/azure/storage/blobs/data-lake-storage-introduction"
+     ]
+    ],
+    "verifiedOn": "2026-11-23"
+   },
+   {
+    "id": "ws-azure-cli",
+    "t": {
+     "ro": "Azure CLI (`az`): comenzi esențiale",
+     "en": "Azure CLI (`az`): essential commands"
+    },
+    "def": {
+     "ro": "Azure CLI (`az`) gestionează resursele din terminal sau din Cloud Shell. Comenzile urmează tiparul `az <serviciu> <subcomandă>`.",
+     "en": "Azure CLI (`az`) manages resources from a terminal or Cloud Shell. Commands follow the pattern `az <service> <subcommand>`."
+    },
+    "expl": {
+     "ro": "1. Folosește Cloud Shell (iconița `>_` din portal) sau instalează `az`.\n2. Autentifică-te: `az login`.\n3. Vezi contul activ: `az account show`.\n4. Creează un resource group: `az group create --name rg-demo --location westeurope`.\n5. La final, curăță: `az group delete --name rg-demo --yes`.",
+     "en": "1. Use Cloud Shell (the `>_` icon in the portal) or install `az`.\n2. Authenticate: `az login`.\n3. See the active account: `az account show`.\n4. Create a resource group: `az group create --name rg-demo --location westeurope`.\n5. When done, clean up: `az group delete --name rg-demo --yes`."
+    },
+    "env": {
+     "ro": "Comenzi: `az login`, `az account set --subscription <id>`, `az storage account create --name <nume> --resource-group rg-demo --sku Standard_LRS --hns true`. Ajutor: `az <comandă> --help`.",
+     "en": "Commands: `az login`, `az account set --subscription <id>`, `az storage account create --name <name> --resource-group rg-demo --sku Standard_LRS --hns true`. Help: `az <command> --help`."
+    },
+    "pit": {
+     "ro": "- Lucrezi în subscription-ul greșit: verifică `az account show` înainte de creare.\n- Numele de storage account trebuie să fie unic global, 3–24 litere mici/cifre.\n- Ștergi un resource group fără să verifici conținutul: ștergerea e ireversibilă.",
+     "en": "- Working in the wrong subscription: check `az account show` before creating.\n- Storage account names must be globally unique, 3-24 lowercase letters/digits.\n- Deleting a resource group without checking its contents: deletion is irreversible."
+    },
+    "src": [
+     [
+      "Azure CLI documentation",
+      "https://learn.microsoft.com/azure/cli/azure/"
+     ]
+    ],
+    "verifiedOn": "2026-11-23"
+   },
+   {
+    "id": "ws-azure-cost-guardrails",
+    "t": {
+     "ro": "Costuri: bugete, alerte și curățenie",
+     "en": "Cost: budgets, alerts and cleanup"
+    },
+    "def": {
+     "ro": "Cost Management permite bugete cu alerte pe subscription sau resource group. Cea mai bună protecție rămâne ștergerea resurselor după laborator.",
+     "en": "Cost Management lets you set budgets with alerts on a subscription or resource group. The best protection remains deleting resources after a lab."
+    },
+    "expl": {
+     "ro": "1. Deschide `Cost Management → Budgets → Add`.\n2. Alege scope-ul (subscription sau resource group) și o sumă mică.\n3. Adaugă alerte la 50%, 80% și 100% către e-mailul tău.\n4. Analizează costurile în `Cost analysis`, grupate pe serviciu.\n5. Oprește sau șterge resursele (Data Factory, clustere, VM-uri) după laborator.",
+     "en": "1. Open `Cost Management → Budgets → Add`.\n2. Choose the scope (subscription or resource group) and a small amount.\n3. Add alerts at 50%, 80% and 100% to your email.\n4. Review costs in `Cost analysis`, grouped by service.\n5. Stop or delete resources (Data Factory, clusters, VMs) after the lab."
+    },
+    "env": {
+     "ro": "Portal: `Cost Management + Billing → Cost Management → Budgets`. CLI: `az consumption usage list --top 5`. Șterge laboratorul: `az group delete --name rg-demo --yes --no-wait`.",
+     "en": "Portal: `Cost Management + Billing → Cost Management → Budgets`. CLI: `az consumption usage list --top 5`. Delete the lab: `az group delete --name rg-demo --yes --no-wait`."
+    },
+    "pit": {
+     "ro": "- Bugetul doar alertează, nu oprește resursele: trebuie să acționezi tu.\n- Datele de cost apar cu întârziere de câteva ore.\n- Lași în funcțiune resurse mereu pornite (SQL pool, VM, clustere).",
+     "en": "- A budget only alerts, it does not stop resources: you must act.\n- Cost data arrives with a delay of several hours.\n- Leaving always-on resources running (SQL pool, VM, clusters)."
+    },
+    "src": [
+     [
+      "Create and manage budgets",
+      "https://learn.microsoft.com/azure/cost-management-billing/costs/tutorial-acm-create-budgets"
+     ]
+    ],
+    "verifiedOn": "2026-11-23"
+   },
+   {
+    "id": "ws-azure-identity-rbac",
+    "t": {
+     "ro": "Identitate: Microsoft Entra ID și RBAC",
+     "en": "Identity: Microsoft Entra ID and RBAC"
+    },
+    "def": {
+     "ro": "Azure folosește Microsoft Entra ID pentru identități și RBAC (role-based access control) pentru permisiuni pe resurse, la nivel de subscription, resource group sau resursă.",
+     "en": "Azure uses Microsoft Entra ID for identities and RBAC (role-based access control) for permissions on resources at subscription, resource group or resource level."
+    },
+    "expl": {
+     "ro": "1. Alege scope-ul: de obicei resource group-ul laboratorului.\n2. `Access control (IAM) → Add → Add role assignment`.\n3. Alege rolul: `Reader`, `Contributor`, sau `Storage Blob Data Contributor` pentru date.\n4. Atribuie unui utilizator, grup sau managed identity.\n5. Pentru servicii (Data Factory), folosește managed identity, nu parole.",
+     "en": "1. Choose the scope: usually the lab resource group.\n2. `Access control (IAM) → Add → Add role assignment`.\n3. Pick the role: `Reader`, `Contributor`, or `Storage Blob Data Contributor` for data.\n4. Assign to a user, group or managed identity.\n5. For services (Data Factory), use a managed identity, not passwords."
+    },
+    "env": {
+     "ro": "CLI: `az role assignment create --assignee <id> --role \"Storage Blob Data Contributor\" --scope <resource-id>`. Portal: `Resource → Access control (IAM) → Role assignments`.",
+     "en": "CLI: `az role assignment create --assignee <id> --role \"Storage Blob Data Contributor\" --scope <resource-id>`. Portal: `Resource → Access control (IAM) → Role assignments`."
+    },
+    "pit": {
+     "ro": "- Ești Owner dar nu poți citi blob-uri: rolurile de management diferă de cele pentru date.\n- Dai `Owner` pe tot subscription-ul pentru comoditate.\n- Folosești chei de storage în loc de identități: se scurg ușor.",
+     "en": "- Being Owner but unable to read blobs: management roles differ from data roles.\n- Granting `Owner` on the whole subscription for convenience.\n- Using storage keys instead of identities: they leak easily."
+    },
+    "src": [
+     [
+      "Azure RBAC overview",
+      "https://learn.microsoft.com/azure/role-based-access-control/overview"
+     ]
+    ],
+    "verifiedOn": "2026-11-23"
+   },
+   {
+    "id": "ws-azure-first-pipeline",
+    "t": {
+     "ro": "Primul pipeline în 15 minute (Data Factory)",
+     "en": "First pipeline in 15 minutes (Data Factory)"
+    },
+    "def": {
+     "ro": "Cu Azure Data Factory copiezi un CSV dintr-o sursă publică într-un container ADLS Gen2. Pipeline-ul se programează și se monitorizează din Studio.",
+     "en": "With Azure Data Factory you copy a CSV from a public source into an ADLS Gen2 container. The pipeline is scheduled and monitored from Studio."
+    },
+    "expl": {
+     "ro": "1. Creează un storage account cu hierarchical namespace și containerul `raw`.\n2. Creează un Data Factory (`Data factories → Create`).\n3. Deschide `Launch studio → Author → New pipeline`.\n4. Adaugă `Copy data`: sursă HTTP (CSV), destinație ADLS Gen2.\n5. `Debug` pentru test, apoi `Publish all`.\n6. Adaugă un `Trigger` programat și verifică rularea în `Monitor`.",
+     "en": "1. Create a storage account with hierarchical namespace and a container `raw`.\n2. Create a Data Factory (`Data factories → Create`).\n3. Open `Launch studio → Author → New pipeline`.\n4. Add `Copy data`: HTTP source (CSV), ADLS Gen2 destination.\n5. `Debug` to test, then `Publish all`.\n6. Add a scheduled `Trigger` and check the run in `Monitor`."
+    },
+    "env": {
+     "ro": "UI: `Data Factory Studio → Author → Pipelines → New`. Monitorizare: `Monitor → Pipeline runs`. Șterge laboratorul: `az group delete --name rg-demo --yes`.",
+     "en": "UI: `Data Factory Studio → Author → Pipelines → New`. Monitoring: `Monitor → Pipeline runs`. Delete the lab: `az group delete --name rg-demo --yes`."
+    },
+    "pit": {
+     "ro": "- Uiți `Publish all`: trigger-ul nu rulează modificările nepublicate.\n- Data Factory nu are drept pe storage: acordă-i `Storage Blob Data Contributor`.\n- Lași trigger-ul activ după laborator și acumulezi costuri.",
+     "en": "- Forgetting `Publish all`: the trigger does not run unpublished changes.\n- Data Factory lacks rights on storage: grant it `Storage Blob Data Contributor`.\n- Leaving the trigger active after the lab and accruing costs."
+    },
+    "src": [
+     [
+      "Azure Data Factory",
+      "https://learn.microsoft.com/azure/data-factory/"
+     ],
+     [
+      "Copy activity",
+      "https://learn.microsoft.com/azure/data-factory/copy-activity-overview"
+     ]
+    ],
+    "verifiedOn": "2026-11-23"
+   }
+  ]
+ },
+ {
+  "id": "aws",
+  "name": {
+   "ro": "Amazon Web Services",
+   "en": "Amazon Web Services"
+  },
+  "concepts": [
+   {
+    "id": "ws-aws-free-tier",
+    "t": {
+     "ro": "Cont AWS și Free Tier",
+     "en": "AWS account and Free Tier"
+    },
+    "def": {
+     "ro": "Un cont AWS nou primește beneficii Free Tier: credite și/sau servicii gratuite cu limite, în funcție de planul ales la creare. Condițiile s-au schimbat în timp, deci le verifici în Billing.",
+     "en": "A new AWS account gets Free Tier benefits: credits and/or limited free services, depending on the plan chosen at sign-up. Terms have changed over time, so check them in Billing."
+    },
+    "expl": {
+     "ro": "1. Creează contul pe pagina AWS Free Tier (e-mail, card, telefon).\n2. Activează imediat MFA pe utilizatorul root.\n3. Nu folosi root zilnic: creează un utilizator în IAM Identity Center.\n4. Alege o regiune implicită (de ex. `eu-central-1`).\n5. Verifică în `Billing → Free Tier` creditele și limitele rămase.",
+     "en": "1. Create the account on the AWS Free Tier page (email, card, phone).\n2. Enable MFA on the root user immediately.\n3. Do not use root daily: create a user in IAM Identity Center.\n4. Pick a default region (for example `eu-central-1`).\n5. Check remaining credits and limits in `Billing → Free Tier`."
+    },
+    "env": {
+     "ro": "Console: `Billing and Cost Management → Free Tier`. Regiunea se alege din colțul dreapta sus. Tipuri de oferte: credite, 12 luni gratuit, mereu gratuit, trial.",
+     "en": "Console: `Billing and Cost Management → Free Tier`. Region is chosen from the top right corner. Offer types: credits, 12 months free, always free, trials."
+    },
+    "pit": {
+     "ro": "- Lucrezi zilnic cu utilizatorul root fără MFA.\n- Uiți în ce regiune ai creat resursele și crezi că au dispărut.\n- Presupui că tot ce e în consolă e gratuit: doar serviciile marcate Free Tier sunt.",
+     "en": "- Working daily as root without MFA.\n- Forgetting which region you created resources in and thinking they vanished.\n- Assuming everything in the console is free: only services marked Free Tier are."
+    },
+    "src": [
+     [
+      "AWS Free Tier",
+      "https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/billing-free-tier.html"
+     ]
+    ],
+    "verifiedOn": "2026-11-23"
+   },
+   {
+    "id": "ws-aws-console-map",
+    "t": {
+     "ro": "Harta consolei: S3, Glue, Athena, Lake Formation",
+     "en": "Console map: S3, Glue, Athena, Lake Formation"
+    },
+    "def": {
+     "ro": "Pentru data engineering pe AWS lucrezi des cu S3 (stocare), Glue (ETL și catalog), Athena (SQL serverless) și, opțional, Redshift. Fiecare serviciu e regional.",
+     "en": "For data engineering on AWS you often use S3 (storage), Glue (ETL and catalog), Athena (serverless SQL) and optionally Redshift. Each service is regional."
+    },
+    "expl": {
+     "ro": "1. Caută serviciul în bara de sus sau din `Services`.\n2. `S3`: bucket-uri și obiecte.\n3. `AWS Glue → Data Catalog`: baze de date și tabele.\n4. `Athena → Query editor`: SQL direct pe fișiere din S3.\n5. `CloudWatch`: loguri și metrici.\n6. Verifică mereu regiunea activă înainte de a căuta o resursă.",
+     "en": "1. Search for the service in the top bar or from `Services`.\n2. `S3`: buckets and objects.\n3. `AWS Glue → Data Catalog`: databases and tables.\n4. `Athena → Query editor`: SQL directly on files in S3.\n5. `CloudWatch`: logs and metrics.\n6. Always check the active region before looking for a resource."
+    },
+    "env": {
+     "ro": "Console: `S3 → Create bucket`, `Athena → Query editor → Settings → Query result location`. Nume bucket: unic global, litere mici, de ex. `date-lab-<nume>-2026`.",
+     "en": "Console: `S3 → Create bucket`, `Athena → Query editor → Settings → Query result location`. Bucket name: globally unique, lowercase, for example `data-lab-<name>-2026`."
+    },
+    "pit": {
+     "ro": "- Resursa pare lipsă: ești în altă regiune.\n- Athena cere un bucket pentru rezultate; fără el nu rulează interogări.\n- Faci bucket-ul public pentru comoditate: lasă `Block Public Access` activ.",
+     "en": "- A resource looks missing: you are in another region.\n- Athena needs a results bucket; without it queries do not run.\n- Making the bucket public for convenience: keep `Block Public Access` on."
+    },
+    "src": [
+     [
+      "Amazon S3 User Guide",
+      "https://docs.aws.amazon.com/AmazonS3/latest/userguide/"
+     ],
+     [
+      "Amazon Athena",
+      "https://docs.aws.amazon.com/athena/"
+     ]
+    ],
+    "verifiedOn": "2026-11-23"
+   },
+   {
+    "id": "ws-aws-cli",
+    "t": {
+     "ro": "AWS CLI: configurare și comenzi",
+     "en": "AWS CLI: setup and commands"
+    },
+    "def": {
+     "ro": "AWS CLI v2 controlează serviciile AWS din terminal. Recomandat: autentificare prin IAM Identity Center (SSO) în loc de chei de acces permanente.",
+     "en": "AWS CLI v2 controls AWS services from the terminal. Recommended: sign in with IAM Identity Center (SSO) instead of permanent access keys."
+    },
+    "expl": {
+     "ro": "1. Instalează AWS CLI v2 din documentație.\n2. Configurează SSO: `aws configure sso`.\n3. Autentifică-te: `aws sso login --profile lab`.\n4. Verifică identitatea: `aws sts get-caller-identity --profile lab`.\n5. Listează bucket-uri: `aws s3 ls --profile lab`.\n6. Încarcă un fișier: `aws s3 cp data.csv s3://<bucket>/raw/`.",
+     "en": "1. Install AWS CLI v2 from the documentation.\n2. Configure SSO: `aws configure sso`.\n3. Sign in: `aws sso login --profile lab`.\n4. Check identity: `aws sts get-caller-identity --profile lab`.\n5. List buckets: `aws s3 ls --profile lab`.\n6. Upload a file: `aws s3 cp data.csv s3://<bucket>/raw/`."
+    },
+    "env": {
+     "ro": "Fișiere: `~/.aws/config`, `~/.aws/credentials`. Comenzi: `aws sts get-caller-identity`, `aws s3 ls`, `aws s3 cp data.csv s3://<bucket>/raw/`. Variabila `AWS_PROFILE` alege profilul.",
+     "en": "Files: `~/.aws/config`, `~/.aws/credentials`. Commands: `aws sts get-caller-identity`, `aws s3 ls`, `aws s3 cp data.csv s3://<bucket>/raw/`. The `AWS_PROFILE` variable selects the profile."
+    },
+    "pit": {
+     "ro": "- Salvezi chei de acces în cod sau în Git: se scurg și sunt exploatate rapid.\n- Uiți `--region` sau regiunea implicită și nu găsești resursele.\n- Rulezi pe profilul greșit: verifică cu `aws sts get-caller-identity`.",
+     "en": "- Saving access keys in code or Git: they leak and are exploited fast.\n- Forgetting `--region` or the default region and not finding resources.\n- Running on the wrong profile: check with `aws sts get-caller-identity`."
+    },
+    "src": [
+     [
+      "AWS CLI User Guide",
+      "https://docs.aws.amazon.com/cli/latest/userguide/"
+     ]
+    ],
+    "verifiedOn": "2026-11-23"
+   },
+   {
+    "id": "ws-aws-cost-guardrails",
+    "t": {
+     "ro": "Costuri: AWS Budgets și curățenie",
+     "en": "Cost: AWS Budgets and cleanup"
+    },
+    "def": {
+     "ro": "AWS Budgets trimite alerte când costul real sau prognozat depășește un prag. Nu oprește resursele, deci rămâne esențială ștergerea lor după laborator.",
+     "en": "AWS Budgets sends alerts when actual or forecast cost exceeds a threshold. It does not stop resources, so deleting them after a lab remains essential."
+    },
+    "expl": {
+     "ro": "1. Deschide `Billing and Cost Management → Budgets → Create budget`.\n2. Alege șablonul `Zero spend budget` sau un buget lunar mic.\n3. Adaugă e-mailul pentru alerte.\n4. Activează `Cost Explorer` pentru analiză pe serviciu.\n5. Șterge după laborator: bucket-uri, tabele Glue, endpoint-uri, NAT gateways și IP-uri elastice.",
+     "en": "1. Open `Billing and Cost Management → Budgets → Create budget`.\n2. Pick the `Zero spend budget` template or a small monthly budget.\n3. Add your email for alerts.\n4. Enable `Cost Explorer` for per-service analysis.\n5. Delete after the lab: buckets, Glue tables, endpoints, NAT gateways and Elastic IPs."
+    },
+    "env": {
+     "ro": "Console: `Billing → Budgets`. CLI: `aws budgets describe-budgets --account-id <id>`, `aws ce get-cost-and-usage` (necesită Cost Explorer activ). Cost Explorer poate lua până la 24 h să apară.",
+     "en": "Console: `Billing → Budgets`. CLI: `aws budgets describe-budgets --account-id <id>`, `aws ce get-cost-and-usage` (requires Cost Explorer enabled). Cost Explorer can take up to 24 h to appear."
+    },
+    "pit": {
+     "ro": "- Crezi că bugetul oprește costurile: doar alertează.\n- Lași NAT gateway sau Redshift pornite: se taxează orar.\n- Nu verifici toate regiunile la curățenie.",
+     "en": "- Believing the budget stops costs: it only alerts.\n- Leaving a NAT gateway or Redshift running: they bill hourly.\n- Not checking all regions during cleanup."
+    },
+    "src": [
+     [
+      "AWS Budgets",
+      "https://docs.aws.amazon.com/cost-management/latest/userguide/budgets-managing-costs.html"
+     ]
+    ],
+    "verifiedOn": "2026-11-23"
+   },
+   {
+    "id": "ws-aws-iam",
+    "t": {
+     "ro": "Identitate și acces: IAM și Identity Center",
+     "en": "Identity and access: IAM and Identity Center"
+    },
+    "def": {
+     "ro": "IAM definește cine (utilizatori, roluri) poate face ce (politici JSON) pe care resurse. Pentru oameni se recomandă IAM Identity Center, pentru servicii roluri IAM.",
+     "en": "IAM defines who (users, roles) can do what (JSON policies) on which resources. IAM Identity Center is recommended for people, IAM roles for services."
+    },
+    "expl": {
+     "ro": "1. Root: doar pentru setup, cu MFA.\n2. Activează IAM Identity Center și creează un utilizator cu un permission set.\n3. Pentru Glue sau Lambda, creează un rol IAM cu relație de încredere către serviciu.\n4. Atașează politici cu drepturi minime (least privilege).\n5. Testează cu IAM Policy Simulator.",
+     "en": "1. Root: only for setup, with MFA.\n2. Enable IAM Identity Center and create a user with a permission set.\n3. For Glue or Lambda, create an IAM role with a trust relationship to the service.\n4. Attach least-privilege policies.\n5. Test with the IAM Policy Simulator."
+    },
+    "env": {
+     "ro": "Console: `IAM → Roles → Create role`. Politică minimă: `s3:GetObject` pe `arn:aws:s3:::<bucket>/*`. Verificare: `aws iam list-attached-role-policies --role-name <rol>`.",
+     "en": "Console: `IAM → Roles → Create role`. Minimal policy: `s3:GetObject` on `arn:aws:s3:::<bucket>/*`. Check: `aws iam list-attached-role-policies --role-name <role>`."
+    },
+    "pit": {
+     "ro": "- Atașezi `AdministratorAccess` rolurilor de serviciu.\n- Confunzi politica de identitate cu politica de bucket: ambele se evaluează.\n- Uiți că un `Deny` explicit bate orice `Allow`.",
+     "en": "- Attaching `AdministratorAccess` to service roles.\n- Confusing identity policy with bucket policy: both are evaluated.\n- Forgetting that an explicit `Deny` beats any `Allow`."
+    },
+    "src": [
+     [
+      "IAM User Guide",
+      "https://docs.aws.amazon.com/IAM/latest/UserGuide/"
+     ],
+     [
+      "IAM Identity Center",
+      "https://docs.aws.amazon.com/singlesignon/latest/userguide/"
+     ]
+    ],
+    "verifiedOn": "2026-11-23"
+   },
+   {
+    "id": "ws-aws-first-pipeline",
+    "t": {
+     "ro": "Primul pipeline în 15 minute (S3, Glue, Athena)",
+     "en": "First pipeline in 15 minutes (S3, Glue, Athena)"
+    },
+    "def": {
+     "ro": "Un lakehouse minimal pe AWS: încarci un CSV în S3, un Glue crawler îl catalogează, iar Athena îl interoghează cu SQL.",
+     "en": "A minimal lakehouse on AWS: upload a CSV to S3, a Glue crawler catalogs it, and Athena queries it with SQL."
+    },
+    "expl": {
+     "ro": "1. Creează un bucket S3 și încarcă `vanzari.csv` în `raw/vanzari/`.\n2. `Glue → Crawlers → Create`, sursă: folderul S3; țintă: baza de date `lab`.\n3. Creează un rol IAM pentru crawler și rulează-l.\n4. În `Athena`, setează locația rezultatelor.\n5. Rulează: `SELECT * FROM lab.vanzari LIMIT 10;`.\n6. Șterge bucket-ul, crawler-ul și baza `lab` la final.",
+     "en": "1. Create an S3 bucket and upload `sales.csv` into `raw/sales/`.\n2. `Glue → Crawlers → Create`, source: the S3 folder; target: the database `lab`.\n3. Create an IAM role for the crawler and run it.\n4. In `Athena`, set the results location.\n5. Run: `SELECT * FROM lab.sales LIMIT 10;`.\n6. Delete the bucket, crawler and database `lab` at the end."
+    },
+    "env": {
+     "ro": "Console: `Glue → Data Catalog → Crawlers`, `Athena → Query editor`. CLI: `aws glue start-crawler --name crawler-lab`, `aws athena start-query-execution`.",
+     "en": "Console: `Glue → Data Catalog → Crawlers`, `Athena → Query editor`. CLI: `aws glue start-crawler --name crawler-lab`, `aws athena start-query-execution`."
+    },
+    "pit": {
+     "ro": "- Pui fișierul direct în rădăcina bucket-ului: crawler-ul inferează schema pe folder.\n- Rolul crawler-ului nu are acces la S3 și crawl-ul eșuează.\n- Interoghezi fișiere mari necomprimate cu CSV: preferă Parquet, costă mai puțin per scanare.",
+     "en": "- Putting the file in the bucket root: the crawler infers schema per folder.\n- The crawler role has no S3 access and the crawl fails.\n- Querying large uncompressed CSVs: prefer Parquet, which costs less per scan."
+    },
+    "src": [
+     [
+      "AWS Glue",
+      "https://docs.aws.amazon.com/glue/"
+     ],
+     [
+      "Amazon Athena",
+      "https://docs.aws.amazon.com/athena/"
+     ]
+    ],
+    "verifiedOn": "2026-11-23"
+   }
+  ]
+ },
+ {
+  "id": "gcp",
+  "name": {
+   "ro": "Google Cloud",
+   "en": "Google Cloud"
+  },
+  "concepts": [
+   {
+    "id": "ws-gcp-free-trial",
+    "t": {
+     "ro": "Free trial Google Cloud și primul proiect",
+     "en": "Google Cloud free trial and first project"
+    },
+    "def": {
+     "ro": "Google Cloud oferă credit de test (în mod curent 300 USD pentru 90 de zile) plus produse Always Free. Resursele stau în proiecte, legate de un billing account.",
+     "en": "Google Cloud offers trial credit (currently 300 USD for 90 days) plus Always Free products. Resources live in projects linked to a billing account."
+    },
+    "expl": {
+     "ro": "1. Intră pe pagina Google Cloud Free Program și alege `Get started for free`.\n2. Autentifică-te cu un cont Google și adaugă un card (verificare).\n3. Deschide `console.cloud.google.com`.\n4. Creează un proiect: `IAM & Admin → Create project`.\n5. Notează `Project ID` (unic, imuabil).\n6. Activează API-urile necesare (BigQuery, Storage).",
+     "en": "1. Open the Google Cloud Free Program page and choose `Get started for free`.\n2. Sign in with a Google account and add a card (verification).\n3. Open `console.cloud.google.com`.\n4. Create a project: `IAM & Admin → Create project`.\n5. Note the `Project ID` (unique, immutable).\n6. Enable the needed APIs (BigQuery, Storage)."
+    },
+    "env": {
+     "ro": "Console: `IAM & Admin → Create project`, `APIs & Services → Enable APIs`. Ierarhie: organizație → foldere → proiecte → resurse. Alternativ fără card: BigQuery sandbox.",
+     "en": "Console: `IAM & Admin → Create project`, `APIs & Services → Enable APIs`. Hierarchy: organization → folders → projects → resources. Card-free alternative: BigQuery sandbox."
+    },
+    "pit": {
+     "ro": "- Confunzi numele proiectului cu `Project ID`: comenzile folosesc ID-ul.\n- Uiți să activezi API-ul și primești erori `PERMISSION_DENIED`/`API not enabled`.\n- Trial-ul se încheie și resursele sunt oprite dacă nu faci upgrade.",
+     "en": "- Mixing up the project name and the `Project ID`: commands use the ID.\n- Forgetting to enable the API and getting `PERMISSION_DENIED`/`API not enabled` errors.\n- The trial ends and resources are stopped unless you upgrade."
+    },
+    "src": [
+     [
+      "Google Cloud Free Program",
+      "https://cloud.google.com/free/docs/free-cloud-features"
+     ],
+     [
+      "Creating and managing projects",
+      "https://cloud.google.com/resource-manager/docs/creating-managing-projects"
+     ]
+    ],
+    "verifiedOn": "2026-11-23"
+   },
+   {
+    "id": "ws-gcp-console-map",
+    "t": {
+     "ro": "Harta consolei: BigQuery, Cloud Storage, Dataflow",
+     "en": "Console map: BigQuery, Cloud Storage, Dataflow"
+    },
+    "def": {
+     "ro": "Pentru date în GCP folosești BigQuery (warehouse serverless), Cloud Storage (obiecte), Dataflow/Dataproc (procesare) și Cloud Composer sau Workflows (orchestrare).",
+     "en": "For data on GCP you use BigQuery (serverless warehouse), Cloud Storage (objects), Dataflow/Dataproc (processing) and Cloud Composer or Workflows (orchestration)."
+    },
+    "expl": {
+     "ro": "1. Meniul `Navigation` (stânga sus) grupează produsele.\n2. `BigQuery → Studio`: Explorer cu proiecte, dataset-uri, tabele și editor SQL.\n3. `Cloud Storage → Buckets`: fișiere brute.\n4. `Dataflow → Jobs` pentru pipeline-uri Beam.\n5. `Logging` și `Monitoring` pentru diagnoză.\n6. Fixează produsele folosite des (pin).",
+     "en": "1. The `Navigation` menu (top left) groups products.\n2. `BigQuery → Studio`: Explorer with projects, datasets, tables and SQL editor.\n3. `Cloud Storage → Buckets`: raw files.\n4. `Dataflow → Jobs` for Beam pipelines.\n5. `Logging` and `Monitoring` for diagnosis.\n6. Pin the products you use often."
+    },
+    "env": {
+     "ro": "Console: `BigQuery → Studio → Explorer`, `Cloud Storage → Buckets → Create`. Un tabel BigQuery se adresează `proiect.dataset.tabel`. Dataset-ul are o locație fixă (de ex. `EU`).",
+     "en": "Console: `BigQuery → Studio → Explorer`, `Cloud Storage → Buckets → Create`. A BigQuery table is addressed as `project.dataset.table`. A dataset has a fixed location (for example `EU`)."
+    },
+    "pit": {
+     "ro": "- Dataset-ul și bucket-ul sunt în locații diferite: încărcarea eșuează.\n- Selectezi proiectul greșit în partea de sus a consolei.\n- Rulezi `SELECT *` pe tabele mari: BigQuery taxează după datele scanate.",
+     "en": "- Dataset and bucket in different locations: the load fails.\n- Selecting the wrong project at the top of the console.\n- Running `SELECT *` on big tables: BigQuery bills by data scanned."
+    },
+    "src": [
+     [
+      "BigQuery documentation",
+      "https://cloud.google.com/bigquery/docs"
+     ],
+     [
+      "Cloud Storage documentation",
+      "https://cloud.google.com/storage/docs"
+     ]
+    ],
+    "verifiedOn": "2026-11-23"
+   },
+   {
+    "id": "ws-gcp-cli",
+    "t": {
+     "ro": "gcloud și bq: comenzi esențiale",
+     "en": "gcloud and bq: essential commands"
+    },
+    "def": {
+     "ro": "`gcloud` gestionează resursele Google Cloud, iar `bq` interoghează BigQuery. Ambele sunt preinstalate în Cloud Shell.",
+     "en": "`gcloud` manages Google Cloud resources and `bq` queries BigQuery. Both are preinstalled in Cloud Shell."
+    },
+    "expl": {
+     "ro": "1. Deschide Cloud Shell (`>_` în consolă) sau instalează Google Cloud CLI.\n2. Autentifică-te: `gcloud auth login`.\n3. Alege proiectul: `gcloud config set project <PROJECT_ID>`.\n4. Verifică: `gcloud config list`.\n5. Rulează SQL: `bq query --use_legacy_sql=false 'SELECT 1'`.\n6. Încarcă într-un bucket: `gcloud storage cp data.csv gs://<bucket>/raw/`.",
+     "en": "1. Open Cloud Shell (`>_` in the console) or install the Google Cloud CLI.\n2. Authenticate: `gcloud auth login`.\n3. Pick the project: `gcloud config set project <PROJECT_ID>`.\n4. Check: `gcloud config list`.\n5. Run SQL: `bq query --use_legacy_sql=false 'SELECT 1'`.\n6. Upload to a bucket: `gcloud storage cp data.csv gs://<bucket>/raw/`."
+    },
+    "env": {
+     "ro": "Comenzi: `gcloud init`, `gcloud auth application-default login` (pentru biblioteci client), `bq ls`, `bq mk --dataset <proiect>:lab`. Ajutor: `gcloud <grup> --help`.",
+     "en": "Commands: `gcloud init`, `gcloud auth application-default login` (for client libraries), `bq ls`, `bq mk --dataset <project>:lab`. Help: `gcloud <group> --help`."
+    },
+    "pit": {
+     "ro": "- Confunzi `gcloud auth login` cu `gcloud auth application-default login`: bibliotecile Python folosesc al doilea.\n- Nu setezi proiectul și comenzile merg pe altul.\n- Folosești `gsutil` vechi în loc de `gcloud storage`.",
+     "en": "- Mixing up `gcloud auth login` and `gcloud auth application-default login`: Python libraries use the second.\n- Not setting the project so commands run against another one.\n- Using legacy `gsutil` instead of `gcloud storage`."
+    },
+    "src": [
+     [
+      "Google Cloud CLI",
+      "https://cloud.google.com/sdk/docs"
+     ],
+     [
+      "bq command-line tool",
+      "https://cloud.google.com/bigquery/docs/bq-command-line-tool"
+     ]
+    ],
+    "verifiedOn": "2026-11-23"
+   },
+   {
+    "id": "ws-gcp-cost-guardrails",
+    "t": {
+     "ro": "Costuri: budgets, alerte și cote",
+     "en": "Cost: budgets, alerts and quotas"
+    },
+    "def": {
+     "ro": "În Cloud Billing creezi bugete cu alerte pe prag. Nu oprește consumul automat, dar poate declanșa notificări programatice (Pub/Sub). Cotele limitează utilizarea.",
+     "en": "In Cloud Billing you create budgets with threshold alerts. They do not stop spending automatically, but can trigger programmatic notifications (Pub/Sub). Quotas limit usage."
+    },
+    "expl": {
+     "ro": "1. Deschide `Billing → Budgets & alerts → Create budget`.\n2. Alege proiectul și o sumă mică.\n3. Setează praguri la 50%, 90%, 100%.\n4. În BigQuery, setează `Maximum bytes billed` pentru interogări.\n5. Folosește previzualizarea de cost (bytes procesați) înainte de rulare.\n6. Șterge proiectul de laborator la final.",
+     "en": "1. Open `Billing → Budgets & alerts → Create budget`.\n2. Pick the project and a small amount.\n3. Set thresholds at 50%, 90%, 100%.\n4. In BigQuery, set `Maximum bytes billed` for queries.\n5. Use the cost preview (bytes processed) before running.\n6. Delete the lab project at the end."
+    },
+    "env": {
+     "ro": "Console: `Billing → Budgets & alerts`. CLI: `gcloud billing budgets list --billing-account=<ID>`. Ștergere: `gcloud projects delete <PROJECT_ID>`.",
+     "en": "Console: `Billing → Budgets & alerts`. CLI: `gcloud billing budgets list --billing-account=<ID>`. Deletion: `gcloud projects delete <PROJECT_ID>`."
+    },
+    "pit": {
+     "ro": "- Crezi că bugetul blochează cheltuielile: doar notifică.\n- Interogări repetate fără partiționare sau `LIMIT` (LIMIT nu reduce bytes scanați).\n- Lași VM-uri sau clustere Dataproc pornite.",
+     "en": "- Believing the budget blocks spending: it only notifies.\n- Repeated queries without partitioning or `LIMIT` (LIMIT does not reduce bytes scanned).\n- Leaving VMs or Dataproc clusters running."
+    },
+    "src": [
+     [
+      "Cloud Billing budgets",
+      "https://cloud.google.com/billing/docs/how-to/budgets"
+     ]
+    ],
+    "verifiedOn": "2026-11-23"
+   },
+   {
+    "id": "ws-gcp-iam",
+    "t": {
+     "ro": "Identitate și acces: IAM și service accounts",
+     "en": "Identity and access: IAM and service accounts"
+    },
+    "def": {
+     "ro": "În Google Cloud, IAM leagă un principal (utilizator, grup, service account) de un rol pe o resursă. Aplicațiile folosesc service accounts, nu conturi personale.",
+     "en": "In Google Cloud, IAM binds a principal (user, group, service account) to a role on a resource. Applications use service accounts, not personal accounts."
+    },
+    "expl": {
+     "ro": "1. `IAM & Admin → IAM → Grant access`.\n2. Alege principalul și un rol predefinit, de ex. `BigQuery Data Viewer`.\n3. Pentru joburi, creează un service account dedicat.\n4. Dă-i doar rolurile necesare.\n5. Evită cheile JSON descărcate; folosește impersonare sau Workload Identity.",
+     "en": "1. `IAM & Admin → IAM → Grant access`.\n2. Pick the principal and a predefined role, for example `BigQuery Data Viewer`.\n3. For jobs, create a dedicated service account.\n4. Give it only the roles it needs.\n5. Avoid downloaded JSON keys; use impersonation or Workload Identity."
+    },
+    "env": {
+     "ro": "CLI: `gcloud projects add-iam-policy-binding <PROJECT_ID> --member=user:ana@example.com --role=roles/bigquery.dataViewer`. Portal: `IAM & Admin → Service Accounts`.",
+     "en": "CLI: `gcloud projects add-iam-policy-binding <PROJECT_ID> --member=user:ana@example.com --role=roles/bigquery.dataViewer`. Portal: `IAM & Admin → Service Accounts`."
+    },
+    "pit": {
+     "ro": "- Dai `roles/owner` sau `roles/editor` pe proiect.\n- Descarci chei JSON de service account și le comiți în Git.\n- Confunzi rolurile pe proiect cu cele pe dataset: pot fi acordate la ambele niveluri.",
+     "en": "- Granting `roles/owner` or `roles/editor` on the project.\n- Downloading service account JSON keys and committing them to Git.\n- Mixing project-level roles with dataset-level ones: both levels can be granted."
+    },
+    "src": [
+     [
+      "IAM overview",
+      "https://cloud.google.com/iam/docs/overview"
+     ]
+    ],
+    "verifiedOn": "2026-11-23"
+   },
+   {
+    "id": "ws-gcp-first-pipeline",
+    "t": {
+     "ro": "Primul pipeline în 15 minute (GCS → BigQuery)",
+     "en": "First pipeline in 15 minutes (GCS to BigQuery)"
+    },
+    "def": {
+     "ro": "Pipeline minimal: încarci un CSV în Cloud Storage, îl încarci într-un tabel BigQuery și construiești un tabel agregat cu SQL.",
+     "en": "A minimal pipeline: upload a CSV to Cloud Storage, load it into a BigQuery table and build an aggregated table with SQL."
+    },
+    "expl": {
+     "ro": "1. Creează un bucket: `gcloud storage buckets create gs://<bucket> --location=EU`.\n2. Încarcă fișierul: `gcloud storage cp vanzari.csv gs://<bucket>/raw/`.\n3. Creează dataset-ul: `bq mk --dataset --location=EU lab`.\n4. Încarcă: `bq load --autodetect --source_format=CSV lab.vanzari gs://<bucket>/raw/vanzari.csv`.\n5. Agregă cu SQL într-un tabel nou.\n6. Programează interogarea cu `Scheduled queries`.",
+     "en": "1. Create a bucket: `gcloud storage buckets create gs://<bucket> --location=EU`.\n2. Upload the file: `gcloud storage cp sales.csv gs://<bucket>/raw/`.\n3. Create the dataset: `bq mk --dataset --location=EU lab`.\n4. Load: `bq load --autodetect --source_format=CSV lab.sales gs://<bucket>/raw/sales.csv`.\n5. Aggregate with SQL into a new table.\n6. Schedule the query with `Scheduled queries`."
+    },
+    "env": {
+     "ro": "Console: `BigQuery → Studio → Schedule → Create new scheduled query`. Verificare: `bq show lab.vanzari`. Curățenie: `bq rm -r -d lab`.",
+     "en": "Console: `BigQuery → Studio → Schedule → Create new scheduled query`. Check: `bq show lab.sales`. Cleanup: `bq rm -r -d lab`."
+    },
+    "pit": {
+     "ro": "- Bucket și dataset în regiuni incompatibile (EU vs US).\n- `--autodetect` greșește tipurile: verifică schema și definește-o explicit în producție.\n- Uiți antetul CSV: folosește `--skip_leading_rows=1`.",
+     "en": "- Bucket and dataset in incompatible locations (EU vs US).\n- `--autodetect` guesses types wrongly: check the schema and define it explicitly in production.\n- Forgetting the CSV header: use `--skip_leading_rows=1`."
+    },
+    "src": [
+     [
+      "Loading CSV data into BigQuery",
+      "https://cloud.google.com/bigquery/docs/loading-data-cloud-storage-csv"
+     ]
+    ],
+    "verifiedOn": "2026-11-23"
+   }
+  ]
+ },
+ {
+  "id": "snowflake",
+  "name": {
+   "ro": "Snowflake",
+   "en": "Snowflake"
+  },
+  "concepts": [
+   {
+    "id": "ws-snowflake-trial",
+    "t": {
+     "ro": "Cont trial Snowflake (30 de zile)",
+     "en": "Snowflake trial account (30 days)"
+    },
+    "def": {
+     "ro": "Trial-ul Snowflake oferă 30 de zile și credite gratuite (în mod curent 400 USD) fără angajament. Alegi cloud-ul, regiunea și ediția la înscriere.",
+     "en": "The Snowflake trial gives 30 days and free credits (currently 400 USD) with no commitment. You choose the cloud, region and edition at sign-up."
+    },
+    "expl": {
+     "ro": "1. Deschide pagina de trial Snowflake și completează datele.\n2. Alege ediția (Standard sau Enterprise), cloud-ul și regiunea apropiată.\n3. Confirmă e-mailul și setează parola.\n4. Notează URL-ul contului, de forma `https://<org>-<cont>.snowflakecomputing.com`.\n5. Intră în Snowsight și explorează meniul.",
+     "en": "1. Open the Snowflake trial page and fill in your details.\n2. Choose the edition (Standard or Enterprise), cloud and a nearby region.\n3. Confirm your email and set a password.\n4. Note the account URL like `https://<org>-<account>.snowflakecomputing.com`.\n5. Sign in to Snowsight and explore the menu."
+    },
+    "env": {
+     "ro": "Înscriere: `signup.snowflake.com`. Interfața web se numește Snowsight. Identificator cont: `<org>-<cont>` (vezi `Admin → Accounts`). Rolul implicit al primului utilizator: `ACCOUNTADMIN`.",
+     "en": "Sign-up: `signup.snowflake.com`. The web UI is called Snowsight. Account identifier: `<org>-<account>` (see `Admin → Accounts`). The first user's default role: `ACCOUNTADMIN`."
+    },
+    "pit": {
+     "ro": "- Alegi o ediție sau regiune greșită și nu o poți schimba ulterior fără cont nou.\n- Lucrezi tot timpul ca `ACCOUNTADMIN`.\n- Ignori faptul că trial-ul expiră și warehouse-urile se suspendă.",
+     "en": "- Choosing the wrong edition or region, which cannot be changed without a new account.\n- Working as `ACCOUNTADMIN` all the time.\n- Ignoring that the trial expires and warehouses get suspended."
+    },
+    "src": [
+     [
+      "Snowflake trial accounts",
+      "https://docs.snowflake.com/en/user-guide/admin-trial-account"
+     ]
+    ],
+    "verifiedOn": "2026-11-23"
+   },
+   {
+    "id": "ws-snowflake-snowsight",
+    "t": {
+     "ro": "Snowsight: workspaces, catalog, monitorizare",
+     "en": "Snowsight: workspaces, catalog, monitoring"
+    },
+    "def": {
+     "ro": "Snowsight este interfața web: scrii SQL, explorezi obiecte, creezi dashboard-uri, urmărești interogări și costuri. Contextul (rol, warehouse, bază de date) contează la fiecare rulare.",
+     "en": "Snowsight is the web UI: you write SQL, browse objects, build dashboards and track queries and cost. Context (role, warehouse, database) matters on every run."
+    },
+    "expl": {
+     "ro": "1. `Projects → Worksheets` (sau Workspaces) pentru SQL și Python.\n2. `Data → Databases` pentru baze, scheme, tabele, stage-uri.\n3. `Data → Add Data` pentru încărcări rapide din fișier.\n4. `Monitoring → Query History` pentru interogări și profil.\n5. `Admin → Warehouses` și `Admin → Cost Management` pentru compute și costuri.\n6. Alege rolul din colțul stânga jos.",
+     "en": "1. `Projects → Worksheets` (or Workspaces) for SQL and Python.\n2. `Data → Databases` for databases, schemas, tables, stages.\n3. `Data → Add Data` for quick file loads.\n4. `Monitoring → Query History` for queries and profile.\n5. `Admin → Warehouses` and `Admin → Cost Management` for compute and costs.\n6. Pick the role from the bottom-left corner."
+    },
+    "env": {
+     "ro": "SQL de context: `USE ROLE SYSADMIN;`, `USE WAREHOUSE COMPUTE_WH;`, `USE DATABASE LAB;`, `USE SCHEMA PUBLIC;`. Obiecte: `SHOW DATABASES;`, `SHOW WAREHOUSES;`. Etichetele meniului pot varia între versiuni.",
+     "en": "Context SQL: `USE ROLE SYSADMIN;`, `USE WAREHOUSE COMPUTE_WH;`, `USE DATABASE LAB;`, `USE SCHEMA PUBLIC;`. Objects: `SHOW DATABASES;`, `SHOW WAREHOUSES;`. Menu labels may vary between versions."
+    },
+    "pit": {
+     "ro": "- Rulezi fără warehouse selectat: apare eroarea `No active warehouse`.\n- Nu verifici rolul activ și nu vezi obiectele create cu alt rol.\n- Crezi că worksheet-ul stochează datele: stochează doar codul.",
+     "en": "- Running with no warehouse selected: you get the `No active warehouse` error.\n- Not checking the active role and not seeing objects created under another role.\n- Thinking a worksheet stores data: it stores only code."
+    },
+    "src": [
+     [
+      "Snowsight",
+      "https://docs.snowflake.com/en/user-guide/ui-snowsight"
+     ]
+    ],
+    "verifiedOn": "2026-11-23"
+   },
+   {
+    "id": "ws-snowflake-warehouses",
+    "t": {
+     "ro": "Warehouses: compute, auto-suspend și resource monitors",
+     "en": "Warehouses: compute, auto-suspend and resource monitors"
+    },
+    "def": {
+     "ro": "Un virtual warehouse este compute-ul Snowflake, facturat în credite cât timp rulează. Auto-suspend și resource monitors sunt principalele măsuri de control al costului.",
+     "en": "A virtual warehouse is Snowflake's compute, billed in credits while it runs. Auto-suspend and resource monitors are the main cost controls."
+    },
+    "expl": {
+     "ro": "1. Creează un warehouse mic: `CREATE WAREHOUSE lab_wh WAREHOUSE_SIZE = XSMALL AUTO_SUSPEND = 60 AUTO_RESUME = TRUE;`.\n2. Folosește-l: `USE WAREHOUSE lab_wh;`.\n3. Crește dimensiunea doar când ai nevoie: `ALTER WAREHOUSE lab_wh SET WAREHOUSE_SIZE = SMALL;`.\n4. Creează un resource monitor cu cotă de credite și acțiune `SUSPEND`.\n5. Suspendă manual după laborator.",
+     "en": "1. Create a small warehouse: `CREATE WAREHOUSE lab_wh WAREHOUSE_SIZE = XSMALL AUTO_SUSPEND = 60 AUTO_RESUME = TRUE;`.\n2. Use it: `USE WAREHOUSE lab_wh;`.\n3. Scale up only when needed: `ALTER WAREHOUSE lab_wh SET WAREHOUSE_SIZE = SMALL;`.\n4. Create a resource monitor with a credit quota and a `SUSPEND` action.\n5. Suspend manually after the lab."
+    },
+    "env": {
+     "ro": "SQL: `CREATE RESOURCE MONITOR lab_rm WITH CREDIT_QUOTA = 5 TRIGGERS ON 100 PERCENT DO SUSPEND;`, `ALTER WAREHOUSE lab_wh SET RESOURCE_MONITOR = lab_rm;`, `ALTER WAREHOUSE lab_wh SUSPEND;`.",
+     "en": "SQL: `CREATE RESOURCE MONITOR lab_rm WITH CREDIT_QUOTA = 5 TRIGGERS ON 100 PERCENT DO SUSPEND;`, `ALTER WAREHOUSE lab_wh SET RESOURCE_MONITOR = lab_rm;`, `ALTER WAREHOUSE lab_wh SUSPEND;`."
+    },
+    "pit": {
+     "ro": "- Nu setezi `AUTO_SUSPEND`: warehouse-ul consumă credite inutil.\n- Alegi un warehouse mare pentru date mici.\n- Creezi resource monitor dar nu îl atașezi la warehouse.",
+     "en": "- Not setting `AUTO_SUSPEND`: the warehouse burns credits needlessly.\n- Picking a large warehouse for small data.\n- Creating a resource monitor but not attaching it to the warehouse."
+    },
+    "src": [
+     [
+      "Virtual warehouses",
+      "https://docs.snowflake.com/en/user-guide/warehouses"
+     ],
+     [
+      "Resource monitors",
+      "https://docs.snowflake.com/en/user-guide/resource-monitors"
+     ]
+    ],
+    "verifiedOn": "2026-11-23"
+   },
+   {
+    "id": "ws-snowflake-cli",
+    "t": {
+     "ro": "Snowflake CLI (`snow`): conexiune și comenzi",
+     "en": "Snowflake CLI (`snow`): connection and commands"
+    },
+    "def": {
+     "ro": "Snowflake CLI (`snow`) este instrumentul modern de linie de comandă pentru SQL, stage-uri, aplicații și proiecte. Înlocuiește SnowSQL pentru lucrul curent.",
+     "en": "Snowflake CLI (`snow`) is the modern command-line tool for SQL, stages, apps and projects. It replaces SnowSQL for everyday work."
+    },
+    "expl": {
+     "ro": "1. Instalează: `pip install snowflake-cli` (sau `pipx install snowflake-cli`).\n2. Adaugă o conexiune: `snow connection add`.\n3. Testează: `snow connection test`.\n4. Rulează SQL: `snow sql -q \"SELECT CURRENT_VERSION()\"`.\n5. Listează fișiere din stage: `snow stage list-files @lab_stage`.",
+     "en": "1. Install: `pip install snowflake-cli` (or `pipx install snowflake-cli`).\n2. Add a connection: `snow connection add`.\n3. Test: `snow connection test`.\n4. Run SQL: `snow sql -q \"SELECT CURRENT_VERSION()\"`.\n5. List files in a stage: `snow stage list-files @lab_stage`."
+    },
+    "env": {
+     "ro": "Configurație: `~/.snowflake/config.toml`. Comenzi: `snow connection add`, `snow sql -q \"SHOW WAREHOUSES\"`, `snow sql -f script.sql`. Cont: `account = \"<org>-<cont>\"`.",
+     "en": "Configuration: `~/.snowflake/config.toml`. Commands: `snow connection add`, `snow sql -q \"SHOW WAREHOUSES\"`, `snow sql -f script.sql`. Account: `account = \"<org>-<account>\"`."
+    },
+    "pit": {
+     "ro": "- Folosești identificatorul de cont greșit (cu `.snowflakecomputing.com`).\n- Parole în `config.toml` cu permisiuni largi: restricționează fișierul sau folosește key-pair.\n- Confunzi `snow` cu `snowsql` (CLI mai vechi, încă folosit).",
+     "en": "- Using the wrong account identifier (with `.snowflakecomputing.com`).\n- Passwords in `config.toml` with loose permissions: restrict the file or use key-pair auth.\n- Mixing up `snow` with `snowsql` (the older CLI, still used)."
+    },
+    "src": [
+     [
+      "Snowflake CLI",
+      "https://docs.snowflake.com/en/developer-guide/snowflake-cli/index"
+     ]
+    ],
+    "verifiedOn": "2026-11-23"
+   },
+   {
+    "id": "ws-snowflake-rbac",
+    "t": {
+     "ro": "Identitate și acces: roluri (RBAC)",
+     "en": "Identity and access: roles (RBAC)"
+    },
+    "def": {
+     "ro": "Snowflake folosește RBAC: privilegiile se acordă rolurilor, iar rolurile utilizatorilor. Roluri de sistem: ACCOUNTADMIN, SYSADMIN, SECURITYADMIN, USERADMIN, PUBLIC.",
+     "en": "Snowflake uses RBAC: privileges are granted to roles and roles to users. System roles: ACCOUNTADMIN, SYSADMIN, SECURITYADMIN, USERADMIN, PUBLIC."
+    },
+    "expl": {
+     "ro": "1. Folosește `SYSADMIN` pentru a crea baze și warehouse-uri.\n2. Creează un rol: `CREATE ROLE analyst;`.\n3. Acordă drepturi: `GRANT USAGE ON DATABASE lab TO ROLE analyst;`.\n4. Acordă rolul unui utilizator: `GRANT ROLE analyst TO USER ana;`.\n5. Reține `ACCOUNTADMIN` doar pentru facturare și administrare.",
+     "en": "1. Use `SYSADMIN` to create databases and warehouses.\n2. Create a role: `CREATE ROLE analyst;`.\n3. Grant rights: `GRANT USAGE ON DATABASE lab TO ROLE analyst;`.\n4. Grant the role to a user: `GRANT ROLE analyst TO USER ana;`.\n5. Keep `ACCOUNTADMIN` only for billing and administration."
+    },
+    "env": {
+     "ro": "SQL: `SHOW GRANTS TO ROLE analyst;`, `SELECT CURRENT_ROLE();`, `GRANT SELECT ON ALL TABLES IN SCHEMA lab.public TO ROLE analyst;`. Activează MFA pentru utilizatori.",
+     "en": "SQL: `SHOW GRANTS TO ROLE analyst;`, `SELECT CURRENT_ROLE();`, `GRANT SELECT ON ALL TABLES IN SCHEMA lab.public TO ROLE analyst;`. Enable MFA for users."
+    },
+    "pit": {
+     "ro": "- Creezi obiecte ca `ACCOUNTADMIN`, apoi alte roluri nu le văd.\n- Uiți `USAGE` pe bază și schemă: `SELECT` pe tabel nu ajunge.\n- Nu folosești `FUTURE GRANTS` și trebuie să re-acorzi la fiecare tabel nou.",
+     "en": "- Creating objects as `ACCOUNTADMIN`, so other roles cannot see them.\n- Forgetting `USAGE` on database and schema: `SELECT` on the table is not enough.\n- Not using `FUTURE GRANTS` and re-granting on every new table."
+    },
+    "src": [
+     [
+      "Access control overview",
+      "https://docs.snowflake.com/en/user-guide/security-access-control-overview"
+     ]
+    ],
+    "verifiedOn": "2026-11-23"
+   },
+   {
+    "id": "ws-snowflake-first-pipeline",
+    "t": {
+     "ro": "Primul pipeline în 15 minute (stage, COPY INTO, task)",
+     "en": "First pipeline in 15 minutes (stage, COPY INTO, task)"
+    },
+    "def": {
+     "ro": "Pipeline minimal: încarci un CSV într-un stage, îl încarci cu `COPY INTO` într-un tabel și programezi o transformare cu un task.",
+     "en": "A minimal pipeline: upload a CSV to a stage, load it with `COPY INTO` into a table and schedule a transformation with a task."
+    },
+    "expl": {
+     "ro": "1. Creează baza, schema și stage-ul: `CREATE STAGE lab.public.lab_stage;`.\n2. Încarcă fișierul (UI sau `snow stage copy vanzari.csv @lab_stage`).\n3. Creează tabelul `vanzari`.\n4. `COPY INTO vanzari FROM @lab_stage FILE_FORMAT = (TYPE = CSV SKIP_HEADER = 1);`.\n5. Creează un task: `CREATE TASK t_agg WAREHOUSE = lab_wh SCHEDULE = '60 MINUTE' AS INSERT INTO agg SELECT ...;`.\n6. Pornește: `ALTER TASK t_agg RESUME;` și suspendă-l după test.",
+     "en": "1. Create the database, schema and stage: `CREATE STAGE lab.public.lab_stage;`.\n2. Upload the file (UI or `snow stage copy sales.csv @lab_stage`).\n3. Create the `sales` table.\n4. `COPY INTO sales FROM @lab_stage FILE_FORMAT = (TYPE = CSV SKIP_HEADER = 1);`.\n5. Create a task: `CREATE TASK t_agg WAREHOUSE = lab_wh SCHEDULE = '60 MINUTE' AS INSERT INTO agg SELECT ...;`.\n6. Start it: `ALTER TASK t_agg RESUME;` and suspend it after testing."
+    },
+    "env": {
+     "ro": "SQL: `COPY INTO`, `SHOW TASKS;`, `SELECT * FROM TABLE(INFORMATION_SCHEMA.TASK_HISTORY()) ORDER BY SCHEDULED_TIME DESC;`. Alternativ declarativ: dynamic tables.",
+     "en": "SQL: `COPY INTO`, `SHOW TASKS;`, `SELECT * FROM TABLE(INFORMATION_SCHEMA.TASK_HISTORY()) ORDER BY SCHEDULED_TIME DESC;`. Declarative alternative: dynamic tables."
+    },
+    "pit": {
+     "ro": "- Uiți `ALTER TASK ... RESUME`: task-urile nou create sunt suspendate.\n- Lași task-ul activ după laborator și consumă credite.\n- Ignori `ON_ERROR` în COPY: o linie greșită poate opri încărcarea.",
+     "en": "- Forgetting `ALTER TASK ... RESUME`: newly created tasks are suspended.\n- Leaving the task active after the lab so it burns credits.\n- Ignoring `ON_ERROR` in COPY: one bad row can stop the load."
+    },
+    "src": [
+     [
+      "Loading data with COPY INTO",
+      "https://docs.snowflake.com/en/user-guide/data-load-overview"
+     ],
+     [
+      "Tasks",
+      "https://docs.snowflake.com/en/user-guide/tasks-intro"
+     ]
+    ],
+    "verifiedOn": "2026-11-23"
+   }
+  ]
+ },
+ {
+  "id": "local",
+  "name": {
+   "ro": "Laptop local",
+   "en": "Local laptop"
+  },
+  "concepts": [
+   {
+    "id": "ws-local-python-venv",
+    "t": {
+     "ro": "Python și mediu virtual (venv)",
+     "en": "Python and a virtual environment (venv)"
+    },
+    "def": {
+     "ro": "Un mediu virtual izolează pachetele fiecărui proiect, ca să nu intre în conflict versiunile. Este baza oricărui setup local de data engineering.",
+     "en": "A virtual environment isolates each project's packages so versions do not conflict. It is the base of any local data engineering setup."
+    },
+    "expl": {
+     "ro": "1. Instalează Python 3.11+ de pe python.org (sau cu managerul de pachete al sistemului).\n2. Creează proiectul: `mkdir lab && cd lab`.\n3. Creează mediul: `python3 -m venv .venv`.\n4. Activează: `source .venv/bin/activate` (Windows: `.venv\\Scripts\\activate`).\n5. Instalează pachete: `pip install pandas duckdb`.\n6. Salvează: `pip freeze > requirements.txt`.",
+     "en": "1. Install Python 3.11+ from python.org (or via your system package manager).\n2. Create the project: `mkdir lab && cd lab`.\n3. Create the environment: `python3 -m venv .venv`.\n4. Activate: `source .venv/bin/activate` (Windows: `.venv\\Scripts\\activate`).\n5. Install packages: `pip install pandas duckdb`.\n6. Save: `pip freeze > requirements.txt`."
+    },
+    "env": {
+     "ro": "Verificări: `python --version`, `which python` (trebuie să arate `.venv`), `pip list`. Dezactivare: `deactivate`. Adaugă `.venv/` în `.gitignore`.",
+     "en": "Checks: `python --version`, `which python` (must show `.venv`), `pip list`. Deactivate: `deactivate`. Add `.venv/` to `.gitignore`."
+    },
+    "pit": {
+     "ro": "- Instalezi pachete global, fără mediu activ.\n- Comiți directorul `.venv` în Git.\n- Ai mai multe versiuni de Python și `pip` aparține alteia: folosește `python -m pip`.",
+     "en": "- Installing packages globally with no active environment.\n- Committing the `.venv` directory to Git.\n- Having several Python versions where `pip` belongs to another: use `python -m pip`."
+    },
+    "src": [
+     [
+      "venv module",
+      "https://www.python.org/downloads/"
+     ],
+     [
+      "Python documentation",
+      "https://www.python.org/doc/"
+     ]
+    ],
+    "verifiedOn": "2026-11-23"
+   },
+   {
+    "id": "ws-local-vscode",
+    "t": {
+     "ro": "VS Code pentru date: extensii și notebook-uri",
+     "en": "VS Code for data: extensions and notebooks"
+    },
+    "def": {
+     "ro": "VS Code este editorul uzual pentru Python, SQL și notebook-uri. Cu extensiile potrivite poți rula Jupyter, depana cod și lucra cu Git și Docker din același loc.",
+     "en": "VS Code is the usual editor for Python, SQL and notebooks. With the right extensions you can run Jupyter, debug code and use Git and Docker in one place."
+    },
+    "expl": {
+     "ro": "1. Instalează VS Code de pe site-ul oficial.\n2. Adaugă extensiile `Python`, `Jupyter`, `Docker`, și opțional `Databricks`.\n3. Deschide folderul proiectului (`File → Open Folder`).\n4. Selectează interpretorul: `Python: Select Interpreter` → `.venv`.\n5. Creează un notebook `.ipynb` și rulează celule.\n6. Folosește terminalul integrat (Ctrl+`).",
+     "en": "1. Install VS Code from the official site.\n2. Add the extensions `Python`, `Jupyter`, `Docker`, and optionally `Databricks`.\n3. Open the project folder (`File → Open Folder`).\n4. Select the interpreter: `Python: Select Interpreter` → `.venv`.\n5. Create an `.ipynb` notebook and run cells.\n6. Use the integrated terminal (Ctrl+`)."
+    },
+    "env": {
+     "ro": "Paletă comenzi: `Ctrl/Cmd+Shift+P`. Comenzi utile: `Python: Select Interpreter`, `Jupyter: Create New Blank Notebook`. Setări de proiect: `.vscode/settings.json`.",
+     "en": "Command palette: `Ctrl/Cmd+Shift+P`. Useful commands: `Python: Select Interpreter`, `Jupyter: Create New Blank Notebook`. Project settings: `.vscode/settings.json`."
+    },
+    "pit": {
+     "ro": "- Nu selectezi interpretorul `.venv` și importurile apar ca erori.\n- Instalezi zeci de extensii: încetinesc editorul.\n- Rulezi cod în terminal fără mediul activat.",
+     "en": "- Not selecting the `.venv` interpreter, so imports show as errors.\n- Installing dozens of extensions: they slow the editor.\n- Running code in a terminal without the environment activated."
+    },
+    "src": [
+     [
+      "VS Code Python tutorial",
+      "https://code.visualstudio.com/docs/python/python-tutorial"
+     ],
+     [
+      "Jupyter in VS Code",
+      "https://code.visualstudio.com/docs/datascience/jupyter-notebooks"
+     ]
+    ],
+    "verifiedOn": "2026-11-23"
+   },
+   {
+    "id": "ws-local-git",
+    "t": {
+     "ro": "Git: versionare și flux de bază",
+     "en": "Git: version control and basic workflow"
+    },
+    "def": {
+     "ro": "Git versionează codul local și îl sincronizează cu un remote (GitHub, Azure DevOps). E obligatoriu pentru pipeline-uri, CI/CD și integrarea cu Databricks sau Fabric.",
+     "en": "Git versions code locally and syncs it with a remote (GitHub, Azure DevOps). It is essential for pipelines, CI/CD and integration with Databricks or Fabric."
+    },
+    "expl": {
+     "ro": "1. Configurează identitatea: `git config --global user.name \"Nume\"` și `user.email`.\n2. Inițializează: `git init`.\n3. Adaugă `.gitignore` (`.venv/`, `*.duckdb`, `.env`).\n4. Salvează: `git add .` apoi `git commit -m \"initial\"`.\n5. Creează o ramură: `git switch -c feature/etl`.\n6. Conectează remote-ul și trimite: `git push -u origin feature/etl`.",
+     "en": "1. Set your identity: `git config --global user.name \"Name\"` and `user.email`.\n2. Initialize: `git init`.\n3. Add `.gitignore` (`.venv/`, `*.duckdb`, `.env`).\n4. Save: `git add .` then `git commit -m \"initial\"`.\n5. Create a branch: `git switch -c feature/etl`.\n6. Connect the remote and push: `git push -u origin feature/etl`."
+    },
+    "env": {
+     "ro": "Comenzi: `git status`, `git log --oneline`, `git diff`, `git pull --rebase`. Autentificare GitHub: SSH sau `gh auth login`. Fișiere secrete în `.env`, ignorate.",
+     "en": "Commands: `git status`, `git log --oneline`, `git diff`, `git pull --rebase`. GitHub authentication: SSH or `gh auth login`. Secrets in `.env`, ignored."
+    },
+    "pit": {
+     "ro": "- Comiți parole, token-uri sau fișiere `.env`: odată în istoric, trebuie rotite.\n- Lucrezi direct pe `main` fără ramuri.\n- Comiți fișiere mari de date: folosește `.gitignore` sau Git LFS.",
+     "en": "- Committing passwords, tokens or `.env` files: once in history, they must be rotated.\n- Working directly on `main` with no branches.\n- Committing large data files: use `.gitignore` or Git LFS."
+    },
+    "src": [
+     [
+      "Python downloads and docs",
+      "https://www.python.org/doc/"
+     ]
+    ],
+    "verifiedOn": "2026-11-23"
+   },
+   {
+    "id": "ws-local-docker",
+    "t": {
+     "ro": "Docker: containere pentru servicii locale",
+     "en": "Docker: containers for local services"
+    },
+    "def": {
+     "ro": "Docker rulează servicii (Postgres, Kafka, Airflow, MinIO) izolat, identic pe orice mașină. Un fișier Compose descrie un mediu întreg.",
+     "en": "Docker runs services (Postgres, Kafka, Airflow, MinIO) isolated and identical on any machine. A Compose file describes a whole environment."
+    },
+    "expl": {
+     "ro": "1. Instalează Docker Desktop (sau Docker Engine pe Linux).\n2. Verifică: `docker --version` și `docker run hello-world`.\n3. Pornește Postgres: `docker run -d --name pg -e POSTGRES_PASSWORD=dev -p 5432:5432 postgres:16`.\n4. Conectează-te la `localhost:5432`.\n5. Pentru mai multe servicii, scrie `compose.yaml` și rulează `docker compose up -d`.\n6. Oprește: `docker compose down`.",
+     "en": "1. Install Docker Desktop (or Docker Engine on Linux).\n2. Check: `docker --version` and `docker run hello-world`.\n3. Start Postgres: `docker run -d --name pg -e POSTGRES_PASSWORD=dev -p 5432:5432 postgres:16`.\n4. Connect to `localhost:5432`.\n5. For several services, write `compose.yaml` and run `docker compose up -d`.\n6. Stop: `docker compose down`."
+    },
+    "env": {
+     "ro": "Comenzi: `docker ps`, `docker logs pg`, `docker exec -it pg psql -U postgres`, `docker volume ls`. Datele persistente: monturi `-v pgdata:/var/lib/postgresql/data`.",
+     "en": "Commands: `docker ps`, `docker logs pg`, `docker exec -it pg psql -U postgres`, `docker volume ls`. Persistent data: mounts `-v pgdata:/var/lib/postgresql/data`."
+    },
+    "pit": {
+     "ro": "- Pierzi datele la ștergerea containerului: nu ai montat un volum.\n- Porturi ocupate: schimbă maparea `-p 5433:5432`.\n- Parole reale în Compose comis în Git; folosește variabile de mediu.",
+     "en": "- Losing data when removing the container: no volume was mounted.\n- Ports already in use: change the mapping `-p 5433:5432`.\n- Real passwords in a Compose file committed to Git; use environment variables."
+    },
+    "src": [
+     [
+      "Docker Get started",
+      "https://docs.docker.com/get-started/"
+     ],
+     [
+      "Docker Compose",
+      "https://docs.docker.com/compose/"
+     ]
+    ],
+    "verifiedOn": "2026-11-23"
+   },
+   {
+    "id": "ws-local-duckdb-sqlite",
+    "t": {
+     "ro": "DuckDB și SQLite: baze de date locale",
+     "en": "DuckDB and SQLite: local databases"
+    },
+    "def": {
+     "ro": "SQLite este o bază transacțională într-un fișier; DuckDB este o bază analitică embedded, excelentă pentru Parquet și CSV. Ambele rulează fără server.",
+     "en": "SQLite is a transactional database in a single file; DuckDB is an embedded analytical database, excellent for Parquet and CSV. Both run without a server."
+    },
+    "expl": {
+     "ro": "1. Instalează DuckDB: `pip install duckdb`.\n2. Citește un CSV direct: `duckdb -c \"SELECT * FROM 'vanzari.csv' LIMIT 5\"`.\n3. Din Python: `duckdb.sql(\"SELECT count(*) FROM 'vanzari.parquet'\").show()`.\n4. Salvează într-un fișier: `duckdb lab.duckdb`.\n5. SQLite vine cu Python: `sqlite3.connect(\"lab.db\")`.\n6. Folosește DuckDB pentru analiză, SQLite pentru stare mică de aplicație.",
+     "en": "1. Install DuckDB: `pip install duckdb`.\n2. Read a CSV directly: `duckdb -c \"SELECT * FROM 'sales.csv' LIMIT 5\"`.\n3. From Python: `duckdb.sql(\"SELECT count(*) FROM 'sales.parquet'\").show()`.\n4. Save to a file: `duckdb lab.duckdb`.\n5. SQLite ships with Python: `sqlite3.connect(\"lab.db\")`.\n6. Use DuckDB for analysis, SQLite for small application state."
+    },
+    "env": {
+     "ro": "CLI: `duckdb lab.duckdb`, `COPY (SELECT * FROM t) TO 'out.parquet' (FORMAT parquet);`, `.tables`. SQLite: `sqlite3 lab.db`, `.schema`. Extensii DuckDB: `INSTALL httpfs; LOAD httpfs;`.",
+     "en": "CLI: `duckdb lab.duckdb`, `COPY (SELECT * FROM t) TO 'out.parquet' (FORMAT parquet);`, `.tables`. SQLite: `sqlite3 lab.db`, `.schema`. DuckDB extensions: `INSTALL httpfs; LOAD httpfs;`."
+    },
+    "pit": {
+     "ro": "- Deschizi același fișier DuckDB din două procese cu scriere: un singur writer.\n- Folosești SQLite pentru analize mari pe coloane.\n- Comiți fișierele `.duckdb`/`.db` în Git.",
+     "en": "- Opening the same DuckDB file from two writing processes: only one writer is allowed.\n- Using SQLite for large columnar analytics.\n- Committing `.duckdb`/`.db` files to Git."
+    },
+    "src": [
+     [
+      "DuckDB documentation",
+      "https://duckdb.org/docs/"
+     ],
+     [
+      "Python sqlite3",
+      "https://www.python.org/doc/"
+     ]
+    ],
+    "verifiedOn": "2026-11-23"
+   },
+   {
+    "id": "ws-local-pyspark",
+    "t": {
+     "ro": "PySpark local și primul pipeline",
+     "en": "Local PySpark and your first pipeline"
+    },
+    "def": {
+     "ro": "PySpark rulează Spark pe laptop în mod local, fără cluster. Ai nevoie de Java și de pachetul `pyspark`; perfect pentru a exersa API-ul DataFrame înainte de cloud.",
+     "en": "PySpark runs Spark on your laptop in local mode with no cluster. You need Java and the `pyspark` package; perfect for practicing the DataFrame API before the cloud."
+    },
+    "expl": {
+     "ro": "1. Instalează Java 17 sau 21 (OpenJDK) și verifică `java -version`.\n2. Instalează: `pip install pyspark`.\n3. Pornește sesiunea: `spark = SparkSession.builder.master(\"local[*]\").getOrCreate()`.\n4. Citește: `df = spark.read.csv(\"vanzari.csv\", header=True, inferSchema=True)`.\n5. Transformă: `df.groupBy(\"produs\").sum(\"suma\").show()`.\n6. Scrie: `df.write.mode(\"overwrite\").parquet(\"out/\")`.\n7. Spark UI: `http://localhost:4040`.",
+     "en": "1. Install Java 17 or 21 (OpenJDK) and check `java -version`.\n2. Install: `pip install pyspark`.\n3. Start the session: `spark = SparkSession.builder.master(\"local[*]\").getOrCreate()`.\n4. Read: `df = spark.read.csv(\"sales.csv\", header=True, inferSchema=True)`.\n5. Transform: `df.groupBy(\"product\").sum(\"amount\").show()`.\n6. Write: `df.write.mode(\"overwrite\").parquet(\"out/\")`.\n7. Spark UI: `http://localhost:4040`."
+    },
+    "env": {
+     "ro": "Comenzi: `java -version`, `pip install pyspark`, `spark-submit job.py`. Variabile: `JAVA_HOME`. Pe Windows pot cere `winutils`; WSL2 evită problema.",
+     "en": "Commands: `java -version`, `pip install pyspark`, `spark-submit job.py`. Variables: `JAVA_HOME`. On Windows `winutils` may be required; WSL2 avoids the problem."
+    },
+    "pit": {
+     "ro": "- Java lipsă sau versiune incompatibilă: eroarea `JAVA_GATEWAY_EXITED`.\n- Folosești `.collect()` pe date mari și blochezi memoria.\n- Setezi `master` hardcodat când rulezi apoi pe cluster.",
+     "en": "- Missing or incompatible Java: the `JAVA_GATEWAY_EXITED` error.\n- Using `.collect()` on big data and exhausting memory.\n- Hardcoding `master` and then running on a cluster."
+    },
+    "src": [
+     [
+      "Apache Spark PySpark docs",
+      "https://spark.apache.org/docs/latest/api/python/"
+     ]
+    ],
+    "verifiedOn": "2026-11-23"
+   }
+  ]
+ }
+]

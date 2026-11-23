@@ -8,7 +8,7 @@ const fs = require("fs"), path = require("path"), device = require("./device.js"
 
   // 1. Datele: capitolele = domeniile oficiale; ≥ 98% din întrebările băncilor legate de un concept.
   global.window = {};
-  for (const f of ["cards.js", "atlas163.js"]) (0, eval)(fs.readFileSync(path.join(dir, f), "utf8"));
+  for (const f of ["cards.js", "balance161.js", "enrich157.js", "fixes164.js", "atlas163.js"]) (0, eval)(fs.readFileSync(path.join(dir, f), "utf8"));
   const A = window.ATLAS163, S = window.SEED;
   for (const cert of A.certs) {
     const off = S.certificari.find(c => c.id === cert.id);
@@ -83,6 +83,19 @@ const fs = require("fs"), path = require("path"), device = require("./device.js"
   console.log("exersează capitolul:", JSON.stringify(run));
   if (run.err || !run.visible || run.n < 1 || run.outside) fail("sesiunea capitolului nu conține doar itemi din capitol");
   await p.evaluate(() => window.onBackPressed());
+
+  // 4b. Mediul de lucru (C4): un capitol pe platformă; Învață capitolul (C5) pornește termenii neștiuți.
+  const ws = await p.evaluate(() => {
+    const D = window.DECARDS; D.atlasOpenConcept163(window.ATLAS163.areas.find(a => a.id === "workspace").ch[0].c[0]); window.onBackPressed(); window.onBackPressed();
+    const n = document.querySelectorAll("[data-atlas-chapter]").length;
+    D.atlasOpenConcept163(window.ATLAS163.certs[0].ch[0].c[0]); window.onBackPressed();
+    const learn = document.getElementById("atlas-learn167"); let items = 0;
+    if (learn && !learn.disabled) { learn.click(); items = D.L ? D.L.lesson.items.length : 0; window.onBackPressed(); }
+    return { chapters: n, learn: !!learn, items };
+  });
+  console.log("mediul de lucru:", JSON.stringify(ws));
+  if (ws.chapters !== 7) fail("Mediul de lucru ar trebui să aibă 7 capitole (platforme)");
+  if (!ws.learn || !ws.items) fail("„Învață capitolul” nu pornește o sesiune");
 
   // 5. Fără depășire orizontală la 412 px, pe listă și pe o fișă lungă.
   const over = await p.evaluate(() => { const D = window.DECARDS; D.atlasOpenConcept163("dp750-d1-o1"); const a = document.documentElement.scrollWidth > innerWidth + 1;
