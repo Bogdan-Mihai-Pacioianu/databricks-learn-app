@@ -9,7 +9,7 @@ export default [
     languageOptions: {
       ecmaVersion: 2022, sourceType: "script",
       globals: { ...globals.browser, Bridge: "readonly", Android: "readonly", initSqlJs: "readonly",
-                 brython: "readonly", __BRYTHON__: "readonly", PYLAB: "readonly", GLOSSARY133: "readonly" },
+                 brython: "readonly", __BRYTHON__: "readonly", PYLAB: "readonly", GLOSSARY133: "readonly", __t: "readonly" },
     },
     rules: {
       "no-undef": "error", "no-dupe-keys": "error", "no-dupe-args": "error", "no-const-assign": "error",

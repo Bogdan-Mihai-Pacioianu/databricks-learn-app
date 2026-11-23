@@ -1,0 +1,48 @@
+// Test Playwright pentru interfața în engleză (1.56.0), pe profilul Galaxy S26 Ultra.
+//   node tools/test_i18n.js app/assets
+const { chromium } = require("playwright");
+const path = require("path"), device = require("./device.js");
+(async () => {
+  const dir = path.resolve(process.argv[2] || "app/assets"), url = "file://" + dir + "/index.html";
+  const fail = m => { console.log("EȘEC:", m); process.exitCode = 1; };
+  const b = await chromium.launch(), ctx = await b.newContext(Object.assign({ locale: "en-GB" }, device.check));
+  const errs = [];
+  // Primă pornire pe un telefon în engleză: fără progres salvat, limba vine din navigator.language.
+  const p = await ctx.newPage(); p.on("pageerror", e => errs.push(String(e))); p.on("console", m => { if (m.type() === "error") errs.push(m.text()); });
+  await p.goto(url); await p.waitForFunction(() => window.DECARDS && window.DECARDS.state, null, { timeout: 90000 });
+  const first = await p.evaluate(() => ({ lang: document.documentElement.lang, t: window.__t.lang }));
+  console.log("prima pornire:", JSON.stringify(first));
+  if (first.lang !== "en") fail("pe un telefon în engleză aplicația ar trebui să pornească în engleză");
+  await p.evaluate(() => { const D = window.DECARDS; D.state.settings.setup = true; const su = document.getElementById("setup"); if (su) su.hidden = true; D.save(true); });
+  // Pe fiecare ecran: niciun text de interfață netradus (un text egal cu o cheie românească a dicționarului) și nicio depășire orizontală.
+  const report = {};
+  for (const screen of ["home", "learn", "browse", "stats", "settings"]) {
+    report[screen] = await p.evaluate(sc => {
+      const D = window.DECARDS, dict = window.I18N_EN164; D.show(sc);
+      const sec = document.getElementById("sc-" + sc), left = [];
+      const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null); let n;
+      while ((n = w.nextNode())) {
+        const el = n.parentElement; if (!el || el.closest("[hidden]") || /^(SCRIPT|STYLE|CODE|PRE)$/.test(el.nodeName)) continue;
+        const k = n.nodeValue.trim(); if (k && Object.prototype.hasOwnProperty.call(dict, k) && dict[k] !== k) left.push(k);
+      }
+      return { untranslated: [...new Set(left)].slice(0, 8), overflow: document.documentElement.scrollWidth > window.innerWidth + 1,
+               nav: [...document.querySelectorAll("#nav button, #nav a")].map(x => x.textContent.trim()).join(" | ") };
+    }, screen);
+  }
+  console.log(JSON.stringify(report, null, 1));
+  for (const [sc, r] of Object.entries(report)) {
+    if (r.untranslated.length) fail(sc + ": texte de interfață netraduse: " + r.untranslated.join(" · "));
+    if (r.overflow) fail(sc + ": depășire orizontală la 412 px în engleză");
+  }
+  if (!/Today/.test(report.home.nav)) fail("bara de navigare nu e în engleză: " + report.home.nav);
+  // Schimbarea limbii din Setări: română după repornire, iar progresul rămâne.
+  await p.evaluate(() => { const D = window.DECARDS; D.state.learn.xp = 77; D.save(true); D.show("settings"); });
+  await Promise.all([p.waitForNavigation(), p.selectOption("#set-lang", "ro")]);
+  await p.waitForFunction(() => window.DECARDS && window.DECARDS.state, null, { timeout: 90000 });
+  const back = await p.evaluate(() => ({ lang: document.documentElement.lang, xp: window.DECARDS.state.learn.xp, nav: document.querySelector("#tab-home").textContent.trim() }));
+  console.log("după schimbare:", JSON.stringify(back));
+  if (back.lang !== "ro" || back.xp !== 77) fail("schimbarea limbii nu a trecut în română sau a pierdut progresul");
+  console.log("erori:", errs.length ? errs : "niciuna");
+  if (errs.length) process.exitCode = 1;
+  await b.close();
+})();
