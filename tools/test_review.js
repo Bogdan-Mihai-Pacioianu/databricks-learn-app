@@ -41,14 +41,14 @@ const path = require("path");
   console.log("după corect:", JSON.stringify(first.r), "zile:", days(first.r), "· după greșit:", JSON.stringify(second.r), "zile:", days(second.r));
   if (!first.r || first.r.box !== 2 || days(first.r) !== 3) fail("răspunsul corect nu mută întrebarea la 3 zile");
   if (!second.r || second.r.box !== 1 || days(second.r) !== 1) fail("răspunsul greșit nu readuce întrebarea mâine");
-  // 3. Al treilea răspuns corect la recapitulare scoate întrebarea din listă.
+  // 3. După a treia recapitulare corectă întrebarea nu iese din listă (1.55.0): urcă la 16 zile.
   await p.evaluate(id => { const D = window.DECARDS, S = D.state; D.L = null; document.getElementById("lesson").hidden = true;
     Object.keys(S.qreview).forEach(k => { S.qreview[k].due = Date.now() + 5 * 864e5; }); S.qreview[id] = { box: 3, due: 0, last: 0, exam: "dp750" }; D.startReview162(); }, first.id);
   await p.waitForSelector("#lesson:not([hidden])");
   const n3 = await p.evaluate(() => window.DECARDS.L.lesson.items.length);
   const third = await answer(true);
-  console.log("după a treia recapitulare:", n3, "întrebare în sesiune ·", JSON.stringify(third.r));
-  if (n3 !== 1 || third.id !== first.id || third.r) fail("întrebarea nu iese din listă după a treia recapitulare corectă");
+  console.log("după a treia recapitulare:", n3, "întrebare în sesiune ·", JSON.stringify(third.r), "zile:", days(third.r));
+  if (n3 !== 1 || third.id !== first.id || !third.r || third.r.box !== 4 || days(third.r) !== 16) fail("după a treia recapitulare corectă întrebarea trebuie să revină peste 16 zile");
   await p.evaluate(() => { window.DECARDS.L = null; document.getElementById("lesson").hidden = true; document.getElementById("nav").hidden = false; });
   // 4. Scorul de pregătire: crește cu răspunsurile corecte și numește domeniul cu cel mai mare câștig.
   const ready = await p.evaluate(() => {

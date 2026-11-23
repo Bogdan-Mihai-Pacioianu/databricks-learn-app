@@ -74,6 +74,10 @@ def all_questions():
 
 
 overrides = json.load(open(os.path.join(HERE, "balance161_overrides.json"), encoding="utf-8"))
+# 1.55.0: tiparul Da/Nu și varianta corectă prea scurtă (AWS, Google, DE Professional, Snowflake).
+_b165 = os.path.join(HERE, "balance165_overrides.json")
+if os.path.exists(_b165):
+    overrides.update(json.load(open(_b165, encoding="utf-8")))
 explanations = json.load(open(os.path.join(HERE, "explanations161.json"), encoding="utf-8")) if os.path.exists(os.path.join(HERE, "explanations161.json")) else {}
 
 out_q, report = {}, {"overrides": 0, "auto": 0, "explanations": 0, "skippedOverrides": []}

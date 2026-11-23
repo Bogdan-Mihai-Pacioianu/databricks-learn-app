@@ -463,7 +463,7 @@
       s.daily.questClaimed = {};
     }
     if(s.qreview!==undefined && (!s.qreview || typeof s.qreview!=="object" || Array.isArray(s.qreview)))delete s.qreview;
-    if(s.qreview)Object.keys(s.qreview).forEach(function(id){var r=s.qreview[id];if(!r || !Number.isFinite(r.due) || !(r.box>=1 && r.box<=3))delete s.qreview[id];});
+    if(s.qreview)Object.keys(s.qreview).forEach(function(id){var r=s.qreview[id];if(!r || !Number.isFinite(r.due) || !(r.box>=1 && r.box<=6))delete s.qreview[id];});
     s=applyLessonRevision144(s);if(courses145Api())courses145Api().ensure(s);return s;
   }
   function applyLessonRevision144(s) {
@@ -981,35 +981,47 @@
   }
 
   // ---------------------------------------------------------------- recapitulare din greșeli (1.53.0)
-  var REVIEW_DAYS162=[1,3,7],REVIEW_MAX162=20;
+  var REVIEW_DAYS162=[1,3,7,16,35,90],REVIEW_MAX162=20;
+  // Copiile aceleiași întrebări din băncile de examen (sufix -dp750, -dbra…) au o singură intrare.
+  var examSuffix164=null;
+  function canonQ164(id){if(!examSuffix164)examSuffix164=new RegExp("-("+Object.keys(SEED.teste || {}).join("|")+")$");return String(id).replace(examSuffix164,"");}
+  function reviewQuestion164(key,r){return questionById((r && r.qid) || key) || questionById(key);}
   function startOfDay162(t){var d=new Date(t);d.setHours(0,0,0,0);return d.getTime();}
   function qReviewState162(){
-    if(state.qreview && typeof state.qreview==="object" && !Array.isArray(state.qreview))return state.qreview;
+    if(state.qreview && typeof state.qreview==="object" && !Array.isArray(state.qreview)){
+      if(!state.qreviewV164){
+        // O singură dată: copiile se unesc (cutia cea mai mică, data cea mai apropiată).
+        var merged={};Object.keys(state.qreview).forEach(function(id){var r=state.qreview[id],k=canonQ164(id),m=merged[k];
+          if(!m)merged[k]=Object.assign({},r,{qid:r.qid || id});else{m.box=Math.min(m.box,r.box);m.due=Math.min(m.due,r.due);m.last=Math.max(m.last || 0,r.last || 0);}});
+        state.qreview=merged;state.qreviewV164=true;
+      }
+      return state.qreview;
+    }
     // Prima pornire: greșelile de până acum intră direct în recapitulare.
     var q={},today=startOfDay162(Date.now());
-    Object.keys(state.assessments || {}).forEach(function(id){var a=state.assessments[id];if(a && a.correct===false && !/-q-(understand|apply|debug|design)$/.test(id))q[id]={box:1,due:today,last:a.last || 0,exam:a.exam || null};});
-    state.qreview=q;return q;
+    Object.keys(state.assessments || {}).forEach(function(id){var a=state.assessments[id];if(a && a.correct===false && !/-q-(understand|apply|debug|design)$/.test(id)){var k=canonQ164(id);if(!q[k])q[k]={box:1,due:today,last:a.last || 0,exam:a.exam || null,qid:id};}});
+    state.qreview=q;state.qreviewV164=true;return q;
   }
   function qReview162(id,correct,exam){
-    var q=qReviewState162(),r=q[id],now=Date.now();
-    if(!correct){q[id]={box:1,due:startOfDay162(now)+REVIEW_DAYS162[0]*DAY,last:now,exam:exam || (r && r.exam) || null};return;}
+    var q=qReviewState162(),key=canonQ164(id),r=q[key],now=Date.now();
+    if(!correct){q[key]={box:1,due:startOfDay162(now)+REVIEW_DAYS162[0]*DAY,last:now,exam:exam || (r && r.exam) || null,qid:id};return;}
     if(!r)return;
-    if(r.box>=REVIEW_DAYS162.length){delete q[id];return;}
-    r.box++;r.due=startOfDay162(now)+REVIEW_DAYS162[r.box-1]*DAY;r.last=now;
+    // 1.55.0: întrebarea nu mai iese din listă; după ultima treaptă revine la 90 de zile.
+    r.box=Math.min(REVIEW_DAYS162.length,r.box+1);r.due=startOfDay162(now)+REVIEW_DAYS162[r.box-1]*DAY;r.last=now;r.qid=r.qid || id;
   }
   function qReviewDue162(){
     var q=qReviewState162(),now=Date.now();
-    return Object.keys(q).filter(function(id){return q[id].due<=now && questionById(id);})
+    return Object.keys(q).filter(function(id){return q[id].due<=now && reviewQuestion164(id,q[id]);})
       .sort(function(a,b){return q[a].due-q[b].due || q[a].last-q[b].last;});
   }
   function qReviewNext162(){
     var q=qReviewState162(),now=Date.now(),next=null,n=0;
-    Object.keys(q).forEach(function(id){if(!questionById(id))return;n++;if(q[id].due>now && (next===null || q[id].due<next))next=q[id].due;});
+    Object.keys(q).forEach(function(id){if(!reviewQuestion164(id,q[id]))return;n++;if(q[id].due>now && (next===null || q[id].due<next))next=q[id].due;});
     return {total:n,next:next};
   }
   function startReview162(){
     var q=qReviewState162(),ids=qReviewDue162().slice(0,REVIEW_MAX162);if(!ids.length)return false;
-    var items=ids.map(function(id){return {type:"exam",q:questionById(id),exam:q[id].exam || null};});
+    var items=ids.map(function(id){return {type:"exam",q:reviewQuestion164(id,q[id]),exam:q[id].exam || null};});
     prepareRelatedRun129();return startRun(items,{titlu:"Recapitulare din greșeli"});
   }
   function appendReview162(root){
@@ -1018,7 +1030,7 @@
     card.appendChild(el("p","cozy-eyebrow","RECAPITULARE DIN GREȘELI"));
     if(due.length){
       card.appendChild(el("h2",null,"De recapitulat azi ("+due.length+")"));
-      card.appendChild(el("p","muted","Întrebările greșite revin după 1, 3 și 7 zile. Una iese din listă când o nimerești la a treia recapitulare."+(due.length>REVIEW_MAX162?" Sesiunea are primele "+REVIEW_MAX162+".":"")));
+      card.appendChild(el("p","muted","Întrebările greșite revin după 1, 3, 7, 16, 35 și apoi 90 de zile, cât timp le nimerești. O greșeală le aduce înapoi a doua zi."+(due.length>REVIEW_MAX162?" Sesiunea are primele "+REVIEW_MAX162+".":"")));
       var b=el("button","btn primary big","Recapitulează");b.id="review-start162";b.onclick=startReview162;card.appendChild(b);
     }else{
       card.appendChild(el("h2",null,"Nimic de recapitulat azi"));
@@ -1033,7 +1045,13 @@
   function examResult162(q){
     var r=state.assessments[q.id];
     if(q.competency && q.level){var shared=state.assessments[q.competency+"-q-"+q.level];if(shared && (!r || (shared.last || 0)>(r.last || 0)))r=shared;}
-    return r || null;
+    if(!r)return null;
+    // 1.55.0: pentru pregătire contează ultimul răspuns valid (sc), nu o reluare imediată după explicație.
+    return r.sc?{correct:!!r.sc.c,last:r.sc.t,sim:!!r.sc.s}:{correct:!!r.correct,last:r.last || 0,sim:false};
+  }
+  function scoredResult164(prior,correct,now,sim){
+    var valid=sim || !prior || !prior.last || now-prior.last>=DAY;
+    return valid?{c:!!correct,t:now,s:sim?1:0}:(prior.sc || {c:!!prior.correct,t:prior.last || now,s:0});
   }
   // Eticheta de sus cere și ca niciun domeniu să nu fie sub 50%.
   function readinessLabel162(pct,minRow){return pct>=80 && minRow>=50?"Pregătit pentru o simulare":pct>=65?"Aproape gata":pct>=40?"În progres":"La început";}
@@ -1043,8 +1061,10 @@
     var rows=m.rows.filter(function(r){return r.questionIds.length;}).map(function(row){
       var w=0,c=0,answered=0,right=0;
       row.questionIds.forEach(function(id){var q=byId[id],r=q && examResult162(q);if(!r)return;answered++;if(r.correct)right++;
-        var age=(now-(r.last || 0))/DAY,k=age<=30?1:age<=90?0.6:0.3;w+=k;if(r.correct)c+=k;});
-      var accuracy=(c+0.5)/(w+1),coverage=Math.min(1,w/Math.min(READY_TARGET162,row.questionIds.length)),score=answered?accuracy*coverage:0;
+        var age=(now-(r.last || 0))/DAY,k=(age<=30?1:age<=90?0.6:0.3)*(r.sim?1.5:1);w+=k;if(r.correct)c+=k;});
+      // Acoperirea cere 30% din domeniu (minimum 8, maximum 25 de întrebări).
+      var target=Math.min(row.questionIds.length,Math.max(8,Math.min(25,Math.ceil(0.3*row.questionIds.length))));
+      var accuracy=(c+0.5)/(w+1),coverage=Math.min(1,w/target),score=answered?accuracy*coverage:0;
       return {index:row.index,name:row.name,weight:weight162(row.weight),score:score,pct:Math.round(score*100),correct:right,answered:answered,total:row.questionIds.length};
     });
     if(!rows.length)return null;
@@ -2755,9 +2775,15 @@
     var r = st.ex[ex.id] || { m: 0, att: 0, hints: 0, ok: 0, okNoHint: 0, fail: 0, next: 0, last: null };
     r.att++; if (hinted) r.hints++;
     if (correct) {
-      r.m = Math.min(100, r.m + (hinted ? 10 : 25)); r.ok++; if (!hinted) r.okNoHint++;
+      // 1.55.0: stăpânirea crește doar când exercițiul era scadent (sau greșit ultima dată), nu la repetări imediate.
+      var due = !r.next || now >= r.next || r.last === "fail" || r.last === "hint";
+      if (due) r.m = Math.min(100, r.m + (hinted ? 10 : 25));
+      r.ok++; if (!hinted) r.okNoHint++;
+      // Coroana cere o rezolvare fără indiciu într-o zi diferită de prima.
+      if (!hinted) { var dk = dayKey(now); if (!r.okDay1) r.okDay1 = dk; else if (r.okDay1 !== dk) r.okLater = true; }
       var lvl = r.m >= 100 ? 3 : r.m >= 75 ? 2 : r.m >= 50 ? 1 : 0;
-      r.ivl = FX_DAYS159[lvl]; r.next = now + r.ivl * DAY; r.last = hinted ? "hint" : "ok";
+      if (due) { r.ivl = FX_DAYS159[lvl]; r.next = now + r.ivl * DAY; }
+      r.last = hinted ? "hint" : "ok";
     } else {
       r.m = Math.max(0, r.m - 20); r.fail++; r.ivl = 0; r.next = now; r.last = "fail";
       if (ex.tag) st.errors[ex.tag] = (st.errors[ex.tag] || 0) + 1;
@@ -2773,11 +2799,14 @@
       .map(function (x) { return x.e; });
   }
   /** Treptele unei competențe: 1–3 = toate exercițiile treptei rezolvate; 4 = toate rezolvate fără indiciu. */
+  // Coroanele câștigate înainte de 1.55.0 rămân; de atunci, o coroană cere rezolvarea în zile diferite.
+  var CROWN_RULE164 = Date.UTC(2026, 10, 24);
+  function crownOk164(r) { return !!r && r.ok > 0 && (r.okLater || (r.at && r.at < CROWN_RULE164)); }
   function fxSkillStatus159(skillId) {
     var list = fxOfSkill159(skillId), now = Date.now();
     var crowns = [1, 2, 3].map(function (l) {
       var xs = list.filter(function (e) { return e.level === l; });
-      return xs.length > 0 && xs.every(function (e) { var r = fxRec159(e.id); return r && r.ok > 0; });
+      return xs.length > 0 && xs.every(function (e) { return crownOk164(fxRec159(e.id)); });
     });
     var l4 = list.filter(function (e) { return e.level === 4; });
     crowns.push(l4.length ? l4.every(function (e) { var r = fxRec159(e.id); return r && r.ok > 0; }) :
@@ -3825,15 +3854,22 @@
     returnToDiscovery129();
   }
 
-  function markTerm(id, corect) {
+  // 1.55.0: o greșeală marchează ziua (nicio creștere de forță în aceeași zi) și scade forța la jumătate
+  // pentru termenii bine știuți; primul răspuns corect după greșeală dă cel mult 1 zi.
+  // recognition: potrivirile recunosc termenul, dar nu îi cresc forța.
+  function markTerm(id, corect, recognition) {
     var t = state.learn.terms[id] || { s: 0, c: 0, g: 0 };
     var now = Date.now(), azi = dayKey(now);
-    if (corect) {
-      // A doua reușită în aceeași zi nu mai urcă forța: memoria se verifică peste zile.
-      if (t.up !== azi || t.s === 0) { t.s = Math.min(MAX_STRENGTH, t.s + 1); t.up = azi; }
-      t.due = now + TERM_IVL_DAYS[t.s] * DAY;
+    if (corect && recognition) {
+      // doar statistica de mai jos
+    } else if (corect) {
+      if (t.s === 0 || (t.up !== azi && t.lapseDay !== azi)) { t.s = Math.min(MAX_STRENGTH, t.s + 1); t.up = azi; }
+      var days = TERM_IVL_DAYS[t.s];
+      if (t.lapseDay) { if (t.lapseDay === azi) days = Math.min(days, 1); else t.lapseDay = null; }
+      t.due = now + days * DAY;
     } else {
-      t.s = Math.max(0, t.s - 1);
+      t.s = t.s >= 3 ? Math.max(1, Math.floor(t.s / 2)) : Math.max(0, t.s - 1);
+      t.up = azi; t.lapseDay = azi;
       t.due = now + TERM_RETRY_MIN * MIN;
     }
     t[corect ? "c" : "g"] = (t[corect ? "c" : "g"] || 0) + 1;
@@ -4176,7 +4212,7 @@
       if (chip) { chip.classList.remove("sel"); chip.classList.add("ok"); chip.disabled = true; }
       btn.classList.add("ok"); btn.disabled = true;
       L.pairsSel = null;
-      markTerm(id, true);
+      markTerm(id, true, true);
       var it = L.lesson.items[L.i];
       if (Object.keys(L.pairsOk).length === it.terms.length) {
         if (!L.pairsGresit) { L.corecte++; L.xp += XP_CORECT; addXp(XP_CORECT); }
@@ -4209,8 +4245,10 @@
       else if (selected.indexOf(optionIndex) >= 0) opts[i].classList.add("rau");
       opts[i].disabled = true;
     }
+    var priorXp164 = state.assessments[q.id];
+    var freshXp164 = !priorXp164 || !priorXp164.last || Date.now() - priorXp164.last >= DAY;
     if (corect) {
-      L.corecte++; L.xp += XP_CORECT; addXp(XP_CORECT);
+      L.corecte++; if (freshXp164) { L.xp += XP_CORECT; addXp(XP_CORECT); }
       feedback(true, "Corect.");
     } else {
       L.gresite++;
@@ -4232,17 +4270,18 @@
     $("#ls-body").appendChild(ex);
     appendLearningSources($("#ls-body"), q.sources);
     appendRelated($("#ls-body"),q.id,corect?"Aprofundează subiectul":"De la greșeală la explicație și practică");
-    var prior = state.assessments[q.id] || {};
+    var prior = state.assessments[q.id] || {}, nowA = Date.now();
     state.assessments[q.id] = { correct: corect, attempts: (prior.attempts || 0) + 1,
-      errors: (prior.errors || 0) + (corect ? 0 : 1), last: Date.now(),
-      exam: it.exam || null, dom: q.dom || "", competency: q.competency || null };
+      errors: (prior.errors || 0) + (corect ? 0 : 1), last: nowA,
+      exam: it.exam || null, dom: q.dom || "", competency: q.competency || null,
+      sc: scoredResult164(prior.last ? prior : null, corect, nowA, false) };
     qReview162(q.id, corect, it.exam || null);
     if (q.competency && q.level) {
       var canonicalId = q.competency + "-q-" + q.level;
       if (canonicalId !== q.id) {
         var shared = state.assessments[canonicalId] || {};
         state.assessments[canonicalId] = { correct: corect, attempts: (shared.attempts || 0) + 1,
-          errors: (shared.errors || 0) + (corect ? 0 : 1), last: Date.now(),
+          errors: (shared.errors || 0) + (corect ? 0 : 1), last: Date.now(), sc: scoredResult164(shared.last ? shared : null, corect, nowA, false),
           exam: null, dom: q.dom || "", competency: q.competency };
       }
     }
@@ -4533,6 +4572,7 @@
       return s && s.last && dayKey(s.last) === today;
     }).length;
     var lessons = Object.keys(state.learn.lessons || {}).filter(function (id) {
+      if (!/^[^:]+:\d+$/.test(id)) return false;
       var s = state.learn.lessons[id];
       return s && s.done && s.last && dayKey(s.last) === today;
     }).length;
@@ -6419,9 +6459,9 @@
     var t = testExamen(id).filter(function (q) {
       return (!domain || q.dom === domain || (q.domains || []).indexOf(domain) >= 0) && (!provenance || (q.provenance || {}).kind===provenance);
     });
-    if (mode === "mistakes") t = t.filter(function (q) {
-      return state.assessments[q.id] && !state.assessments[q.id].correct;
-    });
+    if (mode === "mistakes") { var seen164 = {}; t = t.filter(function (q) {
+      var r = examResult162(q), k = canonQ164(q.id); if (!r || r.correct || seen164[k]) return false; seen164[k] = true; return true;
+    }); }
     if (mode === "short") t = shuffle(t.slice()).slice(0, 10);
     if (!t.length) { toast(mode === "mistakes" ? "Nu ai greșeli de recapitulat pentru selecția aceasta." : "Nicio întrebare pentru selecția aceasta."); return false; }
     prepareRelatedRun129();
@@ -7797,10 +7837,12 @@
   }
   function recordSimulation(a){
     if(a.recorded)return;
-    a.questionIds.forEach(function(id){var q=questionById(id),answer=a.answers[id];if(!Array.isArray(answer) || !answer.length)return;
-      var ok=simulationCorrect(q,answer),prior=state.assessments[id] || {};
-      state.assessments[id]={correct:ok,attempts:(prior.attempts || 0)+1,errors:(prior.errors || 0)+(ok?0:1),last:a.finished,exam:examForm(a.formId).examen,dom:q.dom || "",competency:q.competency || null};qReview162(id,ok,examForm(a.formId).examen);
-    });a.recorded=true;
+    // 1.55.0: o întrebare lăsată fără răspuns contează greșită; rezultatul simulării are pondere mai mare la pregătire.
+    a.questionIds.forEach(function(id){var q=questionById(id),answer=a.answers[id];if(!q)return;
+      var ok=Array.isArray(answer) && answer.length>0 && simulationCorrect(q,answer),prior=state.assessments[id] || {},ex=examForm(a.formId).examen;
+      state.assessments[id]={correct:ok,attempts:(prior.attempts || 0)+1,errors:(prior.errors || 0)+(ok?0:1),last:a.finished,exam:ex,dom:q.dom || "",competency:q.competency || null,sc:scoredResult164(null,ok,a.finished,true)};qReview162(id,ok,ex);
+      if(q.competency && q.level){var cid=q.competency+"-q-"+q.level,sh=state.assessments[cid] || {};if(cid!==id)state.assessments[cid]={correct:ok,attempts:(sh.attempts || 0)+1,errors:(sh.errors || 0)+(ok?0:1),last:a.finished,exam:null,dom:q.dom || "",competency:q.competency,sc:scoredResult164(null,ok,a.finished,true)};}
+    });a.recorded=true;bumpStreak(Date.now());
   }
   function finishSimulation(expired){
     var a=simulationAttempt();if(!a || a.status!=="active")return false;
@@ -8080,7 +8122,7 @@
   }
   // expus pentru teste
   window.DECARDS = {
-    qReviewDue162: qReviewDue162, qReviewState162: qReviewState162, startReview162: startReview162, readiness162: readiness162, startReadiness162: startReadiness162,
+    qReviewDue162: qReviewDue162, qReviewState162: qReviewState162, qReview162: qReview162, canonQ164: canonQ164, examResult162: examResult162, startReview162: startReview162, readiness162: readiness162, startReadiness162: startReadiness162,
     get courses145(){return courses145Api();},
     get state() { return state; },
     set state(s) { state = migrate(s); },
