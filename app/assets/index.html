@@ -820,6 +820,13 @@ section:not([hidden]) > .wrap{animation:intra .18s ease-out}
 .fx-dx-title160{margin:14px 0 6px}.fx-track160{margin:0 0 12px}
 </style>
 <style>p > a:only-child,.career-resource142 > a{display:inline-block;min-height:36px;padding:8px 0;line-height:1.3}</style>
+<style id="safety164">
+/* 1.54.0: ecranul de recuperare și mesajul de eroare al unui ecran */
+.recovery164{position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.72);display:flex;align-items:center;justify-content:center;padding:16px}
+.recovery164-card{background:var(--card,#1b2433);color:var(--txt,#fff);border-radius:14px;padding:20px;max-width:520px;width:100%;display:flex;flex-direction:column;gap:10px}
+.recovery164-card .btn{min-height:48px}
+.error164{border-color:var(--again,#e5484d)}
+</style>
 </head>
 <body class="loading">
 
@@ -963,7 +970,7 @@ section:not([hidden]) > .wrap{animation:intra .18s ease-out}
       <button class="btn mini danger" id="set-reset">Resetează progresul</button>
       <div class="muted" style="margin-top:6px">Șterge progresul cursurilor, XP, repetițiile, jurnalul și seria, încercările, ciornele SQL/Python și dovezile/notițele proiectelor. Cardurile proprii și notele personale din bibliotecă rămân. Exportă un backup înainte, dacă vrei să poți reveni.</div>
     </div>
-    <p class="muted center" style="margin:14px 0 4px">DataEng Learn · 1.53.1 · învățare offline, progres salvat pe telefon</p>
+    <p class="muted center" style="margin:14px 0 4px">DataEng Learn · 1.54.0 · învățare offline, progres salvat pe telefon</p>
   </div>
 </section>
 
@@ -1083,6 +1090,7 @@ section:not([hidden]) > .wrap{animation:intra .18s ease-out}
 <script src="cards.js"></script>
 <script src="balance161.js"></script>
 <script src="enrich157.js"></script>
+<script src="fixes164.js"></script>
 <script src="practice141.js"></script>
 <script src="career142.js"></script>
 <script src="courses145-data.js"></script>

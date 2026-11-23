@@ -1,0 +1,252 @@
+{
+ "question": {
+  "skill128-python-20-q-debug": {
+   "q": "Un script Python de transformare funcționează pe laptop, dar eșuează când rulează ca job programat; laptopul folosește alte versiuni de dependențe decât jobul. Ce dovadă lipsește?"
+  },
+  "q128-dp750-application-d750-012": {
+   "q": "Cazul inițial: Un job programat folosește definiția de cluster de mai jos; costul depinde direct de tipul de nod, de numărul de workeri (aici autoscaling 2–20) și de oprirea automată.\n\n```json\n{\n  \"cluster_name\": \"etl-nightly\",\n  \"spark_version\": \"15.4.x-scala2.12\",\n  \"node_type_id\": \"Standard_DS4_v2\",\n  \"autotermination_minutes\": 120,\n  \"autoscale\": { \"min_workers\": 2, \"max_workers\": 20 }\n}\n```\n\nCondiția de analizat: Ai corectat setările (job cluster cu număr fix de workeri), dar programarea folosește încă vechea definiție. Ce dovadă lipsește?"
+  },
+  "q128-dbra-application-course-dbra-063": {
+   "q": "Cazul inițial: Un snapshot complet trebuie să înlocuiască un tabel Delta existent; în loc de DROP urmat de CTAS, echipa propune o singură tranzacție de înlocuire:\n\n```sql\nCREATE OR REPLACE TABLE target_catalog.silver.daily_snapshot\nAS SELECT * FROM source_catalog.stage.complete_snapshot;\n```\n\nCondiția de analizat: Sursa este doar delta zilnică (numai cheile modificate azi), nu snapshot complet; ce împiedică folosirea acestei comenzi ca atare?"
+  },
+  "q128-dbra-application-course-dbra-045": {
+   "q": "Cazul inițial: Testele unitare ale transformării trec, dar după livrare lipsește un grant și raportul nu se actualizează; cum completezi verificarea CI/CD fără să declari testele inutile?\n\nCondiția de analizat: Rularea pe setul mic de date de test, cu rezultat așteptat cunoscut, termină cu succes, dar totalul calculat este diferit de cel așteptat; de ce nu este suficient statusul?"
+  },
+  "q128-dp700-application-course-dp700-026": {
+   "q": "Cazul inițial: Tabela de test de123_versions are două versiuni cu același changed_at pentru aceeași cheie, dar seq diferă; alegi cea mai nouă versiune ordonând după changed_at și seq:\n\n```sql\nWITH ranked AS (\n SELECT *, ROW_NUMBER() OVER (\n  PARTITION BY id ORDER BY changed_at DESC, seq DESC\n ) AS rn FROM de123_versions\n) SELECT id, value FROM ranked WHERE rn=1 ORDER BY id;\n```\n\nCondiția de analizat: Aceeași cheie are aceeași dată și secvență, dar valori diferite; mai alegi arbitrar una?"
+  },
+  "q128-dp700-application-course-dp700-028": {
+   "q": "Cazul inițial: În tabelele SQLite de123_orders și de123_customers vrei toate comenzile și doar numele clienților activi când există, așa că pui filtrul clientului în ON ca să păstrezi comenzile orfane:\n\n```sql\nSELECT o.id,c.name FROM de123_orders o\nLEFT JOIN de123_customers c\n ON o.customer_id=c.id AND c.active=1\nORDER BY o.id;\n```\n\nCondiția de analizat: Cerința se schimbă și vrei numai comenzile clienților activi; mai trebuie păstrate orfanele?"
+  },
+  "q128-dp700-application-course-dp700-047": {
+   "q": "Cazul inițial: Tabela SQLite de123_events păstrează timestamp-uri UTC în text ISO uniform (exact trei cifre fracționare și sufixul Z), așa că ziua se filtrează printr-un interval semideschis, fără o funcție aplicată fiecărei valori din WHERE:\n\n```sql\nSELECT id FROM de123_events\nWHERE ts >= '2026-11-01T00:00:00.000Z'\n  AND ts <  '2026-11-02T00:00:00.000Z'\nORDER BY id;\n```\n\nCondiția de analizat: Apare un timestamp cu offset diferit și format mixt; mai presupui aceeași ordine lexicală?"
+  },
+  "q128-dp700-application-course-dp700-053": {
+   "q": "Cazul inițial: În tabelele SQLite de test, o dimensiune are două rânduri active pentru același customer_id; înainte de agregarea vânzărilor identifici încălcarea cu:\n\n```sql\nSELECT customer_id, COUNT(*) AS n\nFROM de123_dimension\nWHERE active=1\nGROUP BY customer_id\nHAVING COUNT(*)>1;\n```\n\nCondiția de analizat: Două facturi distincte au aceeași sumă, 100; de ce SUM(DISTINCT amount) le-ar trata greșit?"
+  },
+  "q135-dbrp-003": {
+   "q": "Testul local următor trece, dar jobul publicat calculează alt venit pentru aceleași date:\n\n```python\nfrom pyspark.testing import assertDataFrameEqual\nfrom revenue_pkg.transform import compute_revenue\n\nsrc = spark.createDataFrame([(1, 100.0), (2, 50.0)], [\"id\", \"amount\"])\nexpected = spark.createDataFrame([(150.0,)], [\"revenue\"])\nassertDataFrameEqual(compute_revenue(src), expected)\n```\n\nCe aspect al artefactului rămâne nedovedit de acest assert?"
+  },
+  "q135-dbrp-044": {
+   "q": "Valorile brute sunt convertite cu try_cast, apoi se păstrează ultima versiune per id:\n\n```sql\nSELECT id, amount FROM (\n  SELECT id, try_cast(amount AS DECIMAL(10,2)) AS amount,\n         row_number() OVER (PARTITION BY id ORDER BY seq DESC) AS rn\n  FROM raw_events\n) WHERE rn = 1;\n```\n\nEnunțul garantează că în datele de test nu există două rânduri cu același id și același seq. De ce este ordonarea doar după seq suficientă aici?"
+  },
+  "q135-dbrp-056": {
+   "q": "Un test calculează vechimea rândurilor cu timestampdiff față de un moment fixat explicit, nu față de current_timestamp():\n\n```sql\nSELECT id,\n       timestampdiff(HOUR, last_update, TIMESTAMP'2026-01-15 12:00:00') AS age_hours\nFROM test_events;\n```\n\nDe ce este ceasul fixat în datele de test?"
+  },
+  "q135-dbrp-076": {
+   "q": "Un tabel Delta are proprietatea `delta.deletedFileRetentionDuration` setată la 14 zile (`interval 14 days`). Câte ore reprezintă această retenție?"
+  },
+  "q135-dbrp-100": {
+   "q": "Un job validează prețurile înainte de agregarea cu groupBy:\n\n```python\nfrom pyspark.sql import functions as F\n\nok = F.col(\"price\") >= 0\nvalid = raw.filter(ok)\nrejected = raw.filter(~ok | F.col(\"price\").isNull())\n\nrejected.write.mode(\"append\").saveAsTable(\"quarantine\")\n(valid.groupBy(\"product_id\")\n      .agg(F.sum(\"price\").alias(\"total\"))\n      .write.mode(\"overwrite\").saveAsTable(\"silver\"))\n```\n\nUnde este păstrată intrarea respinsă?"
+  },
+  "tspk-02": {
+   "q": "Planul fizic simplificat al unei acțiuni batch este Scan → Filter → Project → Exchange → Aggregate, cu o singură frontieră Exchange, fără alte surse, subquery-uri sau adaptare. Câte etape de taskuri separă această frontieră în modelul dat?"
+  },
+  "q125-spark-36": {
+   "q": "Codul următor mergea pe un cluster clasic, iar acum rulează dintr-un client Spark Connect:\n\n```python\nfrom pyspark.sql import SparkSession\n\nspark = SparkSession.builder.remote(\"sc://cluster-host:15002\").getOrCreate()\ndf = spark.range(10)\njdf = df._jdf               # obiect JVM intern al DataFrame-ului\nsc = spark.sparkContext     # API clasic SparkContext\n```\n\nDe ce acest cod nu este portabil prin simpla schimbare a conexiunii?"
+  },
+  "q128-sparkcert-application-course-spark-018": {
+   "q": "Cazul inițial: Sursa are două versiuni ale aceleiași chei și dropDuplicates pe cheie păstrează uneori valoarea veche; înlocuiești deduplicarea cu o fereastră ordonată după seq:\n\n```python\nfrom pyspark.sql import functions as F, Window\nw = Window.partitionBy(\"id\").orderBy(F.col(\"seq\").desc())\nresult = source.withColumn(\"rn\", F.row_number().over(w)).filter(\"rn=1\").drop(\"rn\")\n```\n\nCondiția de analizat: Există rândurile (id=A, seq=3, value=10) și (id=A, seq=3, value=11). Este această fereastră suficientă pentru adevărul de business?"
+  },
+  "q128-sparkcert-application-course-spark-036": {
+   "q": "Cazul inițial: Codul următor mergea pe un cluster clasic, iar acum rulează dintr-un client Spark Connect; nu este portabil prin simpla schimbare a conexiunii, pentru că clientul nu are acces direct la JVM-ul driverului:\n\n```python\nfrom pyspark.sql import SparkSession\n\nspark = SparkSession.builder.remote(\"sc://cluster-host:15002\").getOrCreate()\ndf = spark.range(10)\njdf = df._jdf               # obiect JVM intern al DataFrame-ului\nsc = spark.sparkContext     # API clasic SparkContext\n```\n\nCondiția de analizat: Importul bibliotecii trece în IDE, dar UDF eșuează pe server. Ce mediu verifici?"
+  },
+  "q125-tech-13": {
+   "q": "Un serviciu este redenumit, dar în cod există încă vechiul API; cum eviți o întrebare învechită? Situația de transfer: Fragmentul de cod din întrebare folosește un API disponibil numai într-un runtime mai nou (de exemplu modulul `pyspark.pipelines` în locul lui `dlt`). Ce adaugi? Alege cele două concluzii justificate."
+  },
+  "q125-tech-15": {
+   "q": "Un test pe un set mic de date trece, iar soluția este declarată scalabilă și corectă; ce probe suplimentare alegi? Situația de transfer: O implementare greșită trece toate seturile mici de date de test existente. Ce schimbi? Alege cele două concluzii justificate."
+  },
+  "q125-tech-24": {
+   "q": "O probă locală trece în SQLite, iar întrebarea folosește Snowflake SQL; ce concluzie este permisă? Situația de transfer: Un test PySpark al aceleiași transformări a fost executat local, într-o sesiune `local[*]`, fără cluster și fără conectorii platformei. Ce mai rămâne neprobat?",
+   "o": [
+    "Delimitezi modelul semantic local de dialectul și serviciul care nu au fost executate.",
+    "Se afirmă execuția platformei reale doar deoarece o soluție similară a rulat pe fixture-ul local.",
+    "Prezinți modelul SQLite ca execuție a politicilor cloud.",
+    "Extinzi testul PySpark local la toate integrările platformei."
+   ]
+  },
+  "q137-aws-multi-008": {
+   "q": "Un job AWS Glue cu job bookmarks activate are scriptul:\n\n```python\nimport sys\nfrom awsglue.context import GlueContext\nfrom awsglue.job import Job\nfrom awsglue.utils import getResolvedOptions\nfrom pyspark.context import SparkContext\n\nargs = getResolvedOptions(sys.argv, [\"JOB_NAME\"])\nglue_ctx = GlueContext(SparkContext.getOrCreate())\njob = Job(glue_ctx)\njob.init(args[\"JOB_NAME\"], args)\n\nsrc = glue_ctx.create_dynamic_frame.from_catalog(\n    database=\"raw\", table_name=\"orders\", transformation_ctx=\"src_orders\")\nglue_ctx.write_dynamic_frame.from_options(\n    frame=src, connection_type=\"s3\",\n    connection_options={\"path\": \"s3://example-bucket/dst/\"},\n    format=\"parquet\", transformation_ctx=\"dst_orders\")\n\njob.commit()\n```\n\nCe două componente din script susțin păstrarea progresului sursei?"
+  },
+  "q137-aws-multi-018": {
+   "q": "Un set de reguli DQDL este evaluat cu EvaluateDataQuality pe date de test:\n\n```text\nDate de test (id, amount): (1, 10), (1, 20), (2, -5)\n\nRules = [\n    IsComplete \"id\",\n    IsUnique \"id\",\n    ColumnValues \"amount\" >= 0\n]\n```\n\nCe două defecte sunt detectate separat?"
+  },
+  "q137-aws-multi-021": {
+   "q": "Datele brute stau într-un bucket S3, iar tabelul final în Amazon Redshift:\n\n```json\n{\"Rules\": [{\"ApplyServerSideEncryptionByDefault\": {\n  \"SSEAlgorithm\": \"aws:kms\", \"KMSMasterKeyID\": \"alias/raw-data\"}}]}\n```\n\n```sql\nCREATE MASKING POLICY mask_email\nWITH (email VARCHAR(256))\nUSING ('***'::TEXT);\n\nATTACH MASKING POLICY mask_email\nON customers(email) TO ROLE analyst PRIORITY 10;\n```\n\nCe două controale au roluri diferite în această configurație S3/Redshift?"
+  },
+  "q138-gcp-multi-012": {
+   "q": "Un test Apache Beam separă rândurile invalide cu ParDo și agregă restul cu GroupByKey:\n\n```python\nimport apache_beam as beam\nfrom apache_beam.testing.test_pipeline import TestPipeline\nfrom apache_beam.testing.util import assert_that, equal_to\n\nclass Validate(beam.DoFn):\n    def process(self, row):\n        if row[\"amount\"] < 0:\n            yield beam.pvalue.TaggedOutput(\"bad\", row[\"id\"])\n        else:\n            yield (row[\"key\"], row[\"amount\"])\n\nrows = [{\"id\": 1, \"key\": \"a\", \"amount\": 10},\n        {\"id\": 2, \"key\": \"a\", \"amount\": 20},\n        {\"id\": 3, \"key\": \"a\", \"amount\": -5}]\n\nwith TestPipeline() as p:\n    out = (p | beam.Create(rows)\n             | beam.ParDo(Validate()).with_outputs(\"bad\", main=\"good\"))\n    totals = (out.good | beam.GroupByKey()\n                       | beam.MapTuple(lambda k, vs: (k, sum(vs))))\n    assert_that(totals, equal_to([(\"a\", 30)]), label=\"check_good\")\n    assert_that(out.bad, equal_to([3]), label=\"check_bad\")\n```\n\nCe două rezultate sunt așteptate în acest test?"
+  },
+  "q138-gcp-multi-015": {
+   "q": "Aceeași tabelă de staging poate fi reaplicată (replay) în BigQuery cu:\n\n```sql\nMERGE ds.target t\nUSING (\n  SELECT * EXCEPT(rn) FROM (\n    SELECT *, ROW_NUMBER() OVER (PARTITION BY id ORDER BY seq DESC) AS rn\n    FROM ds.staging)\n  WHERE rn = 1) s\nON t.id = s.id\nWHEN MATCHED AND s.seq > t.seq THEN\n  UPDATE SET value = s.value, seq = s.seq\nWHEN NOT MATCHED THEN\n  INSERT (id, value, seq) VALUES (s.id, s.value, s.seq);\n```\n\nCe două mecanisme susțin replayul acestui MERGE?"
+  },
+  "q135-dbrp-047": {
+   "q": "O tabelă Delta are Change Data Feed activat. Un MERGE actualizează un rând existent și inserează un rând nou, iar apoi citești modificările cu table_changes. Ce coloană CDF deosebește rândurile update_preimage de cele insert?"
+  },
+  "q135-dbrp-085": {
+   "q": "Un auditor interoghează tabela de sistem system.access.audit ca să afle ce operații au efectuat utilizatorii în workspace. Ce câmp arată numele acțiunii?"
+  },
+  "q138-gcp-qa-041": {
+   "q": "Fragmentul de studiu Google de mai jos (nerulat în cloud) ilustrează analitica agregată în BigQuery:\n```sql\n-- Analitică: numărul de comenzi și valoarea pe client; fixture bounded.\nWITH orders AS (\n SELECT 'c7' AS customer,10 AS amount UNION ALL SELECT 'c7',20\n UNION ALL SELECT 'c8',5)\nSELECT customer,COUNT(*) AS n,SUM(amount) AS total\nFROM orders GROUP BY customer ORDER BY customer;\n```\nPrin contrast cu acest tipar analitic, ce serviciu este optimizat pentru acces după row key (citiri punctuale și scanări pe intervale de chei)?"
+  },
+  "q157-d5cd5ff2ed": {
+   "q": "Într-un pipeline scris acum, ce modul Python folosești pentru Lakeflow Spark Declarative Pipelines (fost DLT)?",
+   "o": [
+    "`pyspark.pipelines`, modulul actual.",
+    "`dlt`, singurul modul suportat.",
+    "`databricks.workflows`.",
+    "`delta.live`."
+   ],
+   "e": "Lakeflow Spark Declarative Pipelines (fost Delta Live Tables / DLT): codul vechi cu `dlt` merge fără migrare, iar modulul Python nou este `pyspark.pipelines`."
+  },
+  "q157-ace547a1c7": {
+   "q": "Cum se numește acum serviciul de orchestrare Databricks, fost Databricks Workflows?",
+   "e": "Tabelul oficial de redenumiri Databricks: Lakeflow Jobs (fost Databricks Workflows/Jobs); în același tabel apare Lakeflow Spark Declarative Pipelines (fost DLT)."
+  },
+  "q157-b015e9d2bf": {
+   "q": "Ce subiecte noi apar în domeniile examenului Spark Developer Associate?",
+   "o": [
+    "Spark Connect și pandas API on Spark.",
+    "RDD-uri și programare MapReduce, cu pondere de 50%.",
+    "Lakeflow Spark Declarative Pipelines, cu 20%.",
+    "Unity Catalog și ACL-uri."
+   ]
+  },
+  "q140-dp750-d3-o8-016": {
+   "q": "În Lakeflow Spark Declarative Pipelines (fost DLT), expect_or_drop găsește un rând care încalcă regula. Ce se întâmplă?"
+  },
+  "t158-dp750-8ab528f380": {
+   "q": "Ce s-a întâmplat cu Delta Live Tables în Azure Databricks și ce faci cu codul existent?",
+   "o": [
+    "Redenumit Lakeflow Spark Declarative Pipelines; codul merge.",
+    "A fost retras, iar codul trebuie rescris ca joburi Spark.",
+    "A devenit Lakeflow Jobs.",
+    "Rulează doar pe clustere clasice."
+   ],
+   "e": "Răspunsul complet: DLT a fost redenumit Lakeflow Declarative Pipelines (iunie 2025), apoi Lakeflow Spark Declarative Pipelines (noiembrie 2025); codul existent funcționează fără migrare, iar codul nou poate folosi `pyspark.pipelines`. Documentația Microsoft pentru Azure Databricks: „DLT is now Lakeflow pipelines”, fără migrare obligatorie."
+  },
+  "t158-dp750-6f9824c3a8": {
+   "q": "Vrei CI/CD din GitHub: la merge în `main`, joburile și pipeline-urile se publică în workspace-ul de producție. Ce combinație folosești?",
+   "o": [
+    "DABs, GitHub Actions cu `bundle deploy` și un service principal.",
+    "Sincronizare manuală a notebook-urilor din interfață.",
+    "Token personal al unui dezvoltator salvat în repo.",
+    "Deploy direct din laptopul dezvoltatorului."
+   ],
+   "e": "Răspunsul complet: Declarative Automation Bundles (fost Databricks Asset Bundles, acronim DABs) în repo, GitHub Actions care rulează `databricks bundle deploy -t prod`, autentificat ca service principal. Bundles + CI + service principal dau un deploy repetabil, versionat și independent de persoane."
+  },
+  "t158-dbra-3d556dda8d": {
+   "q": "Vrei ca joburile, pipeline-urile și notebook-urile proiectului să fie definite în cod și publicate identic în dev și prod din CI. Ce folosești?",
+   "o": [
+    "Declarative Automation Bundles.",
+    "Export manual de notebook-uri din interfață și import în prod.",
+    "Copiere în DBFS.",
+    "Un singur workspace pentru dev și prod, cu foldere separate."
+   ],
+   "e": "Răspunsul complet: Declarative Automation Bundles (fost Databricks Asset Bundles), cu targeturi `dev` și `prod` și comanda `databricks bundle deploy -t prod` în pipeline-ul CI. Bundle-urile descriu resursele în YAML și le publică per target; CI rulează validate și deploy."
+  },
+  "t158-examen-3e077d378e": {
+   "q": "Ai învățat după materiale din 2024 pentru un examen cu ghid actualizat în 2026. Ce verifici întâi?",
+   "e": "Răspunsul complet: Ghidul oficial curent: domeniile, ponderile și denumirile noi (de exemplu Lakeflow Spark Declarative Pipelines, fost DLT), apoi compari cu materialele tale. Ghidurile oficiale se schimbă (ponderi, domenii noi precum CI/CD, redenumiri); materialele vechi trebuie confruntate cu ghidul curent."
+  }
+ },
+ "card": {
+  "azure-008": {
+   "q": "Ce sunt Lakeflow Spark Declarative Pipelines (fost Delta Live Tables / DLT)?"
+  },
+  "azure-018": {
+   "q": "Declarative Automation Bundles (fost Databricks Asset Bundles): la ce servesc?"
+  },
+  "azure-019": {
+   "q": "Ce sunt Git folders (fost Databricks Repos) și cum arată fluxul de lucru?",
+   "a": "Workspace-ul se leagă direct de un repo Git (Azure DevOps / GitHub). Fiecare dezvoltator lucrează pe branch-ul lui, în propriul Git folder.\n\nFlux: branch de feature → dezvolți în notebook-uri → commit & push → pull request → CI rulează testele → merge în `main` → deploy (bundle) în prod.\n\nImportant: producția rulează din **codul din git**, nu din notebook-ul personal al cuiva."
+  },
+  "azure-025": {
+   "q": "Cum se numesc azi fostele DLT, Databricks Asset Bundles, Workflows/Jobs și Repos?",
+   "a": "Databricks a reorganizat denumirile sub umbrela **Lakeflow** și nu numai:\n- **Lakeflow Spark Declarative Pipelines** (fost Delta Live Tables / DLT; între iunie și noiembrie 2025 s-a numit Lakeflow Declarative Pipelines). Modulul Python nou este `pyspark.pipelines`, iar `dlt` încă funcționează.\n- **Lakeflow Jobs** (fost Databricks Workflows / Jobs)\n- **Lakeflow Connect**: conectorii gestionați de ingestie\n- **Declarative Automation Bundles** (fost Databricks Asset Bundles, din martie 2026). CLI-ul `databricks bundle`, configurațiile și acronimul DABs rămân.\n- **Git folders** (fost Databricks Repos)\n\nConceptele nu s-au schimbat: pipeline declarativ cu expectations, orchestrare de task-uri, ingestie gestionată, proiect descris în YAML, cod sincronizat cu Git. Dar documentația și examenele folosesc denumirile noi."
+  },
+  "dq-005": {
+   "q": "Cum se aplică expectations în Lakeflow Spark Declarative Pipelines (fost DLT)?",
+   "a": "Expectations sunt reguli de calitate pentru seturi definite într-un pipeline Lakeflow Spark Declarative Pipelines (fost DLT). Acțiunile de bază sunt:\n- `expect`: păstrează rândurile și înregistrează metrici despre încălcări;\n- `expect_or_drop`: elimină rândurile care nu trec regula înainte de scriere;\n- `expect_or_fail`: eșuează actualizarea fluxului afectat; alte fluxuri nu sunt garantat oprite sau anulate împreună cu acesta.\n\nExemplu documentar pentru un pipeline Databricks care suportă `pyspark.pipelines`, cu tabela-sursă autorizată:\n```python\nfrom pyspark import pipelines as dp\n\n@dp.materialized_view(name=\"valid_sales\")\n@dp.expect_or_drop(\"suma_valida\", \"suma >= 0\")\ndef valid_sales():\n    return spark.read.table(\"catalog.schema.raw_sales\")\n```\nAPI-ul istoric folosește decoratorii `dlt`; verifică versiunea pipeline-ului. Acest cod nu este un program Python autonom și nu se execută în telefon. Verifică metricile de calitate și event log-ul pentru politica aleasă; un contor de rânduri eliminate nu explică singur de ce datele au devenit invalide."
+  },
+  "cert-006": {
+   "q": "Cum se numesc azi fostele DLT și Databricks Asset Bundles?",
+   "a": "Două redenumiri care apar în materialele noi și pot deruta la examen:\n\n- **Lakeflow Spark Declarative Pipelines** (fost Delta Live Tables / DLT; între iunie și noiembrie 2025: Lakeflow Declarative Pipelines)\n- **Declarative Automation Bundles** (fost Databricks Asset Bundles, redenumire din martie 2026; acronimul DABs și CLI-ul `databricks bundle` rămân)\n\nConceptele sunt aceleași: pipeline declarativ cu expectations, respectiv descrierea proiectului în YAML, versionată în git și desfășurată cu CLI-ul."
+  },
+  "cert-043": {
+   "a": "Lanțul complet, nu doar o unealtă:\n\n- **Git folders** (fost Databricks Repos) pentru versionare, cu ramuri și pull request-uri;\n- **Declarative Automation Bundles** (fost Databricks Asset Bundles) pentru a descrie joburi, pipeline-uri și setări ca fișiere;\n- livrare prin **CLI** sau **API REST**, din pipeline-ul de CI, nu de pe laptop;\n- testare pe niveluri: unitar, integrare, cap la cap, acceptanță.\n\nÎntrebarea tipică descrie o promovare între medii și cere varianta reproductibilă."
+  },
+  "cert-074": {
+   "a": "Trei lucruri, tratate separat în întrebări:\n\n- **Git folders** (fost Databricks Repos) în spațiul de lucru, cu ramuri și pull request-uri;\n- **Declarative Automation Bundles** (fost Databricks Asset Bundles) — descrierea proiectului ca fișiere versionate;\n- **medii** — cum ajunge același cod în dezvoltare și în producție, cu alte ținte.\n\nVarianta greșită clasică: exportul notebook-ului și importul manual în celălalt spațiu de lucru."
+  },
+  "c157-2f5b1570f9": {
+   "a": "Ghidul de examen din **4 mai 2026** reorganizează domeniile. Ponderile raportate:\n- Databricks Intelligence Platform: 6%;\n- ingestie și încărcare: 21%;\n- transformare și modelare: 22%;\n- **Lakeflow Jobs: 16%**;\n- **CI/CD: 10%**;\n- depanare, monitorizare și optimizare: 10%;\n- guvernanță și securitate: 15%.\n\nExamenul are 45 de întrebări punctate, durează 90 de minute și costă 200 USD.\n\nApar explicit orchestrarea cu **Lakeflow Jobs** și **CI/CD** (de exemplu Declarative Automation Bundles, fost Databricks Asset Bundles). Pentru practică gratuită folosești **Databricks Free Edition** și cursurile gratuite din Databricks Academy.\n\nPonderile provin din surse secundare concordante; verifică PDF-ul oficial înainte de examen.\n\n[Sursă oficială](https://www.databricks.com/learn/free-edition)"
+  },
+  "c157-3d9c6626f1": {
+   "q": "Cum se numesc acum fostele Delta Live Tables și Databricks Workflows?",
+   "a": "- **Lakeflow Spark Declarative Pipelines** (fost Delta Live Tables / DLT): în iunie 2025 a devenit Lakeflow Declarative Pipelines, iar din noiembrie 2025 are numele actual; în documentație apare și forma scurtă Lakeflow pipelines. Codul vechi funcționează fără migrare, dar modulul Python nou este **`pyspark.pipelines`** în loc de `dlt`.\n- **Lakeflow Jobs** (fost Databricks Workflows/Jobs).\n- Baza open source este **Apache Spark Declarative Pipelines (SDP)**.\n\nÎn examene și documentație poți întâlni oricare dintre nume, deci recunoaște-le pe toate.\n\n[Sursă oficială](https://docs.databricks.com/gcp/en/resources/product-name-changes)"
+  }
+ },
+ "term": {
+  "t157-ba81b85c49": {
+   "d": "Lakeflow Spark Declarative Pipelines (fost Delta Live Tables / DLT, apoi Lakeflow Declarative Pipelines): numele actual al pipeline-urilor declarative Databricks.",
+   "detail": "Declari tabele și fluxuri (streaming tables, materialized views), iar platforma calculează dependențele, ordinea de execuție, reîncercările și calitatea prin expectations. Codul existent scris cu modulul `dlt` funcționează fără migrare, dar în Python modulul nou este `pyspark.pipelines` în locul lui `dlt`. Baza open source este Apache Spark Declarative Pipelines."
+  }
+ },
+ "lessonReplace": {
+  "lesson128-dbrp-d3-o3": {
+   "explicatie": [
+    [
+     "În Lakeflow Declarative Pipelines,",
+     "În Lakeflow Spark Declarative Pipelines (fost DLT),"
+    ]
+   ]
+  },
+  "lesson128-dp750-d4-o5": {
+   "titlu": [
+    [
+     "Databricks Asset Bundles",
+     "Declarative Automation Bundles (fost Databricks Asset Bundles)"
+    ]
+   ],
+   "obiectiv": [
+    [
+     "Databricks Asset Bundles",
+     "Declarative Automation Bundles (fost Databricks Asset Bundles)"
+    ]
+   ]
+  },
+  "lesson128-dbra-d5-o2": {
+   "titlu": [
+    [
+     "Databricks Asset Bundles",
+     "Declarative Automation Bundles (fost Databricks Asset Bundles)"
+    ]
+   ],
+   "obiectiv": [
+    [
+     "Databricks Asset Bundles",
+     "Declarative Automation Bundles (fost Databricks Asset Bundles)"
+    ]
+   ],
+   "explicatie": [
+    [
+     "Declarative Automation Bundles este denumirea curentă din documentația consultată pentru Databricks Asset Bundles.",
+     "Declarative Automation Bundles (fost Databricks Asset Bundles, redenumit în martie 2026) este denumirea curentă din documentație."
+    ]
+   ]
+  }
+ },
+ "certTopic": {
+  "dp750": {
+   "3.4": "Databricks Asset Bundles (azi Declarative Automation Bundles, fost nume); livrare prin CLI și prin API REST"
+  },
+  "dbra": {
+   "4.1": "Databricks Asset Bundles (azi Declarative Automation Bundles, fost nume)"
+  },
+  "dbrp": {
+   "7.1": "Asset Bundles (azi Declarative Automation Bundles), CI/CD, medii"
+  }
+ }
+}

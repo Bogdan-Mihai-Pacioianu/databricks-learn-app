@@ -1,5 +1,6 @@
 ## Ce e nou
 
+- **1.54.0 · Fundament sigur:** progresul care nu poate fi citit nu mai e suprascris. Apare un ecran de recuperare, din care poți exporta o copie. Salvările eșuate se anunță. Un ecran cu eroare arată un mesaj, nu o pagină goală. Aplicația e mai rapidă la utilizatorii cu mult istoric. Conținut: domeniile corecte la Spark Developer, 28 de întrebări care primesc codul la care trimiteau și denumirile actuale Databricks (Lakeflow Spark Declarative Pipelines, Declarative Automation Bundles, Git folders, Lakeflow Jobs).
 - **1.53.1 · Reparație importantă:** în 1.52.0–1.53.0, simulările de examen salvate pentru DE Professional, AWS, Google și Snowflake erau șterse la pornirea aplicației. Acum se păstrează. Simulările deja șterse nu se pot recupera din aplicație.
 - **1.53.0 · Recapitulare din greșeli și pregătire pentru examene:** întrebările greșite revin după 1, 3 și 7 zile, în cardul „De recapitulat azi”. Fiecare certificare are un scor de pregătire, ponderat după domeniile oficiale, cu domeniul unde câștigi cel mai mult și o sesiune de 15 întrebări pe el.
 - **1.52.1 · Primul APK construit și semnat de GitHub:** conținutul e același ca în 1.52.0; se instalează direct peste.

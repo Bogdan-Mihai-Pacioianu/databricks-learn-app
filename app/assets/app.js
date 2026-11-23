@@ -442,8 +442,10 @@
     s.exams=s.exams && typeof s.exams === "object" && !Array.isArray(s.exams)?s.exams:{sessions:{},activeId:null};
     s.exams.sessions=s.exams.sessions && typeof s.exams.sessions === "object" && !Array.isArray(s.exams.sessions)?s.exams.sessions:{};
     s.exams.generatedForms=s.exams.generatedForms && typeof s.exams.generatedForms==="object" && !Array.isArray(s.exams.generatedForms)?s.exams.generatedForms:{};
-    Object.keys(s.exams.generatedForms).forEach(function(id){if(!validGeneratedForm(s.exams.generatedForms[id]))delete s.exams.generatedForms[id];});
-    Object.keys(s.exams.sessions).forEach(function(id){if(!validAttempt(s.exams.sessions[id],s.exams.generatedForms))delete s.exams.sessions[id];});
+    // O validare care aruncă excepție (conținut schimbat) nu are voie să șteargă simulările: le păstrăm.
+    Object.keys(s.exams.generatedForms).forEach(function(id){try{if(!validGeneratedForm(s.exams.generatedForms[id]))delete s.exams.generatedForms[id];}catch(e){console.error(e);}});
+    Object.keys(s.exams.sessions).forEach(function(id){try{if(!validAttempt(s.exams.sessions[id],s.exams.generatedForms))delete s.exams.sessions[id];}catch(e){console.error(e);}});
+    pruneExams164(s);
     s.library = s.library && typeof s.library === "object" && !Array.isArray(s.library) ? s.library : {};
     ["favorites", "notes"].forEach(function (key) {
       if (!s.library[key] || typeof s.library[key] !== "object" || Array.isArray(s.library[key])) s.library[key] = {};
@@ -478,14 +480,45 @@
     history.note="Rezultate și sesiuni dinaintea corectării conținutului; se păstrează ca istoric, fără a dovedi răspunsul la întrebarea revizuită.";
     s.contentRevisionHistory144=history;s.settings.contentReview144Applied=audit.version;return s;
   }
+  // Dacă progresul salvat nu poate fi citit, nu-l suprascriem: păstrăm o copie, oprim salvarea
+  // și arătăm ecranul de recuperare (1.54.0). Înainte, aplicația pornea de la zero și ștergea datele vechi.
+  var loadProblem164 = null, readOnly164 = false;
   function loadState() {
-    var raw = rawLoad();
+    var raw = rawLoad(), parsed = null;
+    loadProblem164 = null;
     if (raw) {
-      try { state = migrate(JSON.parse(raw)); }
-      catch (e) { state = defaultState(); }
-    } else state = defaultState();
-    state = applyLessonRevision144(state);if(courses145Api())courses145Api().ensure(state);
+      try { parsed = JSON.parse(raw); } catch (e) { loadProblem164 = { stage: "parse", error: String(e && e.message || e), raw: raw }; }
+      if (parsed) { try { state = migrate(parsed); } catch (e) { loadProblem164 = { stage: "migrate", error: String(e && e.message || e), raw: raw, parsed: parsed }; } }
+    }
+    if (loadProblem164) {
+      readOnly164 = true;
+      try { window.localStorage.setItem(STORE_KEY + ".bak-" + Date.now(), raw); } catch (e) {}
+      console.error("Progresul salvat nu a putut fi citit (" + loadProblem164.stage + "): " + loadProblem164.error);
+      state = defaultState();
+    } else if (!raw) state = defaultState();
+    try { state = applyLessonRevision144(state); if (courses145Api()) courses145Api().ensure(state); } catch (e) { console.error(e); }
     rollDay();
+  }
+  function exportRaw164() {
+    var p = loadProblem164; if (!p) return;
+    var payload = p.parsed ? JSON.stringify({ app: "decards", v: 1, exported: new Date().toISOString(), state: p.parsed })
+      : JSON.stringify({ app: "decards", v: 1, exported: new Date().toISOString(), rawState: p.raw });
+    if (Bridge && Bridge.exportBackup) { try { toast(Bridge.exportBackup(payload) || "Copie salvată."); return; } catch (e) { toast("Export eșuat: " + e); return; } }
+    try { var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([payload], { type: "application/json" })); a.download = "decards-copie-recuperare.json"; a.click(); toast("Copie descărcată."); }
+    catch (e) { toast("Export indisponibil aici."); }
+  }
+  function showRecovery164() {
+    if (!loadProblem164 || document.getElementById("recovery164")) return;
+    var box = el("div", "recovery164"); box.id = "recovery164"; box.setAttribute("role", "alertdialog"); box.setAttribute("aria-modal", "true"); box.setAttribute("aria-labelledby", "recovery164-title");
+    var card = el("div", "recovery164-card");
+    var h = el("h2", null, "Progresul salvat nu a putut fi citit"); h.id = "recovery164-title"; card.appendChild(h);
+    card.appendChild(el("p", null, "Datele tale nu au fost șterse. Aplicația nu salvează nimic până nu alegi ce faci. Exportă întâi o copie, ca să o poți importa după o actualizare."));
+    card.appendChild(el("p", "muted", "Detalii: " + loadProblem164.stage + " · " + loadProblem164.error));
+    var ex = el("button", "btn primary big", "Exportă copia"); ex.id = "recovery164-export"; ex.onclick = exportRaw164; card.appendChild(ex);
+    var retry = el("button", "btn secondary", "Încearcă din nou"); retry.onclick = function () { location.reload(); }; card.appendChild(retry);
+    var fresh = el("button", "btn ghost", "Pornește de la zero (șterge progresul vechi)"); fresh.id = "recovery164-fresh";
+    fresh.onclick = function () { if (!confirm("Sigur? Progresul vechi se pierde dacă nu ai exportat copia.")) return; readOnly164 = false; loadProblem164 = null; box.remove(); save(true); if (needsSetup()) openSetup(); };
+    card.appendChild(fresh); box.appendChild(card); document.body.appendChild(box); ex.focus();
   }
   function save(now) {
     var pending = sessionSnapshot();
@@ -495,10 +528,15 @@
     if (now) { flush(); return; }
     saveTimer = setTimeout(flush, 400);
   }
+  var saveFailures164 = 0;
   function flush() {
-    if (!dirty) return;
-    if (rawSave(JSON.stringify(state))) dirty = false;
     saveTimer = null;
+    if (!dirty || readOnly164) return;
+    if (rawSave(JSON.stringify(state))) { dirty = false; saveFailures164 = 0; return; }
+    saveFailures164++;
+    console.error("Salvarea progresului a eșuat (" + saveFailures164 + ")");
+    if (saveFailures164 === 1) toast("Progresul nu s-a putut salva. Reîncerc; exportă un backup din Setări.");
+    if (saveFailures164 < 6) saveTimer = setTimeout(flush, 5000);
   }
   function rollDay() {
     var k = dayKey();
@@ -525,7 +563,8 @@
     if(all!==termIndexSrc162 || all.length!==termIndexLen162){termIndex162=Object.create(null);all.forEach(function(t){if(!(t.id in termIndex162))termIndex162[t.id]=t;});termIndexSrc162=all;termIndexLen162=all.length;}
     var t=termIndex162[id];
     if(t && t.id===id)return t;
-    termIndexSrc162=null;return all.filter(function (x) { return x.id === id; })[0] || null;
+    // Id-uri care nu mai există (termeni scoși): răspuns direct, fără reconstruirea indexului.
+    return null;
   }
   function encodeSessionItem(it) {
     if (!it) return null;
@@ -1074,10 +1113,17 @@
   function allCards() {
     return SEED.cards.concat(state.custom);
   }
+  // Index pe id (1.54.0): reconstruit doar când se schimbă lista de carduri sau cardurile proprii.
+  var cardIndex164 = null, cardIndexKey164 = "";
   function cardById(id) {
-    var all = allCards();
-    for (var i = 0; i < all.length; i++) if (all[i].id === id) return all[i];
-    return null;
+    var key = SEED.cards.length + ":" + (state.custom || []).length + ":" + ((state.custom || [])[0] || {}).id;
+    if (!cardIndex164 || key !== cardIndexKey164) {
+      cardIndex164 = Object.create(null);
+      SEED.cards.forEach(function (c) { if (!(c.id in cardIndex164)) cardIndex164[c.id] = c; });
+      (state.custom || []).forEach(function (c) { if (!(c.id in cardIndex164)) cardIndex164[c.id] = c; });
+      cardIndexKey164 = key;
+    }
+    return cardIndex164[id] || null;
   }
   function sched(id) {
     var s = state.sched[id];
@@ -1254,12 +1300,26 @@
     $("#study").hidden = true;
     $("#lesson").hidden = true;
     $("#lab").hidden = true;
-    if (screen === "home") renderHome();
-    if (screen === "learn") renderLearn();
-    if (screen === "browse") renderBrowse();
-    if (screen === "stats") renderStats();
-    if (screen === "settings") renderSettings();
+    try {
+      if (screen === "home") renderHome();
+      if (screen === "learn") renderLearn();
+      if (screen === "browse") renderBrowse();
+      if (screen === "stats") renderStats();
+      if (screen === "settings") renderSettings();
+    } catch (e) { renderError164(screen, e); }
     window.scrollTo(0, 0);
+  }
+  // Un ecran care aruncă o excepție arată un mesaj și o cale de ieșire, nu o pagină goală.
+  function renderError164(screen, e) {
+    console.error(e);
+    var sec = document.getElementById("sc-" + screen); if (!sec) return;
+    var box = el("section", "unit error164"); box.setAttribute("role", "alert");
+    box.appendChild(el("h2", null, "Ceva n-a mers pe acest ecran"));
+    box.appendChild(el("p", null, "Progresul tău e în siguranță. Poți reveni la Azi sau poți exporta un backup."));
+    box.appendChild(el("p", "muted", String(e && e.message || e)));
+    if (screen !== "home") { var b = el("button", "btn primary", "Înapoi la Azi"); b.onclick = function () { show("home"); }; box.appendChild(b); }
+    var x = el("button", "btn secondary", "Exportă backup"); x.onclick = exportBackup; box.appendChild(x);
+    sec.insertBefore(box, sec.firstChild);
   }
 
   // ---------------------------------------------------------------- UI: acasa
@@ -2676,7 +2736,8 @@
   function fxCurrentTrack160() { return (state.settings.atelierTrack160 === "tech") ? "tech" : "mental"; }
   function fxSkills160(track) { return atl159().skills.filter(function (s) { return (s.track || "tech") === track; }).sort(function (x, y) { return x.order - y.order; }); }
   function atl159() { return window.ATELIER159 || { skills: [], exercises: [], cards: [], tags: {} }; }
-  function fxById159(id) { return atl159().exercises.filter(function (e) { return e.id === id; })[0] || null; }
+  var fxIndex164 = null, fxIndexSrc164 = null;
+  function fxById159(id) { var list = atl159().exercises; if (list !== fxIndexSrc164 || !fxIndex164) { fxIndex164 = Object.create(null); list.forEach(function (e) { if (!(e.id in fxIndex164)) fxIndex164[e.id] = e; }); fxIndexSrc164 = list; } return fxIndex164[id] || null; }
   function fxSkill159(id) { return atl159().skills.filter(function (s) { return s.id === id; })[0] || null; }
   function fxOfSkill159(id) { return atl159().exercises.filter(function (e) { return e.skill === id; }); }
   function fxState159() {
@@ -5542,7 +5603,8 @@
   var XP_PY = 8;
 
   function sparkExercises(){return ((SEED.sparkLab || {}).exercises || []);}
-  function sparkById(id){return sparkExercises().filter(function(e){return e.id===id;})[0] || null;}
+  var sparkIndex164=null,sparkIndexSrc164=null;
+  function sparkById(id){var list=sparkExercises();if(list!==sparkIndexSrc164 || !sparkIndex164){sparkIndex164=Object.create(null);list.forEach(function(e){if(!(e.id in sparkIndex164))sparkIndex164[e.id]=e;});sparkIndexSrc164=list;}return sparkIndex164[id] || null;}
   function openSparkLab(id){var ex=sparkById(id);return ex?startRun([{type:"spark",ex:ex}],{titlu:"PySpark offline · "+ex.titlu}):false;}
   function renderSparkItem(body,it){
     var ex=it.ex,choice=state.sparkPractice.draft[ex.id];
@@ -7653,7 +7715,7 @@
       else if (ui.revealed && e.key >= "1" && e.key <= "4") rate(Number(e.key));
       else if (e.key === "Escape") endSession();
     });
-    ["study","lesson"].forEach(function(id){document.getElementById(id).addEventListener("click",function(){Promise.resolve().then(function(){if(ui.activeFlow)save(true);});});});
+    ["study","lesson"].forEach(function(id){document.getElementById(id).addEventListener("click",function(){Promise.resolve().then(function(){if(ui.activeFlow)save();});});});
     window.addEventListener("pagehide", function(){save(true);});
     document.addEventListener("visibilitychange", function () {
       if (document.visibilityState === "hidden") save(true);else refreshToday139();
@@ -7668,7 +7730,17 @@
   function validGeneratedForm(f){
     var bp=f && (SEED.examFormBlueprints || []).concat(SEED.examBlueprintArchive || []).filter(function(x){return x.examen===f.examen && Array.isArray(f.questionIds) && f.questionIds.every(function(id){return x.pools.some(function(pool){return pool.indexOf(id)>=0;});});})[0];
     if(!bp || typeof f.id!=="string" || !f.id.startsWith("generated128-") || !Array.isArray(f.questionIds) || f.questionIds.length!==bp.questionCount || new Set(f.questionIds).size!==bp.questionCount || !f.domainByQuestion || f.durationMinutes!==bp.durationMinutes)return false;
+    if(!f.questionIds.every(function(id){return !!questionById(id);}))return false;
     return (!bp.minimumTechnicalPercent || 100*f.questionIds.filter(function(id){var q=questionById(id);return q.technicalReference138 || q.technicalReference137 || q.technicalReference136;}).length>=bp.minimumTechnicalPercent*f.questionIds.length) && (!bp.maximumLongestPercent || 100*f.questionIds.filter(function(id){return longestAnswer135(questionById(id));}).length<=bp.maximumLongestPercent*f.questionIds.length) && f.questionIds.filter(function(id){var q=questionById(id);return q && q.mode==="multiple";}).length>=(bp.minimumMultiple || 0) && bp.allocation.every(function(n,d){return f.questionIds.filter(function(id){return f.domainByQuestion[id]===d && bp.pools[d].indexOf(id)>=0;}).length===n;});
+  }
+  // Curățenie (1.54.0): cel mult 10 simulări încheiate pe examen (cele mai noi) și doar formularele generate
+  // folosite de o simulare sau create în ultimele 7 zile.
+  function pruneExams164(s){
+    var byExam={},used={};
+    Object.keys(s.exams.sessions).forEach(function(id){var a=s.exams.sessions[id];used[a.formId]=true;if(a.status!=="completed")return;var f=examForm(a.formId,s.exams.generatedForms),ex=(f && f.examen) || "?";(byExam[ex]=byExam[ex] || []).push(a);});
+    Object.keys(byExam).forEach(function(ex){byExam[ex].sort(function(a,b){return (b.finished || 0)-(a.finished || 0);}).slice(10).forEach(function(a){if(a.id!==s.exams.activeId)delete s.exams.sessions[a.id];});});
+    var week=Date.now()-7*24*3600*1000;
+    Object.keys(s.exams.generatedForms).forEach(function(id){var m=/-(\d{12,})-/.exec(id);if(!used[id] && (!m || +m[1]<week))delete s.exams.generatedForms[id];});
   }
   function generateWeightedExam(id,trial){
     var bp=(SEED.examFormBlueprints || []).filter(function(x){return x.examen===id;})[0];if(!bp)return false;
@@ -7688,7 +7760,12 @@
     }
     state.exams.generatedForms[fid]=f;save(true);return startSimulation(fid);
   }
-  function examForm(id,generatedForms){var generated=generatedForms || (state && state.exams && state.exams.generatedForms) || {};return (SEED.examForms || []).concat(SEED.legacyExamForms || [],Object.values(generated)).filter(function(f){return f.id===id;})[0] || null;}
+  var formIndex164=null;
+  function examForm(id,generatedForms){
+    var generated=generatedForms || (state && state.exams && state.exams.generatedForms) || {};
+    if(!formIndex164){formIndex164=Object.create(null);(SEED.examForms || []).concat(SEED.legacyExamForms || []).forEach(function(f){if(!(f.id in formIndex164))formIndex164[f.id]=f;});}
+    return formIndex164[id] || generated[id] || null;
+  }
   function simulationAttempt(){return state.exams.sessions[simulationId] || null;}
   function validAttempt(a,generatedForms){
     var f=a && examForm(a.formId,generatedForms);
@@ -7947,15 +8024,20 @@
   // Pornire mai rapidă: graful căutării și arhiva de întrebări vin din seed-lazy162.js, după primul ecran.
   var lazy162={state:SEED.knowledgeGraph?2:0,cbs:[]};
   function lazyReady162(){return lazy162.state===2 || !!SEED.knowledgeGraph;}
+  var lazyTries164=0;
   function loadLazy162(){
-    if(lazy162.state)return;lazy162.state=1;
+    if(lazy162.state)return;lazy162.state=1;lazyTries164++;
     var s=document.createElement("script");s.src="seed-lazy162.js";
-    s.onerror=function(){lazy162.state=0;};
+    s.onerror=function(){
+      lazy162.state=0;s.remove();console.error("seed-lazy162.js nu s-a încărcat (încercarea "+lazyTries164+")");
+      if(lazyTries164<2){setTimeout(loadLazy162,1500);return;}
+      lazy162.cbs=[];toast("Căutarea comună nu s-a putut încărca. Repornește aplicația.");
+    };
     document.body.appendChild(s);
   }
   window.__seedLazy162=function(){
     lazy162.state=2;questionIndex=null;knowledgePool129=null;
-    var cbs=lazy162.cbs;lazy162.cbs=[];cbs.forEach(function(f){try{f();}catch(e){}});
+    var cbs=lazy162.cbs;lazy162.cbs=[];cbs.forEach(function(f){try{f();}catch(e){console.error(e);}});
   };
   function whenLazy162(cb){if(lazyReady162()){cb();return;}lazy162.cbs.push(cb);loadLazy162();}
   function scheduleLazy162(){
@@ -7973,8 +8055,10 @@
     loadState();
     applyTheme();
     bind();
+    if (loadProblem164) setTimeout(showRecovery164, 0);
     show("home");
-    if (needsSetup()) openSetup();
+    // Ecranul de recuperare are prioritate: configurarea l-ar acoperi și i-ar bloca butoanele.
+    if (needsSetup() && !loadProblem164) openSetup();
     installOverlayAccessibility146();
     installFocusedEditable146();
     document.body.classList.remove("loading");

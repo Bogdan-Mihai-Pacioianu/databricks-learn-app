@@ -190,7 +190,10 @@ for deck, lessons in (S.get("termLessonPlan134") or {}).items():
     if nl != lessons:
         plan_out[deck] = nl
 
-payload = {"questions": q_out, "terms": TERM_TITLES, "termText": terms_out, "cards": cards_out, "lessons": lessons_out,
+# Domeniile întrebărilor Spark (1.54.0): tabelul vechi de corecții era decalat; aici e decizia pe fiecare întrebare.
+DOMAIN_FIX = json.load(open(os.path.join(HERE, "domains164.json"), encoding="utf-8"))
+
+payload = {"domainFix": DOMAIN_FIX, "questions": q_out, "terms": TERM_TITLES, "termText": terms_out, "cards": cards_out, "lessons": lessons_out,
            "links": links_out, "plan": plan_out, "domainAliases": DOMAIN_ALIASES,
            "n": {"q": sum(1 for _, q in all_questions() if q["id"] in out_q), "glue": glue_n[0], "links": links_n}}
 js = """/* Generat de content/balance161.py (Etapa D). Nu edita manual. */
@@ -219,6 +222,8 @@ js = """/* Generat de content/balance161.py (Etapa D). Nu edita manual. */
   Object.keys(B.plan).forEach(function (d) { if (S.termLessonPlan134) S.termLessonPlan134[d] = B.plan[d]; });
   S.examDomainAliases = S.examDomainAliases || {};
   Object.keys(B.domainAliases).forEach(function (ex) { S.examDomainAliases[ex] = Object.assign({}, S.examDomainAliases[ex] || {}, B.domainAliases[ex]); });
+  S.examQuestionDomainOverrides = S.examQuestionDomainOverrides || {};
+  Object.keys(B.domainFix).forEach(function (ex) { var o = S.examQuestionDomainOverrides[ex] = S.examQuestionDomainOverrides[ex] || {}; Object.keys(B.domainFix[ex]).forEach(function (id) { o[id] = B.domainFix[ex][id]; }); });
   S.balance161 = B.n;
 })();
 """ % json.dumps(payload, ensure_ascii=False, separators=(",", ":"))
