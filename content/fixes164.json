@@ -149,6 +149,38 @@
   "t158-examen-3e077d378e": {
    "q": "Ai învățat după materiale din 2024 pentru un examen cu ghid actualizat în 2026. Ce verifici întâi?",
    "e": "Răspunsul complet: Ghidul oficial curent: domeniile, ponderile și denumirile noi (de exemplu Lakeflow Spark Declarative Pipelines, fost DLT), apoi compari cu materialele tale. Ghidurile oficiale se schimbă (ponderi, domenii noi precum CI/CD, redenumiri); materialele vechi trebuie confruntate cu ghidul curent."
+  },
+  "t158-dbrp-bdd0b482fa": {
+   "o": [
+    "Delta Sharing, cu un destinatar de tip deschis.",
+    "Export CSV zilnic pe e-mail.",
+    "Acces direct la storage-ul tabelului.",
+    "Un cont Databricks pentru partener în workspace-ul tău."
+   ]
+  },
+  "t158-snowcore-4eda05679c": {
+   "o": [
+    "Time Travel a expirat; rămâne Fail-safe, doar prin Support.",
+    "Îl recuperează singur cu `UNDROP TABLE`.",
+    "Îl citește cu `AT`, cu starea de acum 3 zile.",
+    "Fail-safe e accesibil oricărui utilizator cu rolul ACCOUNTADMIN."
+   ]
+  },
+  "t158-gcppde-3aee35786d": {
+   "o": [
+    "Cloud Spanner, SQL relațional global.",
+    "Bigtable, NoSQL wide-column scalabil.",
+    "BigQuery, warehouse analitic serverless.",
+    "Memorystore, cache Redis în memorie."
+   ]
+  },
+  "t158-snowcore-bdb7932837": {
+   "o": [
+    "Sunt sărite, pe baza metadatelor de încărcare.",
+    "Se încarcă din nou toate, iar rândurile apar duplicate.",
+    "Comanda eșuează cu eroare de fișier duplicat.",
+    "Tabelul e trunchiat automat înainte."
+   ]
   }
  },
  "card": {

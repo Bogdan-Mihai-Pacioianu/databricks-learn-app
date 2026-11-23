@@ -1,0 +1,2423 @@
+{
+ "q137-aws-qa-001": {
+  "o": [
+   "f1.csv și f2.csv, ambele cu mandatory=true",
+   "Numai f1.csv este obligatoriu",
+   "Orice fișier cu prefixul raw/",
+   "Niciun fișier până la ANALYZE"
+  ],
+  "e_append": ""
+ },
+ "q137-aws-qa-009": {
+  "o": [
+   "Nu; derivă locațiile de citire din reguli",
+   "Da; materializează automat fiecare enum",
+   "Da; transformă JSON în Parquet la fiecare SELECT",
+   "Nu; doar mută obiectele existente în dt=${dt}/"
+  ],
+  "e_append": ""
+ },
+ "q137-aws-qa-017": {
+  "o": [
+   "Nu; DeleteObject nu apare în niciun statement Allow",
+   "Da; orice GetObject include implicit DELETE",
+   "Nu; un Deny explicit din politică îl blochează",
+   "Da; kms:Decrypt include ștergerea obiectului"
+  ],
+  "e_append": ""
+ },
+ "q137-aws-qa-021": {
+  "o": [
+   "Nu; inspectează taskuri existente și statisticile lor",
+   "Da; creează endpointurile și snapshotul inițial",
+   "Nu; doar repornește taskul cu un full load nou",
+   "Da; repară automat toate rândurile lipsă"
+  ],
+  "e_append": ""
+ },
+ "q137-aws-qa-026": {
+  "o": [
+   "În $.decision, suprascriind decizia anterioară",
+   "Ștergerea întregului input",
+   "O tabelă DynamoDB creată implicit",
+   "În $.failure, apoi tranziție la NeedsReview"
+  ],
+  "e_append": ""
+ },
+ "q137-aws-qa-030": {
+  "o": [
+   "Da; orice email ulterior devine atomic",
+   "Nu; nici scrierea DynamoDB nu este idempotentă",
+   "Da; op_id nou la retry păstrează unicitatea",
+   "Nu; acoperă numai înregistrarea din DynamoDB"
+  ],
+  "e_append": ""
+ },
+ "q137-aws-qa-035": {
+  "o": [
+   "Rescrie fișierele S3 în noua schemă",
+   "Revocă granturile Lake Formation ale tabelei afectate",
+   "Loghează schimbarea, fără update în catalog",
+   "Aplică automat orice nou tip în catalog"
+  ],
+  "e_append": ""
+ },
+ "q137-aws-qa-038": {
+  "o": [
+   "Întotdeauna de la crearea bucketului",
+   "De la primul query Athena pe tabelă",
+   "De la expirarea ultimei sesiuni IAM",
+   "De când acea versiune devine noncurrent"
+  ],
+  "e_append": ""
+ },
+ "q137-aws-qa-045": {
+  "o": [
+   "Nu; verifici manifestul separat, nu prin batching",
+   "Da; cinci notificări sunt cinci fișiere distincte",
+   "Nu; batchingul pornește jobul doar la BatchSize=5",
+   "Da; create-trigger validează conținutul fișierelor"
+  ],
+  "e_append": ""
+ },
+ "q137-aws-qa-050": {
+  "o": [
+   "Da; egalitatea contează mereu ca depășire de prag",
+   "Nu; pragul se compară doar în secunde, nu ms",
+   "Da; Period=60 adaugă un milisecund pragului",
+   "Nu; GreaterThanThreshold cere strict mai mare"
+  ],
+  "e_append": ""
+ },
+ "q137-aws-qa-053": {
+  "o": [
+   "Nu; valoarea id=1 apare de două ori",
+   "Da; id are mereu o valoare nenulă",
+   "Nu; regula pică doar din cauza lui amount=-5",
+   "Da; toate rândurile sunt JSON parsabil"
+  ],
+  "e_append": ""
+ },
+ "q137-aws-qa-059": {
+  "o": [
+   "Da; SELECT înseamnă orice coloană brută",
+   "Nu; email este exclus doar de RowFilter",
+   "Nu; lista conține doar id, region și amount",
+   "Da; ColumnNames include orice coloană sensibilă"
+  ],
+  "e_append": ""
+ },
+ "q137-aws-qa-062": {
+  "o": [
+   "DISTKEY pe coloana email din Redshift",
+   "MessageGroupId setat pe fiecare fișier",
+   "CREATE MASKING POLICY pe coloană",
+   "SSE-KMS, cu permisiuni și politica cheii KMS"
+  ],
+  "e_append": ""
+ },
+ "q137-aws-qa-066": {
+  "o": [
+   "Da; orice trail include automat toate GetObject",
+   "Nu; trailurile nu pot înregistra deloc data events",
+   "Da; prefixul raw/ acoperă toate bucketurile",
+   "Nu; verifici selectorii, livrarea și retenția"
+  ],
+  "e_append": ""
+ },
+ "q137-aws-qa-069": {
+  "o": [
+   "Nu; descoperirea nu aplică măsuri de guvernanță",
+   "Da; orice finding este o instrucțiune DELETE",
+   "Nu; doar mută datele în carantina Macie",
+   "Da; samplingPercentage setează retenția datelor în zile"
+  ],
+  "e_append": ""
+ },
+ "q137-aws-case-006": {
+  "o": [
+   "Allow dacă obiectul este mic",
+   "Allow după o listare reușită",
+   "Deny, fiindcă refuzul explicit prevalează",
+   "Allow, fiindcă politica IAM este evaluată prima"
+  ],
+  "e_append": ""
+ },
+ "q137-aws-case-011": {
+  "o": [
+   "Resetarea cheii de partiție la NULL",
+   "Repetarea Query cu ExclusiveStartKey până la final",
+   "Oprirea, fiindcă răspunsul nu conține nicio eroare",
+   "Pornirea unui Scan pe orice client"
+  ],
+  "e_append": ""
+ },
+ "q137-aws-case-021": {
+  "o": [
+   "Concatenarea obligatorie a ambelor măști",
+   "Alegerea alfabetică a numelui politicii",
+   "Politica de prioritate 10 câștigă mereu",
+   "Politica cu prioritate 30 și identitatea reală"
+  ],
+  "e_append": ""
+ },
+ "q137-aws-extra-003": {
+  "o": [
+   "Un singur ID de livrare SQS pentru toți cititorii",
+   "Doar numărul fișierelor dintr-un stage extern",
+   "Doar starea ultimului job Glue rulat",
+   "Poziția de citire proprie fiecărui consumator"
+  ],
+  "e_append": ""
+ },
+ "q137-aws-extra-007": {
+  "o": [
+   "Ștergerea garantată a mesajului la 20 secunde",
+   "Unicitate permanentă a efectului după 20 secunde",
+   "Conversia automată a cozii standard în FIFO",
+   "Relivrare către alt consumator înainte de final"
+  ],
+  "e_append": ""
+ },
+ "q137-aws-extra-011": {
+  "o": [
+   "4 DPU × 8 minute fiindcă termină mai repede",
+   "Ambele au exact același consum",
+   "Costul este imposibil de comparat chiar în acest model",
+   "2 DPU × 10 minute, adică 20 DPU-minute"
+  ],
+  "e_append": ""
+ },
+ "q137-aws-extra-016": {
+  "o": [
+   "Projection scrie obligatoriu fiecare partiție în catalog",
+   "Un enum garantează fișiere prezente în fiecare locație",
+   "Regulile calculează locații neînregistrate în catalog",
+   "SHOW PARTITIONS enumeră automat toate obiectele S3"
+  ],
+  "e_append": ""
+ },
+ "q137-aws-extra-020": {
+  "o": [
+   "Schimbarea numelui rețetei repară valorile",
+   "Numai un connector nou către aceeași sursă",
+   "Reguli verificate pe întreaga populație contractuală",
+   "Previewul validează automat tot data lake-ul"
+  ],
+  "e_append": ""
+ },
+ "q138-gcp-qa-003": {
+  "o": [
+   "Da, programarea zilnică capturează toate DELETE",
+   "Nu; transferă doar fișiere din Cloud Storage",
+   "Nu; suportul CDC depinde de conector și mod",
+   "Da, orice sursă JDBC oferă CDC"
+  ],
+  "e_append": ""
+ },
+ "q138-gcp-qa-006": {
+  "o": [
+   "Da, adaugă 30 la timestampul fiecărui eveniment",
+   "Nu; doar întârzie emiterea cu 30 de secunde",
+   "Da, înlocuiește event time cu timpul de procesare",
+   "Nu; controlează acceptarea datelor întârziate"
+  ],
+  "e_append": ""
+ },
+ "q138-gcp-qa-009": {
+  "o": [
+   "Nu; orchestrează joburile executate de motoare",
+   "Da, schedulerul Airflow înlocuiește workerii Dataflow",
+   "Nu; Composer rulează doar joburi BigQuery",
+   "Da, dacă DAG-ul are retry activ"
+  ],
+  "e_append": ""
+ },
+ "q138-gcp-qa-013": {
+  "o": [
+   "d1, cu distanța cosinus 0 față de [1,0]",
+   "d2, deoarece are componenta a doua mai mare",
+   "Ambele documente cu distanță identică",
+   "Niciun document fără un index vectorial creat"
+  ],
+  "e_append": ""
+ },
+ "q138-gcp-qa-016": {
+  "o": [
+   "OPTIONS(snapshot_time=...) pe SELECT",
+   "FOR SYSTEM_TIME AS OF pe tabela din clauza FROM",
+   "VERSION AS OF în orice GoogleSQL",
+   "AT(TIMESTAMP => ...) în queryul BigQuery"
+  ],
+  "e_append": ""
+ },
+ "q138-gcp-qa-019": {
+  "o": [
+   "roles/storage.objectViewer pe bucket",
+   "roles/pubsub.subscriber pe subscription",
+   "roles/bigquery.jobUser la nivel de proiect",
+   "roles/bigquery.dataViewer pe o tabelă"
+  ],
+  "e_append": ""
+ },
+ "q138-gcp-qa-022": {
+  "o": [
+   "maxRetentionPolicy pe tabela BigQuery",
+   "retryPolicy.maxDeliveryCount ca singur câmp",
+   "topicSchema.rejectedMessages din describe",
+   "câmpul deadLetterPolicy din subscriptionul Pub/Sub"
+  ],
+  "e_append": ""
+ },
+ "q138-gcp-qa-025": {
+  "o": [
+   "WITH CONNECTION, prin contul conexiunii",
+   "GRANT ALL TO PUBLIC aplicat implicit pe bucket",
+   "CREATE INDEX ON bucket pentru acces delegat",
+   "SET runner=Dataflow pe tabelă"
+  ],
+  "e_append": ""
+ },
+ "q138-gcp-qa-029": {
+  "o": [
+   "Nu; transferă obiecte, nu tranzacții de bază",
+   "Da, parsează automat orice jurnal WAL din bucket",
+   "Nu; mută doar bucketuri între proiecte GCP",
+   "Da, fiindcă destinația este GCS"
+  ],
+  "e_append": ""
+ },
+ "q138-gcp-qa-032": {
+  "o": [
+   "Zero secunde după setarea max_num_workers",
+   "60 secunde, adică 3600 / 60, în ipotezele date",
+   "20 secunde, folosind întreaga capacitate 180/s",
+   "30 secunde, folosind rata intrării 120/s"
+  ],
+  "e_append": ""
+ },
+ "q138-gcp-qa-036": {
+  "o": [
+   "Da, dacă suma este comutativă",
+   "Nu; ordinea valorilor nu este garantată",
+   "Da, după ordinea de intrare în beam.Create",
+   "Nu; dar sortează mereu cheile alfabetic"
+  ],
+  "e_append": ""
+ },
+ "q138-gcp-qa-041": {
+  "o": [
+   "Bigtable, cu rânduri sortate după row key",
+   "Cloud Storage ca index ordonat de row keys",
+   "Cloud Composer ca bază key-value",
+   "Looker ca motor de stocare a rândurilor"
+  ],
+  "e_append": ""
+ },
+ "q138-gcp-qa-046": {
+  "o": [
+   "Delete cu storageClass='NEARLINE' la 30 zile",
+   "RewriteDataset în regula bucketului",
+   "GrantNearline pe rolul consumatorului",
+   "SetStorageClass cu storageClass NEARLINE"
+  ],
+  "e_append": ""
+ },
+ "q138-gcp-qa-049": {
+  "o": [
+   "Knowledge Catalog, noul nume al serviciului",
+   "Data Catalog ca serviciu nou recomandat",
+   "BigQuery Slot Catalog pentru metadate",
+   "Cloud Composer Metadata Engine ca nou nume"
+  ],
+  "e_append": ""
+ },
+ "q138-gcp-qa-052": {
+  "o": [
+   "Două rânduri EU cu 10 și 20",
+   "Un rând EU cu totalul 30",
+   "35 pentru toate regiunile",
+   "15 ca medie pentru EU"
+  ],
+  "e_append": ""
+ },
+ "q138-gcp-qa-055": {
+  "o": [
+   "model_type='LINEAR_REG' singur",
+   "predicted_label în SELECT de antrenare",
+   "input_label_cols=['label'] în OPTIONS",
+   "data_split_method='NO_SPLIT'"
+  ],
+  "e_append": ""
+ },
+ "q138-gcp-qa-058": {
+  "o": [
+   "Cloud Storage sharing ca nou nume",
+   "Vertex AI Feature Store sharing",
+   "Dataproc Exchange pentru listings partajate între proiecte",
+   "BigQuery sharing, cu exchanges și listings"
+  ],
+  "e_append": ""
+ },
+ "q138-gcp-qa-061": {
+  "o": [
+   "--dry_run, care validează și estimează bytes",
+   "--maximum_bytes_billed singur",
+   "--use_legacy_sql=false singur",
+   "--location=EU singur"
+  ],
+  "e_append": ""
+ },
+ "q138-gcp-qa-064": {
+  "o": [
+   "version = \"= 6.0.0\"",
+   "location = \"EU\" din resursa datasetului",
+   "dataset_id = \"learn138_iac\"",
+   "delete_contents_on_destroy = false pe dataset"
+  ],
+  "e_append": ""
+ },
+ "q138-gcp-qa-067": {
+  "o": [
+   "Numai proiectul cu bucketul temporar Dataflow",
+   "Orice proiect cu același nume de dataset",
+   "Proiectul de execuție, în sfera rezervării",
+   "Numai proiectul care deține tabela citită"
+  ],
+  "e_append": ""
+ },
+ "q138-gcp-qa-070": {
+  "o": [
+   "Consideri orice DONE drept succes",
+   "Verifici doar că total_slot_ms este pozitiv",
+   "Verifici doar existența unui job_id",
+   "Verifici error_result, nu doar state"
+  ],
+  "e_append": ""
+ },
+ "q138-gcp-qa-073": {
+  "o": [
+   "30, din cele două rânduri ale snapshotului",
+   "35, starea curentă după UPDATE",
+   "60, snapshotul este citit de două ori",
+   "0, orice clonă începe goală"
+  ],
+  "e_append": ""
+ },
+ "q138-gcp-case-011": {
+  "o": [
+   "Backlogul trebuie să dispară în 30 secunde",
+   "max_num_workers elimină backlogul din metadate",
+   "Fiecare worker are implicit debit infinit după warmup",
+   "Capacitatea egală intrării nu lasă surplus de drenare"
+  ],
+  "e_append": ""
+ },
+ "q138-gcp-case-024": {
+  "o": [
+   "Succes parțial proporțional cu slot-ms",
+   "Lipsă de job deoarece nu există rânduri returnate",
+   "Eșecul queryului, cu motivul concret invalidQuery",
+   "Succes deoarece starea este terminală"
+  ],
+  "e_append": ""
+ },
+ "q135-dbrp-004": {
+  "o": [
+   "DataFrame-ul micro-batchului și batch_id",
+   "DataFrame și checkpointLocation",
+   "SparkSession și numele tabelei",
+   "Două obiecte SparkSession"
+  ],
+  "e_append": ""
+ },
+ "q135-dbrp-007": {
+  "o": [
+   "Auto Loader, cu starea în checkpoint",
+   "Delta Sharing pe directorul sursă",
+   "CREATE FOREIGN CATALOG",
+   "Un SQL warehouse fără mecanism de ingestie"
+  ],
+  "e_append": ""
+ },
+ "q135-dbrp-012": {
+  "o": [
+   "Da, trim elimină toate halucinațiile",
+   "Nu, necesită evaluare semantică separată",
+   "Nu, dar doar fiindcă trim nu a fost aplicat",
+   "Da, dacă șirul are mai mult de un caracter"
+  ],
+  "e_append": ""
+ },
+ "q135-dbrp-022": {
+  "o": [
+   "Nu, adaugă un commit nou de restaurare",
+   "Da, istoricul este trunchiat automat",
+   "Nu, dar șterge fișierele versiunilor ulterioare",
+   "Ultima versiune este suprascrisă fără jurnal"
+  ],
+  "e_append": ""
+ },
+ "q135-dbrp-028": {
+  "o": [
+   "Text (STRING), de convertit pentru calcule",
+   "Număr întreg deja validat",
+   "Valoare booleană pentru orice widget",
+   "Un întreg validat automat"
+  ],
+  "e_append": ""
+ },
+ "q135-dbrp-035": {
+  "o": [
+   "Da, rescue este addNewColumns",
+   "Nu, dar elimină definitiv orice câmp nou",
+   "Nu, păstrează schema și datele rescued",
+   "Da, transformă automat toate erorile în zero"
+  ],
+  "e_append": ""
+ },
+ "q135-dbrp-041": {
+  "o": [
+   "Da, orice SELECT creează o copie Delta",
+   "Nu, dar conexiunea face un deep clone inițial",
+   "Nu, interogările rămân dependente de sursă",
+   "Da, fiecare SELECT creează un snapshot Delta"
+  ],
+  "e_append": ""
+ },
+ "q135-dbrp-050": {
+  "o": [
+   "Da, numele regulii creează tabela",
+   "Nu, dar redirecționează rândurile în bronze",
+   "Nu, carantina se definește separat",
+   "Da, dacă regula se numește quarantine"
+  ],
+  "e_append": ""
+ },
+ "q135-dbrp-055": {
+  "o": [
+   "Vechimea încărcării față de ceasul de control",
+   "Durata execuției jobului de încărcare",
+   "Dimensiunea tabelei în octeți",
+   "Durata de pornire a warehouseului"
+  ],
+  "e_append": ""
+ },
+ "q135-dbrp-063": {
+  "o": [
+   "Da, poate schimba cheia de business",
+   "Nu, trebuie păstrată semantica rezultatului",
+   "Nu; doar fiindcă AQE e dezactivat pe joinuri",
+   "Da, dacă totalul rândurilor rămâne egal"
+  ],
+  "e_append": ""
+ },
+ "q135-dbrp-070": {
+  "o": [
+   "BOOLEAN, care decide păstrarea rândului",
+   "STRING identic cu valoarea email",
+   "Un tabel cu toate granturile rolului",
+   "Numai dreptul de CREATE TABLE"
+  ],
+  "e_append": ""
+ },
+ "q135-dbrp-077": {
+  "o": [
+   "Da, toate exporturile urmează automat tabela",
+   "Nu; se aplică doar exporturilor de după VACUUM",
+   "Nu, copiile exportate au ciclu de viață separat",
+   "Da, orice copie devine invalidă criptografic"
+  ],
+  "e_append": ""
+ },
+ "q135-dbrp-083": {
+  "o": [
+   "Numai fișierele Parquet vechi",
+   "Toate grupurile din cont",
+   "Coloanele care satisfac condiția de tag",
+   "Toate coloanele cu același nume în orice cont"
+  ],
+  "e_append": ""
+ },
+ "q135-dbrp-091": {
+  "o": [
+   "Targetul dev din configurația bundleului",
+   "Workspaceul ales după numele notebookului",
+   "Ultima rulare eșuată",
+   "Doar targetul prod fiindcă există în fișier"
+  ],
+  "e_append": ""
+ },
+ "q135-dbrp-095": {
+  "o": [
+   "Ștergerea automată a checkpointurilor",
+   "Publicarea automată a unui wheel nou",
+   "Reluarea taskurilor dependente din aval",
+   "Numai resetarea tuturor încercărilor vechi"
+  ],
+  "e_append": ""
+ },
+ "q135-dbrp-code-03": {
+  "o": [
+   "cloudFiles (Auto Loader)",
+   "CREATE FOREIGN CATALOG",
+   "CREATE SHARE pe directorul sursă",
+   "Delta Sharing"
+  ],
+  "e_append": ""
+ },
+ "q135-dbrp-code-13": {
+  "o": [
+   "O copie independentă în propriul storage",
+   "Drept de CREATE CONNECTION în contul furnizorului",
+   "Acces de citire la tabelele din share",
+   "Proprietatea asupra tabelei sursă"
+  ],
+  "e_append": ""
+ },
+ "q135-dbrp-code-20": {
+  "o": [
+   "Costul complet al întregului cont",
+   "Metricile micro-batchului observat",
+   "Succesul fiecărui consumator extern",
+   "Toate cererile refuzate de Unity Catalog"
+  ],
+  "e_append": ""
+ },
+ "q135-dbrp-code-24": {
+  "o": [
+   "Nu, masca ascunde valori, nu filtrează rânduri",
+   "Da, masca elimină toate rândurile străine",
+   "Da, dacă ambele politici au același owner",
+   "Nu, fiindcă un tabel acceptă doar o politică"
+  ],
+  "e_append": ""
+ },
+ "q135-dbrp-code-29": {
+  "o": [
+   "status_code este cantitatea facturabilă",
+   "Statusul poate indica refuzul acțiunii",
+   "Orice acțiune auditată reușește",
+   "Orice action_name cu litere mari este succes"
+  ],
+  "e_append": ""
+ },
+ "q136-snow-d1-004": {
+  "o": [
+   "Numele complet calificat: bază, schemă și tabelă.",
+   "Numele scurt T identifică mereu aceeași tabelă în orice bază.",
+   "Warehouse-ul ales stabilește singur tabela T.",
+   "Numărul de rânduri este identitatea completă a obiectului."
+  ],
+  "e_append": ""
+ },
+ "q136-snow-d1-011": {
+  "o": [
+   "Numele comun garantează vizibilitatea.",
+   "Sfera sesiunii care a creat obiectul temporar.",
+   "Același autor înseamnă aceeași sesiune.",
+   "Același warehouse face obiectele temporare globale."
+  ],
+  "e_append": ""
+ },
+ "q136-snow-d1-022": {
+  "o": [
+   "Reordonarea proprietăților face obligatoriu un alt client.",
+   "Aceleași valori dau automat aceeași mapare pe coloane.",
+   "Maparea explicită după chei, conform schemei contractuale.",
+   "Poziția textuală este cheia contractuală a fiecărui atribut."
+  ],
+  "e_append": ""
+ },
+ "q136-snow-d1-029": {
+  "o": [
+   "Formatarea cu două zecimale face reprezentarea internă exactă.",
+   "Rotunjirea pe linii egalează mereu rotunjirea totalului.",
+   "Orice coloană numerică validează automat moneda și unitatea.",
+   "Reprezentarea exactă și regulile de precizie și rotunjire."
+  ],
+  "e_append": ""
+ },
+ "q136-snow-d1-038": {
+  "o": [
+   "Un fișier extern lizibil devine automat administrat intern.",
+   "Numele comun al coloanelor garantează toate operațiile de scriere.",
+   "Cine administrează fișierele, ciclul de viață și metadatele.",
+   "Același rezultat SELECT dovedește aceeași administrare fizică."
+  ],
+  "e_append": ""
+ },
+ "q136-snow-d2-007": {
+  "o": [
+   "Regulile de future grants în baza sau schema potrivită.",
+   "Granturile existente se aplică implicit creațiilor viitoare.",
+   "Un rol nou moștenește automat toate viitoarele tabele.",
+   "Cache-ul de query este mecanismul pentru granturi viitoare."
+  ],
+  "e_append": ""
+ },
+ "q136-snow-d2-021": {
+  "o": [
+   "Un e-mail anulează retroactiv creditele consumate.",
+   "Atingerea pragului dovedește o acțiune neconfigurată de suspendare.",
+   "Notificarea și suspendarea sunt acțiuni configurate separat.",
+   "O notificare oprește automat toate resursele contului."
+  ],
+  "e_append": ""
+ },
+ "q136-snow-d2-033": {
+  "o": [
+   "Revocarea accesului rescrie instantaneu copiile locale.",
+   "Numele dashboardului dovedește controlul tuturor exporturilor.",
+   "Politica serviciului și controlul separat al copiei exportate.",
+   "Politica serviciului șterge automat orice fișier descărcat."
+  ],
+  "e_append": ""
+ },
+ "q136-snow-d3-014": {
+  "o": [
+   "Maparea tipului, unitatea și convenția temporală la conversie.",
+   "Extensia Parquet garantează orice convenție de timp.",
+   "Lizibilitatea unui rând dovedește egalitatea tuturor unităților.",
+   "Maparea tipurilor poate fi ignorată după primul SELECT."
+  ],
+  "e_append": ""
+ },
+ "q136-snow-d3-021": {
+  "o": [
+   "Parametrii sesiunii nu influențează rezolvarea.",
+   "Contul, rolul și contextul de bază și schemă al sesiunii.",
+   "Loginul reușit fixează automat orice tabelă intenționată.",
+   "Aceeași credențială fixează aceeași bază în orice client."
+  ],
+  "e_append": ""
+ },
+ "q136-snow-d4-001": {
+  "o": [
+   "Cheia, multiplicitatea relației și populația joinului.",
+   "Un warehouse mai mare repară orice join greșit.",
+   "Durata mică demonstrează corectitudinea populației multiplicate.",
+   "Un status de succes este verificarea suficientă a granularității."
+  ],
+  "e_append": ""
+ },
+ "q136-snow-d4-008": {
+  "o": [
+   "Un exemplu rapid dovedește toate workload-urile contului.",
+   "Tiparele dominante de filtrare și costul întreținerii automate.",
+   "Orice coloană apărută într-un dashboard este automat cheia optimă.",
+   "Costul întreținerii poate fi ignorat pentru orice clustering."
+  ],
+  "e_append": ""
+ },
+ "q136-snow-d4-013": {
+  "o": [
+   "Dependența explicită și condiția de disponibilitate a intrării.",
+   "Aceeași oră programată garantează ordinea dintre taskuri.",
+   "O resursă mai mare dovedește succesul producerii intrării.",
+   "Redenumirea agregării impune implicit o dependență de ingestie."
+  ],
+  "e_append": ""
+ },
+ "q136-snow-d4-022": {
+  "o": [
+   "Durata mai mică garantează întotdeauna mai puține credite.",
+   "Cea mai mare dimensiune este optimă indiferent de termen și cost.",
+   "Numele resursei definește costul complet per rezultat valid.",
+   "Obiectivul de latență și costul total în credite acceptat."
+  ],
+  "e_append": ""
+ },
+ "q136-snow-d5-003": {
+  "o": [
+   "Trei coloane validează accesul la orice tabelă de bază.",
+   "Acces direct la toate coloanele și rândurile tabelei brute.",
+   "Accesul la secure view acordă automat toate sursele brute.",
+   "Aceleași nume de coloane înseamnă toate privilegiile contului."
+  ],
+  "e_append": ""
+ },
+ "q136-snow-d5-016": {
+  "o": [
+   "Refuzul explicit al populației din afara sferei partajate.",
+   "Succesul pe regiunea A demonstrează singur refuzul regiunii B.",
+   "Cunoașterea numelui regiunii B acordă drept de acces.",
+   "Un query rapid este o probă suficientă de izolare."
+  ],
+  "e_append": ""
+ },
+ "q136-snow-lesson-006": {
+  "o": [
+   "Da; rândul id,amount este primul fapt",
+   "Da; ON_ERROR convertește antetul în NULL",
+   "Nu; SUM îl elimină mai târziu",
+   "Nu; SKIP_HEADER=1 sare primul rând"
+  ],
+  "e_append": ""
+ },
+ "q136-snow-lesson-010": {
+  "o": [
+   "Două cifre totale în număr",
+   "Două coloane numerice generate",
+   "Două cifre înaintea separatorului zecimal",
+   "Două cifre fracționare, după separatorul zecimal"
+  ],
+  "e_append": ""
+ },
+ "q136-snow-lesson-021": {
+  "o": [
+   "Nu; stocarea rămâne separată de calcul",
+   "Da; șterge micro-partițiile istorice",
+   "Nu; doar golește tabela până la reluare",
+   "Da; păstrează doar clona"
+  ],
+  "e_append": ""
+ },
+ "q136-snow-lesson-027": {
+  "o": [
+   "Da; încarcă instantaneu toate fișierele din stage",
+   "Nu; PIPE funcționează doar pe stage intern",
+   "Nu; verifici integrarea și notificările cloud",
+   "Da; creează notificările cloud complete"
+  ],
+  "e_append": ""
+ },
+ "q136-snow-lesson-033": {
+  "o": [
+   "Nu; ACCOUNT_USAGE are latență de vizibilitate",
+   "Da; absența dovedește neexecutarea",
+   "Nu; ACCOUNT_USAGE omite doar queryurile cache",
+   "Da; numai execuțiile eronate lipsesc"
+  ],
+  "e_append": ""
+ },
+ "q136-snow-lesson-036": {
+  "o": [
+   "Da; suspendarea warehouseului consumatorului le retrage",
+   "Nu; exporturile consumatorului sunt copii separate",
+   "Da; revocarea șterge și fișierele locale",
+   "Nu; doar UNDROP pe share le-ar elimina"
+  ],
+  "e_append": ""
+ },
+ "q136-snow-lesson-039": {
+  "o": [
+   "Da; cheia privată este invalidă",
+   "Nu; doar rolul curent lipsește din sesiune",
+   "Nu; poate lipsi doar warehouse-ul selectat",
+   "Da; autentificarea cu parolă a fost respinsă"
+  ],
+  "e_append": ""
+ },
+ "q137-aws-qa-003": {
+  "o": [
+   "IGNOREHEADER 1 verifică și schema contractuală",
+   "MANIFEST deduplică automat orice cheie de business din fișiere",
+   "MANIFEST confirmă prezența fișierelor, nu și conținutul lor",
+   "mandatory=true validează checksumul fiecărui rând"
+  ],
+  "e_append": ""
+ },
+ "q137-aws-qa-011": {
+  "o": [
+   "Number cu milisecunde Unix",
+   "Boolean care marchează itemul drept expirat",
+   "Number, ca timestamp epoch în secunde Unix",
+   "String cu ora locală a clientului"
+  ],
+  "e_append": ""
+ },
+ "q137-aws-qa-018": {
+  "o": [
+   "Endpointul VPC permite folosirea oricărei chei KMS",
+   "Un endpoint VPC anulează orice Deny din IAM",
+   "DNS-ul privat al endpointului implică și kms:Decrypt",
+   "Endpointul dă conectivitate; Decrypt rămâne autorizat separat"
+  ],
+  "e_append": ""
+ },
+ "q137-aws-qa-024": {
+  "o": [
+   "job.init golește prefixul de ieșire după reset",
+   "Resetul atinge doar starea bookmarkului; dst rămâne",
+   "Resetul rescrie destinația dst în modul overwrite complet",
+   "transformation_ctx emite un DELETE pe destinație"
+  ],
+  "e_append": ""
+ },
+ "q137-aws-qa-027": {
+  "o": [
+   "BackoffRate dezactivează jitterul, deci pauza e fixă",
+   "TimeoutSeconds devine pauza exactă dintre retryuri",
+   "Pauza e randomizată de FULL și plafonată la cinci secunde",
+   "MaxDelaySeconds impune o pauză exactă de cinci secunde la final"
+  ],
+  "e_append": ""
+ },
+ "q137-aws-qa-032": {
+  "o": [
+   "Niciun capăt; BETWEEN e exclusiv la ambele margini",
+   "Ambele capete, :lo și :hi fiind incluse",
+   "Numai capătul inferior :lo",
+   "Numai capătul superior :hi"
+  ],
+  "e_append": ""
+ },
+ "q137-aws-qa-036": {
+  "o": [
+   "Pornirea ignoră erorile de acces, deci analiza e deja gata",
+   "Comanda doar pornește rularea; starea ei trebuie urmărită",
+   "Comanda confirmă imediat schema finală în catalog",
+   "Comanda creează și toate fișierele lipsă"
+  ],
+  "e_append": ""
+ },
+ "q137-aws-qa-039": {
+  "o": [
+   "Un delete marker șterge exporturile din orice bucket al contului",
+   "Tranziția la STANDARD_IA șterge global copiile",
+   "Regula acoperă doar acest bucket; alte copii cer politici",
+   "Regula se aplică oricărui bucket cu nume similar"
+  ],
+  "e_append": ""
+ },
+ "q137-aws-qa-048": {
+  "o": [
+   "Formatul PARQUET elimină automat duplicatele business",
+   "CTAS scrie în locația nouă; destinația o controlezi explicit",
+   "external_location este golit automat înainte de fiecare scriere",
+   "Redenumirea tabelei deduplică fișierele existente"
+  ],
+  "e_append": ""
+ },
+ "q137-aws-qa-051": {
+  "o": [
+   "VACUUM generează numai statistici, deci cele două sunt echivalente",
+   "EXPLAIN execută automat ambele operații",
+   "ANALYZE actualizează statistici; VACUUM recuperează spațiul",
+   "ANALYZE recuperează și rândurile marcate ca șterse"
+  ],
+  "e_append": ""
+ },
+ "q137-aws-qa-056": {
+  "o": [
+   "Numele secretului ajunge pentru decriptarea valorii",
+   "Doar metadate; valoarea cere GetSecretValue",
+   "Răspunsul include parola în orice apel",
+   "Câmpul RotationEnabled conține parola criptată"
+  ],
+  "e_append": ""
+ },
+ "q137-aws-qa-060": {
+  "o": [
+   "RowFilter creează și utilizatorul IAM cititor",
+   "Filtrul definește doar rânduri și coloane; SELECT e separat",
+   "Numele filtrului acordă automat rolul de cititor al tabelei",
+   "ColumnNames execută implicit un GRANT SELECT"
+  ],
+  "e_append": ""
+ },
+ "q137-aws-qa-063": {
+  "o": [
+   "PRIORITY 10 stabilește suita criptografică TLS",
+   "Tipul VARCHAR(256) funcționează ca o cheie KMS",
+   "Politica maschează valori la citire; transportul e separat",
+   "Orice politică de mascare activează automat TLS pe conexiuni"
+  ],
+  "e_append": ""
+ },
+ "q137-aws-qa-067": {
+  "o": [
+   "CONTINUOUS pentru orice obiect nou",
+   "FULL_LOAD_AND_CDC, ca task de replicare",
+   "ONE_TIME, o singură rulare pe bucket",
+   "SCHEDULED, cu rulare zilnică"
+  ],
+  "e_append": ""
+ },
+ "q137-aws-case-003": {
+  "o": [
+   "Conversia tuturor fișierelor în CSV",
+   "Valorile din projection.dt și templateul locației",
+   "Mai mult calcul pentru același enum",
+   "Un GRANT pe orice bază de date din cont"
+  ],
+  "e_append": ""
+ },
+ "q137-aws-case-009": {
+  "o": [
+   "3, ca înainte de modificare",
+   "1, fiindcă tentativa inițială contează ca retry",
+   "Un număr nelimitat, până la Catch",
+   "0; rămâne numai tentativa inițială"
+  ],
+  "e_append": ""
+ },
+ "q137-aws-case-014": {
+  "o": [
+   "Rotunjirea monetară din DECIMAL",
+   "Numai ordinea afișată fără ORDER BY",
+   "Skew-ul pe slice-uri și o altă DISTSTYLE",
+   "Unicitatea valorilor garantată de DISTKEY(customer_id)"
+  ],
+  "e_append": ""
+ },
+ "q137-aws-case-023": {
+  "o": [
+   "Obiectul inaccesibil este automat nesensibil",
+   "2 analizate; obiectul inaccesibil rămâne neconfirmat",
+   "3 analizate fiindcă sampling este 100%",
+   "Niciun obiect nu conține date sensibile"
+  ],
+  "e_append": ""
+ },
+ "q137-aws-extra-004": {
+  "o": [
+   "Doar redenumirea taskului full-load-and-cdc",
+   "Doar durata unei notificări CloudWatch",
+   "Jurnalul și privilegiile CDC ale sursei",
+   "Doar mărirea instanței de replicare"
+  ],
+  "e_append": ""
+ },
+ "q137-aws-extra-008": {
+  "o": [
+   "Doar schimbarea MessageGroupId",
+   "Doar marcarea întregului lot ca SUCCEEDED în funcție",
+   "ReportBatchItemFailures în event source mapping",
+   "Un return HTTP 200 generic"
+  ],
+  "e_append": ""
+ },
+ "q137-aws-extra-013": {
+  "o": [
+   "Că trebuie verificat contractul connectorului",
+   "Capturarea tuturor DELETE fizice din sursă",
+   "Că procesul a avut o stare raportată",
+   "Că metoda de extragere folosește un câmp temporal"
+  ],
+  "e_append": ""
+ },
+ "q137-aws-extra-017": {
+  "o": [
+   "Prefixul raw/ este întotdeauna ignorat",
+   "Pragul implicit minim de 128 KB al obiectului",
+   "Toate obiectele sunt obligate să tranziteze identic",
+   "STANDARD_IA nu este o clasă S3"
+  ],
+  "e_append": ""
+ },
+ "q137-aws-extra-021": {
+  "o": [
+   "Ștergerea rândurilor legitime din raportul final",
+   "Concurența WLM și timpul de așteptare în coadă",
+   "Doar repetarea nelimitată a ANALYZE",
+   "Doar mărimea textului din SELECT"
+  ],
+  "e_append": ""
+ },
+ "q138-gcp-qa-004": {
+  "o": [
+   "2 pentru cheia a în prima fereastră",
+   "5 pentru cheia a, din valorile 2 și 3",
+   "7 pentru cheia a în prima fereastră",
+   "12 pentru cheia a în prima fereastră"
+  ],
+  "e_append": ""
+ },
+ "q138-gcp-qa-007": {
+  "o": [
+   "BigQuery ca runner pentru orice PCollection",
+   "Cloud Storage ca executor de transformări",
+   "Dataflow, ca runner gestionat Apache Beam",
+   "Cloud Composer ca motor Beam"
+  ],
+  "e_append": ""
+ },
+ "q138-gcp-qa-010": {
+  "o": [
+   "50, toate rândurile din aceeași zi",
+   "30, toate rândurile clientului c7",
+   "60, toate rândurile fizice ale tabelei",
+   "20, singurul rând c7 din 2026-01-02"
+  ],
+  "e_append": ""
+ },
+ "q138-gcp-qa-014": {
+  "o": [
+   "top_k=1 înlocuiește căutarea brută",
+   "distance_type='COSINE' forțează brute force",
+   "ORDER BY distance construiește automat indexul",
+   "use_brute_force=true din JSON-ul options"
+  ],
+  "e_append": ""
+ },
+ "q138-gcp-qa-017": {
+  "o": [
+   "slot_capacity e un atribut de capacitate, nu o copie",
+   "Păstrează rândurile tabelei în rezervare",
+   "Devine backup dacă rezervarea are sloturi dedicate",
+   "Prin atribuire pe proiect, păstrează rândurile sursei"
+  ],
+  "e_append": ""
+ },
+ "q138-gcp-qa-020": {
+  "o": [
+   "Citește orice dataset dacă jobul rulează ca service account",
+   "jobUser permite rularea joburilor; citirea cere alt grant",
+   "Citește implicit orice dataset din organizație",
+   "Citește orice dataset dacă queryul are un singur tabel"
+  ],
+  "e_append": ""
+ },
+ "q138-gcp-qa-023": {
+  "o": [
+   "Exact zece secunde de la publicare",
+   "Se numără exact toate citirile din orice subscription",
+   "Pragul e aproximativ, numărat de Pub/Sub best-effort",
+   "Exact la a zecea execuție a handlerului"
+  ],
+  "e_append": ""
+ },
+ "q138-gcp-qa-027": {
+  "o": [
+   "WITH CONNECTION scrie manifestul Iceberg",
+   "Primul SELECT aplică metadatele Iceberg lipsă în bucket",
+   "Tabela externă citește Parquet direct, fără conversie",
+   "format='PARQUET' creează snapshoturi Iceberg"
+  ],
+  "e_append": ""
+ },
+ "q138-gcp-qa-030": {
+  "o": [
+   "create întoarce numai după terminarea copiilor",
+   "Copierea e garantată dacă sursa și ținta au același proiect",
+   "describe aplică transferurile restante",
+   "Jobul e creat oprit; copierea se verifică separat"
+  ],
+  "e_append": ""
+ },
+ "q138-gcp-qa-033": {
+  "o": [
+   "Doar configurează opțiunile; nu lansează jobul",
+   "Constructorul pornește singur DataflowRunner",
+   "Pornește jobul dacă include --streaming",
+   "Pornește jobul când temp_location indică un bucket"
+  ],
+  "e_append": ""
+ },
+ "q138-gcp-qa-037": {
+  "o": [
+   "--template-file-gcs-location, cu calea spec-ului",
+   "--temp_location ca înlocuitor de spec",
+   "--dead-letter-topic ca sursă de imagine",
+   "--input_label_cols pentru jobul Dataflow"
+  ],
+  "e_append": ""
+ },
+ "q138-gcp-qa-042": {
+  "o": [
+   "Fiecare PUT în bucket execută un commit SQL",
+   "Devine relațional dacă obiectele sunt Parquet",
+   "Devine tranzacțional când bucketul are versioning",
+   "GCS e stocare de obiecte, fără motor SQL"
+  ],
+  "e_append": ""
+ },
+ "q138-gcp-qa-047": {
+  "o": [
+   "Obiectele de 31 de zile intră indiferent de prefix",
+   "Primul SELECT din BigQuery îl aduce sub regulă",
+   "Prefixul raw/ nu acoperă curated/a, deci nu intră",
+   "Orice cale din același bucket intră sub reguli"
+  ],
+  "e_append": ""
+ },
+ "q138-gcp-qa-050": {
+  "o": [
+   "knowledge-catalog în toate comenzile existente",
+   "data-catalog ca înlocuitor obligatoriu",
+   "bq reservations pentru căutarea entryurilor",
+   "dataplex, păstrat după redenumirea produsului"
+  ],
+  "e_append": ""
+ },
+ "q138-gcp-qa-053": {
+  "o": [
+   "View-ul cere separat ACL pe sursă și granturi",
+   "Numele public138 acordă singur acces public",
+   "Clauza WHERE activează automat authorized view",
+   "Orice view moștenește drepturile ownerului"
+  ],
+  "e_append": ""
+ },
+ "q138-gcp-qa-056": {
+  "o": [
+   "Un scor de acuratețe 100% garantat",
+   "Aproximativ 43, conform relației label=2x+1",
+   "Exact 21, identic cu x în orice execuție",
+   "Exact 41 pentru x=21"
+  ],
+  "e_append": ""
+ },
+ "q138-gcp-qa-059": {
+  "o": [
+   "reservation_id din răspunsul queryului",
+   "maxDeliveryAttempts din subscription",
+   "nextPageToken, trimis apoi ca pageToken",
+   "job_id din fiecare rând al rezultatului BigQuery"
+  ],
+  "e_append": ""
+ },
+ "q138-gcp-qa-062": {
+  "o": [
+   "100000000 înseamnă milisecunde de execuție",
+   "Limitează numărul de workeri Dataflow",
+   "Este un RTO pentru rezervare",
+   "Plafonează bytes facturați; peste limită queryul eșuează"
+  ],
+  "e_append": ""
+ },
+ "q138-gcp-qa-065": {
+  "o": [
+   "plan doar arată diferențele; schimbările cer apply",
+   "plan aplică toate schimbările validate",
+   "Aplică dacă datasetul încă nu există",
+   "Aplică automat când versiunea providerului este fixată exact"
+  ],
+  "e_append": ""
+ },
+ "q138-gcp-qa-068": {
+  "o": [
+   "assignment_id, comun tuturor joburilor din proiect",
+   "reservation_id, rezervarea folosită de job",
+   "total_bytes_processed al queryului",
+   "error_result.reason al jobului"
+  ],
+  "e_append": ""
+ },
+ "q138-gcp-qa-071": {
+  "o": [
+   "0.25 sloturi medii, adică raportul 2000/8000",
+   "8000 workeri Dataflow simultan",
+   "4 sloturi medii, adică 8000 slot-ms / 2000 ms",
+   "8 sloturi medii în același interval"
+  ],
+  "e_append": ""
+ },
+ "q138-gcp-qa-074": {
+  "o": [
+   "Numele restored mută datele în altă regiune",
+   "Orice snapshot are o replică globală",
+   "Locația EU garantează un failover geografic complet între regiuni",
+   "Este restaurare logică din snapshot, în aceeași locație"
+  ],
+  "e_append": ""
+ },
+ "q138-gcp-case-017": {
+  "o": [
+   "Mărești slot_capacity până apare entryul",
+   "Scope-ul căutării, IAM-ul și ingestia metadatelor",
+   "Declari tabela ștearsă din toate proiectele",
+   "Redenumești forțat CLI dataplex în catalog"
+  ],
+  "e_append": ""
+ },
+ "q138-gcp-extra-001": {
+  "o": [
+   "(a,2),(a,3),(b,7) neschimbate",
+   "(a,12) pentru toate intrările",
+   "(a,7),(b,5) după redistribuire",
+   "(a,5),(b,7), câte o sumă pe cheie"
+  ],
+  "e_append": ""
+ },
+ "q135-dbrp-005": {
+  "o": [
+   "Un UPDATE necondiționat în MERGE",
+   "Cheia de partiție fizică",
+   "Condiția s.seq > t.seq la potrivire",
+   "Checkpointul rescrie automat orice țintă"
+  ],
+  "e_append": ""
+ },
+ "q135-dbrp-009": {
+  "o": [
+   "Recipientul primește automat un deep clone al tabelei",
+   "Accesul partajat nu e copie; revocarea îl închide",
+   "GRANT copiază fișierele la recipient",
+   "Copia apare prin simpla creare a recipientului"
+  ],
+  "e_append": ""
+ },
+ "q135-dbrp-015": {
+  "o": [
+   "NULL în result_state înseamnă finalizare implicită cu succes",
+   "MAX(period_end_time) nu ajunge; verifici result_state",
+   "Orice interval închis înseamnă SUCCESS",
+   "Orice segment închis închide și jobul"
+  ],
+  "e_append": ""
+ },
+ "q135-dbrp-024": {
+  "o": [
+   "Toate clonele sunt fizic identice cu sursa",
+   "Shallow clone depinde de fișierele sursei și retenția lor",
+   "Metadatele clonei sunt un backup complet",
+   "Recuperarea e garantată fiindcă numele tabelei clonate diferă"
+  ],
+  "e_append": ""
+ },
+ "q135-dbrp-032": {
+  "o": [
+   "Coloana obligatorie de sortare",
+   "Calea checkpointului folosit de stream",
+   "Cheia identificării duplicatelor",
+   "Ordinea de sortare globală"
+  ],
+  "e_append": ""
+ },
+ "q135-dbrp-037": {
+  "o": [
+   "Share-ul, prin ALTER SHARE ... ADD TABLE",
+   "Recipientul, care o primește ca tabelă locală",
+   "Checkpointul Auto Loader",
+   "Un SQL warehouse al destinatarului"
+  ],
+  "e_append": ""
+ },
+ "q135-dbrp-045": {
+  "o": [
+   "raw este șters automat de na.fill",
+   "Dicționarul completează doar coloana value",
+   "na.fill face zero toate coloanele",
+   "Toate coloanele STRING devin zero"
+  ],
+  "e_append": ""
+ },
+ "q135-dbrp-052": {
+  "o": [
+   "Cantitatea exprimată în usage_unit",
+   "Prețul contractual în dolari",
+   "Numărul obligatoriu de rânduri procesate",
+   "Timpul fiecărui task în secunde"
+  ],
+  "e_append": ""
+ },
+ "q135-dbrp-059": {
+  "o": [
+   "Orice print din listener e commit tranzacțional",
+   "Listenerul înlocuiește checkpointul sinkului",
+   "Listenerul doar observă progresul, nu scrie în sink",
+   "Devine exactly-once dacă print nu aruncă nicio excepție"
+  ],
+  "e_append": ""
+ },
+ "q135-dbrp-065": {
+  "o": [
+   "Photon accelerează orice cod Python",
+   "Accelerează inclusiv serviciile externe apelate din UDF-ul Python",
+   "Fără garanție; verifici operatorii suportați de Photon",
+   "Accelerează doar prin mai multe taskuri simultane"
+  ],
+  "e_append": ""
+ },
+ "q135-dbrp-072": {
+  "o": [
+   "Pentru că administratorul are mereu aceleași drepturi",
+   "Pentru a proba atât accesul permis, cât și cel restrâns",
+   "Pentru a dubla datele de intrare",
+   "Pentru a crea două copii ale datelor"
+  ],
+  "e_append": ""
+ },
+ "q135-dbrp-081": {
+  "o": [
+   "Absența oricărui cititor viitor",
+   "Niciun rând vizibil care satisface filtrul",
+   "Inexistența tuturor exporturilor",
+   "Absența oricărei transformări a exportului în trecut"
+  ],
+  "e_append": ""
+ },
+ "q135-dbrp-086": {
+  "o": [
+   "Tabela audit nu poate avea obiecte",
+   "Orice NULL dovedește ștergerea obiectului",
+   "Parametrii diferă per eveniment; full_name_arg poate lipsi",
+   "Numele obiectului este mereu ascuns prin NULL"
+  ],
+  "e_append": ""
+ },
+ "q135-dbrp-092": {
+  "o": [
+   "bundle validate pe aceeași configurație",
+   "DESCRIBE HISTORY pe tabela țintă",
+   "bundle deploy, în targetul autorizat",
+   "bundle run fără deployment anterior"
+  ],
+  "e_append": ""
+ },
+ "q135-dbrp-102": {
+  "o": [
+   "groupBy păstrează fiecare rând din bronze",
+   "Agregarea explicită schimbă intenționat grainul",
+   "Fiecare strat medallion are același grain",
+   "Orice agregare păstrează grainul inițial"
+  ],
+  "e_append": ""
+ },
+ "q135-dbrp-code-08": {
+  "o": [
+   "Toate streamurile își resetează checkpointul",
+   "RESTORE adaugă un commit nou, versiunea 10",
+   "Commiturile 8 și 9 dispar din istoric",
+   "Toate copiile exportate sunt rescrise"
+  ],
+  "e_append": ""
+ },
+ "q135-dbrp-code-16": {
+  "o": [
+   "Activarea reconstruiește toate schimbările anterioare",
+   "Este garantat dacă tabela are o cheie id",
+   "CDF are schimbări doar de la versiunea 5 încolo",
+   "Este garantat dacă retenția depășește cinci zile"
+  ],
+  "e_append": ""
+ },
+ "q135-dbrp-code-21": {
+  "o": [
+   "dim, relația mică marcată cu broadcast",
+   "facts, obligatoriu, fiind tabela de fapte",
+   "Ambele sunt colectate în Python",
+   "Relația cu cele mai multe rânduri obligatoriu"
+  ],
+  "e_append": ""
+ },
+ "q135-dbrp-code-25": {
+  "o": [
+   "DNS-ul și ruta către PostgreSQL funcționează",
+   "Rolul remote are SELECT pe toate tabelele",
+   "Doar că secretul a putut fi citit din scope",
+   "Toate rândurile sunt criptate cu cheia din secret"
+  ],
+  "e_append": ""
+ },
+ "q135-dbrp-code-30": {
+  "o": [
+   "Spark UI, în stagiile și taskurile rulării",
+   "Doar în textul EXPLAIN formatted",
+   "Doar în rezultatul SHOW GRANTS",
+   "Numai în numele clusterului"
+  ],
+  "e_append": ""
+ },
+ "q136-snow-d1-001": {
+  "o": [
+   "Duplici obligatoriu tabela pentru fiecare workload în parte.",
+   "Schimbi schema și astfel izolezi procesoarele.",
+   "Fiecare rol nou creează implicit calcul dedicat.",
+   "Warehouse-uri separate pentru BI și pentru ingestie."
+  ],
+  "e_append": ""
+ },
+ "q136-snow-d1-008": {
+  "o": [
+   "Pruning al micro-partițiilor pe baza metadatelor.",
+   "Eliminarea rândurilor prin politica de mascare.",
+   "Ștergerea definitivă a partițiilor neatinse.",
+   "Copierea integrală înaintea fiecărui SELECT."
+  ],
+  "e_append": ""
+ },
+ "q136-snow-d1-012": {
+  "o": [
+   "Rezolvarea către un obiect diferit de cel intenționat.",
+   "Obiectul temporar nu influențează rezolvarea numelui.",
+   "Un SELECT necalificat citește mereu sursa persistentă.",
+   "Numele egale demonstrează populații egale."
+  ],
+  "e_append": ""
+ },
+ "q136-snow-d1-026": {
+  "o": [
+   "Lipsa fusului înseamnă UTC pentru orice producător.",
+   "Ora locală identifică singură un instant unic.",
+   "Fusul orar al sursei și instantul UTC intenționat.",
+   "Numele coloanei stabilește automat fusul sursei."
+  ],
+  "e_append": ""
+ },
+ "q136-snow-d1-032": {
+  "o": [
+   "Aceeași persistență și aceeași regulă de actualizare.",
+   "Aceleași coloane fac view-ul un snapshot fizic.",
+   "Un SELECT reușit arată aceeași retenție a ambelor.",
+   "Numele coloanelor arată cine actualizează datele."
+  ],
+  "e_append": ""
+ },
+ "q136-snow-d1-042": {
+  "o": [
+   "Limbajul clientului stabilește locul execuției.",
+   "Snowpark elimină complet validarea rezultatului distribuit.",
+   "Exprimarea procesării care se execută în mediul platformei.",
+   "Orice API Python descarcă toate rândurile local."
+  ],
+  "e_append": ""
+ },
+ "q136-snow-d2-014": {
+  "o": [
+   "Numele SECURE al raportului este proba suficientă.",
+   "Accesul pe toate căile relevante, inclusiv sursa brută.",
+   "Masca din view protejează automat accesul brut.",
+   "Un view cu email ascuns demonstrează izolarea întregului cont."
+  ],
+  "e_append": ""
+ },
+ "q136-snow-d2-022": {
+  "o": [
+   "Aceleași date, fiindcă se folosește aceeași convenție.",
+   "Aceleași granturi și aceeași populație accesibilă.",
+   "Numele identice demonstrează granturi identice.",
+   "Copierea documentului de roluri reproduce configurația."
+  ],
+  "e_append": ""
+ },
+ "q136-snow-d3-006": {
+  "o": [
+   "Delimitatorul și regulile de citare și escapare ale CSV-ului.",
+   "Fiecare virgulă este delimitator de coloană.",
+   "Ghilimelele se șterg înainte de stabilirea câmpurilor.",
+   "Numărul coloanelor țintei repară orice separare."
+  ],
+  "e_append": ""
+ },
+ "q136-snow-d3-016": {
+  "o": [
+   "Reușita COPY dovedește tratarea corectă a antetului.",
+   "Numărul de coloane al antetului e valoare validă.",
+   "Un rând de antet ajuns printre valorile încărcate.",
+   "Un antet acceptat de parser nu poate deveni rând."
+  ],
+  "e_append": ""
+ },
+ "q136-snow-d3-024": {
+  "o": [
+   "Data editării secretului dovedește autentificarea din runtime.",
+   "Poolul activ garantează reconectarea fără probă.",
+   "O conexiune nouă deschisă din același runtime programat.",
+   "O sesiune veche demonstrează automat secretul nou."
+  ],
+  "e_append": ""
+ },
+ "q136-snow-d4-002": {
+  "o": [
+   "Valorile egale dovedesc că facturile sunt duplicate.",
+   "SUM(DISTINCT valoare) păstrează orice contribuție legitimă.",
+   "Un total aparent corect validează orice remediere a joinului.",
+   "Pierde contribuții legitime fără să repare cheia joinului."
+  ],
+  "e_append": ""
+ },
+ "q136-snow-d4-010": {
+  "o": [
+   "Numele feature-ului dovedește beneficiul.",
+   "Orice tabelă trebuie să activeze toate optimizările disponibile.",
+   "Costul se poate deduce numai din numărul de coloane text.",
+   "Cazurile suportate, selectivitatea și consumul măsurat."
+  ],
+  "e_append": ""
+ },
+ "q136-snow-d4-014": {
+  "o": [
+   "Un task roșu dovedește absența efectului extern.",
+   "O identitate nouă la retry previne automat dublarea.",
+   "Doar statusul procesului stabilește frontiera.",
+   "Frontiera confirmării și idempotența efectului."
+  ],
+  "e_append": ""
+ },
+ "q136-snow-d4-029": {
+  "o": [
+   "O regulă suplimentară de departajare în ORDER BY.",
+   "QUALIFY inventează o departajare de business.",
+   "ROW_NUMBER alege mereu aceeași versiune la egalitate.",
+   "Un timeout mai mare repară ordinea incompletă a datelor."
+  ],
+  "e_append": ""
+ },
+ "q136-snow-d5-007": {
+  "o": [
+   "Numai numărul rândurilor fixează obligațiile.",
+   "Administrarea reader accountului și cine plătește calculul.",
+   "Reader account înseamnă obligatoriu acces fără administrare sau cost.",
+   "Modelul poate fi ales fără verificarea responsabilităților."
+  ],
+  "e_append": ""
+ },
+ "q136-snow-lesson-003": {
+  "o": [
+   "Suspendarea convertește tabela în TEMPORARY",
+   "Păstrează numai metadatele tabelei",
+   "Oprește doar calculul; tabela și rândurile ei persistă",
+   "Execută implicit un DELETE pe tabelă"
+  ],
+  "e_append": ""
+ },
+ "q136-snow-lesson-007": {
+  "o": [
+   "Îl resetează la începutul tabelei",
+   "Îl mută după intervalul TARGET_LAG",
+   "Offsetul rămâne; doar DML-ul comis îl avansează",
+   "Îl avansează definitiv după citire"
+  ],
+  "e_append": ""
+ },
+ "q136-snow-lesson-017": {
+  "o": [
+   "Privilegiile asupra obiectului și fereastra de retenție",
+   "Doar dimensiunea warehouseului",
+   "Doar numele tabelei în comentariu",
+   "Doar un SELECT reușit al altui rol"
+  ],
+  "e_append": ""
+ },
+ "q136-snow-lesson-024": {
+  "o": [
+   "Numele monitorului îl face global în cont",
+   "Monitorul acoperă doar warehouse-urile, nu serverless",
+   "Orice serviciu serverless din cont este suspendat de el",
+   "Acțiunea NOTIFY anulează consumul trecut"
+  ],
+  "e_append": ""
+ },
+ "q136-snow-lesson-030": {
+  "o": [
+   "Toate înregistrările JSON din fișiere",
+   "Privilegiile rolului asupra coloanelor",
+   "Offseturile tuturor streamurilor",
+   "Metadate despre fișierele din stage"
+  ],
+  "e_append": ""
+ },
+ "q136-snow-lesson-034": {
+  "o": [
+   "Consumatorul primește implicit un DEEP CLONE al view-ului",
+   "SELECT transferă proprietatea sursei",
+   "Orice share este un fișier exportat",
+   "Primește acces la view-ul partajat, fără copie"
+  ],
+  "e_append": ""
+ },
+ "q136-snow-lesson-037": {
+  "o": [
+   "La client; utilizatorul are doar cheia publică",
+   "În definiția viewului publicat",
+   "În atributul RSA_PUBLIC_KEY al utilizatorului",
+   "În QUERY_TAG al fiecărei conexiuni"
+  ],
+  "e_append": ""
+ },
+ "q137-aws-qa-006": {
+  "o": [
+   "Da; deduplicarea FIFO este arhivă permanentă",
+   "Nu; deduplicarea FIFO nu există deloc în SQS",
+   "Da; orice confirmare SQS dovedește commit extern",
+   "Nu; fereastra de deduplicare durează doar cinci minute"
+  ],
+  "e_append": ""
+ },
+ "q137-aws-qa-012": {
+  "o": [
+   "Nu; TTL funcționează doar pe atribute de tip String",
+   "Nu; ștergerea e asincronă, după expirare, nu instant",
+   "Da; itemul dispare la secunda exactă",
+   "Da; orice GetItem exclude automat expiratele"
+  ],
+  "e_append": ""
+ },
+ "q137-aws-qa-019": {
+  "o": [
+   "Un DROP al întregii tabele sursă",
+   "Nicio ștergere după snapshotul S al sarcinii",
+   "Un eveniment DELETE pentru rândul id=1",
+   "Un INSERT suplimentar pentru id=1"
+  ],
+  "e_append": ""
+ },
+ "q137-aws-qa-025": {
+  "o": [
+   "Cel mult patru, cu tentativa inițială inclusă",
+   "Exact trei, incluzând tentativa inițială",
+   "Nelimitat, până la primul succes",
+   "Cel mult două, în orice condiție de eroare"
+  ],
+  "e_append": ""
+ },
+ "q137-aws-qa-029": {
+  "o": [
+   "already_applied, după comparația consistentă a body",
+   "applied încă o dată, fără nicio verificare",
+   "conflicting operation pentru orice retry",
+   "Ștergerea imediată a operației o1"
+  ],
+  "e_append": ""
+ },
+ "q137-aws-qa-034": {
+  "o": [
+   "Toți octeții fișierelor S3 copiați implicit",
+   "Credențialele brute ale tuturor clienților",
+   "O confirmare a tuturor regulilor business",
+   "Metadate: scheme, partiții și locații S3"
+  ],
+  "e_append": ""
+ },
+ "q137-aws-qa-037": {
+  "o": [
+   "Numai cheile care încep cu raw/",
+   "Întregul bucket fără restricție",
+   "Numai cheile care încep cu secure/",
+   "Numai manifest.json la rădăcină"
+  ],
+  "e_append": ""
+ },
+ "q137-aws-qa-042": {
+  "o": [
+   "Da; creează automat constrângere UNIQUE",
+   "Nu; DISTKEY se aplică doar cu DISTSTYLE ALL",
+   "Da; elimină rândurile cu aceeași sumă",
+   "Nu; organizează doar distribuția rândurilor pe noduri"
+  ],
+  "e_append": ""
+ },
+ "q137-aws-qa-049": {
+  "o": [
+   "Două din cele trei perioade evaluate",
+   "Toate trei, obligatoriu consecutiv",
+   "Un singur punct din orice interval",
+   "Orice valoare lipsă este automat peste prag"
+  ],
+  "e_append": ""
+ },
+ "q137-aws-qa-052": {
+  "o": [
+   "Nu; IsUnique impune eșec tuturor regulilor",
+   "Da; toate cele trei valori id sunt prezente",
+   "Nu; duplicatul este automat o valoare lipsă",
+   "Da; dar numai după eliminarea rândului cu -5"
+  ],
+  "e_append": ""
+ },
+ "q137-aws-qa-057": {
+  "o": [
+   "Nu; profilul rezultat se folosește explicit, per comandă",
+   "Da; schimbă toate procesele clientului",
+   "Nu; assume-role e interzis pentru orice profil CLI configurat",
+   "Da; înlocuiește și toate trust policies"
+  ],
+  "e_append": ""
+ },
+ "q137-aws-qa-061": {
+  "o": [
+   "Constanta ***, pentru orice valoare v",
+   "a@example.invalid nemascat în orice rol",
+   "SQL NULL pentru toate coloanele",
+   "Ștergerea rândului id=1"
+  ],
+  "e_append": ""
+ },
+ "q137-aws-qa-064": {
+  "o": [
+   "NetworkActivity (activitate de rețea VPC)",
+   "Data (evenimente de date pe obiecte S3)",
+   "Management (operații de control)",
+   "Insight (activitate API neobișnuită)"
+  ],
+  "e_append": ""
+ },
+ "q137-aws-qa-068": {
+  "o": [
+   "Da; un obiect inaccesibil este automat nesensibil",
+   "Nu; contează doar obiectele eligibile analizate efectiv",
+   "Nu; samplingPercentage contează doar la joburi zilnice",
+   "Da; 100% acordă toate drepturile S3 și KMS"
+  ],
+  "e_append": ""
+ },
+ "q137-aws-case-004": {
+  "o": [
+   "Tipul trebuie să fie Number, în secunde Unix",
+   "Timestampul trebuie să fie Boolean",
+   "Orice String numeric este convertit implicit",
+   "GetItem trebuie rulat înainte ca să activeze TTL"
+  ],
+  "e_append": ""
+ },
+ "q137-aws-case-010": {
+  "o": [
+   "applied cu suprascriere necondiționată",
+   "Ștergerea și reinserarea automată",
+   "Un conflict explicit de operație, nu retry",
+   "already_applied fără comparația payloadului"
+  ],
+  "e_append": ""
+ },
+ "q137-aws-case-020": {
+  "o": [
+   "Controlul tuturor căilor de acces, inclusiv S3 brut",
+   "Definiția JSON nu poate filtra coloane",
+   "RowFilter trebuie să fie un checksum",
+   "SELECT prin filtrul LF blochează automat și accesul S3"
+  ],
+  "e_append": ""
+ },
+ "q137-aws-extra-001": {
+  "o": [
+   "KMS pentru mutarea fiecărui rând",
+   "Amazon AppFlow, după verificarea connectorului",
+   "DMS pentru orice API SaaS fără endpoint de bază",
+   "CloudTrail ca motor principal de ingestie"
+  ],
+  "e_append": ""
+ },
+ "q137-aws-extra-005": {
+  "o": [
+   "STS AssumeRole ca motor ETL",
+   "Job AWS Glue Spark, gestionat, fără limita Lambda",
+   "O singură invocare Lambda de două ore",
+   "Un Glue crawler fără job de transformare"
+  ],
+  "e_append": ""
+ },
+ "q137-aws-extra-010": {
+  "o": [
+   "Controlul contribuțiilor duplicate la nivel business",
+   "Bookmarkul curăță automat fișierele dst",
+   "Același amount dovedește automat aceeași identitate",
+   "Un ARN nou la fiecare rând rezolvă replayul"
+  ],
+  "e_append": ""
+ },
+ "q137-aws-extra-015": {
+  "o": [
+   "Un singur GetItem DynamoDB",
+   "Secrets Manager ca depozit de fapte",
+   "SQS ca tabelă istorică interogabilă SQL",
+   "Amazon Redshift, ca warehouse analitic"
+  ],
+  "e_append": ""
+ },
+ "q137-aws-extra-018": {
+  "o": [
+   "Joinurile dominante și skewul noii distribuții",
+   "Numai lungimea numelui coloanei",
+   "Numai ordinea vizuală a SELECT-ului",
+   "Eliminarea duplicatelor legitime prin DISTINCT"
+  ],
+  "e_append": ""
+ },
+ "q138-gcp-qa-002": {
+  "o": [
+   "Da, printr-un UPDATE direct pe snapshot",
+   "Da, dacă are expirare de șapte zile",
+   "Nu, doar un BigQuery Admin poate rula UPDATE pe el",
+   "Nu; snapshotul e read-only, creezi o tabelă writable"
+  ],
+  "e_append": ""
+ },
+ "q138-gcp-qa-005": {
+  "o": [
+   "5, valoarea cumulativă finală a ferestrei",
+   "7, prin adunarea celor două panes",
+   "2, fiindcă primul pane închide cheia definitiv",
+   "3, doar diferența dintre cele două panes"
+  ],
+  "e_append": ""
+ },
+ "q138-gcp-qa-008": {
+  "o": [
+   "jobReference.statusCode din răspuns",
+   "status.state al jobului Dataproc",
+   "currentState din orice job Google",
+   "configuration.query.state"
+  ],
+  "e_append": ""
+ },
+ "q138-gcp-qa-012": {
+  "o": [
+   "Da, dacă tabela folosește CLUSTER BY",
+   "Nu; bytes depind de coloane și pruning, nu de LIMIT",
+   "Nu, LIMIT 1 dublează bytes scanați",
+   "Da, LIMIT 1 dezactivează scanarea tuturor coloanelor"
+  ],
+  "e_append": ""
+ },
+ "q138-gcp-qa-015": {
+  "o": [
+   "Da, dacă queryul folosește top_k=1",
+   "Nu, distanța zero apare doar la tabele goale",
+   "Nu; măsoară doar apropierea vectorilor, nu adevărul",
+   "Da, distanța zero validează factual textul"
+  ],
+  "e_append": ""
+ },
+ "q138-gcp-qa-018": {
+  "o": [
+   "Da, dacă rezervarea este suficient de mare",
+   "Da, orice timestamp Unix este acceptat",
+   "Nu, time travel nu există în BigQuery",
+   "Nu; momentul trebuie să fie după crearea tabelei"
+  ],
+  "e_append": ""
+ },
+ "q138-gcp-qa-021": {
+  "o": [
+   "Nu; IAM și VPC Service Controls sunt controale diferite",
+   "Da, un binding jobUser creează perimetrul",
+   "Nu, IAM se aplică doar resurselor Cloud Storage, nu BigQuery",
+   "Da, CMEK înlocuiește toate regulile de rețea"
+  ],
+  "e_append": ""
+ },
+ "q138-gcp-qa-024": {
+  "o": [
+   "Da, deoarece dead-letter elimină retryurile",
+   "Nu; efectul HTTP extern cere protocol idempotent propriu",
+   "Nu, exactly-once nu există în Dataflow",
+   "Da, dacă mesajul are atribut ordering_key"
+  ],
+  "e_append": ""
+ },
+ "q138-gcp-qa-028": {
+  "o": [
+   "--require-partition-filter",
+   "--do-not-run la jobs create",
+   "--max-delivery-attempts=10",
+   "--dry_run pe transfer jobs create"
+  ],
+  "e_append": ""
+ },
+ "q138-gcp-qa-031": {
+  "o": [
+   "30 evenimente/s pentru întregul cluster",
+   "3600 evenimente/s după autoscaling",
+   "180 evenimente/s (6 workeri × 30/s)",
+   "120 evenimente/s în orice configurație"
+  ],
+  "e_append": ""
+ },
+ "q138-gcp-qa-035": {
+  "o": [
+   "Niciun identificator, ParDo aruncă tot pipelineul",
+   "Toți identificatorii în ambele outputuri",
+   "Doar identificatorul 3, cu amount negativ",
+   "Identificatorii 1 și 2, cu sume pozitive"
+  ],
+  "e_append": ""
+ },
+ "q138-gcp-qa-038": {
+  "o": [
+   "Da, run întoarce numai la JOB_STATE_DONE",
+   "Nu, run doar validează specul, fără a lansa jobul",
+   "Da, după descărcarea specului din GCS",
+   "Nu; urmărești jobul până la starea finală și datele"
+  ],
+  "e_append": ""
+ },
+ "q138-gcp-qa-045": {
+  "o": [
+   "Nu; condiția s.seq>t.seq păstrează aceeași stare",
+   "Da, adaugă încă un rând pentru fiecare id",
+   "Nu, fiindcă MERGE ignoră complet orice replay",
+   "Da, NULL înseamnă forțarea inserării"
+  ],
+  "e_append": ""
+ },
+ "q138-gcp-qa-048": {
+  "o": [
+   "Da, pentru orice obiect cu hold activ",
+   "Nu; acțiunea rulează asincron după eligibilitate",
+   "Da, Delete rulează exact la miezul nopții",
+   "Nu, lifecycle nu șterge obiecte, doar schimbă clasa"
+  ],
+  "e_append": ""
+ },
+ "q138-gcp-qa-051": {
+  "o": [
+   "Da, dacă entryul conține lineage",
+   "Nu, Dataplex nu poate descrie tabele BigQuery",
+   "Nu; accesul la date se verifică separat de metadate",
+   "Da, orice entry vizibil permite SELECT"
+  ],
+  "e_append": ""
+ },
+ "q138-gcp-qa-054": {
+  "o": [
+   "Da, cacheul elimină orice eroare de granularitate",
+   "Nu, BI Engine funcționează doar cu Looker Studio",
+   "Da, înlocuiește definițiile LookML cu agregate automate",
+   "Nu; doar accelerează queryuri eligibile, în memorie"
+  ],
+  "e_append": ""
+ },
+ "q138-gcp-qa-057": {
+  "o": [
+   "Nu; toate rândurile sunt folosite la antrenare",
+   "Da, rezervă implicit jumătate pentru test",
+   "Nu, NO_SPLIT împiedică antrenarea modelului",
+   "Da, dacă există peste zece rânduri"
+  ],
+  "e_append": ""
+ },
+ "q138-gcp-qa-060": {
+  "o": [
+   "Da, prima interogare materializează automat întregul dataset",
+   "Nu; linked datasetul referă datele partajate, fără copie",
+   "Nu, un linked dataset nu poate fi interogat",
+   "Da, dacă publisherul și subscriberul sunt în EU"
+  ],
+  "e_append": ""
+ },
+ "q138-gcp-qa-063": {
+  "o": [
+   "30, fiindcă prima zi este eliminată",
+   "60, toate zilele ignorând partiția",
+   "50, adică 20 + 30 pentru 2026-01-02",
+   "20 pentru orice query pe acea zi"
+  ],
+  "e_append": ""
+ },
+ "q138-gcp-qa-066": {
+  "o": [
+   "Da, semnul egal înseamnă ultima versiune",
+   "Nu, providerul google nu are versiuni numerotate",
+   "Da, terraform validate confirmă ultimele releaseuri",
+   "Nu; e fixată exact la 6.0.0 pentru reproductibilitate"
+  ],
+  "e_append": ""
+ },
+ "q138-gcp-qa-069": {
+  "o": [
+   "Nu; se aplică doar joburilor din aceeași locație",
+   "Da, assignmentul QUERY este global",
+   "Nu, assignmenturile nu se aplică joburilor QUERY",
+   "Da, după schimbarea priorității în BATCH"
+  ],
+  "e_append": ""
+ },
+ "q138-gcp-qa-072": {
+  "o": [
+   "SCRIPT nu poate consuma niciodată resurse",
+   "Eviți dubla numărare a metricelor child",
+   "Parent SCRIPT este întotdeauna singurul job real",
+   "Excluderea SCRIPT elimină toate queryurile eșuate"
+  ],
+  "e_append": ""
+ },
+ "q138-gcp-qa-075": {
+  "o": [
+   "slot_capacity pentru recuperare",
+   "max_num_workers în regiunea secundară",
+   "RPO, punctul maxim de recuperare",
+   "RTO ca limită a numărului de rânduri"
+  ],
+  "e_append": ""
+ },
+ "q138-gcp-case-020": {
+  "o": [
+   "Tokenul reprezintă un job Dataflow și poate fi ignorat",
+   "Linked dataset copiază automat listingurile lipsă",
+   "Este incomplet până la parcurgerea tuturor paginilor",
+   "Este complet fiindcă răspunsul HTTP a fost 200"
+  ],
+  "e_append": ""
+ },
+ "q135-dbrp-006": {
+  "o": [
+   "Da, batch_id este global pentru toate checkpointurile",
+   "Nu; txnAppId protejează doar writerul care îl setează",
+   "Da, orice MERGE preia implicit opțiunile",
+   "Nu, txnAppId nu protejează nici writerul său"
+  ],
+  "e_append": ""
+ },
+ "q135-dbrp-010": {
+  "o": [
+   "Tipul sau forma răspunsului returnat",
+   "Adevărul semantic al răspunsului",
+   "Permisiunea Unity Catalog a apelantului",
+   "Pragul minim de acuratețe"
+  ],
+  "e_append": ""
+ },
+ "q135-dbrp-020": {
+  "o": [
+   "Eliminarea tuturor fișierelor istorice",
+   "Revocarea accesului la exporturi vechi",
+   "Starea logică vizibilă acelui cititor",
+   "Autentificarea devine inutilă"
+  ],
+  "e_append": ""
+ },
+ "q135-dbrp-027": {
+  "o": [
+   "Da, două rânduri garantează producția",
+   "Nu; fără metrici de execuție, economia rămâne neverificată",
+   "Nu, PartitionFilters nu apare niciodată în EXPLAIN",
+   "Da, dimensiunea estimată este un contor fizic"
+  ],
+  "e_append": ""
+ },
+ "q135-dbrp-033": {
+  "o": [
+   "Da, șterge checkpointul după fiecare batch",
+   "Nu; procesează datele disponibile, apoi se oprește",
+   "Nu, terminarea apare doar când checkpointul e corupt",
+   "Da, până când utilizatorul oprește manual queryul"
+  ],
+  "e_append": ""
+ },
+ "q135-dbrp-038": {
+  "o": [
+   "Oricărui utilizator al catalogului",
+   "Service principalului care a scris fișierul",
+   "Recipientului numit explicit în GRANT",
+   "Oricărui rol cu același nume local"
+  ],
+  "e_append": ""
+ },
+ "q135-dbrp-046": {
+  "o": [
+   "Condiția s.seq > t.seq din clauza MATCHED",
+   "Ordinea fizică a fișierelor în tabela Delta",
+   "Valoarea cea mai recent sosită în sursă",
+   "Schimbarea numărului de executori"
+  ],
+  "e_append": ""
+ },
+ "q135-dbrp-054": {
+  "o": [
+   "Prin ștergerea tuturor valorilor negative",
+   "După record_type, înaintea totalului net",
+   "Prin păstrarea exclusiv a ORIGINAL",
+   "Prin eliminarea tuturor valorilor negative"
+  ],
+  "e_append": ""
+ },
+ "q135-dbrp-061": {
+  "o": [
+   "dim, transmisă funcției broadcast",
+   "facts, tabela mare de fapte",
+   "Ambele tabele, obligatoriu și simultan",
+   "Relația rezultată după join"
+  ],
+  "e_append": ""
+ },
+ "q135-dbrp-069": {
+  "o": [
+   "Da, păstrează numai ultima zi",
+   "Nu; doar listează candidații eligibili pentru ștergere",
+   "Da, șterge imediat toate fișierele",
+   "Nu, DRY RUN ar trebui să șteargă fișierele listate"
+  ],
+  "e_append": ""
+ },
+ "q135-dbrp-074": {
+  "o": [
+   "Da, redactarea dovedește toate logurile",
+   "Nu, secrets.get nu redactează niciodată valorile",
+   "Nu, trebuie verificate căile de propagare",
+   "Da, deoarece logul este vizibil numai local"
+  ],
+  "e_append": ""
+ },
+ "q135-dbrp-082": {
+  "o": [
+   "Metadate de etichetare, fără mascare proprie",
+   "Mascare automată, fără nicio politică",
+   "Ștergerea imediată a valorilor PII",
+   "Privilegii SELECT acordate tuturor utilizatorilor"
+  ],
+  "e_append": ""
+ },
+ "q135-dbrp-089": {
+  "o": [
+   "Fișierul pyproject.toml al proiectului",
+   "SHOW GRANTS pe tabela citită",
+   "Spark UI, pagina stage-ului respectiv",
+   "Istoricul parolei conexiunii"
+  ],
+  "e_append": ""
+ },
+ "q135-dbrp-094": {
+  "o": [
+   "Rularea concretă care trebuie reparată",
+   "Definiția jobului (job_id)",
+   "Versiunea tabelei Delta",
+   "Identificatorul recipientului Delta Sharing"
+  ],
+  "e_append": ""
+ },
+ "q135-dbrp-105": {
+  "o": [
+   "Da, orice consumator își resetează singur starea",
+   "Nu, efectele externe se reconciliază separat",
+   "Nu, RESTORE nu poate repara nici tabela",
+   "Da, toate endpointurile externe fac rollback"
+  ],
+  "e_append": ""
+ },
+ "q135-dbrp-code-12": {
+  "o": [
+   "Evidența fișierelor deja încărcate în tabelă",
+   "Unicitatea universală a cheii id",
+   "Un index unic creat automat pe JSON",
+   "Un grant nou pe fiecare fișier"
+  ],
+  "e_append": ""
+ },
+ "q135-dbrp-code-17": {
+  "o": [
+   "Valoarea devine automat 2",
+   "Rândul este exclus din tabela țintă",
+   "Întregul pipeline eșuează obligatoriu",
+   "Rândul este mutat automat în carantină"
+  ],
+  "e_append": ""
+ },
+ "q135-dbrp-code-22": {
+  "o": [
+   "Da, motorul garantează orice operator",
+   "Da, prețul mai mare dovedește accelerarea",
+   "Nu; operatorul nesuportat poate rula fără Photon",
+   "Nu, Photon nu se activează niciodată din configurație"
+  ],
+  "e_append": ""
+ },
+ "q135-dbrp-code-28": {
+  "o": [
+   "Maschează automat toate valorile email afișate",
+   "Șterge automat emailurile vechi",
+   "Doar metadatele de guvernanță ale coloanei",
+   "Conținutul fișierelor Parquet de bază"
+  ],
+  "e_append": ""
+ },
+ "q135-dbrp-code-34": {
+  "o": [
+   "Nu: silver trebuie să aibă 8",
+   "Da: dar numai dacă gold are tot 8 rânduri",
+   "Da: 8 = 6 + 2, deci numărul se reconciliază",
+   "Nu: gold trebuie să aibă șase rânduri"
+  ],
+  "e_append": ""
+ },
+ "q136-snow-d1-003": {
+  "o": [
+   "Stage-ul înlocuiește resursa de execuție.",
+   "Warehouse-ul virtual folosit efectiv de sesiune.",
+   "Schema furnizează direct toate procesoarele queryului.",
+   "Rolul creator al bazei este motorul de calcul."
+  ],
+  "e_append": ""
+ },
+ "q136-snow-d1-009": {
+  "o": [
+   "PARTITION BY mută obligatoriu datele în noi fișiere fizice.",
+   "Fiecare partiție logică devine o tabelă permanentă.",
+   "OVER activează automat replicarea tabelei.",
+   "Este partiționarea logică a ferestrei, nu fizică."
+  ],
+  "e_append": ""
+ },
+ "q136-snow-d1-020": {
+  "o": [
+   "Dacă zerourile inițiale au semnificație pentru identitate.",
+   "Codul trebuie convertit la număr doar fiindcă are cifre.",
+   "JSON valid demonstrează că 001 și 1 sunt aceeași entitate.",
+   "Tipul VARIANT autorizează eliminarea zerourilor semnificative."
+  ],
+  "e_append": ""
+ },
+ "q136-snow-d1-027": {
+  "o": [
+   "Orice offset diferit înseamnă obligatoriu alt eveniment în timp.",
+   "Instanții normalizați la UTC conform contractului.",
+   "Egalitatea șirurilor brute este singura comparație temporală validă.",
+   "Lungimea reprezentării stabilește instantul."
+  ],
+  "e_append": ""
+ },
+ "q136-snow-d1-036": {
+  "o": [
+   "Disponibilitatea în ediția, contul și configurația efectivă.",
+   "Un exemplu reușit pe alt cont dovedește toate edițiile.",
+   "Numele feature-ului garantează disponibilitatea în orice configurație.",
+   "Versiunea unui articol înlocuiește verificarea contului."
+  ],
+  "e_append": ""
+ },
+ "q136-snow-d2-003": {
+  "o": [
+   "Privilegiul USAGE pe warehouse-ul folosit efectiv de job.",
+   "Citirea tabelei acordă automat USAGE pe orice warehouse.",
+   "Rolul creator al tabelei este implicit activ în orice sesiune.",
+   "Orice login de succes deține toate resursele de calcul."
+  ],
+  "e_append": ""
+ },
+ "q136-snow-d2-020": {
+  "o": [
+   "Orice monitor de warehouse limitează și consumul serverless.",
+   "Un nume de monitor global dovedește controlul întregului cont.",
+   "Pragul mic demonstrează suspendarea oricărei componente de facturare.",
+   "Sfera mecanismului și tipurile de consum pe care le acoperă efectiv."
+  ],
+  "e_append": ""
+ },
+ "q136-snow-d2-029": {
+  "o": [
+   "Extensia .txt face logul sigur pentru orice destinatar.",
+   "Succesul depanării justifică partajarea oricărei credențiale din log.",
+   "Redactarea conținutului, scopul și accesul destinatarului.",
+   "Un fișier de diagnostic nu poate conține date sensibile."
+  ],
+  "e_append": ""
+ },
+ "q136-snow-d3-010": {
+  "o": [
+   "Aplicarea repetată a acelorași contribuții în tabela țintă.",
+   "Reîncărcarea deliberată nu poate multiplica niciun efect.",
+   "FORCE este o regulă universală de deduplicare de business.",
+   "Istoricul țintei nu este relevant când numele fișierului este identic."
+  ],
+  "e_append": ""
+ },
+ "q136-snow-d3-017": {
+  "o": [
+   "Numele comenzii face inutilă verificarea direcției.",
+   "Descărcarea (COPY INTO locație) față de încărcarea în tabelă.",
+   "Orice COPY are obligatoriu aceeași direcție a mișcării datelor.",
+   "Descărcarea unui rezultat este identică cu încărcarea într-o tabelă."
+  ],
+  "e_append": ""
+ },
+ "q136-snow-d3-028": {
+  "o": [
+   "Orice fișier din altă locație este automat parte a lotului autorizat.",
+   "Dimensiunea mică a fișierului justifică acces necondiționat.",
+   "Locația contractuală, integrarea de stocare și scopul privilegiilor.",
+   "Accesul se lărgește global înainte de orice verificare."
+  ],
+  "e_append": ""
+ },
+ "q136-snow-d4-004": {
+  "o": [
+   "Orice join simplu păstrează automat un singur rând per client.",
+   "Un anti-join sau NOT EXISTS pe cheia corectă a clientului.",
+   "Un CROSS JOIN fără condiție exprimă lipsa facturii.",
+   "O sumă pe numele clientului dovedește inexistența potrivirilor."
+  ],
+  "e_append": ""
+ },
+ "q136-snow-d4-011": {
+  "o": [
+   "Materializarea elimină nevoia de verificare a actualității.",
+   "Un rezultat rapid este mereu un snapshot complet și proaspăt.",
+   "Întreținerea și actualitatea datelor din materialized view.",
+   "Timpul queryului de consum include automat orice întreținere."
+  ],
+  "e_append": ""
+ },
+ "q136-snow-d4-018": {
+  "o": [
+   "Reutilizarea rezultatului echivalează cu o scanare rece.",
+   "Cel mai mic timp observat este proba accelerării generale a planului.",
+   "Un rezultat identic elimină nevoia documentării cache-ului.",
+   "Controlul reutilizării rezultatului și condițiile comparate."
+  ],
+  "e_append": ""
+ },
+ "q136-snow-d4-033": {
+  "o": [
+   "ORDER BY explicit și o politică de departajare a egalităților.",
+   "Ordinea repetată observată devine automat contract fără ORDER BY.",
+   "Un TOP fără departajare este reproductibil pentru orice distribuție.",
+   "Numărul de rânduri definește suficient câștigătorii topului."
+  ],
+  "e_append": ""
+ },
+ "q136-snow-d5-008": {
+  "o": [
+   "Dreptul efectiv de a citi datele întregului produs.",
+   "Orice listing vizibil acordă automat întreaga populație.",
+   "Descrierea publică înlocuiește aprobarea accesului.",
+   "Un titlu public dovedește dreptul de redistribuire."
+  ],
+  "e_append": ""
+ },
+ "q136-snow-lesson-004": {
+  "o": [
+   "Da; confirmă automat streamul țintei",
+   "Nu; VALIDATION_MODE doar validează, fără încărcare",
+   "Nu; VALIDATION_MODE nu poate citi fișiere CSV",
+   "Da; încarcă toate rândurile ca text"
+  ],
+  "e_append": ""
+ },
+ "q136-snow-lesson-009": {
+  "o": [
+   "O țintă declarativă de prospețime",
+   "Un cron exact la fiecare cinci minute",
+   "Retenție exactă de cinci minute",
+   "Suspendarea calculului după cinci minute"
+  ],
+  "e_append": ""
+ },
+ "q136-snow-lesson-020": {
+  "o": [
+   "Retenția micro-partițiilor istorice",
+   "Reutilizarea rezultatelor persistente",
+   "Toate cacheurile platformei",
+   "Numai cacheul de date al warehouseului"
+  ],
+  "e_append": ""
+ },
+ "q136-snow-lesson-026": {
+  "o": [
+   "Întotdeauna exact export.csv, fără verificare",
+   "CURRENT_ROLE din sesiune",
+   "Numai SHOW GRANTS ON DATABASE",
+   "În rezultatul COPY și prin LIST pe prefix"
+  ],
+  "e_append": ""
+ },
+ "q136-snow-lesson-031": {
+  "o": [
+   "DATA_RETENTION_TIME_IN_DAYS",
+   "SKIP_HEADER din formatul de fișier",
+   "QUERY_TAG, setat la nivel de sesiune",
+   "WAREHOUSE_SIZE al warehouse-ului curent"
+  ],
+  "e_append": ""
+ },
+ "q136-snow-lesson-035": {
+  "o": [
+   "Da; masca face email parte din view",
+   "Nu; email apare doar pentru rolul ACCOUNTADMIN",
+   "Nu; viewul proiectează explicit numai id și region",
+   "Da; secure adaugă automat email"
+  ],
+  "e_append": ""
+ },
+ "q136-snow-lesson-038": {
+  "o": [
+   "Da; lista tuturor rolurilor secundare",
+   "Nu; arată numele warehouse-ului curent",
+   "Da; proprietarul fiecărei tabele citite",
+   "Nu; arată doar rolul primar al sesiunii"
+  ],
+  "e_append": ""
+ }
+}
