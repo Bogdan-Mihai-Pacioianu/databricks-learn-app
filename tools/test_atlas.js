@@ -22,6 +22,13 @@ const fs = require("fs"), path = require("path"), device = require("./device.js"
   const pct = Math.round(linked / total * 1000) / 10;
   console.log("întrebări legate de un concept:", linked, "din", total, "(" + pct + "%)");
   if (pct < 98) fail("sub ținta de 98% de întrebări legate de un concept");
+  // 2.5.0 (E3): legăturile automate rămân doar în capitolele cu un singur concept (acolo nu pot fi greșite);
+  // în rest, fiecare întrebare e legată revizuit (atlas_overrides.questions).
+  let autoAll = 0, autoMulti = 0;
+  A.certs.forEach(cert => cert.ch.forEach(ch => (ch.c || []).forEach(id => { const n = (A.c[id].qa || []).length; autoAll += n; if (ch.c.length > 1) autoMulti += n; })));
+  console.log("legături automate:", autoAll, "· în capitole cu mai multe concepte:", autoMulti);
+  if (autoMulti) fail(autoMulti + " legături automate nerevizuite în capitole cu mai multe concepte");
+  if (autoAll >= 300) fail("prea multe legături automate (" + autoAll + ")");
 
   const b = await chromium.launch(), ctx = await b.newContext(device.check);
   const errs = [], p = await ctx.newPage();

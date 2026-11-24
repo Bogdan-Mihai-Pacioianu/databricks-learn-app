@@ -6,17 +6,17 @@ Generat de `tools/build_atlas.js`. Ținta: ≥ 98% din întrebările din băncil
 
 | Examen | Capitole | Concepte | Întrebări | Legate de concept | din care automat | Fără capitol | Concepte fără material |
 |---|---|---|---|---|---|---|---|
-| DP-750 | 4 | 28 | 388 | 388 (100%) | 196 | 0 | 0 |
-| DP-700 | 3 | 10 | 186 | 186 (100%) | 59 | 0 | 0 |
-| Databricks DE Associate | 7 | 22 | 435 | 433 (99.5%) | 279 | 0 | 0 |
-| Databricks DE Professional | 9 | 27 | 180 | 178 (98.9%) | 64 | 0 | 0 |
-| Spark Developer Associate | 7 | 20 | 273 | 271 (99.3%) | 141 | 0 | 0 |
+| DP-750 | 4 | 28 | 388 | 388 (100%) | 0 | 0 | 0 |
+| DP-700 | 3 | 10 | 186 | 186 (100%) | 0 | 0 | 0 |
+| Databricks DE Associate | 7 | 22 | 435 | 435 (100%) | 17 | 0 | 0 |
+| Databricks DE Professional | 9 | 27 | 180 | 180 (100%) | 0 | 0 | 0 |
+| Spark Developer Associate | 7 | 20 | 273 | 273 (100%) | 0 | 0 | 0 |
 | Tehnica de examen | 4 | 4 | 49 | 49 (100%) | 49 | 0 | 4 |
-| DEA-C01 | 4 | 17 | 146 | 146 (100%) | 44 | 0 | 0 |
-| Google PDE | 5 | 19 | 135 | 134 (99.3%) | 38 | 0 | 0 |
-| COF-C03 | 5 | 7 | 222 | 220 (99.1%) | 145 | 0 | 0 |
+| DEA-C01 | 4 | 17 | 146 | 146 (100%) | 0 | 0 | 0 |
+| Google PDE | 5 | 19 | 135 | 135 (100%) | 0 | 0 | 0 |
+| COF-C03 | 5 | 7 | 222 | 222 (100%) | 87 | 0 | 0 |
 
-**Total:** 2005 din 2014 întrebări legate de un concept (99.6%).
+**Total:** 2014 din 2014 întrebări legate de un concept (100%).
 
 ## Arii tehnice
 
