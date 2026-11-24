@@ -1,0 +1,309 @@
+{
+ "l-aws-m1-01": {
+  "exemplu": {
+   "enunt": "AWS example · ex137-01",
+   "rezolvare": "```sql\n-- Pregătește manifest.json în bucketul autorizat, cu exact:\n-- {\"entries\":[{\"url\":\"s3://learn137-owned/raw/f1.csv\",\"mandatory\":true},\n--             {\"url\":\"s3://learn137-owned/raw/f2.csv\",\"mandatory\":true}]}\n-- f1.csv: id,amount apoi 1,10 și 2,20; f2.csv: id,amount apoi 3,30.\nCREATE SCHEMA IF NOT EXISTS learn137;\nCREATE TABLE learn137.manifest_rows(id INTEGER,amount DECIMAL(12,2));\nCOPY learn137.manifest_rows FROM 's3://learn137-owned/manifest.json'\nIAM_ROLE 'arn:aws:iam::111122223333:role/Learn137Copy'\nMANIFEST CSV IGNOREHEADER 1 REGION 'eu-west-1';\nSELECT COUNT(*) AS rows_loaded,SUM(amount) AS total FROM learn137.manifest_rows;\n```\n\n**Expected result:** In a new table, with exactly the declared files and the required permissions, the result is 3 rows and a total of 60. A missing f2 with mandatory=true makes the load fail, rather than producing a complete batch of two rows. The manifest alone does not prevent duplication when COPY is repeated into the same target."
+  },
+  "greseli": [
+   "Reloading the same version without a batch register or an isolated target can duplicate the data.",
+   "mandatory does not prove that a present file contains all the rows it promised.",
+   "COPY without a manifest can select, by prefix, a different population from the agreed batch."
+  ],
+  "autoevaluare": [
+   {
+    "q": "Which files are mandatory in the example manifest?",
+    "a": "f1.csv and f2.csv, each with mandatory=true."
+   },
+   {
+    "q": "What aggregate does the single load into the new target produce?",
+    "a": "COUNT(*)=3 and SUM(amount)=60."
+   },
+   {
+    "q": "Does MANIFEST automatically verify the contractual checksum of each file?",
+    "a": "No; listing and presence are not verification of the business content."
+   }
+  ]
+ },
+ "l-aws-m1-02": {
+  "exemplu": {
+   "enunt": "AWS example · ex137-02",
+   "rezolvare": "```bash\n# CLI v2; resurse create separat în sandbox. Înlocuiește contul și URL-ul.\naws --region eu-west-1 kinesis put-record --stream-name learn137-events --partition-key customer-7   --data '{\"id\":\"order-1\",\"version\":1}' --cli-binary-format raw-in-base64-out\naws --region eu-west-1 sqs send-message --queue-url https://sqs.eu-west-1.amazonaws.com/111122223333/learn137.fifo   --message-group-id customer-7 --message-deduplication-id order-1-v1   --message-body '{\"id\":\"order-1\",\"version\":1}'\n# Un retry al aceleiași trimiteri păstrează order-1-v1, nu inventează alt ID.\n```\n\n**Expected result:** Kinesis returns ShardId and SequenceNumber if it accepts the record. SQS returns the send confirmation, which does not prove the consumer's final effect. A resend with the same ID within the FIFO deduplication window must not be treated as a new command; after the window, consumer idempotency is still required."
+  },
+  "greseli": [
+   "A single hot PartitionKey can limit traffic distribution even when there are several shards.",
+   "A new MessageDeduplicationId for the same retry allows an extra contribution.",
+   "MessageGroupId is not a guarantee of global ordering across independent groups."
+  ],
+  "autoevaluare": [
+   {
+    "q": "Which key is used for routing in Kinesis in the example?",
+    "a": "PartitionKey=customer-7."
+   },
+   {
+    "q": "Which SQS identifier recognises the retry of the same send?",
+    "a": "MessageDeduplicationId=order-1-v1."
+   },
+   {
+    "q": "Does FIFO deduplication cover all redeliveries after months?",
+    "a": "No; the transport window is limited, and the consumer's effect needs separate control."
+   },
+   {
+    "q": "What stops the CLI example from accidentally using the default profile's region?",
+    "a": "The option --region eu-west-1 is given explicitly to each command."
+   }
+  ]
+ },
+ "l-aws-m1-03": {
+  "exemplu": {
+   "enunt": "AWS example · ex137-03",
+   "rezolvare": "```sql\nCREATE DATABASE IF NOT EXISTS learn137;\nCREATE EXTERNAL TABLE learn137.projected_sales(id BIGINT,amount DECIMAL(12,2))\nPARTITIONED BY(dt STRING) STORED AS PARQUET\nLOCATION 's3://learn137-owned/sales/'\nTBLPROPERTIES (\n 'projection.enabled'='true','projection.dt.type'='enum',\n 'projection.dt.values'='2026-01-01,2026-01-02',\n 'storage.location.template'='s3://learn137-owned/sales/dt=${dt}/');\n-- Fixture în prefixul dt=2026-01-02/: (1,5),(2,7), în fișier Parquet real.\nSELECT SUM(amount) AS total FROM learn137.projected_sales WHERE dt='2026-01-02';\n```\n\n**Expected result:** If the fixture's Parquet file exists and can be read, the sum is 12. The projection builds the location sales/dt=2026-01-02/. A projected prefix without files is not proof that a batch was delivered completely."
+  },
+  "greseli": [
+   "A dt value missing from the enum can hide existing data in another prefix.",
+   "A wrong storage.location.template can produce empty results without proving that the source data is missing.",
+   "SHOW PARTITIONS from the catalog is not the authoritative inventory of projected partitions."
+  ],
+  "autoevaluare": [
+   {
+    "q": "Which property enables projection?",
+    "a": "projection.enabled=true."
+   },
+   {
+    "q": "What total does the fixture produce for 2 January?",
+    "a": "12, if the declared file is present and authorised."
+   },
+   {
+    "q": "Does Athena projection write new files to S3?",
+    "a": "No; it computes read locations from rules."
+   }
+  ]
+ },
+ "l-aws-m2-01": {
+  "exemplu": {
+   "enunt": "AWS example · ex137-04",
+   "rezolvare": "```sql\nCREATE DATABASE IF NOT EXISTS learn137;\n-- Athena engine version 3; locație S3 nouă, proprie.\nCREATE TABLE learn137.iceberg_events(id BIGINT,amount DECIMAL(12,2))\nLOCATION 's3://learn137-owned/iceberg/events/'\nTBLPROPERTIES('table_type'='ICEBERG','format'='parquet');\nINSERT INTO learn137.iceberg_events VALUES (1,10),(2,20);\nDELETE FROM learn137.iceberg_events WHERE id=1;\nSELECT id,amount FROM learn137.iceberg_events ORDER BY id;\n-- Item DynamoDB distinct: {\"id\":{\"S\":\"e1\"},\"expire_at\":{\"N\":\"1767312000\"}}\n-- Acest JSON nu activează singur TTL; atributul expire_at se configurează pe tabelă.\n```\n\n**Expected result:** The Iceberg reader should see only (2,20) after the committed DELETE. The physical files and the metadata retained for other snapshots are not all deleted immediately. The TTL number points to 2 January 2026, 00:00 UTC; it is not a promise of deletion at exactly that second."
+  },
+  "greseli": [
+   "A Parquet reader that ignores the Iceberg metadata can see a different logical population.",
+   "A TTL stored as a String is not the numeric expiry attribute that DynamoDB requires.",
+   "An expired but still present item should not be treated as valid just because GetItem returns it."
+  ],
+  "autoevaluare": [
+   {
+    "q": "Which row remains after the DELETE in the Iceberg example?",
+    "a": "Only id=2, amount=20."
+   },
+   {
+    "q": "In what unit is the DynamoDB TTL attribute?",
+    "a": "Unix seconds, stored with the Number type."
+   },
+   {
+    "q": "Does TTL guarantee deletion of the item at exactly the moment of expiry?",
+    "a": "No; removal is asynchronous, and reads must handle expiry."
+   }
+  ]
+ },
+ "l-aws-m2-02": {
+  "exemplu": {
+   "enunt": "AWS example · ex137-05",
+   "rezolvare": "```bash\naws --region eu-west-1 cloudwatch get-metric-statistics --namespace AWS/Kinesis  --metric-name GetRecords.IteratorAgeMilliseconds --dimensions Name=StreamName,Value=learn137-events  --statistics Maximum --period 3600 --start-time 2026-01-02T00:00:00Z --end-time 2026-01-02T01:00:00Z\naws --region eu-west-1 glue get-job-run --job-name learn137-etl --run-id jr_REPLACE  --query 'JobRun.{State:JobRunState,Error:ErrorMessage}'\n# Date de diagnostic date explicit, nu răspunsuri capturate din AWS:\n# IteratorAgeMilliseconds Maximum=1200000; accepted=80; rejected=20.\n```\n\n**Expected result:** In the diagnostic data, 1,200,000 ms means 20 minutes. The rejection rate is 20/(80+20)=20%. The real commands may return other samples or none at all; a missing sample is not automatically the value zero. Even a SUCCEEDED status requires checking the effect and the quality of the target."
+  },
+  "greseli": [
+   "Dividing the 20 rejected only by the 80 accepted produces a different rate from the contractual one.",
+   "JobRunState=SUCCEEDED does not prove the completeness of the data batch.",
+   "Confusing milliseconds with seconds changes the interpretation of the lag by a factor of a thousand."
+  ],
+  "autoevaluare": [
+   {
+    "q": "How many minutes is 1200000 ms?",
+    "a": "20 minutes."
+   },
+   {
+    "q": "What is the rejection rate in the diagnostic population?",
+    "a": "20 out of 100, that is 20%."
+   },
+   {
+    "q": "Which Glue field shows the state of the process?",
+    "a": "JobRun.JobRunState; on its own it does not validate the published rows."
+   },
+   {
+    "q": "Why does the historical example use period=3600 rather than 60?",
+    "a": "CloudWatch no longer keeps one-minute resolution after 15 days; for data older than 63 days it requires multiples of one hour."
+   }
+  ]
+ },
+ "l-aws-m2-03": {
+  "exemplu": {
+   "enunt": "AWS example · ex137-06",
+   "rezolvare": "```json\n{\n \"Version\":\"2012-10-17\",\"Statement\":[\n  {\"Sid\":\"ListRaw\",\"Effect\":\"Allow\",\"Action\":\"s3:ListBucket\",\n   \"Resource\":\"arn:aws:s3:::learn137-owned\",\"Condition\":{\"StringLike\":{\"s3:prefix\":[\"raw/*\"]}}},\n  {\"Sid\":\"ReadRaw\",\"Effect\":\"Allow\",\"Action\":\"s3:GetObject\",\"Resource\":\"arn:aws:s3:::learn137-owned/raw/*\"},\n  {\"Sid\":\"DecryptOnlyThisKey\",\"Effect\":\"Allow\",\"Action\":\"kms:Decrypt\",\n   \"Resource\":\"arn:aws:kms:eu-west-1:111122223333:key/00000000-0000-0000-0000-000000000000\"}\n ]\n}\n```\n\n**Expected result:** The policy intentionally allows listing raw/*, reading the objects under raw/ and Decrypt on the declared key, provided the other policies allow it. It does not grant PutObject or DeleteObject. The ARNs are placeholders. No VPC route, bucket policy or replication is created by this document."
+  },
+  "greseli": [
+   "GetObject on the plain bucket ARN is not the grant on its objects.",
+   "An IAM Allow does not override an explicit Deny that applies to the request.",
+   "Local success with another KMS key or another identity does not prove the job's path."
+  ],
+  "autoevaluare": [
+   {
+    "q": "Which action allows reading the object's content?",
+    "a": "s3:GetObject, on the object's ARN."
+   },
+   {
+    "q": "Does the policy grant the DeleteObject right?",
+    "a": "No; the operation is not included in any Allow."
+   },
+   {
+    "q": "Does a VPC endpoint replace KMS authorisation?",
+    "a": "No; connectivity and key authorisation are separate checks."
+   }
+  ]
+ },
+ "l-gcp-m1-01": {
+  "exemplu": {
+   "enunt": "Google example · ex138-01",
+   "rezolvare": "```sql\n-- Dataset learn138 existent, în aceeași locație; nume noi, proiect de studiu.\nCREATE TABLE `learn138.migration_source` AS\nSELECT 1 AS id, NUMERIC '10.00' AS amount UNION ALL SELECT 2, NUMERIC '20.00';\nCREATE SNAPSHOT TABLE `learn138.before_cutover` CLONE `learn138.migration_source`\nOPTIONS(expiration_timestamp=TIMESTAMP_ADD(CURRENT_TIMESTAMP(),INTERVAL 7 DAY));\nUPDATE `learn138.migration_source` SET amount=25 WHERE id=2;\nSELECT SUM(amount) AS saved_total FROM `learn138.before_cutover`;\n```\n\n**Expected result:** saved_total=30.00, while the current table has a total of 35.00. The snapshot is read-only; to roll back, you create a writable table from it and check authorisation and consumers before switching over. The resources were not created here."
+  },
+  "greseli": [
+   "A snapshot created after the faulty change does not automatically reconstruct the earlier boundary.",
+   "Two equal totals can hide missing and duplicate keys; you also compare the population.",
+   "Renaming the table without reconfiguring the writers can send CDC to the old target."
+  ],
+  "autoevaluare": [
+   {
+    "q": "Which total does before_cutover keep after the UPDATE?",
+    "a": "30.00."
+   },
+   {
+    "q": "Can you modify rows directly in a BigQuery snapshot?",
+    "a": "No; you create a writable table for changes."
+   },
+   {
+    "q": "Is BigQuery Data Transfer Service a universal CDC?",
+    "a": "No; support depends on the connector and the transfer mode."
+   }
+  ]
+ },
+ "l-gcp-m1-02": {
+  "exemplu": {
+   "enunt": "Google example · ex138-02",
+   "rezolvare": "```python\nimport apache_beam as beam\nfrom apache_beam.transforms import window, trigger\nfrom apache_beam.testing.util import assert_that, equal_to\n# Fixture bounded: timpi event-time 5,15,65 secunde Unix.\nwith beam.Pipeline() as p:\n    totals = (p | beam.Create([('a',2,5),('a',3,15),('a',7,65)])\n      | beam.Map(lambda x: window.TimestampedValue((x[0],x[1]),x[2]))\n      | beam.WindowInto(window.FixedWindows(60))\n      | beam.CombinePerKey(sum)\n      | beam.Map(lambda kv,w=beam.DoFn.WindowParam:(int(w.start),kv[0],kv[1])))\n    assert_that(totals,equal_to([(0,'a',5),(60,'a',7)]))\n# Pentru flux nebounded: WindowInto(FixedWindows(60),\n# trigger=trigger.AfterWatermark(early=trigger.AfterCount(1),late=trigger.AfterCount(1)),\n# accumulation_mode=trigger.AccumulationMode.ACCUMULATING,allowed_lateness=30).\n```\n\n**Expected result:** The bounded fixture expects (0,a,5) and (60,a,7), with no guaranteed order. It does not prove the early/late emission times: those require TestStream and a runner with controlled time. In a separate case with early pane 2 and cumulative late pane 5, the final value is 5, not 7."
+  },
+  "greseli": [
+   "A bounded test without a controlled watermark does not prove the behaviour of late data.",
+   "Adding up cumulative panes in the sink can count the same contributions repeatedly.",
+   "A Pub/Sub ack sent before an unprotected effect can leave data unapplied on failure."
+  ],
+  "autoevaluare": [
+   {
+    "q": "What is the sum for the window [0,60) of the fixture?",
+    "a": "5, for key a."
+   },
+   {
+    "q": "What final value do cumulative panes 2 and then 5 represent?",
+    "a": "5, not the sum 7."
+   },
+   {
+    "q": "Does allowed_lateness move the event timestamp?",
+    "a": "No; it controls acceptance/state after the watermark boundary."
+   }
+  ]
+ },
+ "l-gcp-m1-03": {
+  "exemplu": {
+   "enunt": "Google example · ex138-03",
+   "rezolvare": "```bash\n# gcloud instalat separat; job existent în proiectul autorizat.\ngcloud dataproc jobs describe JOB_ID --project=learn138-project --region=europe-west1   --format='value(status.state)'\n# Alternativ, pentru un job Dataflow deja lansat:\ngcloud dataflow jobs describe JOB_ID --project=learn138-project --region=europe-west1   --format='value(currentState)'\n```\n\n**Expected result:** The first command returns the real Dataproc state, for example DONE only if the job finished that way. The second uses Dataflow vocabulary, for example JOB_STATE_RUNNING. We do not invent a real state for a placeholder ID. The Composer DAG must wait for the result and run the reconciliation."
+  },
+  "greseli": [
+   "DONE does not automatically prove that all the contractual rows were loaded.",
+   "A PythonOperator that collects large volumes in the Composer worker can exhaust memory.",
+   "A Dataproc state name is not interchangeable with currentState from Dataflow."
+  ],
+  "autoevaluare": [
+   {
+    "q": "Which service runs Beam pipelines in a managed way?",
+    "a": "Dataflow."
+   },
+   {
+    "q": "Which field does the Dataproc command request for the state?",
+    "a": "status.state."
+   },
+   {
+    "q": "Does Composer run all the distributed transformations in place of Dataflow?",
+    "a": "No; it orchestrates the execution and the engines' checks."
+   }
+  ]
+ },
+ "l-gcp-m2-01": {
+  "exemplu": {
+   "enunt": "Google example · ex138-04",
+   "rezolvare": "```sql\nCREATE TABLE `learn138.sales`(id INT64,customer_id STRING,zi DATE,amount NUMERIC)\nPARTITION BY zi CLUSTER BY customer_id OPTIONS(require_partition_filter=true);\nINSERT INTO `learn138.sales` VALUES\n (1,'c7',DATE '2026-01-01',10),(2,'c7',DATE '2026-01-02',20),\n (3,'c8',DATE '2026-01-02',30);\nSELECT SUM(amount) AS total FROM `learn138.sales`\nWHERE zi=DATE '2026-01-02' AND customer_id='c7';\n```\n\n**Expected result:** total=20. The zi column makes it possible to limit the eligible partitions, and customer_id can help block pruning within a partition. The small size of the fixture does not demonstrate a measurable saving in money or performance. A query without an eligible filter on zi is rejected for this table."
+  },
+  "greseli": [
+   "A filter only on customer_id does not satisfy require_partition_filter on zi.",
+   "Clustering does not guarantee that all the rows of a key are in a single block.",
+   "A Bigtable key that is good for reads must also be checked for write distribution."
+  ],
+  "autoevaluare": [
+   {
+    "q": "What total does the filter zi=2026-01-02 and customer_id=c7 return?",
+    "a": "20."
+   },
+   {
+    "q": "Which option requires the partition filter?",
+    "a": "require_partition_filter=true."
+   },
+   {
+    "q": "Does LIMIT 1 alone reduce the bytes scanned in any BigQuery query?",
+    "a": "No; projection and pruning determine the relevant read."
+   }
+  ]
+ },
+ "l-gcp-m2-02": {
+  "exemplu": {
+   "enunt": "Google example · ex138-05",
+   "rezolvare": "```sql\nCREATE TABLE `learn138.docs` AS\nSELECT 'd1' AS id,[1.0,0.0] AS embedding UNION ALL SELECT 'd2',[0.0,1.0];\nSELECT base.id,distance FROM VECTOR_SEARCH(\n TABLE `learn138.docs`,'embedding',(SELECT [1.0,0.0] AS embedding),\n top_k=>1,distance_type=>'COSINE',options=>'{\"use_brute_force\":true}')\nORDER BY distance;\n```\n\n**Expected result:** On the fixture, d1 is the neighbour with cosine distance 0. There is no tie between the two distances. The result does not certify a generated answer, PII protection or the quality of the embeddings model; those have separate evaluations and controls."
+  },
+  "greseli": [
+   "Embeddings of different dimensions cannot be compared as a valid common space.",
+   "top_k=1 limits the candidates returned; it does not prove the truth of the chosen document.",
+   "Evaluating only on questions already used for tuning can hide overfitting."
+  ],
+  "autoevaluare": [
+   {
+    "q": "Which document is closest to [1,0] in the fixture?",
+    "a": "d1, with cosine distance 0."
+   },
+   {
+    "q": "Which option requests brute-force search in the example?",
+    "a": "use_brute_force=true."
+   },
+   {
+    "q": "Does zero distance prove that the document's text is true?",
+    "a": "No; it measures the closeness of the vectors."
+   }
+  ]
+ },
+ "l-spark-m2-04": {
+  "exemplu": {
+   "enunt": "The import works in the IDE, but the UDF fails on the server. The distributed result is fully converted to local pandas for display.",
+   "rezolvare": "I check the server environment and the dependency mechanism, then reduce the collected result to a controlled population. I do not use the driver's private fields as a Connect interface."
+  },
+  "greseli": [
+   "It is assumed that the library installed on the client also exists on the server by default.",
+   "Scalability is inferred only from the name pandas or Arrow."
+  ],
+  "autoevaluare": [
+   {
+    "q": "What does local[2] not prove?",
+    "a": "The network, the cluster manager, identities and the real distribution in production."
+   },
+   {
+    "q": "When is local pandas acceptable?",
+    "a": "When the result and the memory are controlled and the purpose justifies that conversion."
+   },
+   {
+    "q": "What do you check for a scalar pandas UDF?",
+    "a": "The per-row cardinality, the result type and the NULL semantics in a compatible environment."
+   }
+  ]
+ }
+}

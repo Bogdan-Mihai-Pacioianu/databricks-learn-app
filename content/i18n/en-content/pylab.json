@@ -1,0 +1,1420 @@
+{
+ "py119-06": {
+  "titlu": "Histogram with boundaries",
+  "concepte": "Histogram with boundaries",
+  "task": "**Business problem.** Histogram with boundaries.\n\n**Input data.** `hist(rows,bounds)` receives numbers and strictly increasing boundaries. It returns len(bounds)+1 counters; a value equal to a boundary goes into the interval on the right.\n\n**Requirements.** Implement the function from the template, with no imports. Do not modify the inputs.\n\n**Expected result.** The verification examples are shown in the list of tests.\n\n**Error case.** Follow explicitly the convention for empty inputs and boundaries described above.",
+  "hints": [
+   "`hist(rows,bounds)` receives numbers and strictly increasing boundaries. It returns len(bounds)+1 counters; a value equal to a boundary goes into the interval on the right.",
+   "The boundary convention and the conservation of the number of observations are part of the result, not implementation details."
+  ],
+  "explain": "**Explanation of the decisions.** The boundary convention and the conservation of the number of observations are part of the result, not implementation details.",
+  "teste": [
+   {
+    "nume": "equalities"
+   },
+   {
+    "nume": "empty"
+   },
+   {
+    "nume": "no boundaries"
+   },
+   {
+    "nume": "repeated values"
+   },
+   {
+    "nume": "conservation"
+   }
+  ],
+  "decizie": {
+   "intrebare": "Which property must be verified for this solution?",
+   "explicatie": "The boundary convention and the conservation of the number of observations are part of the result, not implementation details.",
+   "optiuni": [
+    {
+     "t": "The boundary convention and the conservation of the number of observations are part of the result, not implementation details."
+    },
+    {
+     "t": "It is enough for the ordinary input alone to pass, with no boundaries or empty cases."
+    },
+    {
+     "t": "The result may depend on the system clock even when the input and the parameters are the same."
+    }
+   ]
+  },
+  "variatie": {
+   "enunt": "**What has changed.** A value equal to a boundary now goes into the interval on the left, not on the right.\n\nAdapt the code kept in the editor. The new tests define the boundaries of the contract.",
+   "hints": [
+    "A value equal to a boundary goes into the interval on the left, not on the right.",
+    "The conservation of observations still holds, but each limit now has a different owner."
+   ],
+   "explain": "The conservation of observations still holds, but each limit now has a different owner.",
+   "teste": [
+    {
+     "nume": "equalities"
+    },
+    {
+     "nume": "empty"
+    },
+    {
+     "nume": "no limits"
+    }
+   ]
+  }
+ },
+ "py119-07": {
+  "titlu": "CDC with tombstone",
+  "concepte": "CDC with tombstone",
+  "task": "**Business problem.** CDC with tombstone.\n\n**Input data.** `cdc(old,changes)` receives a dict id→(version,value), where None is a tombstone, and tuples (id,version,value). Apply only strictly higher versions. It returns a new dict and keeps the tombstone.\n\n**Requirements.** Implement the function from the template, with no imports. Do not modify the inputs.\n\n**Expected result.** The verification examples are shown in the list of tests.\n\n**Error case.** Follow explicitly the convention for empty inputs and boundaries described above.",
+  "hints": [
+   "`cdc(old,changes)` receives a dict id→(version,value), where None is a tombstone, and tuples (id,version,value). Apply only strictly higher versions. It returns a new dict and keeps the tombstone.",
+   "The tombstone's version prevents a key from being resurrected by an old message; physically deleting the record would lose this protection."
+  ],
+  "explain": "**Explanation of the decisions.** The tombstone's version prevents a key from being resurrected by an old message; physically deleting the record would lose this protection.",
+  "teste": [
+   {
+    "nume": "deletion"
+   },
+   {
+    "nume": "old after deletion"
+   },
+   {
+    "nume": "empty"
+   },
+   {
+    "nume": "equal version"
+   },
+   {
+    "nume": "new key"
+   },
+   {
+    "nume": "idempotent"
+   }
+  ],
+  "decizie": {
+   "intrebare": "Which property must be verified for this solution?",
+   "explicatie": "The tombstone's version prevents a key from being resurrected by an old message; physically deleting the record would lose this protection.",
+   "optiuni": [
+    {
+     "t": "The tombstone's version prevents a key from being resurrected by an old message; physically deleting the record would lose this protection."
+    },
+    {
+     "t": "It is enough for the ordinary input alone to pass, with no boundaries or empty cases."
+    },
+    {
+     "t": "The result may depend on the system clock even when the input and the parameters are the same."
+    }
+   ]
+  },
+  "variatie": {
+   "enunt": "**What has changed.** Return (the state with versions and tombstones, the active values). The active values exclude only the None tombstones.\n\nAdapt the code kept in the editor. The new tests define the boundaries of the contract.",
+   "hints": [
+    "Return (the state with versions and tombstones, the active values). The active values exclude only the None tombstones.",
+    "You separate the state needed for recovery from the active view for consumers, without losing the version of the deletions."
+   ],
+   "explain": "You separate the state needed for recovery from the active view for consumers, without losing the version of the deletions.",
+   "teste": [
+    {
+     "nume": "deletion"
+    },
+    {
+     "nume": "zero active"
+    },
+    {
+     "nume": "empty"
+    }
+   ]
+  }
+ },
+ "py119-08": {
+  "titlu": "Unambiguous SCD2 lookup",
+  "concepte": "Unambiguous SCD2 lookup",
+  "task": "**Business problem.** Unambiguous SCD2 lookup.\n\n**Input data.** `asof(intervals,t)` receives tuples (start,end,value) with half-open intervals. It returns the value, None if there is none, or the string conflict if several intervals are valid.\n\n**Requirements.** Implement the function from the template, with no imports. Do not modify the inputs.\n\n**Expected result.** The verification examples are shown in the list of tests.\n\n**Error case.** Follow explicitly the convention for empty inputs and boundaries described above.",
+  "hints": [
+   "`asof(intervals,t)` receives tuples (start,end,value) with half-open intervals. It returns the value, None if there is none, or the string conflict if several intervals are valid.",
+   "An ambiguous result is flagged, not masked by arbitrarily choosing the first version."
+  ],
+  "explain": "**Explanation of the decisions.** An ambiguous result is flagged, not masked by arbitrarily choosing the first version.",
+  "teste": [
+   {
+    "nume": "boundary"
+   },
+   {
+    "nume": "empty"
+   },
+   {
+    "nume": "outside"
+   },
+   {
+    "nume": "conflict"
+   },
+   {
+    "nume": "zero"
+   }
+  ],
+  "decizie": {
+   "intrebare": "Which property must be verified for this solution?",
+   "explicatie": "An ambiguous result is flagged, not masked by arbitrarily choosing the first version.",
+   "optiuni": [
+    {
+     "t": "An ambiguous result is flagged, not masked by arbitrarily choosing the first version."
+    },
+    {
+     "t": "It is enough for the ordinary input alone to pass, with no boundaries or empty cases."
+    },
+    {
+     "t": "The result may depend on the system clock even when the input and the parameters are the same."
+    }
+   ]
+  },
+  "variatie": {
+   "enunt": "**What has changed.** Return (status,value): status is ok, missing or conflict. The value is None for missing and conflict.\n\nAdapt the code kept in the editor. The new tests define the boundaries of the contract.",
+   "hints": [
+    "Return (status,value): status is ok, missing or conflict. The value is None for missing and conflict.",
+    "A separate status does not confuse a legitimate None value with the absence or the conflict of the lookup."
+   ],
+   "explain": "A separate status does not confuse a legitimate None value with the absence or the conflict of the lookup.",
+   "teste": [
+    {
+     "nume": "valid"
+    },
+    {
+     "nume": "absent"
+    },
+    {
+     "nume": "ambiguous"
+    }
+   ]
+  }
+ },
+ "py119-09": {
+  "titlu": "Difference between snapshots",
+  "concepte": "Difference between snapshots",
+  "task": "**Business problem.** Difference between snapshots.\n\n**Input data.** `diff(old,new)` receives two dicts with text keys. It returns (added,modified,deleted), each a list sorted by key.\n\n**Requirements.** Implement the function from the template, with no imports. Do not modify the inputs.\n\n**Expected result.** The verification examples are shown in the list of tests.\n\n**Error case.** Follow explicitly the convention for empty inputs and boundaries described above.",
+  "hints": [
+   "`diff(old,new)` receives two dicts with text keys. It returns (added,modified,deleted), each a list sorted by key.",
+   "Absence indicates deletion only because the inputs are declared to be complete snapshots, not partial CDC batches."
+  ],
+  "explain": "**Explanation of the decisions.** Absence indicates deletion only because the inputs are declared to be complete snapshots, not partial CDC batches.",
+  "teste": [
+   {
+    "nume": "all changes"
+   },
+   {
+    "nume": "empty"
+   },
+   {
+    "nume": "unchanged"
+   },
+   {
+    "nume": "NULL value"
+   },
+   {
+    "nume": "order"
+   }
+  ],
+  "decizie": {
+   "intrebare": "Which property must be verified for this solution?",
+   "explicatie": "Absence indicates deletion only because the inputs are declared to be complete snapshots, not partial CDC batches.",
+   "optiuni": [
+    {
+     "t": "Absence indicates deletion only because the inputs are declared to be complete snapshots, not partial CDC batches."
+    },
+    {
+     "t": "It is enough for the ordinary input alone to pass, with no boundaries or empty cases."
+    },
+    {
+     "t": "The result may depend on the system clock even when the input and the parameters are the same."
+    }
+   ]
+  },
+  "variatie": {
+   "enunt": "**What has changed.** Add a fourth list: the unchanged keys, sorted.\n\nAdapt the code kept in the editor. The new tests define the boundaries of the contract.",
+   "hints": [
+    "Add a fourth list: the unchanged keys, sorted.",
+    "The common population is split between modified and unchanged; the two lists must not overlap."
+   ],
+   "explain": "The common population is split between modified and unchanged; the two lists must not overlap.",
+   "teste": [
+    {
+     "nume": "unchanged"
+    },
+    {
+     "nume": "empty"
+    },
+    {
+     "nume": "modified"
+    }
+   ]
+  }
+ },
+ "py119-10": {
+  "titlu": "Splitting into batches",
+  "concepte": "Splitting into batches",
+  "task": "**Business problem.** Splitting into batches.\n\n**Input data.** `chunks(rows,n)` receives a list and a positive integer n. It returns consecutive lists of at most n elements. Empty→[].\n\n**Requirements.** Implement the function from the template, with no imports. Do not modify the inputs.\n\n**Expected result.** The verification examples are shown in the list of tests.\n\n**Error case.** Follow explicitly the convention for empty inputs and boundaries described above.",
+  "hints": [
+   "`chunks(rows,n)` receives a list and a positive integer n. It returns consecutive lists of at most n elements. Empty→[].",
+   "The batches preserve the population and the order, including the tail that does not fill a whole batch."
+  ],
+  "explain": "**Explanation of the decisions.** The batches preserve the population and the order, including the tail that does not fill a whole batch.",
+  "teste": [
+   {
+    "nume": "short tail"
+   },
+   {
+    "nume": "empty"
+   },
+   {
+    "nume": "large batch"
+   },
+   {
+    "nume": "unit"
+   },
+   {
+    "nume": "conservation"
+   }
+  ],
+  "decizie": {
+   "intrebare": "Which property must be verified for this solution?",
+   "explicatie": "The batches preserve the population and the order, including the tail that does not fill a whole batch.",
+   "optiuni": [
+    {
+     "t": "The batches preserve the population and the order, including the tail that does not fill a whole batch."
+    },
+    {
+     "t": "It is enough for the ordinary input alone to pass, with no boundaries or empty cases."
+    },
+    {
+     "t": "The result may depend on the system clock even when the input and the parameters are the same."
+    }
+   ]
+  },
+  "variatie": {
+   "enunt": "**What has changed.** Each batch becomes (real_count,fixed_list_of_n_elements), padded with None at the tail. Empty input stays [].\n\nAdapt the code kept in the editor. The new tests define the boundaries of the contract.",
+   "hints": [
+    "Each batch becomes (real_count,fixed_list_of_n_elements), padded with None at the tail. Empty input stays [].",
+    "The real element count tells the padding apart from a None that legitimately existed in the data."
+   ],
+   "explain": "The real element count tells the padding apart from a None that legitimately existed in the data.",
+   "teste": [
+    {
+     "nume": "tail"
+    },
+    {
+     "nume": "empty"
+    },
+    {
+     "nume": "legitimate NULL"
+    }
+   ]
+  }
+ },
+ "py119-11": {
+  "titlu": "Idempotent publishing by run_id",
+  "concepte": "Idempotent publishing by run_id",
+  "task": "**Business problem.** Idempotent publishing by run_id.\n\n**Input data.** `commit(store,run_id,value)` returns a new dict; it adds only if run_id does not exist. A value that has already been published is not replaced.\n\n**Requirements.** Implement the function from the template, with no imports. Do not modify the inputs.\n\n**Expected result.** The verification examples are shown in the list of tests.\n\n**Error case.** Follow explicitly the convention for empty inputs and boundaries described above.",
+  "hints": [
+   "`commit(store,run_id,value)` returns a new dict; it adds only if run_id does not exist. A value that has already been published is not replaced.",
+   "The existence of the key, not the truthiness of the value, defines an operation that has already been confirmed. This local model does not claim atomicity across real processes."
+  ],
+  "explain": "**Explanation of the decisions.** The existence of the key, not the truthiness of the value, defines an operation that has already been confirmed. This local model does not claim atomicity across real processes.",
+  "teste": [
+   {
+    "nume": "publishing"
+   },
+   {
+    "nume": "retry"
+   },
+   {
+    "nume": "zero is not missing"
+   },
+   {
+    "nume": "published NULL"
+   },
+   {
+    "nume": "idempotent"
+   }
+  ],
+  "decizie": {
+   "intrebare": "Which property must be verified for this solution?",
+   "explicatie": "The existence of the key, not the truthiness of the value, defines an operation that has already been confirmed. This local model does not claim atomicity across real processes.",
+   "optiuni": [
+    {
+     "t": "The existence of the key, not the truthiness of the value, defines an operation that has already been confirmed. This local model does not claim atomicity across real processes."
+    },
+    {
+     "t": "It is enough for the ordinary input alone to pass, with no boundaries or empty cases."
+    },
+    {
+     "t": "The result may depend on the system clock even when the input and the parameters are the same."
+    }
+   ]
+  },
+  "variatie": {
+   "enunt": "**What has changed.** Return (new_store,created), where created shows whether run_id was absent.\n\nAdapt the code kept in the editor. The new tests define the boundaries of the contract.",
+   "hints": [
+    "Return (new_store,created), where created shows whether run_id was absent.",
+    "The signal confirms whether the operation created the record, without confusing a zero value with an absent key."
+   ],
+   "explain": "The signal confirms whether the operation created the record, without confusing a zero value with an absent key.",
+   "teste": [
+    {
+     "nume": "new"
+    },
+    {
+     "nume": "retry"
+    },
+    {
+     "nume": "zero"
+    }
+   ]
+  }
+ },
+ "py119-12": {
+  "titlu": "File reconciliation",
+  "concepte": "File reconciliation",
+  "task": "**Business problem.** File reconciliation.\n\n**Input data.** `manifest(expected,actual)` receives a dict name→row count. It returns (missing,extra,different count), as sorted lists of names.\n\n**Requirements.** Implement the function from the template, with no imports. Do not modify the inputs.\n\n**Expected result.** The verification examples are shown in the list of tests.\n\n**Error case.** Follow explicitly the convention for empty inputs and boundaries described above.",
+  "hints": [
+   "`manifest(expected,actual)` receives a dict name→row count. It returns (missing,extra,different count), as sorted lists of names.",
+   "A missing file and a present file with zero rows are different situations, even if a numeric total would look identical."
+  ],
+  "explain": "**Explanation of the decisions.** A missing file and a present file with zero rows are different situations, even if a numeric total would look identical.",
+  "teste": [
+   {
+    "nume": "three categories"
+   },
+   {
+    "nume": "empty"
+   },
+   {
+    "nume": "legitimate empty file"
+   },
+   {
+    "nume": "absent versus empty"
+   },
+   {
+    "nume": "order"
+   }
+  ],
+  "decizie": {
+   "intrebare": "Which property must be verified for this solution?",
+   "explicatie": "A missing file and a present file with zero rows are different situations, even if a numeric total would look identical.",
+   "optiuni": [
+    {
+     "t": "A missing file and a present file with zero rows are different situations, even if a numeric total would look identical."
+    },
+    {
+     "t": "It is enough for the ordinary input alone to pass, with no boundaries or empty cases."
+    },
+    {
+     "t": "The result may depend on the system clock even when the input and the parameters are the same."
+    }
+   ]
+  },
+  "variatie": {
+   "enunt": "**What has changed.** The different-count list now contains tuples (name,expected,received), sorted by name.\n\nAdapt the code kept in the editor. The new tests define the boundaries of the contract.",
+   "hints": [
+    "The different-count list now contains tuples (name,expected,received), sorted by name.",
+    "You keep the numeric evidence for diagnosis, instead of reporting only the name of the differing file."
+   ],
+   "explain": "You keep the numeric evidence for diagnosis, instead of reporting only the name of the differing file.",
+   "teste": [
+    {
+     "nume": "difference"
+    },
+    {
+     "nume": "empty"
+    },
+    {
+     "nume": "missing"
+    }
+   ]
+  }
+ },
+ "py119-13": {
+  "titlu": "Masking by role",
+  "concepte": "Masking by role",
+  "task": "**Business problem.** Masking by role.\n\n**Input data.** `mask(rows,allowed)` receives dicts with id and email. It returns copies that keep the email if allowed, and otherwise replace it with three asterisks.\n\n**Requirements.** Implement the function from the template, with no imports. Do not modify the inputs.\n\n**Expected result.** The verification examples are shown in the list of tests.\n\n**Error case.** Follow explicitly the convention for empty inputs and boundaries described above.",
+  "hints": [
+   "`mask(rows,allowed)` receives dicts with id and email. It returns copies that keep the email if allowed, and otherwise replace it with three asterisks.",
+   "Testing must include both the authorised role and the restricted one, without modifying the source objects."
+  ],
+  "explain": "**Explanation of the decisions.** Testing must include both the authorised role and the restricted one, without modifying the source objects.",
+  "teste": [
+   {
+    "nume": "restricted"
+   },
+   {
+    "nume": "authorised"
+   },
+   {
+    "nume": "empty"
+   },
+   {
+    "nume": "restricted NULL"
+   },
+   {
+    "nume": "other columns"
+   }
+  ],
+  "decizie": {
+   "intrebare": "Which property must be verified for this solution?",
+   "explicatie": "Testing must include both the authorised role and the restricted one, without modifying the source objects.",
+   "optiuni": [
+    {
+     "t": "Testing must include both the authorised role and the restricted one, without modifying the source objects."
+    },
+    {
+     "t": "It is enough for the ordinary input alone to pass, with no boundaries or empty cases."
+    },
+    {
+     "t": "The result may depend on the system clock even when the input and the parameters are the same."
+    }
+   ]
+  },
+  "variatie": {
+   "enunt": "**What has changed.** The revised policy keeps None for a missing email, including for the restricted role; emails that are present stay masked.\n\nAdapt the code kept in the editor. The new tests define the boundaries of the contract.",
+   "hints": [
+    "The revised policy keeps None for a missing email, including for the restricted role; emails that are present stay masked.",
+    "The change reveals that the value exists, so the policy must authorise it explicitly; the implementation must not introduce it by accident."
+   ],
+   "explain": "The change reveals that the value exists, so the policy must authorise it explicitly; the implementation must not introduce it by accident.",
+   "teste": [
+    {
+     "nume": "absent"
+    },
+    {
+     "nume": "present"
+    },
+    {
+     "nume": "empty"
+    }
+   ]
+  }
+ },
+ "py119-14": {
+  "titlu": "Separating late events",
+  "concepte": "Separating late events",
+  "task": "**Business problem.** Separating late events.\n\n**Input data.** `late(rows,watermark)` receives numeric timestamps. It returns (accepted,late); values below the watermark are late, and equality is accepted.\n\n**Requirements.** Implement the function from the template, with no imports. Do not modify the inputs.\n\n**Expected result.** The verification examples are shown in the list of tests.\n\n**Error case.** Follow explicitly the convention for empty inputs and boundaries described above.",
+  "hints": [
+   "`late(rows,watermark)` receives numeric timestamps. It returns (accepted,late); values below the watermark are late, and equality is accepted.",
+   "The exercise defines a fixed boundary for classification. It does not simulate all the watermark rules of a streaming engine."
+  ],
+  "explain": "**Explanation of the decisions.** The exercise defines a fixed boundary for classification. It does not simulate all the watermark rules of a streaming engine.",
+  "teste": [
+   {
+    "nume": "boundary"
+   },
+   {
+    "nume": "empty"
+   },
+   {
+    "nume": "order"
+   },
+   {
+    "nume": "negative"
+   },
+   {
+    "nume": "population"
+   }
+  ],
+  "decizie": {
+   "intrebare": "Which property must be verified for this solution?",
+   "explicatie": "The exercise defines a fixed boundary for classification. It does not simulate all the watermark rules of a streaming engine.",
+   "optiuni": [
+    {
+     "t": "The exercise defines a fixed boundary for classification. It does not simulate all the watermark rules of a streaming engine."
+    },
+    {
+     "t": "It is enough for the ordinary input alone to pass, with no boundaries or empty cases."
+    },
+    {
+     "t": "The result may depend on the system clock even when the input and the parameters are the same."
+    }
+   ]
+  },
+  "variatie": {
+   "enunt": "**What has changed.** A value equal to the watermark is now classified as late. The accepted values are strictly greater.\n\nAdapt the code kept in the editor. The new tests define the boundaries of the contract.",
+   "hints": [
+    "A value equal to the watermark is now classified as late. The accepted values are strictly greater.",
+    "The boundary policy is part of the contract. Do not infer it only from the function name or from a typical example."
+   ],
+   "explain": "The boundary policy is part of the contract. Do not infer it only from the function name or from a typical example.",
+   "teste": [
+    {
+     "nume": "equality"
+    },
+    {
+     "nume": "empty"
+    },
+    {
+     "nume": "order"
+    }
+   ]
+  }
+ },
+ "py119-15": {
+  "titlu": "Validating a simple contract",
+  "concepte": "Validating a simple contract",
+  "task": "**Business problem.** Validating a simple contract.\n\n**Input data.** `schema(row,required)` receives a dict and a dict name→Python type. It returns the sorted list of the keys that are absent or whose type differs exactly from the required one.\n\n**Requirements.** Implement the function from the template, with no imports. Do not modify the inputs.\n\n**Expected result.** The verification examples are shown in the list of tests.\n\n**Error case.** Follow explicitly the convention for empty inputs and boundaries described above.",
+  "hints": [
+   "`schema(row,required)` receives a dict and a dict name→Python type. It returns the sorted list of the keys that are absent or whose type differs exactly from the required one.",
+   "This is an explicit contract of exact types; extra fields are allowed, and bool is not accepted as int."
+  ],
+  "explain": "**Explanation of the decisions.** This is an explicit contract of exact types; extra fields are allowed, and bool is not accepted as int.",
+  "teste": [
+   {
+    "nume": "absent key"
+   },
+   {
+    "nume": "bool excluded"
+   },
+   {
+    "nume": "valid"
+   },
+   {
+    "nume": "extra allowed"
+   },
+   {
+    "nume": "order"
+   }
+  ],
+  "decizie": {
+   "intrebare": "Which property must be verified for this solution?",
+   "explicatie": "This is an explicit contract of exact types; extra fields are allowed, and bool is not accepted as int.",
+   "optiuni": [
+    {
+     "t": "This is an explicit contract of exact types; extra fields are allowed, and bool is not accepted as int."
+    },
+    {
+     "t": "It is enough for the ordinary input alone to pass, with no boundaries or empty cases."
+    },
+    {
+     "t": "The result may depend on the system clock even when the input and the parameters are the same."
+    }
+   ]
+  },
+  "variatie": {
+   "enunt": "**What has changed.** Extra fields become errors and must be included in the sorted list of non-conforming keys.\n\nAdapt the code kept in the editor. The new tests define the boundaries of the contract.",
+   "hints": [
+    "Extra fields become errors and must be included in the sorted list of non-conforming keys.",
+    "Moving from an extensible schema to a closed schema is a compatibility change that affects producers."
+   ],
+   "explain": "Moving from an extensible schema to a closed schema is a compatibility change that affects producers.",
+   "teste": [
+    {
+     "nume": "extra"
+    },
+    {
+     "nume": "empty"
+    },
+    {
+     "nume": "missing and extra"
+    }
+   ]
+  }
+ },
+ "py119-16": {
+  "titlu": "Aggregation by segment",
+  "concepte": "Aggregation by segment",
+  "task": "**Business problem.** Aggregation by segment.\n\n**Input data.** `totals(rows)` receives tuples (segment,amount). It returns a dict segment→amount. Empty→{}; zero and negative values are kept.\n\n**Requirements.** Implement the function from the template, with no imports. Do not modify the inputs.\n\n**Expected result.** The verification examples are shown in the list of tests.\n\n**Error case.** Follow explicitly the convention for empty inputs and boundaries described above.",
+  "hints": [
+   "`totals(rows)` receives tuples (segment,amount). It returns a dict segment→amount. Empty→{}; zero and negative values are kept.",
+   "Negative corrections and a zero result are legitimate values of the contract, not rows to be removed automatically."
+  ],
+  "explain": "**Explanation of the decisions.** Negative corrections and a zero result are legitimate values of the contract, not rows to be removed automatically.",
+  "teste": [
+   {
+    "nume": "groups"
+   },
+   {
+    "nume": "empty"
+   },
+   {
+    "nume": "correction"
+   },
+   {
+    "nume": "empty key"
+   },
+   {
+    "nume": "conservation"
+   }
+  ],
+  "decizie": {
+   "intrebare": "Which property must be verified for this solution?",
+   "explicatie": "Negative corrections and a zero result are legitimate values of the contract, not rows to be removed automatically.",
+   "optiuni": [
+    {
+     "t": "Negative corrections and a zero result are legitimate values of the contract, not rows to be removed automatically."
+    },
+    {
+     "t": "It is enough for the ordinary input alone to pass, with no boundaries or empty cases."
+    },
+    {
+     "t": "The result may depend on the system clock even when the input and the parameters are the same."
+    }
+   ]
+  },
+  "variatie": {
+   "enunt": "**What has changed.** Publish only the segments whose final amount is non-zero; do not remove negative corrections individually.\n\nAdapt the code kept in the editor. The new tests define the boundaries of the contract.",
+   "hints": [
+    "Publish only the segments whose final amount is non-zero; do not remove negative corrections individually.",
+    "The filter is applied after aggregation; removing the corrections before the sum would change the net value."
+   ],
+   "explain": "The filter is applied after aggregation; removing the corrections before the sum would change the net value.",
+   "teste": [
+    {
+     "nume": "cancellation"
+    },
+    {
+     "nume": "negative"
+    },
+    {
+     "nume": "empty"
+    }
+   ]
+  }
+ },
+ "py119-17": {
+  "titlu": "Top-k with tie-breaking",
+  "concepte": "Top-k with tie-breaking",
+  "task": "**Business problem.** Top-k with tie-breaking.\n\n**Input data.** `topk(rows,k)` receives tuples (id text,numeric score). Sort descending by score and ascending by id; return the first max(k,0) tuples.\n\n**Requirements.** Implement the function from the template, with no imports. Do not modify the inputs.\n\n**Expected result.** The verification examples are shown in the list of tests.\n\n**Error case.** Follow explicitly the convention for empty inputs and boundaries described above.",
+  "hints": [
+   "`topk(rows,k)` receives tuples (id text,numeric score). Sort descending by score and ascending by id; return the first max(k,0) tuples.",
+   "Explicit tie-breaking makes the result reproducible. The teaching solution sorts the list; for large streams, a bounded heap is evaluated."
+  ],
+  "explain": "**Explanation of the decisions.** Explicit tie-breaking makes the result reproducible. The teaching solution sorts the list; for large streams, a bounded heap is evaluated.",
+  "teste": [
+   {
+    "nume": "equality"
+   },
+   {
+    "nume": "empty"
+   },
+   {
+    "nume": "zero"
+   },
+   {
+    "nume": "negative"
+   },
+   {
+    "nume": "negative score"
+   }
+  ],
+  "decizie": {
+   "intrebare": "Which property must be verified for this solution?",
+   "explicatie": "Explicit tie-breaking makes the result reproducible. The teaching solution sorts the list; for large streams, a bounded heap is evaluated.",
+   "optiuni": [
+    {
+     "t": "Explicit tie-breaking makes the result reproducible. The teaching solution sorts the list; for large streams, a bounded heap is evaluated."
+    },
+    {
+     "t": "It is enough for the ordinary input alone to pass, with no boundaries or empty cases."
+    },
+    {
+     "t": "The result may depend on the system clock even when the input and the parameters are the same."
+    }
+   ]
+  },
+  "variatie": {
+   "enunt": "**What has changed.** Include all the score ties at position k. Keep the alphabetical tie-breaking and [] for k≤0.\n\nAdapt the code kept in the editor. The new tests define the boundaries of the contract.",
+   "hints": [
+    "Include all the score ties at position k. Keep the alphabetical tie-breaking and [] for k≤0.",
+    "The size of the result may exceed k when the contract requires keeping the ties at the boundary."
+   ],
+   "explain": "The size of the result may exceed k when the contract requires keeping the ties at the boundary.",
+   "teste": [
+    {
+     "nume": "equality"
+    },
+    {
+     "nume": "empty"
+    },
+    {
+     "nume": "zero"
+    }
+   ]
+  }
+ },
+ "py119-18": {
+  "titlu": "Exact conversion to cents",
+  "concepte": "Exact conversion to cents",
+  "task": "**Business problem.** Exact conversion to cents.\n\n**Input data.** `cents(text)` accepts a string with an optional minus sign, a mandatory integer part and at most two decimals. It returns int cents; any other form→None. No spaces, plus sign or comma.\n\n**Requirements.** Implement the function from the template, with no imports. Do not modify the inputs.\n\n**Expected result.** The verification examples are shown in the list of tests.\n\n**Error case.** Follow explicitly the convention for empty inputs and boundaries described above.",
+  "hints": [
+   "`cents(text)` accepts a string with an optional minus sign, a mandatory integer part and at most two decimals. It returns int cents; any other form→None. No spaces, plus sign or comma.",
+   "Converting the text to whole units avoids the rounding introduced by the binary float representation for financial amounts."
+  ],
+  "explain": "**Explanation of the decisions.** Converting the text to whole units avoids the rounding introduced by the binary float representation for financial amounts.",
+  "teste": [
+   {
+    "nume": "decimal"
+   },
+   {
+    "nume": "negative"
+   },
+   {
+    "nume": "zero"
+   },
+   {
+    "nume": "excess precision"
+   },
+   {
+    "nume": "no integer part"
+   },
+   {
+    "nume": "invalid text"
+   },
+   {
+    "nume": "point without decimals"
+   },
+   {
+    "nume": "no float"
+   }
+  ],
+  "decizie": {
+   "intrebare": "Which property must be verified for this solution?",
+   "explicatie": "Converting the text to whole units avoids the rounding introduced by the binary float representation for financial amounts.",
+   "optiuni": [
+    {
+     "t": "Converting the text to whole units avoids the rounding introduced by the binary float representation for financial amounts."
+    },
+    {
+     "t": "It is enough for the ordinary input alone to pass, with no boundaries or empty cases."
+    },
+    {
+     "t": "The result may depend on the system clock even when the input and the parameters are the same."
+    }
+   ]
+  },
+  "variatie": {
+   "enunt": "**What has changed.** Also accept the comma as a decimal separator, but not a mix of comma and point, and not thousands separators.\n\nAdapt the code kept in the editor. The new tests define the boundaries of the contract.",
+   "hints": [
+    "Also accept the comma as a decimal separator, but not a mix of comma and point, and not thousands separators.",
+    "Normalising the separator comes before the same strict validation. Do not also interpret the separator as a thousands marker."
+   ],
+   "explain": "Normalising the separator comes before the same strict validation. Do not also interpret the separator as a thousands marker.",
+   "teste": [
+    {
+     "nume": "comma"
+    },
+    {
+     "nume": "mixed"
+    },
+    {
+     "nume": "negative"
+    }
+   ]
+  }
+ },
+ "py119-19": {
+  "titlu": "Topological order and cycle",
+  "concepte": "Topological order and cycle",
+  "task": "**Business problem.** Topological order and cycle.\n\n**Input data.** `order(nodes,edges)` receives distinct text nodes and edges (parent,child) between them. It returns the topological order, choosing alphabetically among the available nodes, or None on a cycle. Empty→[].\n\n**Requirements.** Implement the function from the template, with no imports. Do not modify the inputs.\n\n**Expected result.** The verification examples are shown in the list of tests.\n\n**Error case.** Follow explicitly the convention for empty inputs and boundaries described above.",
+  "hints": [
+   "`order(nodes,edges)` receives distinct text nodes and edges (parent,child) between them. It returns the topological order, choosing alphabetically among the available nodes, or None on a cycle. Empty→[].",
+   "The order is determined by the dependencies and the declared tie-breaking. A cycle must be flagged; a partial order must not be fabricated and passed off as success."
+  ],
+  "explain": "**Explanation of the decisions.** The order is determined by the dependencies and the declared tie-breaking. A cycle must be flagged; a partial order must not be fabricated and passed off as success.",
+  "teste": [
+   {
+    "nume": "dependencies"
+   },
+   {
+    "nume": "empty"
+   },
+   {
+    "nume": "cycle"
+   },
+   {
+    "nume": "self-cycle"
+   },
+   {
+    "nume": "dynamic availability"
+   },
+   {
+    "nume": "no edges"
+   }
+  ],
+  "decizie": {
+   "intrebare": "Which property must be verified for this solution?",
+   "explicatie": "The order is determined by the dependencies and the declared tie-breaking. A cycle must be flagged; a partial order must not be fabricated and passed off as success.",
+   "optiuni": [
+    {
+     "t": "The order is determined by the dependencies and the declared tie-breaking. A cycle must be flagged; a partial order must not be fabricated and passed off as success."
+    },
+    {
+     "t": "It is enough for the ordinary input alone to pass, with no boundaries or empty cases."
+    },
+    {
+     "t": "The result may depend on the system clock even when the input and the parameters are the same."
+    }
+   ]
+  },
+  "variatie": {
+   "enunt": "**What has changed.** Among the available nodes you now choose in descending alphabetical order.\n\nAdapt the code kept in the editor. The new tests define the boundaries of the contract.",
+   "hints": [
+    "Among the available nodes you now choose in descending alphabetical order.",
+    "The priority applies only to the available nodes; it must not violate the dependencies of the DAG."
+   ],
+   "explain": "The priority applies only to the available nodes; it must not violate the dependencies of the DAG.",
+   "teste": [
+    {
+     "nume": "no edges"
+    },
+    {
+     "nume": "dependencies"
+    },
+    {
+     "nume": "cycle"
+    }
+   ]
+  }
+ },
+ "py125-cdc": {
+  "titlu": "Versions, retransmissions and quarantine",
+  "concepte": "CDC, sequence, conflict, deletion, immutability",
+  "task": "**Business problem.** A replica must reconcile changes that were redelivered and arrived out of order.\n\n**Input data.** The inputs are well-formed tuples `(key,seq,op,currency,amount)`; seq is an integer, op is UPSERT or DELETE. Return `(current,conflicts)`: current is a list of tuples `(key,seq,op,currency,amount)` sorted by key, and conflicts is the sorted list of keys that have two different contents for the same sequence.\n\nKeep the latest sequence, remove the identical retransmission, and quarantine the whole key if there is a conflict, including in the history. In the base stage, DELETE stays in the result for audit. NULL is kept as None. Do not modify the input. This is a local computation model on the supplied batch.\n\n**Requirements.** Implement `reduce_events(rows)` without modifying the input, applying the version and quarantine policy described.\n\n**Expected result.** For A/2 DELETE followed by A/1 UPSERT, the base result is `([(\"A\",2,\"DELETE\",\"EUR\",None)],[])`.\n\n**Error case.** Two different values for A/1 must remove the whole key A from current and include it in conflicts, even if A/2 exists.",
+  "hints": [
+   "Identify the event by the pair (key,seq), separately from its content.",
+   "Detect the conflicts before choosing the latest version, and keep the key blocked."
+  ],
+  "explain": "**Explanation of the decisions.** The declared sequence establishes the order, not the arrival. An identical retransmission creates no new effect, but the same identity with different content is a conflict. This exercise's policy blocks the whole key so as not to hide the historical problem.",
+  "teste": [
+   {
+    "nume": "empty batch"
+   },
+   {
+    "nume": "identical retransmission"
+   },
+   {
+    "nume": "sequence, not arrival"
+   },
+   {
+    "nume": "deletion stays in the audit"
+   },
+   {
+    "nume": "conflict at the same version"
+   },
+   {
+    "nume": "historical conflict blocks the key"
+   },
+   {
+    "nume": "unknown values kept"
+   },
+   {
+    "nume": "different keys, equal amounts"
+   },
+   {
+    "nume": "reactivation through a new version"
+   },
+   {
+    "nume": "the input is not modified"
+   }
+  ],
+  "decizie": {
+   "intrebare": "Why must the DELETE filtering be done after choosing the latest version?",
+   "explicatie": "Otherwise you could remove the tombstone before the comparison and bring an old UPSERT version back into the active state.",
+   "optiuni": [
+    {
+     "t": "So as not to bring back an old version after prematurely removing the tombstone."
+    },
+    {
+     "t": "Because all the UPSERTs are always newer than all the DELETEs."
+    },
+    {
+     "t": "Because a deletion blocks any future version, regardless of the contract."
+    }
+   ]
+  },
+  "variatie": {
+   "enunt": "**What has changed.** Now `current` must contain only the active keys. Keep the conflict detection and use DELETE when choosing the latest version, then exclude it from the active output.",
+   "hints": [
+    "Do not remove DELETE from the input before ordering the versions."
+   ],
+   "explain": "The tombstone must take part in resolving the state even if it does not appear in the active result. An UPSERT with a higher sequence can reactivate the key.",
+   "teste": [
+    {
+     "nume": "empty active"
+    },
+    {
+     "nume": "deleted and old retransmission"
+    },
+    {
+     "nume": "active after deletion"
+    },
+    {
+     "nume": "conflicts stay visible"
+    },
+    {
+     "nume": "unknown active, not zero"
+    },
+    {
+     "nume": "two keys and a tombstone"
+    },
+    {
+     "nume": "immutability"
+    }
+   ]
+  }
+ },
+ "py125-governance": {
+  "titlu": "Permitted region, masked email",
+  "concepte": "row filtering, masking, least privilege, negative test",
+  "task": "**Business problem.** You are designing a local model of visibility for the financial report.\n\n**Input data.** `rows` is a list of tuples `(id, region, email, amount)`, with unique non-null text IDs; other fields may be None. `role` is text.\n\n**Requirements.** Implement `visible(rows, role)`. The role `audit` receives all the rows and the original email; `analyst:N` receives only region=\"N\", with `email=\"***\"`. Any other role, including `ingest`, receives `[]`. Sort by id and do not modify the input.\n\n**Expected result.** On the given data, the analyst receives only `(\"A\", \"N\", \"***\", 100)`, and the audit role receives both rows.\n\n**Error case.** An unknown role gets no audit fallback, and the email is not exposed through another branch. This is a model of a Python function, not an IAM or Unity Catalog policy that has been installed.",
+  "hints": [
+   "Decide the permitted role first, then the population and the shape of the row.",
+   "Test the unknown role and the data from the disallowed region, not just the audit role."
+  ],
+  "explain": "**Explanation of the decisions.** The deny by default rule refuses unknown roles. Region filtering and masking are separate conditions. Returning new tuples prevents the input from being modified and from being exposed later through another branch.",
+  "teste": [
+   {
+    "nume": "the analyst has a single masked row"
+   },
+   {
+    "nume": "audit has the full population"
+   },
+   {
+    "nume": "ingest gets no read access"
+   },
+   {
+    "nume": "unknown role refused"
+   },
+   {
+    "nume": "empty population"
+   },
+   {
+    "nume": "unknown region does not become N"
+   },
+   {
+    "nume": "unknown value kept"
+   },
+   {
+    "nume": "deterministic order"
+   },
+   {
+    "nume": "input unmodified"
+   }
+  ],
+  "decizie": {
+   "intrebare": "What does the local test of this function prove?",
+   "explicatie": "It demonstrates the cases and the contract of the executed function. Integration and the real access paths require separate tests with the platform's identities.",
+   "optiuni": [
+    {
+     "t": "The local rule on the executed fixtures, with declared integration limits."
+    },
+    {
+     "t": "That all the copies and the cloud endpoints automatically have the same policy."
+    },
+    {
+     "t": "That an unknown role can receive audit access if the data is small."
+    }
+   ]
+  },
+  "variatie": {
+   "enunt": "**What has changed.** Audit keeps all the regions, but no longer has an exception for email: it also receives `\"***\"`. The rest of the rules stay the same. Modify the function without relaxing the analyst's filtering or the refused roles.",
+   "hints": [
+    "Change only the shape of the row in the audit branch, with no permissive fallback."
+   ],
+   "explain": "Losing the column exception does not remove audit's right over the population. The two dimensions of authorisation stay distinct.",
+   "teste": [
+    {
+     "nume": "audit without email exception"
+    },
+    {
+     "nume": "the analyst stays limited to N"
+    },
+    {
+     "nume": "unknown role stays refused"
+    },
+    {
+     "nume": "empty audit"
+    },
+    {
+     "nume": "masked NULL without altering the amount"
+    },
+    {
+     "nume": "input preserved after the new policy"
+    }
+   ]
+  }
+ },
+ "py128-17": {
+  "titlu": "Controlled flattening",
+  "concepte": "flatten(groups): takes lists of values; returns their concatenation in order, keeping duplicates.",
+  "task": "flatten(groups): takes lists of values; returns their concatenation in order, keeping duplicates.\n\nImplement the function from the template. The tests include empty inputs, duplicates and boundaries wherever the contract allows them.",
+  "hints": [
+   "flatten(groups): takes lists of values; returns their concatenation in order, keeping duplicates.",
+   "Check the type, the population and the effects on the input separately; a missing value is not automatically zero."
+  ],
+  "explain": "flatten(groups): takes lists of values; returns their concatenation in order, keeping duplicates. The solution uses local Python only. The expected cases are declared separately, not computed by the same function.",
+  "teste": [
+   {
+    "nume": "Case 1"
+   },
+   {
+    "nume": "Case 2"
+   },
+   {
+    "nume": "Case 3"
+   },
+   {
+    "nume": "Case 4"
+   },
+   {
+    "nume": "Case 5"
+   }
+  ]
+ },
+ "py128-18": {
+  "titlu": "Set difference",
+  "concepte": "missing(expected,actual): text values; returns sorted(set(expected)-set(actual)), without modifying the inputs.",
+  "task": "missing(expected,actual): text values; returns sorted(set(expected)-set(actual)), without modifying the inputs.\n\nImplement the function from the template. The tests include empty inputs, duplicates and boundaries wherever the contract allows them.",
+  "hints": [
+   "missing(expected,actual): text values; returns sorted(set(expected)-set(actual)), without modifying the inputs.",
+   "Check the type, the population and the effects on the input separately; a missing value is not automatically zero."
+  ],
+  "explain": "missing(expected,actual): text values; returns sorted(set(expected)-set(actual)), without modifying the inputs. The solution uses local Python only. The expected cases are declared separately, not computed by the same function.",
+  "teste": [
+   {
+    "nume": "Case 1"
+   },
+   {
+    "nume": "Case 2"
+   },
+   {
+    "nume": "Case 3"
+   },
+   {
+    "nume": "Case 4"
+   },
+   {
+    "nume": "Case 5"
+   },
+   {
+    "nume": "Case 6"
+   }
+  ]
+ },
+ "py128-19": {
+  "titlu": "Frequencies in a dictionary",
+  "concepte": "counts(rows): hashable elements, returns a dictionary value -> number of occurrences; do not deduplicate before counting.",
+  "task": "counts(rows): hashable elements, returns a dictionary value -> number of occurrences; do not deduplicate before counting.\n\nImplement the function from the template. The tests include empty inputs, duplicates and boundaries wherever the contract allows them.",
+  "hints": [
+   "counts(rows): hashable elements, returns a dictionary value -> number of occurrences; do not deduplicate before counting.",
+   "Check the type, the population and the effects on the input separately; a missing value is not automatically zero."
+  ],
+  "explain": "counts(rows): hashable elements, returns a dictionary value -> number of occurrences; do not deduplicate before counting. The solution uses local Python only. The expected cases are declared separately, not computed by the same function.",
+  "teste": [
+   {
+    "nume": "Case 1"
+   },
+   {
+    "nume": "Case 2"
+   },
+   {
+    "nume": "Case 3"
+   },
+   {
+    "nume": "Case 4"
+   },
+   {
+    "nume": "Case 5"
+   }
+  ]
+ },
+ "py128-20": {
+  "titlu": "Missing key versus None value",
+  "concepte": "read(row,key,default): returns the existing value, including None; uses default only when the key is missing.",
+  "task": "read(row,key,default): returns the existing value, including None; uses default only when the key is missing.\n\nImplement the function from the template. The tests include empty inputs, duplicates and boundaries wherever the contract allows them.",
+  "hints": [
+   "read(row,key,default): returns the existing value, including None; uses default only when the key is missing.",
+   "Check the type, the population and the effects on the input separately; a missing value is not automatically zero."
+  ],
+  "explain": "read(row,key,default): returns the existing value, including None; uses default only when the key is missing. The solution uses local Python only. The expected cases are declared separately, not computed by the same function.",
+  "teste": [
+   {
+    "nume": "Case 1"
+   },
+   {
+    "nume": "Case 2"
+   },
+   {
+    "nume": "Case 3"
+   },
+   {
+    "nume": "Case 4"
+   },
+   {
+    "nume": "Case 5"
+   }
+  ]
+ },
+ "py128-21": {
+  "titlu": "Grouping with a nested structure",
+  "concepte": "group(rows): (key,value) tuples; returns a dict key -> list of values in order, without losing duplicates.",
+  "task": "group(rows): (key,value) tuples; returns a dict key -> list of values in order, without losing duplicates.\n\nImplement the function from the template. The tests include empty inputs, duplicates and boundaries wherever the contract allows them.",
+  "hints": [
+   "group(rows): (key,value) tuples; returns a dict key -> list of values in order, without losing duplicates.",
+   "Check the type, the population and the effects on the input separately; a missing value is not automatically zero."
+  ],
+  "explain": "group(rows): (key,value) tuples; returns a dict key -> list of values in order, without losing duplicates. The solution uses local Python only. The expected cases are declared separately, not computed by the same function.",
+  "teste": [
+   {
+    "nume": "Case 1"
+   },
+   {
+    "nume": "Case 2"
+   },
+   {
+    "nume": "Case 3"
+   },
+   {
+    "nume": "Case 4"
+   },
+   {
+    "nume": "Case 5"
+   }
+  ]
+ },
+ "py128-22": {
+  "titlu": "Map and filter with a materialised result",
+  "concepte": "doubled(rows): keeps the values >0 and doubles them, returning a list. The input may be an iterator.",
+  "task": "doubled(rows): keeps the values >0 and doubles them, returning a list. The input may be an iterator.\n\nImplement the function from the template. The tests include empty inputs, duplicates and boundaries wherever the contract allows them.",
+  "hints": [
+   "doubled(rows): keeps the values >0 and doubles them, returning a list. The input may be an iterator.",
+   "Check the type, the population and the effects on the input separately; a missing value is not automatically zero."
+  ],
+  "explain": "doubled(rows): keeps the values >0 and doubles them, returning a list. The input may be an iterator. The solution uses local Python only. The expected cases are declared separately, not computed by the same function.",
+  "teste": [
+   {
+    "nume": "Case 1"
+   },
+   {
+    "nume": "Case 2"
+   },
+   {
+    "nume": "Case 3"
+   },
+   {
+    "nume": "Case 4"
+   },
+   {
+    "nume": "Case 5"
+   }
+  ]
+ },
+ "py128-23": {
+  "titlu": "Variable positional arguments",
+  "concepte": "total(*values): adds up all the numeric arguments; with no arguments -> 0.",
+  "task": "total(*values): adds up all the numeric arguments; with no arguments -> 0.\n\nImplement the function from the template. The tests include empty inputs, duplicates and boundaries wherever the contract allows them.",
+  "hints": [
+   "total(*values): adds up all the numeric arguments; with no arguments -> 0.",
+   "Check the type, the population and the effects on the input separately; a missing value is not automatically zero."
+  ],
+  "explain": "total(*values): adds up all the numeric arguments; with no arguments -> 0. The solution uses local Python only. The expected cases are declared separately, not computed by the same function.",
+  "teste": [
+   {
+    "nume": "Case 1"
+   },
+   {
+    "nume": "Case 2"
+   },
+   {
+    "nume": "Case 3"
+   },
+   {
+    "nume": "Case 4"
+   },
+   {
+    "nume": "Case 5"
+   }
+  ]
+ },
+ "py128-24": {
+  "titlu": "Extra keyword parameters",
+  "concepte": "`config(base, **overrides)`: a new dict with base, then the overrides; do not modify base.",
+  "task": "`config(base, **overrides)`: a new dict with base, then the overrides; do not modify base.\n\nImplement the function from the template. The tests include empty inputs, duplicates and boundaries wherever the contract allows them.",
+  "hints": [
+   "`config(base, **overrides)`: a new dict with base, then the overrides; do not modify base.",
+   "Check the type, the population and the effects on the input separately; a missing value is not automatically zero."
+  ],
+  "explain": "`config(base, **overrides)`: a new dict with base, then the overrides; do not modify base. The solution uses local Python only. The expected cases are declared separately, not computed by the same function.",
+  "teste": [
+   {
+    "nume": "Case 1"
+   },
+   {
+    "nume": "Case 2"
+   },
+   {
+    "nume": "Case 3"
+   },
+   {
+    "nume": "Case 4"
+   },
+   {
+    "nume": "Case 5"
+   }
+  ]
+ },
+ "py128-25": {
+  "titlu": "Default value without shared state",
+  "concepte": "append_value(value,rows=None): a new list starting from rows or empty, then adds value. Do not modify rows.",
+  "task": "append_value(value,rows=None): a new list starting from rows or empty, then adds value. Do not modify rows.\n\nImplement the function from the template. The tests include empty inputs, duplicates and boundaries wherever the contract allows them.",
+  "hints": [
+   "append_value(value,rows=None): a new list starting from rows or empty, then adds value. Do not modify rows.",
+   "Check the type, the population and the effects on the input separately; a missing value is not automatically zero."
+  ],
+  "explain": "append_value(value,rows=None): a new list starting from rows or empty, then adds value. Do not modify rows. The solution uses local Python only. The expected cases are declared separately, not computed by the same function.",
+  "teste": [
+   {
+    "nume": "Case 1"
+   },
+   {
+    "nume": "Case 2"
+   },
+   {
+    "nume": "Case 3"
+   },
+   {
+    "nume": "Case 4"
+   },
+   {
+    "nume": "Case 5"
+   }
+  ]
+ },
+ "py128-26": {
+  "titlu": "Return instead of printing",
+  "concepte": "net(gross,tax): returns gross-tax as a value; do not use print instead of return.",
+  "task": "net(gross,tax): returns gross-tax as a value; do not use print instead of return.\n\nImplement the function from the template. The tests include empty inputs, duplicates and boundaries wherever the contract allows them.",
+  "hints": [
+   "net(gross,tax): returns gross-tax as a value; do not use print instead of return.",
+   "Check the type, the population and the effects on the input separately; a missing value is not automatically zero."
+  ],
+  "explain": "net(gross,tax): returns gross-tax as a value; do not use print instead of return. The solution uses local Python only. The expected cases are declared separately, not computed by the same function.",
+  "teste": [
+   {
+    "nume": "Case 1"
+   },
+   {
+    "nume": "Case 2"
+   },
+   {
+    "nume": "Case 3"
+   },
+   {
+    "nume": "Case 4"
+   },
+   {
+    "nume": "Case 5"
+   }
+  ]
+ },
+ "py128-27": {
+  "titlu": "Local variable scope",
+  "concepte": "increment(x): returns x+1; do not use a global counter that depends on earlier calls.",
+  "task": "increment(x): returns x+1; do not use a global counter that depends on earlier calls.\n\nImplement the function from the template. The tests include empty inputs, duplicates and boundaries wherever the contract allows them.",
+  "hints": [
+   "increment(x): returns x+1; do not use a global counter that depends on earlier calls.",
+   "Check the type, the population and the effects on the input separately; a missing value is not automatically zero."
+  ],
+  "explain": "increment(x): returns x+1; do not use a global counter that depends on earlier calls. The solution uses local Python only. The expected cases are declared separately, not computed by the same function.",
+  "teste": [
+   {
+    "nume": "Case 1"
+   },
+   {
+    "nume": "Case 2"
+   },
+   {
+    "nume": "Case 3"
+   },
+   {
+    "nume": "Case 4"
+   },
+   {
+    "nume": "Case 5"
+   }
+  ]
+ },
+ "py128-28": {
+  "titlu": "Compound validation function",
+  "concepte": "valid_row(row): the key id is present and not None, qty is an integer >=0. Bool is not accepted as qty in this contract.",
+  "task": "valid_row(row): the key id is present and not None, qty is an integer >=0. Bool is not accepted as qty in this contract.\n\nImplement the function from the template. The tests include empty inputs, duplicates and boundaries wherever the contract allows them.",
+  "hints": [
+   "valid_row(row): the key id is present and not None, qty is an integer >=0. Bool is not accepted as qty in this contract.",
+   "Check the type, the population and the effects on the input separately; a missing value is not automatically zero."
+  ],
+  "explain": "valid_row(row): the key id is present and not None, qty is an integer >=0. Bool is not accepted as qty in this contract. The solution uses local Python only. The expected cases are declared separately, not computed by the same function.",
+  "teste": [
+   {
+    "nume": "Case 1"
+   },
+   {
+    "nume": "Case 2"
+   },
+   {
+    "nume": "Case 3"
+   },
+   {
+    "nume": "Case 4"
+   },
+   {
+    "nume": "Case 5"
+   }
+  ]
+ },
+ "py128-29": {
+  "titlu": "Injected transformation function",
+  "concepte": "apply(rows,fn): returns fn(x) for each x, preserving the order and the input.",
+  "task": "apply(rows,fn): returns fn(x) for each x, preserving the order and the input.\n\nImplement the function from the template. The tests include empty inputs, duplicates and boundaries wherever the contract allows them.",
+  "hints": [
+   "apply(rows,fn): returns fn(x) for each x, preserving the order and the input.",
+   "Check the type, the population and the effects on the input separately; a missing value is not automatically zero."
+  ],
+  "explain": "apply(rows,fn): returns fn(x) for each x, preserving the order and the input. The solution uses local Python only. The expected cases are declared separately, not computed by the same function.",
+  "teste": [
+   {
+    "nume": "Case 1"
+   },
+   {
+    "nume": "Case 2"
+   },
+   {
+    "nume": "Case 3"
+   },
+   {
+    "nume": "Case 4"
+   },
+   {
+    "nume": "Case 5"
+   }
+  ]
+ },
+ "py128-30": {
+  "titlu": "Pure orchestration of two transformations",
+  "concepte": "compose(value,first,second): runs first(value), then second(rezultat), returning the final result.",
+  "task": "compose(value,first,second): runs first(value), then second(rezultat), returning the final result.\n\nImplement the function from the template. The tests include empty inputs, duplicates and boundaries wherever the contract allows them.",
+  "hints": [
+   "compose(value,first,second): runs first(value), then second(rezultat), returning the final result.",
+   "Check the type, the population and the effects on the input separately; a missing value is not automatically zero."
+  ],
+  "explain": "compose(value,first,second): runs first(value), then second(rezultat), returning the final result. The solution uses local Python only. The expected cases are declared separately, not computed by the same function.",
+  "teste": [
+   {
+    "nume": "Case 1"
+   },
+   {
+    "nume": "Case 2"
+   },
+   {
+    "nume": "Case 3"
+   },
+   {
+    "nume": "Case 4"
+   },
+   {
+    "nume": "Case 5"
+   }
+  ]
+ }
+}

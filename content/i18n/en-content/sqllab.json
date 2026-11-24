@@ -1,0 +1,302 @@
+{
+ "lab121-cost": {
+  "titlu": "Net consumption after corrections",
+  "task": "Return job_id and units for each job, ordered by job_id. The qty quantities are signed; include cancellations and replacements. Local table: de121_usage.\n\nLocal engine: SQLite. Simplified analysis datasets, with no connection to Databricks.",
+  "explain": "J1 has 10 - 10 + 8 = 8 units, and J2 has 6. The values are a teaching fixture, not a real invoice or real prices."
+ },
+ "lab121-price-boundary": {
+  "titlu": "A single price at the boundary between intervals",
+  "task": "Return id and rate for each event in de121_events, ordered by id. The prices in de121_prices have an inclusive start and an exclusive end. Each point event must have a single price.\n\nLocal engine: SQLite. Simplified analysis datasets, with no connection to Databricks.",
+  "explain": "The events have the prices 2, 3, 3. The event exactly at 10 falls only in the second period. BETWEEN would duplicate the boundary."
+ },
+ "lab123-time": {
+  "titlu": "Day with an excluded boundary",
+  "task": "Return id from de123_events for the UTC day 2026-11-01. The lab table stores canonical UTC strings with exactly three fractional digits (.000Z/.500Z). Use bounds with the same precision, keep the fractions and order by id.\n\nLocal SQLite fixture, with no connection to Fabric.",
+  "explain": "The result is 1,2; the event exactly at the start of the next day is excluded. Lexical comparison requires the same UTC format and the same precision for the data and the bounds; sources with mixed representations are normalised and validated before this comparison."
+ },
+ "lab125-alignment": {
+  "titlu": "Same names, different order",
+  "task": "Combine de125_batch1 and de125_batch2, keeping all rows, including equal values if they occur. Return id, amount semantically aligned, ordered by id.",
+  "explain": "The result is (7,9),(8,4), with a sum of 13. SELECT * would align the positions and swap the meaning of the columns of the second batch."
+ },
+ "lab125-invoice-state": {
+  "titlu": "Current state after pages and retransmissions",
+  "task": "From de125_events return id, seq, op, currency, amount for the latest sequence of each key. Keep deletions and exceptions for audit. An identical retransmission is removed before ordering. Order by id.",
+  "explain": "I1 is deleted at seq2; I2=55, I3 has an unknown currency and I4=25. The order of the pages does not replace the contractual sequence."
+ },
+ "lab125-invoice-total": {
+  "titlu": "Valid revenue and exceptions after CDC",
+  "task": "Return valid_count, valid_total, invalid_count from the current state of de125_events. DELETE is not active, and an UPSERT without currency is invalid. An unknown amount is also invalid. In this fixture there are no conflicts on the same key and sequence.",
+  "explain": "Two valid invoices total 80 and there is one active exception. The deleted state of I1 is not a valid invoice or an unknown amount to be filled with zero."
+ },
+ "lab125-key": {
+  "titlu": "Full key of the correction",
+  "task": "Return ord, line, corrected for the positions that have a correction in de125_fixes. Use de125_lines and the composite key. Order by ord, line.",
+  "explain": "A/1=12 is the only correction. A join on line alone would wrongly modify B/1 as well."
+ },
+ "lab125-metrics": {
+  "titlu": "Population and known observations",
+  "task": "Return population, observed, mean_observed from de125_measurements. NULL remains an unknown observation, not zero.",
+  "explain": "The population is 3, the known observations are 2 and their mean is 15. The denominator of the mean is not automatically the number of all rows."
+ },
+ "lab125-project-cost": {
+  "titlu": "Eligible duration and full cost",
+  "task": "From de125_project_cost return name, total_minutes, cost for the variants with runtime+startup of at most 10 minutes. The cost is (runtime+startup)*rate. Order by cost, name. The rates are relative, not commercial prices. Keep ties as distinct variants.\n\nLocal engine: SQLite. Teaching fixture independent of cloud services.",
+  "explain": "C has 9 minutes and 36 units; B has 8 and 56. A has 12 minutes and is not eligible."
+ },
+ "lab125-project-migration": {
+  "titlu": "Same totals, different identities",
+  "task": "Compare de125_project_source and de125_project_target at the same boundary. The IDs are unique and non-null; amount may be NULL. Return id, issue, source_amount, target_amount only for differences: missing if the ID is absent from the target, extra if it is only in the target, changed if it exists in both with a different amount, including NULL. Order by id.\n\nLocal engine: SQLite. Teaching fixture independent of cloud services.",
+  "explain": "C is missing and D is extra, even though both populations have 3 rows and a total of 600. NULL and zero remain distinct values."
+ },
+ "lab125-project-recovery": {
+  "titlu": "Recovery: time and loss separately",
+  "task": "From de125_recovery return loss_minutes, total_minutes, rpo_met, rto_met. The moments are minutes on the same day and in the same time zone. backup<=journal<=incident; journal may be NULL. The recovered boundary is journal if it exists, otherwise backup. Replay costs replay_minutes only when journal>backup; otherwise zero. The total time includes restore, replay, validation and cutover. The last two columns are 1 when the limit is met (inclusive), otherwise 0. The fixture declares the history as valid; the calculation does not prove that a real restore was executed.\n\nLocal engine: SQLite. Teaching fixture independent of cloud services.",
+  "explain": "10 minutes of loss and 85 minutes of recovery separately meet an RPO of 15 and an RTO of 120. Without a journal, the loss is 60 minutes and the duration is 65 minutes; the RPO is no longer met."
+ },
+ "lab125-running": {
+  "titlu": "Running total with ties within a day",
+  "task": "Return id, running from de125_transactions. The running total grows after each transaction in the order day, id, with an explicit ROWS frame. Order the result by day, id.",
+  "explain": "The independent running totals are 10,30,35. The id key breaks ties between transactions on the same day."
+ },
+ "lab128-01": {
+  "titlu": "Quantity greater than one",
+  "task": "Return id for qty > 1, in id order.\n\nUse the tables de128_sales and de128_people from the application schema. For DDL/DML, run all the statements together and finish with the required SELECT; each attempt starts on a fresh database.",
+  "explain": "The result must preserve the population and the required values. Return id for qty > 1, in id order."
+ },
+ "lab128-02": {
+  "titlu": "LIKE filter",
+  "task": "Return id for item that starts with b, in id order.\n\nUse the tables de128_sales and de128_people from the application schema. For DDL/DML, run all the statements together and finish with the required SELECT; each attempt starts on a fresh database.",
+  "explain": "The result must preserve the population and the required values. Return id for item that starts with b, in id order."
+ },
+ "lab128-03": {
+  "titlu": "Inclusive numeric range",
+  "task": "Return id with price between 10 and 30 inclusive, ordered.\n\nUse the tables de128_sales and de128_people from the application schema. For DDL/DML, run all the statements together and finish with the required SELECT; each attempt starts on a fresh database.",
+  "explain": "The result must preserve the population and the required values. Return id with price between 10 and 30 inclusive, ordered."
+ },
+ "lab128-04": {
+  "titlu": "Missing quantity",
+  "task": "Return id where qty is NULL, in id order.\n\nUse the tables de128_sales and de128_people from the application schema. For DDL/DML, run all the statements together and finish with the required SELECT; each attempt starts on a fresh database.",
+  "explain": "The result must preserve the population and the required values. Return id where qty is NULL, in id order."
+ },
+ "lab128-05": {
+  "titlu": "Two mandatory conditions",
+  "task": "Return id for customer A and price >= 30, ordered.\n\nUse the tables de128_sales and de128_people from the application schema. For DDL/DML, run all the statements together and finish with the required SELECT; each attempt starts on a fresh database.",
+  "explain": "The result must preserve the population and the required values. Return id for customer A and price >= 30, ordered."
+ },
+ "lab128-06": {
+  "titlu": "Distinct regions",
+  "task": "Return distinct region from de128_people, alphabetically.\n\nUse the tables de128_sales and de128_people from the application schema. For DDL/DML, run all the statements together and finish with the required SELECT; each attempt starts on a fresh database.",
+  "explain": "The result must preserve the population and the required values. Return distinct region from de128_people, alphabetically."
+ },
+ "lab128-07": {
+  "titlu": "Number of lines per customer",
+  "task": "Return customer,n for the number of rows, ordered by customer.\n\nUse the tables de128_sales and de128_people from the application schema. For DDL/DML, run all the statements together and finish with the required SELECT; each attempt starts on a fresh database.",
+  "explain": "The result must preserve the population and the required values. Return customer,n for the number of rows, ordered by customer."
+ },
+ "lab128-08": {
+  "titlu": "Quantities per item",
+  "task": "Return item,total_qty; SUM ignores NULL, and a group with only NULL returns NULL. Order by item.\n\nUse the tables de128_sales and de128_people from the application schema. For DDL/DML, run all the statements together and finish with the required SELECT; each attempt starts on a fresh database.",
+  "explain": "The result must preserve the population and the required values. Return item,total_qty; SUM ignores NULL, and a group with only NULL returns NULL. Order by item."
+ },
+ "lab128-09": {
+  "titlu": "Customers with at least two lines",
+  "task": "Return customer,n for the groups with COUNT(*)>=2, alphabetically.\n\nUse the tables de128_sales and de128_people from the application schema. For DDL/DML, run all the statements together and finish with the required SELECT; each attempt starts on a fresh database.",
+  "explain": "The result must preserve the population and the required values. Return customer,n for the groups with COUNT(*)>=2, alphabetically."
+ },
+ "lab128-10": {
+  "titlu": "Zero kept separate from NULL",
+  "task": "Return zeros,missing for qty; do not turn the missing value into zero.\n\nUse the tables de128_sales and de128_people from the application schema. For DDL/DML, run all the statements together and finish with the required SELECT; each attempt starts on a fresh database.",
+  "explain": "The result must preserve the population and the required values. Return zeros,missing for qty; do not turn the missing value into zero."
+ },
+ "lab128-11": {
+  "titlu": "Weighted mean price",
+  "task": "Return mean_price = SUM(qty*price)/SUM(qty), with two decimals; NULL when the sum of the quantities is zero.\n\nUse the tables de128_sales and de128_people from the application schema. For DDL/DML, run all the statements together and finish with the required SELECT; each attempt starts on a fresh database.",
+  "explain": "The result must preserve the population and the required values. Return mean_price = SUM(qty*price)/SUM(qty), with two decimals; NULL when the sum of the quantities is zero."
+ },
+ "lab128-12": {
+  "titlu": "Members of each region",
+  "task": "Return region,n for the number of people; alphabetically.\n\nUse the tables de128_sales and de128_people from the application schema. For DDL/DML, run all the statements together and finish with the required SELECT; each attempt starts on a fresh database.",
+  "explain": "The result must preserve the population and the required values. Return region,n for the number of people; alphabetically."
+ },
+ "lab128-13": {
+  "titlu": "Line and customer name",
+  "task": "Return id,name for the lines with a known customer, ordered by id.\n\nUse the tables de128_sales and de128_people from the application schema. For DDL/DML, run all the statements together and finish with the required SELECT; each attempt starts on a fresh database.",
+  "explain": "The result must preserve the population and the required values. Return id,name for the lines with a known customer, ordered by id."
+ },
+ "lab128-14": {
+  "titlu": "People with no lines",
+  "task": "Return id from people with no match in sales, alphabetically.\n\nUse the tables de128_sales and de128_people from the application schema. For DDL/DML, run all the statements together and finish with the required SELECT; each attempt starts on a fresh database.",
+  "explain": "The result must preserve the population and the required values. Return id from people with no match in sales, alphabetically."
+ },
+ "lab128-15": {
+  "titlu": "All customers, including zero",
+  "task": "Return id,n for all people; count s.id, not COUNT(*).\n\nUse the tables de128_sales and de128_people from the application schema. For DDL/DML, run all the statements together and finish with the required SELECT; each attempt starts on a fresh database.",
+  "explain": "The result must preserve the population and the required values. Return id,n for all people; count s.id, not COUNT(*)."
+ },
+ "lab128-16": {
+  "titlu": "Self join for the manager",
+  "task": "Return id,manager_name for the people with a known manager, ordered by id.\n\nUse the tables de128_sales and de128_people from the application schema. For DDL/DML, run all the statements together and finish with the required SELECT; each attempt starts on a fresh database.",
+  "explain": "The result must preserve the population and the required values. Return id,manager_name for the people with a known manager, ordered by id."
+ },
+ "lab128-17": {
+  "titlu": "Difference between two populations",
+  "task": "Return id from people EXCEPT customer from sales, alphabetically.\n\nUse the tables de128_sales and de128_people from the application schema. For DDL/DML, run all the statements together and finish with the required SELECT; each attempt starts on a fresh database.",
+  "explain": "The result must preserve the population and the required values. Return id from people EXCEPT customer from sales, alphabetically."
+ },
+ "lab128-18": {
+  "titlu": "Intersection of populations",
+  "task": "Return id from people INTERSECT customer from sales, alphabetically.\n\nUse the tables de128_sales and de128_people from the application schema. For DDL/DML, run all the statements together and finish with the required SELECT; each attempt starts on a fresh database.",
+  "explain": "The result must preserve the population and the required values. Return id from people INTERSECT customer from sales, alphabetically."
+ },
+ "lab128-19": {
+  "titlu": "Item at the maximum price",
+  "task": "Return id for the rows at the maximum price, including all ties.\n\nUse the tables de128_sales and de128_people from the application schema. For DDL/DML, run all the statements together and finish with the required SELECT; each attempt starts on a fresh database.",
+  "explain": "The result must preserve the population and the required values. Return id for the rows at the maximum price, including all ties."
+ },
+ "lab128-20": {
+  "titlu": "EXISTS for active customers",
+  "task": "Return id from people with at least one strictly positive quantity, alphabetically.\n\nUse the tables de128_sales and de128_people from the application schema. For DDL/DML, run all the statements together and finish with the required SELECT; each attempt starts on a fresh database.",
+  "explain": "The result must preserve the population and the required values. Return id from people with at least one strictly positive quantity, alphabetically."
+ },
+ "lab128-21": {
+  "titlu": "Revenue CTE",
+  "task": "Compute the total per customer in a CTE; return customer,total for revenue >30, alphabetically.\n\nUse the tables de128_sales and de128_people from the application schema. For DDL/DML, run all the statements together and finish with the required SELECT; each attempt starts on a fresh database.",
+  "explain": "The result must preserve the population and the required values. Compute the total per customer in a CTE; return customer,total for revenue >30, alphabetically."
+ },
+ "lab128-22": {
+  "titlu": "Controlled recursive CTE",
+  "task": "Return n from 1 to 3 inclusive, ordered. Stop the recursion explicitly.\n\nUse the tables de128_sales and de128_people from the application schema. For DDL/DML, run all the statements together and finish with the required SELECT; each attempt starts on a fresh database.",
+  "explain": "The result must preserve the population and the required values. Return n from 1 to 3 inclusive, ordered. Stop the recursion explicitly."
+ },
+ "lab128-23": {
+  "titlu": "Above the average price",
+  "task": "Return id with price above the arithmetic mean of the prices of all rows, ordered.\n\nUse the tables de128_sales and de128_people from the application schema. For DDL/DML, run all the statements together and finish with the required SELECT; each attempt starts on a fresh database.",
+  "explain": "The result must preserve the population and the required values. Return id with price above the arithmetic mean of the prices of all rows, ordered."
+ },
+ "lab128-24": {
+  "titlu": "Maximum of each customer",
+  "task": "Return id for the maximum price within customer; keep ties.\n\nUse the tables de128_sales and de128_people from the application schema. For DDL/DML, run all the statements together and finish with the required SELECT; each attempt starts on a fresh database.",
+  "explain": "The result must preserve the population and the required values. Return id for the maximum price within customer; keep ties."
+ },
+ "lab128-25": {
+  "titlu": "Cleaning with TRIM",
+  "task": "Return id,clean_note; for NULL return an empty string, then TRIM. In SQLite, TRIM without a second argument removes the ASCII space U+0020 at the ends, not any whitespace.\n\nUse the tables de128_sales and de128_people from the application schema. For DDL/DML, run all the statements together and finish with the required SELECT; each attempt starts on a fresh database.",
+  "explain": "The result must preserve the population and the required values. Return id,clean_note; for NULL return an empty string, then TRIM. In SQLite, TRIM without a second argument removes the ASCII space U+0020 at the ends, not any whitespace."
+ },
+ "lab128-26": {
+  "titlu": "Normalising to lower case",
+  "task": "Return id,normalized from the people's names, using LOWER.\n\nUse the tables de128_sales and de128_people from the application schema. For DDL/DML, run all the statements together and finish with the required SELECT; each attempt starts on a fresh database.\n\nSQLite's standard LOWER/UPPER do not provide all the Unicode transformations of SQL Server.",
+  "explain": "The result must preserve the population and the required values. Return id,normalized from the people's names, using LOWER. SQLite's standard LOWER/UPPER do not provide all the Unicode transformations of SQL Server."
+ },
+ "lab128-27": {
+  "titlu": "Item length",
+  "task": "Return id,n for the number of characters in item.\n\nUse the tables de128_sales and de128_people from the application schema. For DDL/DML, run all the statements together and finish with the required SELECT; each attempt starts on a fresh database.",
+  "explain": "The result must preserve the population and the required values. Return id,n for the number of characters in item."
+ },
+ "lab128-28": {
+  "titlu": "Prefix with SUBSTR",
+  "task": "Return id,prefix: the first two characters of item.\n\nUse the tables de128_sales and de128_people from the application schema. For DDL/DML, run all the statements together and finish with the required SELECT; each attempt starts on a fresh database.",
+  "explain": "The result must preserve the population and the required values. Return id,prefix: the first two characters of item."
+ },
+ "lab128-29": {
+  "titlu": "Explicit text replacement",
+  "task": "Return id,renamed replacing pen with marker in item.\n\nUse the tables de128_sales and de128_people from the application schema. For DDL/DML, run all the statements together and finish with the required SELECT; each attempt starts on a fresh database.",
+  "explain": "The result must preserve the population and the required values. Return id,renamed replacing pen with marker in item."
+ },
+ "lab128-30": {
+  "titlu": "Price with a 15% discount",
+  "task": "Return id,discounted = price*0.85, rounded to two decimals.\n\nUse the tables de128_sales and de128_people from the application schema. For DDL/DML, run all the statements together and finish with the required SELECT; each attempt starts on a fresh database.",
+  "explain": "The result must preserve the population and the required values. Return id,discounted = price*0.85, rounded to two decimals."
+ },
+ "lab128-31": {
+  "titlu": "Next day",
+  "task": "Return id,next_day for day plus one day.\n\nUse the tables de128_sales and de128_people from the application schema. For DDL/DML, run all the statements together and finish with the required SELECT; each attempt starts on a fresh database.\n\nSQLite date(...); SQL Server usually uses DATEADD for this calculation.",
+  "explain": "The result must preserve the population and the required values. Return id,next_day for day plus one day. SQLite date(...); SQL Server usually uses DATEADD for this calculation."
+ },
+ "lab128-32": {
+  "titlu": "Year and month",
+  "task": "Return id,month_key in the form YYYY-MM from day.\n\nUse the tables de128_sales and de128_people from the application schema. For DDL/DML, run all the statements together and finish with the required SELECT; each attempt starts on a fresh database.",
+  "explain": "The result must preserve the population and the required values. Return id,month_key in the form YYYY-MM from day."
+ },
+ "lab128-33": {
+  "titlu": "CASE for three states",
+  "task": "Return id,status: missing if qty is NULL, zero if qty=0, otherwise positive.\n\nUse the tables de128_sales and de128_people from the application schema. For DDL/DML, run all the statements together and finish with the required SELECT; each attempt starts on a fresh database.",
+  "explain": "The result must preserve the population and the required values. Return id,status: missing if qty is NULL, zero if qty=0, otherwise positive."
+ },
+ "lab128-34": {
+  "titlu": "Protected division",
+  "task": "Return id,unit: price/qty with two decimals; NULL for qty=0 or missing.\n\nUse the tables de128_sales and de128_people from the application schema. For DDL/DML, run all the statements together and finish with the required SELECT; each attempt starts on a fresh database.",
+  "explain": "The result must preserve the population and the required values. Return id,unit: price/qty with two decimals; NULL for qty=0 or missing."
+ },
+ "lab128-35": {
+  "titlu": "CREATE TABLE and INSERT SELECT",
+  "task": "Create TEMP TABLE work128(id INTEGER,qty INTEGER), copy id,qty from sales, then SELECT COUNT(*) n.\n\nUse the tables de128_sales and de128_people from the application schema. For DDL/DML, run all the statements together and finish with the required SELECT; each attempt starts on a fresh database.\n\nCreate the required working objects (work128, ids128 or v128) in the TEMP schema. The check covers the local objects, their final state and, where the requirement asks for it, an intermediate state or an observed SQLite operation. An equivalent SELECT without the required transformation is not enough. These are bounded probes for this exercise, not a demonstration for every SQL program.",
+  "explain": "The result must preserve the population and the required values. Create TEMP TABLE work128(id INTEGER,qty INTEGER), copy id,qty from sales, then SELECT COUNT(*) n."
+ },
+ "lab128-36": {
+  "titlu": "ALTER with a default value",
+  "task": "Create a copy work128 from sales, add flag INTEGER DEFAULT 7, then return SUM(flag) total.\n\nUse the tables de128_sales and de128_people from the application schema. For DDL/DML, run all the statements together and finish with the required SELECT; each attempt starts on a fresh database.\n\nCreate the required working objects (work128, ids128 or v128) in the TEMP schema. The check covers the local objects, their final state and, where the requirement asks for it, an intermediate state or an observed SQLite operation. An equivalent SELECT without the required transformation is not enough. These are bounded probes for this exercise, not a demonstration for every SQL program.",
+  "explain": "The result must preserve the population and the required values. Create a copy work128 from sales, add flag INTEGER DEFAULT 7, then return SUM(flag) total."
+ },
+ "lab128-37": {
+  "titlu": "INSERT only the valid rows",
+  "task": "Create an empty copy work128 from sales; insert only qty>0 and return id, ordered.\n\nUse the tables de128_sales and de128_people from the application schema. For DDL/DML, run all the statements together and finish with the required SELECT; each attempt starts on a fresh database.\n\nCreate the required working objects (work128, ids128 or v128) in the TEMP schema. The check covers the local objects, their final state and, where the requirement asks for it, an intermediate state or an observed SQLite operation. An equivalent SELECT without the required transformation is not enough. These are bounded probes for this exercise, not a demonstration for every SQL program.",
+  "explain": "The result must preserve the population and the required values. Create an empty copy work128 from sales; insert only qty>0 and return id, ordered."
+ },
+ "lab128-38": {
+  "titlu": "UPDATE with a condition",
+  "task": "Copy sales into work128; double price only for customer A. Return id,price.\n\nUse the tables de128_sales and de128_people from the application schema. For DDL/DML, run all the statements together and finish with the required SELECT; each attempt starts on a fresh database.\n\nCreate the required working objects (work128, ids128 or v128) in the TEMP schema. The check covers the local objects, their final state and, where the requirement asks for it, an intermediate state or an observed SQLite operation. An equivalent SELECT without the required transformation is not enough. These are bounded probes for this exercise, not a demonstration for every SQL program.",
+  "explain": "The result must preserve the population and the required values. Copy sales into work128; double price only for customer A. Return id,price."
+ },
+ "lab128-39": {
+  "titlu": "DELETE only the zero quantities",
+  "task": "Copy sales into work128, delete only qty=0, keep NULL. Return id.\n\nUse the tables de128_sales and de128_people from the application schema. For DDL/DML, run all the statements together and finish with the required SELECT; each attempt starts on a fresh database.\n\nCreate the required working objects (work128, ids128 or v128) in the TEMP schema. The check covers the local objects, their final state and, where the requirement asks for it, an intermediate state or an observed SQLite operation. An equivalent SELECT without the required transformation is not enough. These are bounded probes for this exercise, not a demonstration for every SQL program.",
+  "explain": "The result must preserve the population and the required values. Copy sales into work128, delete only qty=0, keep NULL. Return id."
+ },
+ "lab128-40": {
+  "titlu": "Rolling back an update",
+  "task": "Copy sales into work128; in a transaction change price to 999, then ROLLBACK. Return id,price after the rollback.\n\nUse the tables de128_sales and de128_people from the application schema. For DDL/DML, run all the statements together and finish with the required SELECT; each attempt starts on a fresh database.\n\nCreate the required working objects (work128, ids128 or v128) in the TEMP schema. The check covers the local objects, their final state and, where the requirement asks for it, an intermediate state or an observed SQLite operation. An equivalent SELECT without the required transformation is not enough. These are bounded probes for this exercise, not a demonstration for every SQL program.",
+  "explain": "The result must preserve the population and the required values. Copy sales into work128; in a transaction change price to 999, then ROLLBACK. Return id,price after the rollback."
+ },
+ "lab128-41": {
+  "titlu": "DROP and the temporary inventory",
+  "task": "Create TEMP TABLE work128(id), then DROP TABLE. Return n for the number of work128 tables in sqlite_temp_master.\n\nUse the tables de128_sales and de128_people from the application schema. For DDL/DML, run all the statements together and finish with the required SELECT; each attempt starts on a fresh database.\n\nCreate the required working objects (work128, ids128 or v128) in the TEMP schema. The check covers the local objects, their final state and, where the requirement asks for it, an intermediate state or an observed SQLite operation. An equivalent SELECT without the required transformation is not enough. These are bounded probes for this exercise, not a demonstration for every SQL program.",
+  "explain": "The result must preserve the population and the required values. Create TEMP TABLE work128(id), then DROP TABLE. Return n for the number of work128 tables in sqlite_temp_master."
+ },
+ "lab128-42": {
+  "titlu": "Column computed at load time",
+  "task": "Create TEMP TABLE work128 through CTAS with id and total=qty*price. Return id,total.\n\nUse the tables de128_sales and de128_people from the application schema. For DDL/DML, run all the statements together and finish with the required SELECT; each attempt starts on a fresh database.\n\nCreate the required working objects (work128, ids128 or v128) in the TEMP schema. The check covers the local objects, their final state and, where the requirement asks for it, an intermediate state or an observed SQLite operation. An equivalent SELECT without the required transformation is not enough. These are bounded probes for this exercise, not a demonstration for every SQL program.",
+  "explain": "The result must preserve the population and the required values. Create TEMP TABLE work128 through CTAS with id and total=qty*price. Return id,total."
+ },
+ "lab128-43": {
+  "titlu": "View with a filtered population",
+  "task": "Create TEMP VIEW v128 for qty>0 and return id in order.\n\nUse the tables de128_sales and de128_people from the application schema. For DDL/DML, run all the statements together and finish with the required SELECT; each attempt starts on a fresh database.\n\nCreate the required working objects (work128, ids128 or v128) in the TEMP schema. The check covers the local objects, their final state and, where the requirement asks for it, an intermediate state or an observed SQLite operation. An equivalent SELECT without the required transformation is not enough. These are bounded probes for this exercise, not a demonstration for every SQL program.",
+  "explain": "The result must preserve the population and the required values. Create TEMP VIEW v128 for qty>0 and return id in order."
+ },
+ "lab128-44": {
+  "titlu": "CTAS for sums per customer",
+  "task": "Create TEMP TABLE work128 with customer and n from sales; return customer,n.\n\nUse the tables de128_sales and de128_people from the application schema. For DDL/DML, run all the statements together and finish with the required SELECT; each attempt starts on a fresh database.\n\nCreate the required working objects (work128, ids128 or v128) in the TEMP schema. The check covers the local objects, their final state and, where the requirement asks for it, an intermediate state or an observed SQLite operation. An equivalent SELECT without the required transformation is not enough. These are bounded probes for this exercise, not a demonstration for every SQL program.",
+  "explain": "The result must preserve the population and the required values. Create TEMP TABLE work128 with customer and n from sales; return customer,n."
+ },
+ "lab128-45": {
+  "titlu": "Temporary table and LEFT JOIN",
+  "task": "Create TEMP TABLE ids128 from people, then return id,n of lines, including zero.\n\nUse the tables de128_sales and de128_people from the application schema. For DDL/DML, run all the statements together and finish with the required SELECT; each attempt starts on a fresh database.\n\nCreate the required working objects (work128, ids128 or v128) in the TEMP schema. The check covers the local objects, their final state and, where the requirement asks for it, an intermediate state or an observed SQLite operation. An equivalent SELECT without the required transformation is not enough. These are bounded probes for this exercise, not a demonstration for every SQL program.",
+  "explain": "The result must preserve the population and the required values. Create TEMP TABLE ids128 from people, then return id,n of lines, including zero."
+ },
+ "lab128-46": {
+  "titlu": "View after updating the local source",
+  "task": "Copy sales into work128; view v128 selects qty>0. Change all qty to 1 in work128. Return COUNT(*) n from the view.\n\nUse the tables de128_sales and de128_people from the application schema. For DDL/DML, run all the statements together and finish with the required SELECT; each attempt starts on a fresh database.\n\nCreate the required working objects (work128, ids128 or v128) in the TEMP schema. The check covers the local objects, their final state and, where the requirement asks for it, an intermediate state or an observed SQLite operation. An equivalent SELECT without the required transformation is not enough. These are bounded probes for this exercise, not a demonstration for every SQL program.",
+  "explain": "The result must preserve the population and the required values. Copy sales into work128; view v128 selects qty>0. Change all qty to 1 in work128. Return COUNT(*) n from the view."
+ },
+ "lab128-47": {
+  "titlu": "Materialised copy versus view",
+  "task": "Create a copy work128 through CTAS from sales; then change the local source de128_sales to price=999. Return id,price from work128.\n\nUse the tables de128_sales and de128_people from the application schema. For DDL/DML, run all the statements together and finish with the required SELECT; each attempt starts on a fresh database.\n\nCreate the required working objects (work128, ids128 or v128) in the TEMP schema. The check covers the local objects, their final state and, where the requirement asks for it, an intermediate state or an observed SQLite operation. An equivalent SELECT without the required transformation is not enough. These are bounded probes for this exercise, not a demonstration for every SQL program.",
+  "explain": "The result must preserve the population and the required values. Create a copy work128 through CTAS from sales; then change the local source de128_sales to price=999. Return id,price from work128."
+ },
+ "lab128-48": {
+  "titlu": "View with a derived column",
+  "task": "Create TEMP VIEW v128 with id and total=COALESCE(qty,0)*price. Return id,total.\n\nUse the tables de128_sales and de128_people from the application schema. For DDL/DML, run all the statements together and finish with the required SELECT; each attempt starts on a fresh database.\n\nCreate the required working objects (work128, ids128 or v128) in the TEMP schema. The check covers the local objects, their final state and, where the requirement asks for it, an intermediate state or an observed SQLite operation. An equivalent SELECT without the required transformation is not enough. These are bounded probes for this exercise, not a demonstration for every SQL program.",
+  "explain": "The result must preserve the population and the required values. Create TEMP VIEW v128 with id and total=COALESCE(qty,0)*price. Return id,total."
+ }
+}
