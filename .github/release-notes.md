@@ -1,5 +1,6 @@
 ## Ce e nou
 
+- **2.3.0 · Lecțiile în engleză:** toate cele 211 lecții (titlu, obiectiv și explicație) sunt traduse. În engleză, aplicația e acum completă pentru întrebări, termeni, carduri și lecții. Exemplele detaliate și autoevaluările din interiorul unor lecții, scenariile, laboratoarele, Atelierul și Modelele mentale rămân în română, cu eticheta „RO” unde e cazul.
 - **2.2.0 · Cardurile în engleză:** toate cele 2 902 de carduri (întrebare și răspuns) sunt traduse. Primele 48 de lecții sunt și ele în engleză; restul lecțiilor urmează în 2.3.0 și până atunci apar în română, cu eticheta „RO”.
 - **2.1.0 · Termenii în engleză:** toate cele 1 422 de fișe de termeni (definiție, explicație, exemplu, verificare) sunt traduse; în engleză, dicționarul, glosarul, Harta și exercițiile cu termeni apar în engleză. Primele 300 de carduri sunt și ele traduse; restul cardurilor și lecțiile urmează, iar până atunci apar în română.
 - **2.0.0 · Aplicația Android nouă, construită din proiectul Android Studio:**
