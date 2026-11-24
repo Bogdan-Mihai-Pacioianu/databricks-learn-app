@@ -74,12 +74,15 @@ class MainActivity : ComponentActivity() {
             javaScriptEnabled = true
             domStorageEnabled = true
             allowFileAccess = false
-            setSupportZoom(true)
-            builtInZoomControls = true
+            // 2.6.0: fără zoom; mărimea textului se alege din Setări
+            setSupportZoom(false)
+            builtInZoomControls = false
             displayZoomControls = false
             textZoom = 100
         }
         web.overScrollMode = View.OVER_SCROLL_NEVER
+        web.isVerticalScrollBarEnabled = false
+        web.isHorizontalScrollBarEnabled = false
         web.addJavascriptInterface(Bridge(), "Android")
         web.webChromeClient = WebChromeClient()
         web.webViewClient = object : WebViewClient() {

@@ -11,10 +11,17 @@ const path = require("path"), device = require("./device.js");
   await p.goto(url); await p.waitForFunction(() => window.DECARDS && window.DECARDS.state, null, { timeout: 90000 });
   await p.evaluate(() => { const D = window.DECARDS; D.state.settings.setup = true; document.getElementById("setup").hidden = true; });
 
-  // 1. Zoom permis; feedback-ul e regiune live.
+  // 1. Zoom blocat la cererea utilizatorului (2.6.0): mărimea textului rămâne reglabilă din Setări; feedback-ul e regiune live.
   const base = await p.evaluate(() => ({ vp: document.querySelector('meta[name="viewport"]').content, fb: document.getElementById("ls-fb"), }));
   const fbAttrs = await p.evaluate(() => { const f = document.getElementById("ls-fb"); return { role: f.getAttribute("role"), live: f.getAttribute("aria-live") }; });
-  if (/maximum-scale/.test(base.vp)) fail("zoom-ul e blocat (maximum-scale)");
+  if (!/user-scalable=no/.test(base.vp)) fail("zoom-ul ar trebui blocat (user-scalable=no)");
+  const css = await p.evaluate(() => { const h = getComputedStyle(document.documentElement); return { ob: h.overscrollBehaviorY, ta: h.touchAction }; });
+  if (css.ob !== "none" || !/pan-x pan-y/.test(css.ta)) fail("lipsește blocarea efectului de capăt sau a zoomului cu degetele: " + JSON.stringify(css));
+  const fs = await p.evaluate(() => { const el = document.getElementById("set-font"), o = el.options[el.options.length - 1].value;
+    el.value = o; el.dispatchEvent(new Event("change", { bubbles: true }));
+    const r = { want: o, got: getComputedStyle(document.documentElement).getPropertyValue("--fs").trim() };
+    el.value = "1"; el.dispatchEvent(new Event("change", { bubbles: true })); return r; });
+  if (fs.want === "1" || fs.got !== fs.want) fail("mărimea textului trebuie să rămână reglabilă din Setări: " + JSON.stringify(fs));
   if (fbAttrs.role !== "status" || fbAttrs.live !== "polite") fail("feedback-ul nu e regiune live");
 
   // 2. O întrebare greșită: textul începe cu „Greșit.”, variantele au ✓/✗ și text ascuns, rămân focusabile.

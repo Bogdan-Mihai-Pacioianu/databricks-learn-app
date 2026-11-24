@@ -1,5 +1,6 @@
 ## Ce e nou
 
+- **2.6.1 · Pagina stă pe loc:** zoom-ul cu două degete și cu dublă atingere e oprit, iar la capătul paginii nu mai apare efectul de „tragere” sau bara de derulare. Mărimea textului se alege în continuare din Setări.
 - **2.6.0 · Scenariile și studiile de caz în engleză:** toate cele 471 de scenarii (situația, întrebarea, variantele cu explicația greșelii și varianta „ce-ar fi dacă”), cele 112 module ale lor și cele 38 de studii de caz sunt traduse. În engleză nu mai apar cu eticheta „RO”. Exercițiile, laboratoarele SQL și Python și Atelierul urmează în versiunile următoare.
 - **2.5.0 · Conținut verificat și Hartă mai precisă:** cele 871 de întrebări care erau legate automat de un concept din Hartă au fost revizuite una câte una; 290 au fost mutate pe conceptul pe care îl testează efectiv (de exemplu, întrebările despre COPY INTO apar acum la „COPY INTO vs. Auto Loader”). Afirmațiile semnalate au fost verificate în documentația oficială și corectate: sintaxa completă `CREATE POLICY` (ABAC), recuperarea cu `UNDROP` (7 zile implicit, configurabil), condițiile Free Edition și ale trial-ului Snowflake, calea configurației Snowflake CLI. Trei linkuri nefuncționale au fost înlocuite, iar unul eliminat; sursele citate în Hartă sunt verificate automat.
 - **2.4.0 · Aplicația verificată pe Android și memento inteligent:** fiecare versiune e acum testată automat pe un emulator Android 14 înainte de publicare: progresul se păstrează la repornire și la actualizare, butonul Înapoi revine la Azi, memento-ul funcționează. Memento-ul nu te mai deranjează dacă azi ai terminat tot și îți spune câte îți mai rămân. Linkurile și butoanele mici sunt mai ușor de atins.
@@ -11,7 +12,6 @@
   - **Memento zilnic:** în Setări alegi ora, iar telefonul îți trimite o notificare în fiecare zi.
   - **Butonul Înapoi** folosește mecanismul nou de Android (inclusiv gestul predictiv) și urcă pas cu pas prin Hartă, ferestre și sesiuni.
   - **Laboratoarele Python** rulează separat de interfață și se opresc singure după 8 secunde, deci o buclă infinită nu mai blochează aplicația.
-  - **Zoom-ul** din pagină e permis.
   - Conținut: 508 explicații rescrise, care spun de ce e corect răspunsul și de ce cade varianta cea mai tentantă (română și engleză).
   - Spark Developer: 40 de întrebări noi cu cod („Ce afișează”, „Care bloc de cod”, „Completează”), fiecare rulată cu PySpark; toate cele 2 751 de întrebări de examen sunt și în engleză.
 - **1.62.0 · Etapele 1.58–1.62 într-o singură versiune:**

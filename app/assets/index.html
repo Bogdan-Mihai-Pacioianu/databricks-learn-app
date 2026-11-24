@@ -2,7 +2,7 @@
 <html lang="ro" data-theme="dark" data-style="retro">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>DataEng Learn</title>
 <style>
 :root{
@@ -38,6 +38,10 @@ body{
   padding-bottom:calc(58px + var(--sab));
   overscroll-behavior-y:none;
 }
+/* 2.6.0: fără zoom cu două degete sau dublă atingere (mărimea textului se alege din Setări), fără efectul de
+   „tragere” la capătul paginii și fără bara de derulare afișată */
+html,body{overscroll-behavior:none;touch-action:pan-x pan-y;scrollbar-width:none}
+html::-webkit-scrollbar,body::-webkit-scrollbar{display:none;width:0;height:0}
 body.loading{opacity:0}
 h1,h2,h3{margin:0;font-weight:650}
 p{margin:.45em 0}
@@ -1075,7 +1079,7 @@ body{font-size:max(12px,calc(15px * var(--fs)))}
       <button class="btn mini danger" id="set-reset">Resetează progresul</button>
       <div class="muted" style="margin-top:6px">Șterge progresul cursurilor, XP, repetițiile, jurnalul și seria, încercările, ciornele SQL/Python și dovezile/notițele proiectelor. Cardurile proprii și notele personale din bibliotecă rămân. Exportă un backup înainte, dacă vrei să poți reveni.</div>
     </div>
-    <p class="muted center" style="margin:14px 0 4px">DataEng Learn · 2.6.0 · învățare offline, progres salvat pe telefon</p>
+    <p class="muted center" style="margin:14px 0 4px">DataEng Learn · 2.6.1 · învățare offline, progres salvat pe telefon</p>
   </div>
 </section>
 
