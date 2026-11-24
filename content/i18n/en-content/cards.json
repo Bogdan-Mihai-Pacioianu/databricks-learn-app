@@ -1,0 +1,1202 @@
+{
+ "azure-001": {
+  "q": "What is the medallion architecture and what does each layer contain?",
+  "a": "**Bronze** — raw data, as-is, from the source. Append-only, with ingestion metadata (source file, timestamp). You throw nothing away.\n**Silver** — cleaned, deduplicated, correct types, business keys, conformed across sources.\n**Gold** — modelled for consumption: aggregates, star schema, tables for reports.\n\nThe main purpose: you can rebuild silver and gold from bronze without re-querying the source."
+ },
+ "azure-002": {
+  "q": "What does Unity Catalog solve?",
+  "a": "**Centralised** governance across workspaces: a single place for permissions, lineage, audit and discovery.\n\nA three-level hierarchy: **catalog → schema → table/view/volume/model**.\n\nOn top of that: automatic lineage at table and column level, row/column control (row filters, column masks), delegation of storage access through *storage credentials* and *external locations*."
+ },
+ "azure-003": {
+  "q": "Catalog, schema, table: what does a full name look like?",
+  "a": "`catalog.schema.tabel` — e.g. `finance_prod.silver.tranzactii`.\n\nA common pattern for separating environments: one catalog per environment (`dev`, `test`, `prod`), with the same schemas and table names inside. This way you promote code by changing only the catalog.\n\nThe alternative (a schema per environment in the same catalog) mixes permissions and is harder to govern."
+ },
+ "azure-004": {
+  "q": "All-purpose cluster vs job cluster",
+  "a": "**All-purpose** — started manually, shared, for development and exploration in notebooks. It stays running (cost!), has auto-termination.\n**Job cluster** — created automatically when the job starts and destroyed at the end. Cheaper (lower DBU rate) and isolated.\n\nRule: you develop on all-purpose, you run in production on a job cluster. Never a scheduled production job on a shared cluster."
+ },
+ "azure-005": {
+  "q": "What is a SQL Warehouse and when do you use it?",
+  "a": "Compute optimised for SQL queries (BI, ad-hoc), separate from the Spark clusters used for pipelines.\n\nThe **Serverless** variant starts in a few seconds and scales automatically — suited to Power BI and analysts, where a 5-minute startup wait is unacceptable.\n\nFor ETL with PySpark you still use job clusters, not a warehouse."
+ },
+ "azure-006": {
+  "q": "Autoscaling and spot instances: what do they save and what do they risk?",
+  "a": "**Autoscaling** — increases/decreases the number of workers according to load. Useful for jobs with an uneven profile; for short, uniform jobs, it may only add latency.\n\n**Spot / low-priority VMs** — unused capacity, much cheaper, but it **can be taken back** at any time.\n\nSafe pattern: on-demand driver + spot workers with on-demand fallback. Do not put spot on critical jobs with a tight SLA."
+ },
+ "azure-007": {
+  "q": "What is Auto Loader and what problem does it solve?",
+  "a": "A streaming source (`cloudFiles`) that ingests new files from an ADLS directory **incrementally**, without listing the whole directory on every run.\n\n```python\n(spark.readStream.format(\"cloudFiles\")\n  .option(\"cloudFiles.format\", \"csv\")\n  .option(\"cloudFiles.schemaLocation\", chk)\n  .load(path))\n```\nIt keeps track of processed files in its own RocksDB and can use storage notifications instead of listing. It also handles schema inference + schema drift (`_rescued_data`)."
+ },
+ "azure-008": {
+  "q": "What are Lakeflow Spark Declarative Pipelines (formerly Delta Live Tables / DLT)?",
+  "a": "A **declarative** framework: you define the tables and dependencies, not the execution order. The runtime infers the DAG and manages checkpoints, retries and materialisation.\n\nIt natively brings: `EXPECTATIONS` (data quality with an action — warn / drop / fail), streaming tables vs materialized views, and per-table monitoring.\n\nTrade-off: less fine-grained control than a hand-written PySpark job."
+ },
+ "azure-009": {
+  "q": "Lakeflow Jobs (formerly Databricks Workflows): what can you orchestrate?",
+  "a": "Multi-task jobs in a DAG: notebook, Python script/wheel, SQL, Lakeflow pipeline (formerly DLT), JAR, dbt.\n\nRelevant features: dependencies between tasks, `if/else` conditions, `for each`, per-task retry, reusing the same job cluster across tasks, email/Teams alerts, job-level parameters.\n\nWhen you need orchestration **between** Azure services (Data Factory, Logic Apps, external APIs), ADF remains the layer on top."
+ },
+ "azure-010": {
+  "q": "When do you use ADF and when Lakeflow Jobs (formerly Databricks Workflows)?",
+  "a": "**ADF** — moving data between systems (copy activity with over 100 connectors), integration with Azure services, storage event triggers, orchestration across teams/technologies.\n\n**Workflows** — orchestrating logic that runs **inside** Databricks, with cluster reuse and direct access to lineage.\n\nA frequent pattern: ADF extracts from sources (on-prem, SaaS) and lands in ADLS, then triggers a Databricks job that does the transformations."
+ },
+ "azure-011": {
+  "q": "Integration runtime in ADF: what types are there?",
+  "a": "**Azure IR** — compute managed by Microsoft, for sources accessible publicly / through a private endpoint.\n**Self-hosted IR** — you install it on a machine in your network; required for **on-premises** sources (SQL Server in a datacentre) or in a VNet with no exposure.\n**Azure-SSIS IR** — runs existing SSIS packages, for migrations.\n\nThe question “how do we reach the on-prem SQL Server?” almost always has the answer: self-hosted IR."
+ },
+ "azure-012": {
+  "q": "How do you NOT keep secrets in notebooks?",
+  "a": "You put the secrets in **Azure Key Vault** and bind a Databricks *secret scope* to it:\n```python\njdbc_pwd = dbutils.secrets.get(scope=\"kv-finance\", key=\"sql-pwd\")\n```\nThe value is automatically **redacted** in outputs and logs.\n\nEven better: you eliminate the password altogether by using a **managed identity** or a service principal with RBAC on the resource, with no credential to rotate."
+ },
+ "azure-013": {
+  "q": "How does Databricks access data in ADLS Gen2, the modern way?",
+  "a": "Through **Unity Catalog**: a *storage credential* (managed identity / service principal with the `Storage Blob Data Contributor` role) + an *external location* that maps a container to that credential. Permissions are then granted on catalog objects, not on storage.\n\nThe old methods — `/mnt/...` mounts with account keys, or `spark.conf.set` with secrets at cluster level — are discouraged: they give cluster-level access, not user-level, and leave no trace in the audit."
+ },
+ "azure-014": {
+  "q": "Hierarchical namespace in ADLS Gen2: why does it matter?",
+  "a": "Plain Blob Storage has a **flat** namespace: “directories” are just prefixes, and a directory rename = copying file by file.\n\nWith HNS enabled, directories are real: `rename` and `delete` on a directory are atomic metadata operations, listing is faster, and you can put POSIX ACLs on directories.\n\nFor a data lake, HNS must be enabled **when the account is created** — it cannot be added retroactively at any time without a migration."
+ },
+ "azure-015": {
+  "q": "Hot / Cool / Cold / Archive: how do you choose?",
+  "a": "The trade-off is between **storage cost** and **access cost + latency**:\n- **Hot** — frequent access (active bronze/silver)\n- **Cool** — infrequent access, minimum 30 days\n- **Cold** — even rarer, minimum 90 days\n- **Archive** — offline, rehydration takes on the order of hours; only for legal retention\n\nYou automate with *lifecycle management policies* (e.g. bronze older than 90 days → Cool). Watch out for early deletion penalties."
+ },
+ "azure-016": {
+  "q": "`dbutils`: what do you use most often?",
+  "a": "- `dbutils.fs.ls / cp / mv / rm` — storage operations\n- `dbutils.secrets.get` — secrets from Key Vault\n- `dbutils.widgets.get(\"zi\")` — job parameters in a notebook\n- `dbutils.notebook.run(path, timeout, args)` and `dbutils.notebook.exit(value)` — composing notebooks\n- `dbutils.jobs.taskValues` — passing values between tasks\n\nWidgets + `notebook.exit` are the basis of parameterising a pipeline."
+ },
+ "azure-017": {
+  "q": "How do you parameterise a job for a backfill?",
+  "a": "In the notebook:\n```python\ndbutils.widgets.text(\"zi\", \"\")\nzi = dbutils.widgets.get(\"zi\") or date.today().isoformat()\n```\nIn the job, you pass the parameter; for scheduled runs you can use variables such as `{{job.start_time.iso_date}}`.\n\nThe backfill becomes: the same task, run with a different value for `zi` — plus idempotent writes, otherwise repeating it corrupts the data."
+ },
+ "azure-018": {
+  "q": "Declarative Automation Bundles (formerly Databricks Asset Bundles): what are they for?",
+  "a": "They describe the **entire** project (jobs, pipelines, clusters, notebooks, dependencies) in YAML, versioned in git, and you deploy it with `databricks bundle deploy -t prod`.\n\nThey solve the classic problem: jobs created manually through the UI, different between dev and prod, impossible to reproduce.\n\nThe alternative for the surrounding infrastructure (workspace, storage, Key Vault) remains Terraform."
+ },
+ "azure-019": {
+  "q": "What are Git folders (formerly Databricks Repos) and what does the workflow look like?",
+  "a": "The workspace is linked directly to a Git repo (Azure DevOps / GitHub). Each developer works on their own branch, in their own Git folder.\n\nFlow: feature branch → develop in notebooks → commit & push → pull request → CI runs the tests → merge into `main` → deploy (bundle) to prod.\n\nImportant: production runs from the **code in git**, not from someone's personal notebook."
+ },
+ "azure-020": {
+  "q": "Photon: what is it and when does it help?",
+  "a": "Photon accelerates supported SQL/DataFrame operations through a native vectorised engine.\n\nA pipeline can combine accelerated portions and operations that use a different execution path. The effect is verified on the relevant result, not deduced solely from the Python language the notebook is written in.\n\nA PySpark job made of native expressions can benefit; the presence of a Python UDF requires inspecting the dominant portions."
+ },
+ "azure-021": {
+  "q": "How do you track cost in Databricks?",
+  "a": "- **Tags** on clusters and jobs (project, team, environment) → they propagate into the Azure bill\n- **System tables** (`system.billing.usage`) for analysis per job/cluster/user\n- Cluster policies that limit VM types and autoscaling and enforce auto-termination\n\nThe top three sources of waste, usually: all-purpose clusters left running, autoscale with too high a minimum, and jobs that run hourly although the data arrives daily."
+ },
+ "azure-022": {
+  "q": "Event Hubs, Service Bus, Event Grid: which one for what?",
+  "a": "**Event Hubs** — ingestion of a high-volume **stream** of events (telemetry, logs); Kafka-compatible; read by Spark Structured Streaming.\n**Service Bus** — enterprise messaging with queues, topics, transactions and guaranteed ordering; for commands between applications.\n**Event Grid** — notifications of **discrete events** (e.g. “a new blob has appeared”) that trigger reactions.\n\nIn data ingestion: Event Grid starts the pipeline, Event Hubs carries the stream."
+ },
+ "azure-023": {
+  "q": "A trigger on a file arriving: how do you build it?",
+  "a": "Options, from simple to robust:\n1. **ADF Storage Event Trigger** (based on Event Grid) — starts the pipeline on `BlobCreated`, with a filter on path and extension\n2. **Databricks file arrival trigger** on a job\n3. **Auto Loader** in continuous streaming — not a trigger, but continuous consumption\n\nPitfall: large files appear in storage before they are completely written. That is why a signal file (`_SUCCESS` / `.flag`) is used as the trigger, not the data file."
+ },
+ "azure-024": {
+  "q": "Databricks Jobs: how do you handle failures in production?",
+  "a": "- **Retry** per task, with an interval (covers transient network/storage errors)\n- **Timeout** per task, so that a stuck job does not hold the cluster for hours\n- **Alerts** on failure and on exceeded duration\n- **Idempotency**, so that a retry is safe\n- “Repair run” — you rerun only the failed tasks, not the entire DAG\n\nWithout idempotency, automatic retry becomes a source of duplicates."
+ },
+ "azure-025": {
+  "q": "What are the former DLT, Databricks Asset Bundles, Workflows/Jobs and Repos called today?",
+  "a": "Databricks has reorganised the names under the **Lakeflow** umbrella and beyond:\n- **Lakeflow Spark Declarative Pipelines** (formerly Delta Live Tables / DLT; between June and November 2025 it was called Lakeflow Declarative Pipelines). The new Python module is `pyspark.pipelines`, and `dlt` still works.\n- **Lakeflow Jobs** (formerly Databricks Workflows / Jobs)\n- **Lakeflow Connect**: the managed ingestion connectors\n- **Declarative Automation Bundles** (formerly Databricks Asset Bundles, since March 2026). The `databricks bundle` CLI, the configurations and the acronym DABs remain.\n- **Git folders** (formerly Databricks Repos)\n\nThe concepts have not changed: declarative pipeline with expectations, task orchestration, managed ingestion, project described in YAML, code synchronised with Git. But the documentation and exams use the new names."
+ },
+ "azure-026": {
+  "q": "What is serverless compute in Databricks and when do you choose it?",
+  "a": "Compute fully managed by Databricks: it starts in seconds, scales on its own, and you do not administer nodes or versions.\n\nYou choose it for: interactive notebooks where you would wait for the cluster to start, short and frequent jobs, SQL warehouses for BI.\n\nYou stay on classic/job compute when you need fine-grained control: native libraries, specific runtime versions, init scripts, particular instance types, or GPU."
+ },
+ "azure-027": {
+  "q": "What are system tables and what can you answer with them?",
+  "a": "Tables managed by Databricks, in the `system` catalog, with the workspace's telemetry: `system.billing.usage`, `system.access.audit`, `system.query.history`, `system.lakeflow.*`.\n\nThey answer questions the UI does not cover: *which job consumed the most DBUs last month*, *who read the table with sensitive data*, *which queries take the longest and since when*.\n\nBeing ordinary tables, you can build dashboards and alerts on top of them."
+ },
+ "azure-028": {
+  "q": "What do cluster policies do?",
+  "a": "Templates that **limit** what users can configure: allowed instance types, maximum size, mandatory auto-termination, allowed DBRs, enforced tags.\n\nThey solve three problems at once: costs spiralling out of control, inconsistent configurations across teams, and missing tags (without which you cannot attribute cost).\n\nIt is the mechanism by which “everyone should use job clusters with auto-termination” becomes a rule, not a request."
+ },
+ "azure-029": {
+  "q": "How do you size a SQL Warehouse?",
+  "a": "Two separate axes:\n- **Size** (2X-Small … 4X-Large) — determines how fast **one** query runs\n- **Scaling** (min/max clusters) — determines how many **concurrent** queries it supports\n\nThe typical mistake: increasing the size for a concurrency problem (a queue of users), when the solution was scaling out.\n\nServerless starts in seconds and is usually the right choice for BI."
+ },
+ "azure-030": {
+  "q": "What is Delta Sharing?",
+  "a": "An open protocol for sharing data **without copying**: the recipient reads the files directly, with temporary tokens, even if they do not use Databricks.\n\nVariants: sharing between organisations (open sharing) or between Unity Catalog metastores (Databricks-to-Databricks, with full governance).\n\nIt replaces the pattern “we export a CSV monthly and put it on SFTP”, with audit and immediate revocation."
+ },
+ "azure-031": {
+  "q": "Managed identity vs service principal: which do you choose?",
+  "a": "**Service principal** — an application identity in Entra ID, with a secret or certificate that you must **rotate** and store somewhere.\n\n**Managed identity** — an identity assigned to an Azure resource, with no credential to manage; Azure handles rotation.\n\nRule: managed identity wherever the resource supports it. Service principal remains for scenarios outside Azure (external CI, on-prem applications)."
+ },
+ "azure-032": {
+  "q": "What is a volume in Unity Catalog?",
+  "a": "A governed object for **files**, not for tables: `/Volumes/catalog/schema/volum/...`. Raw CSVs, models, images, configuration files.\n\nIt replaces DBFS paths and mounts, bringing files under the same permissions, lineage and audit as tables.\n\nManaged volume (managed by UC) or external volume (over an existing external location)."
+ },
+ "azure-033": {
+  "q": "What does ABAC add over classic grants?",
+  "a": "**Attribute**-based access control: you put tags on columns or tables (`pii`, `confidential`, `gdpr`) and write policies that apply automatically wherever the tag appears.\n\nThe practical difference: with classic grants, every new table with personal data requires an administrative action — and someone forgets it. With ABAC, the table inherits the policy the moment it is tagged.\n\nTagging can be automated through sensitive data discovery."
+ },
+ "azure-034": {
+  "q": "Lakeflow Connect vs ADF: how do you choose?",
+  "a": "**Lakeflow Connect** — managed connectors that bring data directly into Databricks (SaaS, databases), without separate orchestration infrastructure. The shortest path when the destination is the lakehouse.\n\n**ADF** — a much wider range of connectors, on-prem sources through self-hosted IR, and orchestration across Azure services unrelated to Databricks.\n\nIf the whole pipeline lives in Databricks, Lakeflow Connect removes an entire layer to administer."
+ },
+ "azure-035": {
+  "q": "What do you check before moving a job to Photon?",
+  "a": "You compare the result, the duration and the relevant cost components under documented conditions.\n\nFix the data, the configuration and the final operation. Distinguish the native portions from code that does not get the same acceleration. A dominant Python UDF can limit the overall gain, without proving the absence of any benefit in the rest of the pipeline.\n\nA benchmark includes the final write and the cache conditions, and the cost calculation uses the consumption and the applicable rates, plus the other relevant components."
+ },
+ "azure-036": {
+  "q": "What do you put in a bundle for dev → prod promotion?",
+  "a": "A versioned YAML file describing the jobs, pipelines, clusters and notebooks, plus **targets** per environment:\n\n```yaml\ntargets:\n  dev:  { workspace: { host: ... }, variables: { catalog: dev } }\n  prod: { workspace: { host: ... }, variables: { catalog: prod } }\n```\n`databricks bundle deploy -t prod` creates or updates everything.\n\nWhat you do **not** put in: secrets (they live in Key Vault) and data. The result: production is reproducible from a commit, not from a click in the UI."
+ },
+ "azure-037": {
+  "q": "How do you isolate a data platform on the network in Azure?",
+  "a": "- **Private endpoint** — the resource (storage, Key Vault, SQL) gets a private address in your VNet; traffic no longer goes out over the public internet\n- **Service endpoint** — an older and weaker variant: traffic stays on the Azure network, but the resource keeps its public address\n- **VNet injection / secure cluster connectivity** — the compute clusters start in your network, with no public addresses on the nodes\n- **Firewall on the storage account** — access allowed only from specific subnets or endpoints\n\nThe classic pitfall: you enable the firewall on storage and the jobs fail, because you forgot to allow the clusters' subnet."
+ },
+ "azure-038": {
+  "q": "Why do you describe infrastructure as code?",
+  "a": "Because otherwise the production environment is the result of two years of clicks that nobody can reproduce any more.\n\n**Terraform** or **Bicep** describe workspaces, storage, network, Key Vault, roles; the state is versioned, reviewed through pull requests and applied automatically.\n\nA healthy split: Terraform for the surrounding Azure resources, bundles for what lives inside Databricks. Secrets never go into the Terraform state in clear text."
+ },
+ "azure-039": {
+  "q": "What is the Cosmos DB change feed and why is it useful?",
+  "a": "An ordered stream of the changes in a container, readable incrementally, without repeated queries that would consume request units.\n\nIn practice it is native CDC for a NoSQL database: you consume it from Spark or from a function and feed the bronze layer.\n\nThe important limitation: the standard feed shows the **latest version** of the modified documents, not necessarily every intermediate step, and deletions require a soft-delete pattern to be visible."
+ },
+ "azure-040": {
+  "q": "Where does an operational database fit alongside the lakehouse?",
+  "a": "Analytics does not respond well to millisecond point requests, and applications need exactly that. Hence the pattern: a transactional database (usually Postgres) alongside the lakehouse, with synchronisation in both directions.\n\nGood cases: serving results computed in the lakehouse to an application, or maintaining operational state next to analytical data.\n\nWatch out for governance: a direct connection to that database **bypasses** the catalog's controls. If you rely on them for security, access must still go through the platform."
+ },
+ "azure-041": {
+  "q": "What do you check before moving a workspace to production?",
+  "a": "A workspace's security is built on five layers, and the absence of any one of them cancels the others.\n\n1. **Identities** — service principal or managed identity, not personal accounts\n2. **Network** — private endpoints, no public addresses on clusters\n3. **Secrets** — exclusively in Key Vault, bound through scopes\n4. **Cluster policies** — limited machine types, mandatory auto-termination, enforced tags\n5. **Catalog** — clear separation between environments, grants to groups, not to individuals\n6. **Code** — production runs from a commit, through a bundle, not from notebooks\n7. **Monitoring** — alerts on failure and duration, exported logs"
+ },
+ "azure-042": {
+  "q": "What are task values and what do you use them for in a job?",
+  "a": "Small values that a task leaves behind and that the following tasks can read — a file path, a row count, a decision flag.\n\n```python\ndbutils.jobs.taskValues.set(key=\"randuri\", value=n)\n# în taskul următor\nn = dbutils.jobs.taskValues.get(taskKey=\"ingestie\", key=\"randuri\")\n```\n\nRule: you pass **metadata**, not data. A DataFrame is not sent this way; it is written to a durable location, and the next task reads from there."
+ },
+ "azure-043": {
+  "q": "What is a “for each” task and when do you use it?",
+  "a": "A task that runs the same child task for each element in a list, with controlled parallelism.\n\nUseful when you have the same processing for N tables or N partitions: instead of N hand-written tasks, you have a single, parameterised one.\n\nThe setting that matters is the **maximum concurrency**: without it, fifty iterations start at once and knock over the source — exactly as in an uncontrolled backfill."
+ },
+ "azure-044": {
+  "q": "What is a conditional task and what problem does it solve?",
+  "a": "A task that evaluates a condition and decides which branch follows, instead of running everything every time.\n\nThe usual pattern: if the quality check passed, publish; if not, send an alert and stop.\n\nWithout it, the only option is for the publishing task to check its own condition and exit silently — which makes the graph lie: it shows green although nothing was published."
+ },
+ "azure-045": {
+  "q": "What do you actually do with the Databricks CLI?",
+  "a": "Everything you do in the interface, but from outside and repeatable: you deliver bundles, start and stop jobs, administer secrets, groups and catalog objects.\n\nIts real role is in **CI**: the delivery pipeline authenticates with a service principal and applies the bundle, without anyone pressing buttons.\n\nThe alternative for the same thing is the REST API, useful when you need something the CLI does not cover or when you integrate from another system."
+ },
+ "azure-046": {
+  "q": "What is Databricks Connect and when do you use it?",
+  "a": "You run the code in your local environment — editor, debugger, tests — while execution happens on the cluster.\n\nYou use it to escape the slow “edit in a notebook, run, look at the output” cycle: you get completion, breakpoints and tests that run from the IDE.\n\nThe limit to keep in mind: your code builds the plan locally, so libraries that need the driver's internal objects may not work."
+ },
+ "azure-047": {
+  "q": "What is an instance pool and what does it save?",
+  "a": "A set of virtual machines kept running and idle, from which clusters take their nodes instantly.\n\nIt saves **startup time**: a cluster that would otherwise start in five minutes starts in a few tens of seconds.\n\nIt does not save money by itself — you pay for the infrastructure of the machines in the pool, even idle, but not for DBUs. It makes sense when you have many short jobs that start often, not for a single one per night."
+ },
+ "azure-048": {
+  "q": "What is an init script and what is its pitfall?",
+  "a": "A script that runs at the start of every node, before Spark is available: it installs system packages, configures certificates, sets variables.\n\nThe pitfall: an init script that fails prevents the whole cluster from starting, and the error message is far from the cause. And, since it runs on every node, it slows down any scaling.\n\nToday, for Python libraries, dependencies declared at job or environment level are preferred; the init script remains for what cannot be done any other way."
+ },
+ "azure-050": {
+  "q": "What is automatic table monitoring and what does it give you?",
+  "a": "Periodic profiling of a table, with metrics saved in dedicated tables: distributions, NULLs, cardinality, drift against a reference.\n\nIt gives you what you would otherwise write by hand: a history of the shape of the data and alerts when it deviates.\n\nThe difference from quality tests is timing: tests check rules on every load, whereas profiling observes trends over time and catches slow drift, which no fixed rule sees."
+ },
+ "azure-052": {
+  "q": "What are SQL alerts in Databricks?",
+  "a": "A scheduled query plus a condition: if the result exceeds a threshold, a notification is sent.\n\nThe useful pattern for data engineering: a query that counts rejected rows, or one that compares freshness against a deadline, run every hour.\n\nThe advantage over alerts in code is that they live next to the data and can be adjusted by someone who writes SQL, not only by the pipeline's author."
+ },
+ "azure-053": {
+  "q": "What is a git folder and what does it not solve?",
+  "a": "A workspace directory linked to a branch in a repository: you edit notebooks, commit, switch branches, open a pull request.\n\nWhat it does **not** solve: it does not describe jobs, pipelines or clusters. The code is versioned, the configuration is not.\n\nThat is why the usual pairing is git folder for development and Asset Bundles for delivery — one without the other leaves half the system non-reproducible."
+ },
+ "delta-001": {
+  "q": "What is a Delta table physically made of?",
+  "a": "**Parquet** files with the data + the **`_delta_log/`** directory with the transactions.\n\nIn `_delta_log`: one JSON file per commit (`00000000000000000001.json`) containing the actions (`add`, `remove`, `metaData`, `commitInfo`), plus **Parquet checkpoints** every 10 commits, so you do not have to read the entire history.\n\nThe “current” table = the sum of the add actions minus remove, at a given version."
+ },
+ "delta-002": {
+  "q": "How does Delta provide ACID properties on top of object storage?",
+  "a": "Through **optimistic concurrency control**: each writer reads the current version, prepares the new files, then tries to write commit `N+1` into `_delta_log`.\n\nWriting the commit file is atomic (put-if-absent on storage). If someone else has already taken `N+1`, the writer re-checks for conflicts and retries on `N+2`.\n\nReaders always see a consistent version — never half-written files."
+ },
+ "delta-003": {
+  "q": "How do you do time travel on a Delta table?",
+  "a": "```python\ndf = spark.read.format(\"delta\").option(\"versionAsOf\", 12).load(path)\ndf = spark.read.format(\"delta\").option(\"timestampAsOf\", \"2026-10-01\").load(path)\n```\nSQL:\n```sql\nSELECT * FROM tabel VERSION AS OF 12;\nSELECT * FROM tabel TIMESTAMP AS OF '2026-10-01';\n```\nImportant limitation: it works only as long as the old files have not been deleted by `VACUUM`."
+ },
+ "delta-004": {
+  "q": "What does `VACUUM` do and what is the pitfall?",
+  "a": "VACUUM removes eligible files that are no longer needed according to the retention and the table's rules; the default file threshold is 7 days. DRY RUN only lists the candidates.\n\nVersions that depend on removed files can no longer be reconstructed from storage. Log retention and file retention are distinct conditions. You do not automatically disable the safety check to shorten retention: you take stock of readers, lag and the recovery needed. With deletion vectors, REORG TABLE ... APPLY (PURGE) may be needed before the subsequent physical removal, according to retention."
+ },
+ "delta-005": {
+  "q": "What does `OPTIMIZE` do and when do you run it?",
+  "a": "OPTIMIZE compacts files or rearranges the eligible layout without changing the logical contents. The target size depends on configuration and automatic mechanisms; it is not a guaranteed size for every file.\n\n```sql\n-- Exemplu pentru un tabel partiționat pe zi; WHERE selectează partiții.\nOPTIMIZE vanzari WHERE zi >= '2026-10-01';\n```\n\nYou verify correctness, the files and the maintenance cost. For eligible managed UC tables, predictive optimisation can schedule the maintenance; you do not choose a universal frequency."
+ },
+ "delta-006": {
+  "q": "What does Z-ORDER do and which columns do you put in it?",
+  "a": "ZORDER groups values on chosen columns to support data skipping on relevant filters; it does not guarantee that every query will be accelerated.\n\n```sql\nOPTIMIZE vanzari ZORDER BY (client_id, produs_id);\n```\n\nYou choose columns used in filters and with statistics available. The benefit per column can decrease as you add more; there is no universal rule of 3–4 columns. On partitioned tables the operation works within the partitions. Do not combine ZORDER with liquid clustering."
+ },
+ "delta-007": {
+  "q": "Liquid clustering: what does it solve compared with partitioning + ZORDER?",
+  "a": "`CLUSTER BY (col)` replaces fixed directory partitioning.\n\nAdvantages:\n- You no longer choose an irrevocable partitioning key — the clustering keys can be **changed** later\n- It avoids unbalanced partitions and small files in high-cardinality partitions\n- **Incremental** reclustering, only on the new data\n\nIt cannot be combined with `PARTITIONED BY` or `ZORDER` on the same table."
+ },
+ "delta-008": {
+  "q": "MERGE syntax and the classic error",
+  "a": "```sql\nMERGE INTO silver.client t\nUSING staging.client s ON t.client_id = s.client_id\nWHEN MATCHED AND s.hash <> t.hash THEN UPDATE SET *\nWHEN NOT MATCHED THEN INSERT *\n```\nThe classic error: *“Cannot perform Merge as multiple source rows matched...”* — the source has **duplicates on the key**.\n\nFix: deduplicate the source beforehand (`row_number()` over the key, ordered by timestamp) — do not try to “repair” the join condition."
+ },
+ "delta-009": {
+  "q": "How do you do an idempotent write in Delta?",
+  "a": "Three options, depending on context:\n\n1. **`replaceWhere`** — overwrites exactly the reprocessed partition:\n```python\n(df.write.format(\"delta\").mode(\"overwrite\")\n   .option(\"replaceWhere\", \"zi = '2026-10-01'\").save(path))\n```\n2. **MERGE** on the business key — repeated runs converge to the same state.\n3. **`txnAppId` + `txnVersion`** — Delta ignores a commit with the same (appId, version), useful in streaming.\n\nThe test: you run the same batch twice and the table looks identical."
+ },
+ "delta-010": {
+  "q": "Change Data Feed: what is it and how do you read it?",
+  "a": "Besides the data, Delta also records the **per-row changes** (insert / update_preimage / update_postimage / delete).\n\nEnabling: `TBLPROPERTIES (delta.enableChangeDataFeed = true)`.\n\n```sql\nSELECT * FROM table_changes('silver.client', 10, 15);\n```\nAdditional columns: `_change_type`, `_commit_version`, `_commit_timestamp`.\n\nUseful for incremental silver → gold propagation, without re-reading the whole table."
+ },
+ "delta-011": {
+  "q": "Schema enforcement vs schema evolution",
+  "a": "**Schema enforcement** checks that the write is compatible with the target's schema. An incompatibility can stop the write; the exact rules depend on the operation, types and runtime.\n\n**Schema evolution** allows explicitly configured changes. Databricks/Delta example, with `df` defined and the study target created:\n```python\ndf.write.format(\"delta\").option(\"mergeSchema\", \"true\").mode(\"append\").saveAsTable(\"catalog.schema.target\")\n```\nThe code is documentary and does not run in the phone's Python engine.\n\nA new column can change the consumers' contract and can introduce NULL for existing rows; it is not automatically safe. For certain type widenings there is **type widening**, if the target, the change and the runtime support it. Other changes may require conversion and a rewrite with `overwriteSchema` in overwrite mode, after validation. Prefer evolution enabled for the intended operation; the global `autoMerge` configuration can affect other writes too."
+ },
+ "delta-012": {
+  "q": "What are deletion vectors?",
+  "a": "Instead of rewriting the whole Parquet file for a `DELETE` / `UPDATE` of a few rows, Delta writes a **vector** that marks the logically deleted rows.\n\nEffect: `DELETE`/`UPDATE`/`MERGE` are much faster (merge-on-read instead of copy-on-write).\n\nReaders apply the vector at read time; `OPTIMIZE` later materialises the deletions. The engine reading the table must support the feature."
+ },
+ "delta-013": {
+  "q": "What are generated columns?",
+  "a": "Columns computed from an expression, maintained by Delta:\n```sql\nCREATE TABLE vanzari (\n  ts TIMESTAMP,\n  zi DATE GENERATED ALWAYS AS (CAST(ts AS DATE))\n) PARTITIONED BY (zi)\n```\nA double advantage: you no longer compute the column on every write, and a filter on `ts` can be automatically translated into a filter on the `zi` partition (free partition pruning)."
+ },
+ "delta-014": {
+  "q": "What constraints can you put on a Delta table?",
+  "a": "```sql\nALTER TABLE silver.client\n  ADD CONSTRAINT suma_poz CHECK (suma >= 0);\nALTER TABLE silver.client\n  ALTER COLUMN client_id SET NOT NULL;\n```\nA write that violates a constraint **fails entirely** — the transaction is not applied partially.\n\nIt is the cheapest data quality layer: the validation lives in the table, not only in the pipeline."
+ },
+ "delta-015": {
+  "q": "`DESCRIBE HISTORY`: what do you look at?",
+  "a": "```sql\nDESCRIBE HISTORY silver.client;\n```\nIt gives you, per version: `operation` (WRITE / MERGE / OPTIMIZE / DELETE), `operationParameters`, `operationMetrics` (rows inserted/updated/deleted, files added/removed), `userName`, `timestamp`.\n\nThe first stop when someone asks “why did the row count change last night?”."
+ },
+ "delta-016": {
+  "q": "What is `ConcurrentAppendException` and how do you avoid it?",
+  "a": "Two concurrent writes touched **the same logical partition**: writer 2 saw new files added after it read its snapshot.\n\nAvoidance:\n- Make the writers write to **disjoint partitions** and put the partition condition explicitly in `MERGE`/`replaceWhere` (e.g. `ON t.zi = '2026-10-01' AND ...`), so that Delta knows the domains do not intersect\n- Serialise the jobs that touch the same partitions\n- Retry with backoff for rare conflicts"
+ },
+ "delta-017": {
+  "q": "What does Delta give you over plain Parquet files?",
+  "a": "Delta adds a table protocol and a transaction log on top of the data files: consistent snapshots, modification operations, schema checks and history within the retention limits.\n\nThe guarantees of a complete pipeline also depend on the source, the checkpoint, the destination and external effects. The fact that the destination is Delta does not automatically turn every external call into exactly-once."
+ },
+ "delta-018": {
+  "q": "Shallow clone vs deep clone",
+  "a": "SHALLOW CLONE creates an object with its own metadata and references to the source's files; it does not initially copy all the data. DEEP CLONE copies the eligible data, but not the source's entire history, the tags and any external dependency. Neither means zero cost or guaranteed instant speed.\n\n```sql\nCREATE TABLE dev.vanzari SHALLOW CLONE prod.vanzari;\n```\n\nIn UC with the documented support, the relationships and valid files of managed and external clones are tracked, and VACUUM does not remove files still needed by the source or the clones. Managed requires DBR 13.3 LTS+, external 14.3 LTS+, with compatible source/target types. In contexts without this tracking, VACUUM on the source can invalidate the references. You check access, policies and lifetime separately; the clone does not automatically track later changes in the source."
+ },
+ "delta-019": {
+  "q": "Streaming from a Delta table: what do `ignoreChanges` / `skipChangeCommits` do?",
+  "a": "A Delta stream expects **append-only** by default. An `UPDATE`/`DELETE`/`MERGE` in the source makes it fail.\n\n- `skipChangeCommits = true` — ignores commits with modifications entirely (recommended today)\n- `ignoreChanges = true` (older) — re-emits the rewritten files in full, so you receive **logical duplicates** that you have to handle downstream\n\nIf you need changes propagated correctly, use Change Data Feed."
+ },
+ "delta-020": {
+  "q": "What is Delta UniForm?",
+  "a": "The table stays Delta, but Delta generates **Iceberg (and Hudi) metadata in parallel**, over the same Parquet files.\n\nThis way, engines that read Iceberg (Snowflake, Trino, Athena) see the table without you duplicating the data or maintaining two formats.\n\nThe alternative to the question “do we switch to Iceberg?” when the real reason is only reader interoperability."
+ },
+ "delta-021": {
+  "q": "Optimized writes and auto-compaction",
+  "a": "Two table properties that tackle the small files problem:\n\n- `delta.autoOptimize.optimizeWrite` — reorganises the data **before** writing, to produce larger files\n- `delta.autoOptimize.autoCompact` — runs a small compaction **after** the commit, if many small files were written\n\nThey do not fully replace periodic `OPTIMIZE`/`ZORDER`, but they greatly reduce the need for it on tables with frequent ingestion."
+ },
+ "delta-022": {
+  "q": "Managed table vs external table",
+  "a": "**Managed**: the catalog owns both the metadata and the data location. `DROP TABLE` **also deletes the data**.\n**External** (`LOCATION '...'`): the catalog owns only the metadata. `DROP TABLE` leaves the files on storage.\n\nIn Unity Catalog, managed is the default recommendation (automatic maintenance, uniform governance). External remains for data shared with other systems or with an imposed layout."
+ },
+ "delta-023": {
+  "q": "How do you build an idempotent daily snapshot (pattern)?",
+  "a": "```python\n(df.withColumn(\"snapshot_date\", F.lit(zi))\n   .write.format(\"delta\").mode(\"overwrite\")\n   .option(\"replaceWhere\", f\"snapshot_date = '{zi}'\")\n   .partitionBy(\"snapshot_date\")\n   .saveAsTable(\"gold.client_snapshot\"))\n```\nRepeated runs for the same day rewrite only that partition. Backfill = a loop over the historical days.\n\nUnlike time travel, the snapshot is **business history**: it does not disappear with `VACUUM`."
+ },
+ "delta-024": {
+  "q": "What do you check before declaring a Delta table “production-ready”?",
+  "a": "A resilient bronze table comes from five decisions made at write time, not from cleaning done afterwards.\n\n- A clear business key + deduplication at ingestion\n- Idempotent write (replaceWhere / MERGE / txnVersion)\n- `NOT NULL` / `CHECK` constraints on the critical fields\n- Partitioning or clustering suited to the volume (do not partition tables of a few GB per day)\n- A scheduled `OPTIMIZE` + `VACUUM` job\n- Comments on the table/columns and a defined owner in the catalog"
+ },
+ "delta-025": {
+  "q": "What are table features and protocol versions?",
+  "a": "A Delta table declares protocol requirements for readers and writers. Enabling a table feature can restrict the compatible clients. You check the runtime version, the active features and each client's documentation before making a change.\n\nDo not assume that every old client becomes incompatible or that every upgrade is irreversible: some features can be removed under precise conditions, while others cannot. You test reading and writing with all the real consumers."
+ },
+ "delta-026": {
+  "q": "What is column mapping and what does it unlock?",
+  "a": "It decouples the column name in the metadata from the physical name in the Parquet files (through an id or an internal name).\n\nIt unlocks: **renaming** and **dropping** columns without rewriting the data, plus special characters and spaces in names.\n\nIt costs: it raises the protocol version, so it breaks compatibility with old readers. It is enabled through `delta.columnMapping.mode = 'name'`."
+ },
+ "delta-027": {
+  "q": "What is row tracking and how does it help?",
+  "a": "Delta assigns each row a stable **row id** and a **commit version** in which it was last modified, preserved even when the files are rewritten by `OPTIMIZE`.\n\nThe main benefit: Change Data Feed becomes accurate even after compactions, and incremental consumers no longer receive “modified” rows just because the storage was reorganised."
+ },
+ "delta-028": {
+  "q": "What are identity columns in Delta?",
+  "a": "```sql\nCREATE TABLE dim_client (\n  sk BIGINT GENERATED ALWAYS AS IDENTITY,\n  client_id STRING, nume STRING\n)\n```\nIt generates increasing surrogate keys, without you having to implement a sequence.\n\nTwo warnings: the values are **unique and increasing, but not necessarily consecutive** (each writer reserves ranges), and they are not deterministic — on a full reload, the same business row may receive a different sk. For reproducibility, a hash over the natural key is safer."
+ },
+ "delta-029": {
+  "q": "How are conflicts between two concurrent MERGEs resolved?",
+  "a": "Delta uses optimistic concurrency: the second writer detects that the snapshot has changed and checks whether the **domains intersect**.\n\nIf each MERGE touches disjoint partitions **and** the partition condition appears explicitly in the `ON` clause, Delta can prove there is no conflict and the commit goes through.\n\nIf it cannot prove this, you get `ConcurrentAppendException` and have to retry. That is why `ON t.zi = '2026-10-01' AND t.id = s.id` is safer than just `ON t.id = s.id`."
+ },
+ "delta-030": {
+  "q": "How do the checkpoints in `_delta_log` work?",
+  "a": "Every 10 commits (configurable), Delta writes a **Parquet checkpoint** containing the complete state of the table. Readers start from the last checkpoint and apply only the JSONs after it.\n\nWithout checkpoints, a table with 50,000 commits would require reading 50,000 JSON files on every query.\n\nSymptom of a bloated log: slow queries on a small table with very frequent ingestion. Remedy: less frequent micro-batches or compaction."
+ },
+ "delta-031": {
+  "q": "How do you use `CLONE` for testing without copying data?",
+  "a": "SHALLOW CLONE creates an object with its own metadata and references to the source's files; it does not initially copy all the data. DEEP CLONE copies the eligible data, but not the source's entire history, the tags and any external dependency. Neither means zero cost or guaranteed instant speed.\n\n```sql\nCREATE TABLE dev.vanzari SHALLOW CLONE prod.vanzari;\n```\n\nIn UC with the documented support, the relationships and valid files of managed and external clones are tracked, and VACUUM does not remove files still needed by the source or the clones. Managed requires DBR 13.3 LTS+, external 14.3 LTS+, with compatible source/target types. In contexts without this tracking, VACUUM on the source can invalidate the references. You check access, policies and lifetime separately; the clone does not automatically track later changes in the source."
+ },
+ "delta-032": {
+  "q": "How do you configure retention for time travel?",
+  "a": "```sql\nALTER TABLE t SET TBLPROPERTIES (\n  'delta.logRetentionDuration' = 'interval 60 days',\n  'delta.deletedFileRetentionDuration' = 'interval 30 days'\n);\n```\nThe first controls how long the **commit history** is kept, the second how long the unreferenced **files** remain before `VACUUM` can delete them.\n\nTime travel works only where both are satisfied. Longer retention = higher storage cost; choose it from the audit requirement, not at random."
+ },
+ "delta-033": {
+  "q": "Streaming table vs materialized view",
+  "a": "**Streaming table** — fed incrementally from an append-only source; each row is processed once. Suited to bronze/silver.\n\n**Materialized view** — the result of a query, refreshed (incrementally where possible) when the sources change. Suited to frequently read gold aggregates.\n\nThe deciding question: am I *processing new events* (streaming table) or *maintaining a result* (materialized view)?"
+ },
+ "delta-034": {
+  "q": "What is predictive optimization?",
+  "a": "Databricks automatically runs `OPTIMIZE`, `VACUUM` and statistics collection on **managed** tables in Unity Catalog, deciding by itself what and when is worthwhile, based on read and write patterns.\n\nIt replaces manually written maintenance jobs, which usually ran either too rarely (small files) or too often (needless cost).\n\nIt does not apply to external tables — one more argument for managed, unless you have serious reasons against."
+ },
+ "doc-001": {
+  "q": "What is a layer in a Docker image?",
+  "a": "Every `Dockerfile` instruction that modifies the file system (`RUN`, `COPY`, `ADD`) produces an immutable **layer**. The final image is their stack, and the container adds a writable layer on top.\n\nPractical consequences:\n- Layers are **cached** and **shared** between images\n- A file deleted in a later layer still takes up space in the earlier one — that is why \"deleted\" secrets remain recoverable"
+ },
+ "doc-002": {
+  "q": "How do you order a Dockerfile to take advantage of the cache?",
+  "a": "From what changes **rarely** to what changes **often**:\n\n```dockerfile\nFROM python:3.11-slim\nWORKDIR /app\nCOPY requirements.txt .          # se schimbă rar\nRUN pip install --no-cache-dir -r requirements.txt\nCOPY src/ ./src/                 # se schimbă la fiecare commit\n```\nA layer's cache is invalidated for all the layers after it as well. If you have `COPY . .` at the start, any code change reinstalls all the dependencies."
+ },
+ "doc-003": {
+  "q": "What is a multi-stage build and why do you use it?",
+  "a": "You compile in a \"fat\" image and copy only the artefact into a slim one:\n\n```dockerfile\nFROM python:3.11 AS build\nRUN pip install --target=/deps -r requirements.txt\n\nFROM python:3.11-slim\nCOPY --from=build /deps /usr/local/lib/python3.11/site-packages\nCOPY src/ ./src/\n```\nResult: a much smaller image, with no compilers and no intermediate sources — which also means a smaller attack surface."
+ },
+ "doc-004": {
+  "q": "`ENTRYPOINT` vs `CMD`",
+  "a": "`ENTRYPOINT` = the executable; `CMD` = the default arguments.\n\n```dockerfile\nENTRYPOINT [\"python\", \"-m\", \"src.main\"]\nCMD [\"--zi\", \"today\"]\n```\n`docker run img --zi 2026-10-01` replaces only `CMD`. If you put everything in `CMD`, any argument given at run time replaces the entire command.\n\nUse the **exec** form (JSON list), not the shell form: otherwise your process does not receive signals (SIGTERM) and the container does not stop cleanly."
+ },
+ "doc-005": {
+  "q": "Why does `.dockerignore` matter?",
+  "a": "The build context is sent in full to the daemon. Without `.dockerignore`, `.git`, `.venv`, test data and `.env` files end up in the context — a slow build and a risk of copying secrets into the image with a `COPY . .`.\n\nRecommended minimum:\n```\n.git\n.venv\n__pycache__\n*.env\ndata/\n```"
+ },
+ "doc-006": {
+  "q": "How do you run the container as a non-root user?",
+  "a": "```dockerfile\nRUN useradd -m -u 10001 app\nUSER app\n```\nBy default, containers run as root; an escape from the container means root on the host. Many platforms (Kubernetes with `runAsNonRoot`, OpenShift) even refuse images that start as root.\n\nWatch the order: `USER` must go **after** the installations that need privileges."
+ },
+ "doc-007": {
+  "q": "How do you choose between the container layer, a volume, a bind mount and temporary space, according to how long the data must last?",
+  "a": "A volume is managed by Docker, a bind mount exposes a host path, and tmpfs offers temporary in-memory storage subject to the environment. Important data can also be kept in databases or object storage; the choice is not universally a Docker volume.\n\nA loader keeps its boundary and state only in the container layer, and the instance is replaced. What do you move before promising to resume?\nYou move the state needed for resumption to a controlled persistent destination and verify its recovery from a new process, with the same operation identity.\n\nAfter a restart the local file is missing, but the volume was mounted at a different path from the one the code uses. What evidence locates the problem?\nYou compare the actual write path with the mount and the process's permissions. The existence of a volume in the configuration does not prove that data was written to it.\n\nThe persistent state exists, but two instances can write to it simultaneously. What must be added to the resumption design?\nYou define the write owner or a concurrency protocol, the operation identity and the confirmed boundary. Persistence alone does not guarantee state consistency."
+ },
+ "doc-008": {
+  "q": "How do containers see each other?",
+  "a": "On a user-defined Docker network, each container is resolvable by its **service name**:\n\n```yaml\nservices:\n  app:\n    environment:\n      DB_HOST: postgres        # numele serviciului, nu localhost\n  postgres:\n    image: postgres:16\n```\n`localhost` means the container **itself**, not the host. From the host you reach the container only through published ports (`-p 5432:5432`)."
+ },
+ "doc-009": {
+  "q": "What does `HEALTHCHECK` do and why is it useful in compose?",
+  "a": "```dockerfile\nHEALTHCHECK --interval=30s --timeout=3s --retries=3 \\\n  CMD python -c \"import socket;socket.create_connection(('localhost',8000),2)\"\n```\nThe container gets the status `healthy` / `unhealthy`. In compose, `depends_on: condition: service_healthy` waits for the database to be truly ready, not merely started.\n\nIt solves the classic \"the application crashes at start-up because Postgres was not yet accepting connections\"."
+ },
+ "doc-010": {
+  "q": "How do you pass configuration into a container?",
+  "a": "Environment variables for simple values (`-e`, `env_file`), mounted files for complex configuration.\n\nSecrets do **not** go into `ENV` in the Dockerfile (they stay in the layers, visible with `docker history`), nor into the image. At runtime: variables injected by the orchestrator, mounted files, or read from Key Vault with a managed identity.\n\nFor builds that need temporary credentials: `RUN --mount=type=secret,...`, which leaves no trace in the layers."
+ },
+ "doc-011": {
+  "q": "Why is your 2 GB image a problem?",
+  "a": "Every task start downloads it (CI, Kubernetes, ephemeral jobs), so it costs time and bandwidth on every run, not just once.\n\nTypical reductions:\n- a `-slim` or `-alpine` base instead of the full image\n- `--no-cache-dir` for pip, `apt` clean-up in the **same** `RUN`\n- multi-stage build\n- a serious `.dockerignore`\n\nYou check with `docker history img` which layer is to blame."
+ },
+ "doc-012": {
+  "q": "What does the `latest` tag mean and why is it dangerous in production?",
+  "a": "`latest` is just a default tag, **not** a guaranteed \"newest version\". It can be moved to a different image at any time, so two identical builds can produce different results.\n\nIn production you use immutable tags: a semantic version (`app:1.4.2`) or a digest (`app@sha256:...`). The same principle as a `requirements.txt` without pinned versions."
+ },
+ "doc-013": {
+  "q": "Container vs virtual machine",
+  "a": "**VM** — virtualises the hardware, has its own kernel and operating system. Strong isolation, start-up in tens of seconds, gigabytes.\n\n**Container** — shares the host's kernel, isolated through namespaces and cgroups. Start-up in milliseconds, megabytes, but weaker isolation (a kernel vulnerability affects all containers).\n\nThat is why in the cloud containers run **inside** VMs: density from the containers, isolation between customers from the VM."
+ },
+ "doc-014": {
+  "q": "What are namespaces and cgroups?",
+  "a": "The two kernel mechanisms on which containers are based:\n\n- **Namespaces** — isolation of *visibility*: PID, network, mount, user, hostname. The process in the container does not see the host's processes.\n- **cgroups** — limiting of *resources*: CPU, memory, I/O.\n\n`docker run --memory=2g --cpus=1.5` sets cgroups. If the process exceeds the memory, the kernel kills it (OOMKilled, exit 137) — the frequent cause of containers that \"die for no reason\"."
+ },
+ "doc-015": {
+  "q": "How do you debug a container that starts and dies immediately?",
+  "a": "```bash\ndocker ps -a                  # vezi codul de ieșire\ndocker logs <id>              # ce a scris înainte să moară\ndocker run -it --entrypoint sh img   # intri în imagine fără să rulezi app-ul\ndocker inspect <id>           # config, mount-uri, variabile\n```\nUseful codes: **125** = Docker error, **126** = command not executable, **127** = command does not exist, **137** = killed (OOM or SIGKILL), **143** = SIGTERM."
+ },
+ "doc-016": {
+  "q": "Why does your container not write logs?",
+  "a": "Docker collects only what reaches **stdout/stderr**. If the application writes to a file, `docker logs` shows nothing.\n\nIn Python: `logging.StreamHandler()` (stdout by default) and, for immediate output, `PYTHONUNBUFFERED=1` — otherwise the buffer may hold back messages, including those from just before a crash."
+ },
+ "doc-017": {
+  "q": "What is a registry and how does it connect to CI?",
+  "a": "The image store: Docker Hub, Azure Container Registry (ACR), GitHub Container Registry.\n\nThe typical flow: CI builds the image → tags it with the commit SHA → `docker push` to ACR → the runtime environment pulls exactly that tag.\n\nIn Azure, access to ACR is ideally done with a **managed identity** (`AcrPull`), not with an admin user and password."
+ },
+ "dq-001": {
+  "q": "What are the dimensions of data quality?",
+  "a": "- **Completeness** — missing mandatory fields\n- **Uniqueness** — duplicates on the business key\n- **Validity** — conforms to the format/domain (valid IBAN, code from a reference list)\n- **Accuracy** — corresponds to reality (the hardest to verify automatically)\n- **Consistency** — the same fact is identical across different systems\n- **Timeliness** — the data is recent enough\n\nA serious set of DQ tests covers at least the first five; timeliness is often the most useful alert."
+ },
+ "dq-002": {
+  "q": "What minimum checks do you put on a silver table?",
+  "a": "1. **Count** within reasonable ranges relative to the historical average (±X%)\n2. **Business key** unique and non-NULL\n3. **NULL rate** on critical columns, below a threshold\n4. **Valid domains** for code/status columns\n5. **Freshness**: `max(data_sursa)` no older than the SLA\n6. **Reconciliation**: control totals against the source\n\nFive tests that always run beat twenty written once and ignored."
+ },
+ "dq-003": {
+  "q": "Fail fast vs quarantine: when do you choose which?",
+  "a": "**Fail fast** — the pipeline stops on a violation. Suitable when partial data is more dangerous than no data (financial reporting, balances).\n\n**Quarantine** — the bad rows go into a separate table, the rest continue. Suitable for large volumes with isolated defects, where stopping blocks the whole business.\n\nThe decision is not technical, it is a business one: you ask the consumer what they prefer — delay or incomplete data."
+ },
+ "dq-004": {
+  "q": "How do you implement a DQ test in PySpark, simply?",
+  "a": "```python\ndef assert_unic(df, chei):\n    dupe = (df.groupBy(*chei).count()\n              .filter(\"count > 1\").limit(5).collect())\n    if dupe:\n        raise ValueError(f\"Duplicate pe {chei}: {dupe}\")\n```\nImportant: write the **result of every test** to a DQ metrics table (table, test, value, threshold, result, timestamp), not just raise the exception. The history shows you slow degradation, not just the incident."
+ },
+ "dq-005": {
+  "q": "How are expectations applied in Lakeflow Spark Declarative Pipelines (formerly DLT)?",
+  "a": "Expectations are quality rules for datasets defined in a Lakeflow Spark Declarative Pipelines pipeline (formerly DLT). The basic actions are:\n- `expect`: keeps the rows and records metrics about violations;\n- `expect_or_drop`: drops the rows that fail the rule before writing;\n- `expect_or_fail`: fails the update of the affected flow; other flows are not guaranteed to be stopped or cancelled along with it.\n\nDocumented example for a Databricks pipeline that supports `pyspark.pipelines`, with an authorised source table:\n```python\nfrom pyspark import pipelines as dp\n\n@dp.materialized_view(name=\"valid_sales\")\n@dp.expect_or_drop(\"suma_valida\", \"suma >= 0\")\ndef valid_sales():\n    return spark.read.table(\"catalog.schema.raw_sales\")\n```\nThe historical API uses the `dlt` decorators; check the pipeline version. This code is not a standalone Python program and does not run on the phone. Check the quality metrics and the event log for the chosen policy; a count of dropped rows does not on its own explain why the data became invalid."
+ },
+ "dq-006": {
+  "q": "What is data lineage and what do you use it for, concretely?",
+  "a": "The map of \"where each column comes from and who consumes it\".\n\nPractical uses:\n- **Impact analysis** before a schema change (\"who breaks if I rename this?\")\n- **Root cause** for a wrong number in a report\n- Compliance: where personal data ends up\n\nIn Unity Catalog it is captured automatically, at table and column level, for queries run within the platform."
+ },
+ "dq-007": {
+  "q": "What is a data catalog and what do you put in it?",
+  "a": "The inventory of the data, with business metadata: description, owner, sensitivity classification, freshness SLA, lineage, usage examples.\n\nWithout descriptions and owners, a catalog is just a list of table names.\n\nThe rule that works: a table with no owner and no description cannot be promoted to gold."
+ },
+ "dq-008": {
+  "q": "RBAC vs ABAC",
+  "a": "**RBAC** — access by **role** (analyst, data engineer). Simple, predictable, the standard in most organisations.\n**ABAC** — access by **attributes** (department, country, data classification), evaluated dynamically.\n\nIn Unity Catalog they are combined: grants on roles/groups + row filters and column masks that can evaluate attributes (e.g. `is_account_group_member`)."
+ },
+ "dq-009": {
+  "q": "Row-level security and column masking: what do they look like?",
+  "a": "**Row filter** — a function that decides which rows the user sees:\n```sql\nCREATE FUNCTION f_tara(tara STRING) RETURN\n  is_account_group_member('admin') OR tara = current_user_country();\nALTER TABLE vanzari SET ROW FILTER f_tara ON (tara);\n```\n**Column mask** — a function that transforms the displayed value (e.g. hides all digits of the IBAN except the last four).\n\nAdvantage: the rule sits on the table, so it applies identically in all tools, not in each report."
+ },
+ "dq-010": {
+  "q": "Pseudonymisation vs anonymisation (GDPR)",
+  "a": "**Pseudonymisation** — identifiers are replaced with tokens, but a re-identification key exists. The data remains **personal data** and subject to the GDPR.\n\n**Anonymisation** — re-identification is not reasonably possible (aggregation, k-anonymity, irreversible removal). The result is no longer personal data.\n\nThis confusion is common: a hash of the national ID number (CNP) is **not** anonymisation — it can be cracked with a dictionary."
+ },
+ "dq-011": {
+  "q": "The right to erasure in a data lake: how do you solve it technically?",
+  "a": "On immutable files, physical deletion is hard. Options:\n1. `DELETE` in Delta + `VACUUM` with reduced retention to remove the old files\n2. **Crypto-shredding**: personal data is stored encrypted with a key per subject; you delete the key, the data becomes unrecoverable\n3. Separating the identifiers into a small \"vault\", easy to clean, linked through a token\n\nDo not forget backups and downstream copies — deletion must be tracked across the whole lineage."
+ },
+ "dq-012": {
+  "q": "What is data minimisation and how is it applied in a pipeline?",
+  "a": "You collect and keep only what you need for the stated purpose.\n\nIn practice: do not ingest personal columns \"just in case\", cut them as early as possible (ideally at the source), set **retention** per layer (bronze 90 days, silver 2 years, etc.) and automate it.\n\nA secondary benefit: less sensitive data = lower cost and a smaller risk surface."
+ },
+ "dq-013": {
+  "q": "What is data observability and how does it differ from DQ tests?",
+  "a": "DQ tests check **rules you anticipated**. Observability continuously monitors **signals** to catch what you did not anticipate:\n- volume (row count per run)\n- freshness (when it last arrived)\n- distributions (drift on key columns)\n- schema (unannounced changes)\n- lineage (what broke downstream)\n\nTypically: an alert on a statistical anomaly, not on a fixed threshold."
+ },
+ "dq-014": {
+  "q": "What is an SLA / SLO for a dataset?",
+  "a": "**SLA** — the promise to consumers: \"the `gold.vanzari` table is updated by 07:00 on working days, with data up to midnight\".\n\n**SLO** — the measurable internal target (e.g. 99% of days before 07:00), with tracked metrics.\n\nWithout this, \"the data is late\" is a discussion about perception. With it, it is a measurement — and you can prioritise investment defensibly."
+ },
+ "dq-015": {
+  "q": "Reconciliation with the source system: what do you compare?",
+  "a": "- **Row count** per period\n- **Control totals** on monetary columns (not just count — a wrong row does not change the count)\n- **Number of distinct keys**\n- Comparison on the **closed period** (yesterday in full), not on the current day\n\nThe results go into a reconciliation table with explicit tolerances. In finance, reconciliation is often the deliverable, not a bonus."
+ },
+ "dq-016": {
+  "q": "What do you put in a postmortem after a data incident?",
+  "a": "A timeline (when it started, when it was detected, when it was fixed), impact (which reports/decisions were affected), root cause, why it was not caught earlier, concrete actions with an owner and a deadline.\n\nBlameless — the cause is almost always a system that allowed the mistake, not a person.\n\nThe metric that matters most often: **time to detection**. If the stakeholder is the one telling you the data is wrong, an alert is missing."
+ },
+ "dq-017": {
+  "q": "How do you handle a schema change coming from the source?",
+  "a": "1. **Detect** automatically (schema check at ingestion, `_rescued_data`, alert)\n2. **Isolate**: bronze accepts (append + new columns), silver fails in a controlled way\n3. **Assess the impact** with lineage\n4. **Adapt** and version the schema in silver/gold\n5. **Communicate** to the consumers\n\nThe worst scenario is not the pipeline that breaks, but the one that carries on and silently fills a column with NULLs."
+ },
+ "dq-018": {
+  "q": "How do you estimate a data engineering user story properly?",
+  "a": "You break it down until the pieces carry an acceptable amount of uncertainty and ask explicitly:\n- How unknown is the **source** (schema, volume, quality, access)?\n- How many unclarified **business rules** are there?\n- Is a historical **backfill** needed?\n- Who **validates** the result and how long until they answer?\n\nThe most underestimated part is not the code, but clarifying the rules and waiting for validation. If the uncertainty about the source is high, a separate investigation (a spike) before estimating is more honest than a bigger number."
+ },
+ "dq-019": {
+  "q": "How do you alert on volume without fixed thresholds?",
+  "a": "A fixed threshold (\"below 10,000 rows is an alert\") goes stale immediately and either cries wolf or stays silent when it should not.\n\nThe robust option: compare with **its own history**, on the same day of the week (Monday does not look like Sunday), with a band built from the median and deviation — for example median ± 3×MAD, which is resistant to extreme values.\n\nThe threshold thus becomes a property of the data, not a constant forgotten in code."
+ },
+ "dq-020": {
+  "q": "What is a DQ scorecard and how does it help?",
+  "a": "A table with the result of every check, on every run: table, test, measured value, threshold, result, timestamp.\n\nIt yields three things that an isolated `assert` does not give: the **trend** (is quality degrading slowly?), **prioritisation** (which table has the most problems) and **an answer for the business** (\"completeness has been 99.4% for three months\").\n\nWithout history, you have only incidents; with history, you have an indicator."
+ },
+ "dq-021": {
+  "q": "How do you validate a data contract in CI?",
+  "a": "The contract is a versioned file (YAML/JSON) with the schema, types, key, nullability and compatibility rules.\n\nIn CI: any change to the contract is automatically checked for **breaking changes** (deleted column, narrowed type, changed nullability) and blocks the PR if there are affected consumers.\n\nAt runtime, ingestion validates the incoming data against the contract. Without both, the contract stays a document that nobody reads."
+ },
+ "dq-022": {
+  "q": "How do you find personal data in an existing lake?",
+  "a": "1. **Automatic scanning** (Microsoft Purview or your own classifiers) on column names and on samples of values — CNP, IBAN, email, phone\n2. **Labelling** with tags in the catalog, not in a separate Excel file\n3. **Policies** tied to the tags (ABAC, masking), so that they apply automatically\n4. **Periodic re-checking** — new tables appear every sprint\n\nBeware of false negatives: an `obs` column where someone writes personal data in free text will not be caught by the column name."
+ },
+ "dq-023": {
+  "q": "How do you automate data retention?",
+  "a": "The policy is expressed at three levels:\n- **Storage** — lifecycle rules (Hot → Cool → deletion) on containers\n- **Table** — a scheduled job that deletes partitions older than the set period, plus `VACUUM`\n- **Catalog** — retention tags on tables, from which the jobs are generated\n\nThe rule that prevents surprises: retention is decided **when the table is created** and documented, not when someone notices the storage bill."
+ },
+ "dq-024": {
+  "q": "How do you classify the severity of a data incident?",
+  "a": "A simple guide, agreed in advance with the business:\n- **S1** — wrong data reached a regulatory report or a financial decision\n- **S2** — wrong data visible to users, with no regulatory impact\n- **S3** — pipeline down, but no erroneous data published (delay)\n- **S4** — internal problem, with no impact on consumers\n\nThe point of the classification is not bureaucracy: it decides who gets woken up at night and what gets communicated."
+ },
+ "dq-025": {
+  "q": "What is OpenLineage and what does it solve?",
+  "a": "An open standard for **lineage events**: each job reports what it read, what it wrote and with which code version, in a common format.\n\nThe problem solved: each tool kept its lineage in its own silo, so you could not trace a field from the source to the report if it passed through ADF, Spark and dbt.\n\nIt integrates with Airflow, Spark, dbt and Flink, and the reference collector is Marquez. Unity Catalog and Purview keep their own lineage — OpenLineage matters when you cross several platforms."
+ },
+ "dq-026": {
+  "q": "Great Expectations, Soda or dbt tests?",
+  "a": "**dbt tests** — the cheapest to start with if you already use dbt; they cover uniqueness, completeness, relationships, thresholds.\n**Great Expectations** — a rich Python library, independent of dbt; good for validation in PySpark pipelines, with generated documentation.\n**Soda** — rules written in a simple language, geared towards continuous monitoring and alerts.\n\nThe real choice is not between tools, but: *do the tests run on every load, and who receives the alert?* A tool that is installed and ignored is worth nothing."
+ },
+ "dq-027": {
+  "q": "What is Microsoft Purview and where does its role end?",
+  "a": "The Azure governance service: it scans sources, builds the catalog, classifies sensitive data, maintains sensitivity labels and lineage across services.\n\nWhat it does **not** do: it does not enforce permissions on data by itself. Classification becomes useful only when it is tied to something that applies rules — a column mask, a row filter, a label-based policy.\n\nA useful pattern: Purview discovers and labels, Unity Catalog enforces."
+ },
+ "dq-028": {
+  "q": "What is a DSAR and what does it mean for your pipelines?",
+  "a": "A person's request to find out, correct or delete the data about them, with a legal deadline for responding.\n\nWhat it requires of you, technically:\n- being able to **find** all occurrences of the person, across all layers and in backups\n- having a stable key that links identities across different systems\n- being able to **delete or anonymise** without breaking the historical aggregates\n- being able to prove what you did\n\nThat is why isolating the identifiers in a small, well-known zone is an architectural decision, not a detail."
+ },
+ "dq-029": {
+  "q": "What is data downtime and why is it measured?",
+  "a": "The time during which data was missing, incomplete or wrong — the analogue of unavailability for a service.\n\nIt is measured as **time to detection + time to resolution**, per incident.\n\nThe point: it turns \"we still have quality problems\" into a number you can compare between quarters and use to justify investment in an alert or a test."
+ },
+ "model-001": {
+  "q": "Star schema vs snowflake schema",
+  "a": "**Star** — one fact table in the centre, with **denormalised** dimensions linked directly. Fewer joins, faster, easier for BI to understand.\n**Snowflake** — dimensions are normalised into sub-dimensions (e.g. product → category → department). Less redundancy, more joins.\n\nIn modern analytics (cheap storage, expensive joins) the default is **star**. Snowflake only where a hierarchy is genuinely reused and changes often."
+ },
+ "model-002": {
+  "q": "Fact table: what types are there?",
+  "a": "- **Transaction** — one row per event (a sale). The most granular and most flexible.\n- **Periodic snapshot** — the state at fixed intervals (balance at the end of each day). Answers \"what did it look like then?\".\n- **Accumulating snapshot** — one row per process, with date columns updated as the process advances (order: placed → paid → delivered).\n\nChoosing wrongly here is the most expensive modelling mistake."
+ },
+ "model-003": {
+  "q": "What does the grain of a fact table mean?",
+  "a": "What **exactly one row** represents. E.g.: \"one invoice line, per product, per day\".\n\nIt is set **first**, before the dimensions and the measures. If the grain is ambiguous, aggregations become wrong (duplication on join) and nobody can explain the figures any more.\n\nRule: all measures in a fact table must be valid at the same grain."
+ },
+ "model-004": {
+  "q": "Additive, semi-additive, non-additive: what do they mean?",
+  "a": "- **Additive** — can be summed across any dimension (sales value)\n- **Semi-additive** — summed across some dimensions, but **not across time** (account balance: the sum of daily balances means nothing; the average or the last value does)\n- **Non-additive** — cannot be summed at all (percentages, rates, unit prices)\n\nIn finance, semi-additive measures (balances, positions) are the classic source of wrong reports."
+ },
+ "model-005": {
+  "q": "SCD Type 1 vs Type 2 vs Type 3",
+  "a": "**Type 1** — you overwrite the old value. No history. Simple, for error corrections.\n**Type 2** — a new row for every change, with `valid_from`, `valid_to`, `is_current`. Full history — the standard for dimensions.\n**Type 3** — a separate column for the previous value. Only one step of history; rarely used.\n\nThe deciding question: \"should last year's report show the address as it was then or the current one?\"."
+ },
+ "model-006": {
+  "q": "What does an SCD Type 2 implementation with MERGE look like?",
+  "a": "Two operations:\n1. **Close** the current row when the attributes' hash differs: `is_current = false`, `valid_to = now`.\n2. **Insert** the new row with `valid_from = now`, `valid_to = '9999-12-31'`, `is_current = true`.\n\nWith `MERGE` this is done in a single step using the \"double union\" trick: the source contains both the closing row (with the match key) and the new row (with the key set to NULL, so that it falls into `NOT MATCHED`).\n\nThe key: a **hash** over the tracked attributes, so that you detect change without comparing 40 columns."
+ },
+ "model-007": {
+  "q": "What is a conformed dimension?",
+  "a": "A dimension (customer, product, calendar) used **identically** by several fact tables, with the same keys and the same attributes.\n\nIt enables \"drill-across\": you compare sales with complaints for the same customer, because both point to the same `dim_client`.\n\nWithout conformance, every team builds its own \"customer\" and the figures can no longer be compared — the classic symptom of isolated data marts."
+ },
+ "model-008": {
+  "q": "Why do you need a calendar dimension?",
+  "a": "So that you do not calculate quarters, working days, public holidays and fiscal weeks in every report.\n\n`dim_calendar` contains one row per day, with: year, quarter, month, ISO week, working day (bool), holiday (bool), fiscal year, useful offsets.\n\nIn finance, the fiscal calendar is almost never identical to the calendar year — that is why it must be data, not logic scattered across code."
+ },
+ "model-009": {
+  "q": "What do you do with facts that have no dimension (\"orphans\")?",
+  "a": "Do not discard them and do not leave them with `NULL` in the foreign key. Use **special members** in the dimension, with dedicated keys:\n- `-1` = Unknown (the key was missing)\n- `-2` = Not applicable\n- `-3` = Late (the dimension has not arrived yet)\n\nThis way the join stays an inner join, the totals do not mysteriously drop, and the problem becomes **visible** and measurable in a quality report."
+ },
+ "model-010": {
+  "q": "Late-arriving dimension: how do you handle it?",
+  "a": "The fact arrives before the dimension (a transaction for a customer not yet registered in MDM).\n\nPattern: create an **inferred** row in the dimension, with the natural key and the attributes set to \"unknown\", and mark it (`is_inferred = true`). When the real data arrives, you fill it in (a Type 1 update on that row).\n\nThe alternative — rejecting the fact — loses data and makes reconciliation impossible."
+ },
+ "model-011": {
+  "q": "Data Vault: when does it make sense compared with Kimball?",
+  "a": "**Data Vault** (hubs, links, satellites) optimises **loading and auditability**: full history, multiple sources, frequently changing schemas, strict audit requirements.\n\n**Kimball** optimises **consumption**: fast, easy-to-understand reports.\n\nThey are not in competition: the usual pattern is Data Vault in the integrated layer (silver) and a star schema derived in gold, for BI."
+ },
+ "model-012": {
+  "q": "What does idempotence mean in a pipeline and how do you achieve it?",
+  "a": "Running the same task N times gives the same result as running it once.\n\nMechanisms:\n- Partition overwrite (`replaceWhere`, dynamic partition overwrite)\n- `MERGE` on the business key instead of `INSERT`\n- Transaction markers (`txnAppId`/`txnVersion`)\n- Deduplication on input by (key, timestamp)\n\nWithout it, every automatic retry becomes a source of duplicates — and the retry **will** happen."
+ },
+ "model-013": {
+  "q": "Full load vs incremental load: how do you choose?",
+  "a": "**Full** — simple, self-correcting, but the cost grows linearly with volume. Good for small dimensions and sources with no change marker.\n**Incremental** — only what has changed (watermark on `updated_at`, or CDC). Necessary for large volumes, but it does not catch physical deletes (hard deletes) except through CDC.\n\nA frequent hybrid pattern: daily incremental + full reconciliation at the weekend."
+ },
+ "model-014": {
+  "q": "What is a watermark in incremental ingestion?",
+  "a": "The maximum processed value of a monotonically increasing column (`updated_at`, `id`), saved after each run; the next run reads only what lies above it.\n\nPitfalls:\n- Rows with the same timestamp at the batch boundary → use `>=` plus deduplication, not `>`\n- Different clocks across systems → take the **source's** timestamp, not the pipeline's\n- Retroactive updates with an old timestamp → they will never be caught"
+ },
+ "model-015": {
+  "q": "CDC: what variants are there?",
+  "a": "- **Log-based** (reading the transaction log: Debezium, SQL Server CDC) — also catches deletes, minimal impact on the source. The best, the most complex.\n- **Trigger-based** — triggers that write to an audit table. Impacts the source.\n- **Query-based** (watermark on `updated_at`) — simple, but misses physical deletes and changes that do not update the column.\n\nThe first question for any source: \"how do I find out that a row has been **deleted**?\"."
+ },
+ "model-016": {
+  "q": "Lakehouse vs data warehouse vs data lake",
+  "a": "**Data lake** — raw files, any format, cheap, no guarantees (the risk of a \"data swamp\").\n**Data warehouse** — structured data, enforced schema, transactions, good performance for BI, expensive and rigid.\n**Lakehouse** — files on object storage + a transactional layer (Delta/Iceberg) + a catalog: transactions and governance on top of the lake's cost profile, with support for ML as well.\n\nIt is not marketing: the practical difference is the transactional metadata layer."
+ },
+ "model-017": {
+  "q": "What is a data mesh and what problem does it solve?",
+  "a": "An **organisational** approach: data is owned by the business domains (not by a central data team), each publishing **data products** with a contract, an SLA and measured quality, on top of a shared self-service platform.\n\nIt solves the bottleneck of the central team becoming a chokepoint for 20 domains.\n\nPitfall: without platform maturity and standards, it becomes 20 silos instead of one."
+ },
+ "model-018": {
+  "q": "What is a data contract?",
+  "a": "An explicit, versioned agreement between producer and consumer: schema, types, field semantics, key, frequency, freshness SLA, breaking-change policy and who the owner is.\n\nValidated **automatically** in CI and at ingestion — otherwise it is just a document.\n\nIt solves the classic problem: \"they renamed a column in the source on Friday evening and our silver broke\"."
+ },
+ "model-019": {
+  "q": "Normalisation vs denormalisation: the practical rule",
+  "a": "**Normalised (3NF)** — for transactional systems (OLTP): avoids write anomalies, small and fast writes.\n**Denormalised** — for analytics (OLAP): fewer joins, efficient columnar scans.\n\nIn a lakehouse, storage is cheap and large joins are expensive → you denormalise in gold without remorse. But silver stays cleanly modelled, otherwise you lose the source of truth."
+ },
+ "model-020": {
+  "q": "Backfill: how do you plan it properly?",
+  "a": "1. The task must be **parameterised by period**, not compute \"yesterday\" on its own\n2. **Idempotent** write per partition\n3. Run in batches (month by month), not the whole history in a single job\n4. Separate resources, so you do not affect the daily pipeline\n5. Verify afterwards: row counts and sums per period, compared with the source\n\nIf the backfill requires special code, different from the production code, you have a design problem."
+ },
+ "model-021": {
+  "q": "How do you handle currencies correctly in a financial model?",
+  "a": "Keep **both**: the amount in the transaction currency + the currency, and the converted amount, with the rate and the rate date used.\n\nDo not convert \"at read time\" with today's rate, unless explicitly required — historical reports must remain reproducible.\n\nYou need a rates dimension/table with daily granularity and a clear rule for days without a rate (the last valid rate)."
+ },
+ "model-022": {
+  "q": "What do you put in bronze besides the raw data?",
+  "a": "Ingestion metadata, so that you can reconstruct and audit:\n- `_source_file` / `_source_system`\n- `_ingested_at` (ingestion timestamp)\n- `_batch_id` / `_run_id`\n- the raw, unparsed payload, if the source is JSON/XML\n\nThe bronze rule: **do not transform, do not filter, do not repair**. Any cleansing is done in silver, so that it is reversible."
+ },
+ "model-023": {
+  "q": "What is a bridge table and when do you need one?",
+  "a": "It resolves **many-to-many** relationships between a fact and a dimension: a transaction with several categories, a patient with several diagnoses.\n\nThe bridge table contains the pairs (group_key, dimension_key), possibly with an allocation weight that sums to 1.\n\nWarning: without weights, any aggregation across the bridge **double-counts** the measures. That is why the solution must be explicitly agreed with the business."
+ },
+ "model-024": {
+  "q": "What is a junk dimension?",
+  "a": "It gathers several small, uncorrelated attributes (yes/no flags, status codes, channels) into a single dimension, with one row per combination encountered.\n\nThe alternative — ten flag columns directly in the fact table — bloats the facts and makes filtering cumbersome.\n\nThe number of rows stays small, because in reality only a few dozen of the theoretically possible combinations occur."
+ },
+ "model-025": {
+  "q": "What is a degenerate dimension?",
+  "a": "An identifying attribute that sits **in the fact table**, with no dimension of its own: the invoice number, the order ID, the receipt number.\n\nIt has no descriptive attributes to add, so a separate dimension would contain only the key — useless.\n\nIt remains important: it is the granularity at which you reconcile with the source system."
+ },
+ "model-026": {
+  "q": "What is a role-playing dimension?",
+  "a": "The same dimension used several times in the same fact table, in different roles: `dim_calendar` as order date, delivery date and invoice date.\n\nImplementation: a single physical table, plus **alias views** (`dim_data_comanda`, `dim_data_livrare`), so that BI tools can make three distinct joins without confusion.\n\nYou do not duplicate the table — you only duplicate the perspective."
+ },
+ "model-027": {
+  "q": "What is a factless fact table?",
+  "a": "A fact table with no numeric measures — only foreign keys. It records **events** (\"the student attended the class\") or **coverage conditions** (\"the product was on promotion during period X\").\n\nIt answers \"how many\" questions through `COUNT(*)` and, above all, \"what did **not** happen\" — products on promotion that did not sell at all, by comparison with the sales facts."
+ },
+ "model-028": {
+  "q": "What do you do with a measure that changes retroactively?",
+  "a": "The case \"we found out today that last month's amount was wrong\". Three strategies:\n\n1. **Correct in place** — simple, but previously issued reports can no longer be reproduced\n2. **Reversal row** — you add an inverse record plus a correct one; the history stays auditable (the standard in accounting)\n3. **Periodic snapshot** — you keep the state at each close, so both truths coexist\n\nIn finance, option 2 is usually explicitly required by audit."
+ },
+ "model-029": {
+  "q": "What is a hash diff and why do you use it in SCD2?",
+  "a": "A hash over the **tracked attributes**, used to detect change without comparing 40 columns:\n\n```python\nF.sha2(F.concat_ws(\"|\", *[F.coalesce(F.col(c).cast(\"string\"), F.lit(\"\")) for c in atribute]), 256)\n```\nTwo details that break implementations: without `coalesce`, a NULL makes the hash NULL; without a separator (`concat_ws`), \"AB\"+\"C\" and \"A\"+\"BC\" give the same hash."
+ },
+ "model-030": {
+  "q": "Master data vs reference data",
+  "a": "**Reference data** — small, relatively stable lists, often standardised externally: country codes, currencies, product types. They change rarely and are the same for everyone.\n\n**Master data** — the organisation's business entities: customer, product, supplier, account. They change often, come from several systems and must be **reconciled** (the same customer with three different identities).\n\nMDM is hard not technically but organisationally: who decides which version of the customer is the true one."
+ },
+ "model-031": {
+  "q": "What is reverse ETL and when is it justified?",
+  "a": "Sending modelled data from the warehouse **back** into the operational systems: the customer's risk score lands in the CRM, the segment in the marketing tool.\n\nJustified when the decision is made in that system, by a person who will never open a report.\n\nRisks to address: you become a dependency for a production system (so you need an SLA), and the destination system may have API limits and validation rules of its own."
+ },
+ "model-032": {
+  "q": "What is a data product?",
+  "a": "A dataset treated as a product: it has an **owner**, documentation, a schema contract, a freshness SLA, measured quality and known users.\n\nThe difference from \"a table in gold\" is not technical but one of accountability: someone answers when it breaks and someone decides what goes into the next version.\n\nIt is the basic unit in the data mesh approach."
+ },
+ "model-033": {
+  "q": "What is an as-of join and where does it appear?",
+  "a": "A join that matches each row with the **most recent** valid value at its point in time, not with an exact value.\n\nIt appears everywhere time matters: the exchange rate valid on the transaction date, the list price at that moment, the customer's address back then, a model's features at prediction time.\n\nIn SQL it is written as a join on a validity interval (`data BETWEEN valid_from AND valid_to`) — the reason SCD Type 2 has those columns."
+ },
+ "py-001": {
+  "q": "Generator vs list: why does it matter in data engineering?",
+  "a": "A list materialises all the elements in memory; a generator produces them **on demand**.\n\n```python\nrows = (parse(l) for l in open(f))  # lazy\n```\nOn large files or paginated API responses, the generator keeps memory constant. The cost: you can iterate only once and there is no `len()`.\n\nIt is the same idea as lazy evaluation in Spark, at the scale of a single process."
+ },
+ "py-002": {
+  "q": "Why is a mutable default argument dangerous?",
+  "a": "```python\ndef add(x, acc=[]):   # greșit\n    acc.append(x); return acc\n```\nThe default is evaluated **only once**, when the function is defined, so the list persists between calls.\n\nCorrect:\n```python\ndef add(x, acc=None):\n    acc = [] if acc is None else acc\n```"
+ },
+ "py-003": {
+  "q": "What does a context manager do and when do you write your own?",
+  "a": "It guarantees resource cleanup, even if an exception occurs (`with open(...)`).\n\nA custom one:\n```python\nfrom contextlib import contextmanager\n\n@contextmanager\ndef timed(name):\n    t0 = time.time()\n    try:\n        yield\n    finally:\n        print(f\"{name}: {time.time()-t0:.1f}s\")\n```\nUseful for: connections, temporary files, timing pipeline stages, a temporarily set `spark.conf`."
+ },
+ "py-004": {
+  "q": "Type hints: what do they bring in practice to a data project?",
+  "a": "They are not checked at runtime, but:\n- `mypy` / `pyright` catch errors in CI, before execution\n- The IDE offers real autocomplete on DataFrames, configs, dataclasses\n- Signatures become documentation that never goes stale\n\n```python\ndef citeste(zi: date, cale: str) -> DataFrame: ...\n```\nUseful minimum: types on the public functions of modules, not on every local variable."
+ },
+ "py-005": {
+  "q": "How do you structure your code so that it is testable, not notebook spaghetti?",
+  "a": "Separate **I/O** from **logic**:\n```python\ndef transforma(df: DataFrame) -> DataFrame: ...   # pur, testabil\ndef ruleaza(spark, zi):                           # I/O\n    df = spark.read.table(\"bronze.x\").filter(...)\n    transforma(df).write.saveAsTable(\"silver.x\")\n```\nThe `transforma` function is tested with a small DataFrame created in the test, with no storage and no cluster. The notebook stays just a thin \"main\" that imports from the wheel/repo."
+ },
+ "py-006": {
+  "q": "How do you test PySpark code with pytest?",
+  "a": "A local session, reused between tests:\n```python\n@pytest.fixture(scope=\"session\")\ndef spark():\n    return (SparkSession.builder.master(\"local[2]\")\n            .config(\"spark.sql.shuffle.partitions\", \"1\")\n            .getOrCreate())\n\ndef test_dedup(spark):\n    df = spark.createDataFrame([(1, \"a\"), (1, \"a\")], \"id int, v string\")\n    assert transforma(df).count() == 1\n```\n`shuffle.partitions=1` shortens the tests dramatically. For comparisons, use `chispa` or sorting + `collect()`."
+ },
+ "py-007": {
+  "q": "What do you test in a data pipeline (the levels)?",
+  "a": "1. **Unit** — pure transformation functions (with small data, built in the test)\n2. **Integration** — the end-to-end pipeline on a small set, in an isolated environment\n3. **Data quality** — tests on the real data in production (completeness, uniqueness, ranges, freshness)\n\nThe first two catch code regressions; the third catches changes in the source. You need all three — they are different failure modes."
+ },
+ "py-008": {
+  "q": "Proper logging in a data job",
+  "a": "- `logging` with levels, not `print`\n- **Structured** (JSON) logs with: `run_id`, `zi_procesata`, `tabel`, `durata`, `rows_in/rows_out`\n- Do not log personal data or secrets\n- One log per stage, not per row\n- On error: `logger.exception()` so that you keep the stack trace\n\nThe useful test: from the log of a failed run you can tell what was processed and where it stopped, without running it again."
+ },
+ "py-009": {
+  "q": "Retry with exponential backoff: why and how?",
+  "a": "Transient errors (429 throttling, network timeouts, temporarily unavailable storage) are solved by retrying, but an immediate, aggressive retry makes the throttling worse.\n\n```python\nfrom tenacity import retry, wait_exponential, stop_after_attempt\n\n@retry(wait=wait_exponential(min=2, max=60), stop=stop_after_attempt(5))\ndef apel(): ...\n```\nRetry only **transient** errors — a 401 or a schema error is not fixed by repeating."
+ },
+ "py-010": {
+  "q": "How do you package shared code for Databricks?",
+  "a": "A repo with `pyproject.toml` → build a wheel → installed on the cluster (or declared as a dependency in the job / Asset Bundle).\n\nAdvantages over `%run` and copy-paste between notebooks: versioning, tests in CI, a single place for the shared logic.\n\nThe production notebook ends up being: an import from the package + reading the parameters + calling the main function."
+ },
+ "py-011": {
+  "q": "What is a virtual environment and why does it matter?",
+  "a": "An isolated directory with the interpreter and the project's packages, so that one project's versions do not break another's.\n\n```bash\npython -m venv .venv && source .venv/bin/activate\npip install -r requirements.txt\n```\nModern tools (`uv`, `poetry`) do the same thing plus dependency resolution and a lock file. The essential: **a lock file**, so that the environment is reproducible."
+ },
+ "py-012": {
+  "q": "`git rebase` vs `git merge`",
+  "a": "**Merge** — preserves the real history, adds a merge commit. Safe on shared branches.\n**Rebase** — rewrites the commits on top of the target tip → a linear history that is easy to read.\n\nThe golden rule: **do not rebase branches that have already been pushed and are used by others** (it changes the hashes). Rebase locally before the PR, merge for integration."
+ },
+ "py-013": {
+  "q": "How do you fix the last commit or undo it?",
+  "a": "- Modify the last commit (message or content): `git commit --amend`\n- Undo the commit but keep the changes in the working dir: `git reset --soft HEAD~1`\n- Throw it away completely: `git reset --hard HEAD~1` (destructive)\n- Undo an already published commit: `git revert <sha>` — creates an inverse commit, safe on a shared branch\n\n`--amend` and `reset` rewrite history: not on what you have already pushed."
+ },
+ "py-014": {
+  "q": "What do you run in CI for a data engineering repo?",
+  "a": "1. Lint + format (`ruff`, `black`)\n2. Type check (`mypy`)\n3. Unit tests (local PySpark)\n4. Scan for secrets and vulnerable dependencies\n5. Validation of job definitions (e.g. `databricks bundle validate`)\n6. Build the artefact (wheel) + deploy to dev\n\nOn `main`: the same plus deploy to prod, with approval. If CI takes more than ~10 minutes, people start working around it."
+ },
+ "py-015": {
+  "q": "What problem does Docker solve, concretely?",
+  "a": "\"It works on my machine\": the container packages the application **together with** its dependencies and operating-system configuration, so it runs identically locally, in CI and in production.\n\nCompared with a virtual machine, the container shares the host's kernel → start-up in seconds and low overhead.\n\nIn data engineering you meet it in: reproducible dev environments, running Airflow/dbt, and custom images for jobs."
+ },
+ "py-016": {
+  "q": "Image vs container vs Dockerfile",
+  "a": "- **Dockerfile** — the recipe (build instructions)\n- **Image** — the result of the build: an immutable template, made of layers\n- **Container** — a running instance of an image, with a writable layer on top\n\nAnalogy: class (image) vs object (container). From one image you can start as many containers as you like."
+ },
+ "py-017": {
+  "q": "What does a reasonable Dockerfile for a Python job look like?",
+  "a": "```dockerfile\nFROM python:3.11-slim\nWORKDIR /app\nCOPY requirements.txt .\nRUN pip install --no-cache-dir -r requirements.txt\nCOPY src/ ./src/\nCMD [\"python\", \"-m\", \"src.main\"]\n```\nThe key: you copy `requirements.txt` **first** and install, then the code. This way the dependency layer stays in the cache and a rebuild after a code change takes seconds."
+ },
+ "py-018": {
+  "q": "Volume, bind mount and why data does not live in the container",
+  "a": "The container's writable layer **disappears** when it is deleted.\n\n- **Volume** — managed by Docker, for persistent data (e.g. the local database)\n- **Bind mount** — maps a directory on the host into the container; typical for development, so that you see code changes without a rebuild\n\n```bash\ndocker run -v $(pwd)/src:/app/src imaginea\n```"
+ },
+ "py-019": {
+  "q": "What does `docker compose` do?",
+  "a": "It describes several containers and the links between them in a `compose.yaml` (services, networks, volumes, variables), then you start them with `docker compose up`.\n\nTypical locally: a database service + the application + a UI. The services see each other by their service name as hostname.\n\nIt is for development and local testing; in production, orchestration is handled by Kubernetes or the cloud service."
+ },
+ "py-020": {
+  "q": "Secrets in containers: what not to do",
+  "a": "Do not put secrets in the `Dockerfile` (`ENV PAROLA=...`) — they stay in the image layers and anyone who runs `docker history` can see them.\n\nCorrect options: environment variables injected at runtime, mounted files, or (best) a secret manager (Key Vault) from which the application reads at start-up, with a managed identity.\n\nAnd a `.dockerignore` for `.env`, `.git`, local keys."
+ },
+ "py-021": {
+  "q": "What is `__init__.py` and how do you avoid import hell?",
+  "a": "It marks a directory as a package (optional since Python 3.3, but useful for clarity and for explicit exports).\n\nPractical rules:\n- Run modules as a package: `python -m src.main`, not `python src/main.py`\n- **Absolute** imports from the package root, not deep relative ones\n- Avoid circular imports: if A and B import each other, extract the common part into C"
+ },
+ "py-022": {
+  "q": "Mutable vs immutable and shallow copying",
+  "a": "`list`, `dict`, `set` are mutable; `tuple`, `str`, `int`, `frozenset` are not.\n\n```python\na = [[1, 2]]\nb = a[:]        # copie superficială\nb[0].append(3)  # a este și el modificat\n```\nFor nested structures: `copy.deepcopy`. In pipeline configurations, using mutable dicts shared between stages is a classic source of hard-to-reproduce bugs."
+ },
+ "py-023": {
+  "q": "`@pytest.fixture` and `parametrize`: why do they matter for pipelines?",
+  "a": "```python\n@pytest.mark.parametrize(\"intrare,asteptat\", [\n    ([(\"a\", 1), (\"a\", 1)], 1),     # duplicate\n    ([(\"a\", None)], 0),            # null pe cheie\n    ([], 0),                        # set gol\n])\ndef test_dedup(spark, intrare, asteptat):\n    assert curata(spark.createDataFrame(intrare, \"k string, v int\")).count() == asteptat\n```\nThe fixture provides the expensive context (the Spark session), `parametrize` covers the **edge cases** without duplicated code. In data, edge cases are where the bugs hide: NULL, empty, duplicates, time zone."
+ },
+ "py-024": {
+  "q": "How do you compare two DataFrames in a test?",
+  "a": "Not with `df1 == df2`. The order of rows and columns is not guaranteed.\n\n```python\ndef egale(a, b):\n    cols = sorted(a.columns)\n    assert cols == sorted(b.columns)\n    assert sorted(a.select(cols).collect()) == sorted(b.select(cols).collect())\n```\nOr the `chispa` library, which gives readable error messages. Check the **schema** too, not just the values: an `int` that became `string` passes the test on values, but breaks the pipeline."
+ },
+ "py-025": {
+  "q": "What do you mock and what do you not, in a pipeline test?",
+  "a": "**Mock**: network calls, external APIs, the clock (`datetime.now`), random generators.\n\n**Do not mock**: the actual Spark logic. A test that simulates a `DataFrame` with `MagicMock` verifies nothing real; a small, genuine DataFrame is better.\n\nFor time, inject it as a parameter (`def ruleaza(zi: date)`) instead of mocking it — the code becomes both testable and parameterisable for backfill."
+ },
+ "py-026": {
+  "q": "Why do you need a lock file?",
+  "a": "A `requirements.txt` with `pandas>=2.0` is not reproducible: two installs a month apart give different versions, and a job that worked yesterday fails today without anyone having changed anything.\n\nThe lock file (`uv.lock`, `poetry.lock`, `requirements.txt` generated with `pip-compile`) pins the **transitive** versions, not only yours.\n\nThe rule: you declare ranges in the source file, pin exactly in the lock, and the lock goes into git."
+ },
+ "py-027": {
+  "q": "What do you put in pre-commit in a data repo?",
+  "a": "```yaml\nrepos:\n  - ruff           # lint + format, rapid\n  - mypy           # tipuri\n  - detect-secrets # chei și parole\n  - nbstripout     # curăță output-urile din notebook-uri\n```\n`nbstripout` deserves a special mention: without it, every notebook commit brings huge diffs and, sometimes, **real data** from the output cells — including personal data."
+ },
+ "py-028": {
+  "q": "How do you give structure to a data engineering project?",
+  "a": "```\nsrc/\n  ingest/     citire din surse\n  transform/  funcții pure, testabile\n  quality/    verificări\n  io/         citire/scriere, configurare\ntests/\nnotebooks/    doar „main”-uri subțiri\npyproject.toml\n```\nThe rule that holds everything up: `transform/` imports nothing from `io/`. If a transformation function needs a storage path, it is a sign that you are mixing layers."
+ },
+ "py-029": {
+  "q": "When do you use pandas or polars instead of Spark?",
+  "a": "When the data **fits on one machine** (tens of millions of rows, not billions). Spark has a fixed start-up cost and shuffle; on small data it is slower and more expensive.\n\nTypical cases: the aggregated output of a job, configuration files and reference lists, reconciliation reports, tests.\n\nPolars over pandas when the volume is borderline: lazy execution, multi-threading and lower memory use.\n\nThe reverse pitfall: `toPandas()` on a large DataFrame, which pulls everything into the driver."
+ },
+ "py-030": {
+  "q": "How do you debug the memory consumption of a Python process?",
+  "a": "```python\nimport tracemalloc\ntracemalloc.start()\n...\nfor stat in tracemalloc.take_snapshot().statistics(\"lineno\")[:10]:\n    print(stat)\n```\nFor long-running processes: `memory_profiler` line by line, or `psutil` for RSS over time.\n\nFrequent causes in data engineering: reading a whole file instead of iterating, accumulating results in a list instead of a generator, and references held in a cache that never expires."
+ },
+ "py-031": {
+  "q": "What is DuckDB and when do you use it in a pipeline?",
+  "a": "An **in-process** analytical database, with no server: it runs SQL directly over Parquet or CSV files, locally, with columnar, vectorised execution.\n\nWhere it wins: quick exploration, tests, transformations on data that fits on one machine, quality checks before starting a cluster, query prototypes.\n\nThe decision rule is simple: if the data fits on one machine, an in-process engine is almost always faster and cheaper than a cluster."
+ },
+ "py-032": {
+  "q": "Polars vs pandas: what differs in practice?",
+  "a": "- **Lazy execution**: you build the plan and optimise it, as in Spark, instead of materialising every step\n- **Multi-threading** by default, not a single core\n- **Arrow** as the in-memory representation, so exchange with other tools is cheap\n- **Strict types** and explicit handling of missing values — fewer surprises than pandas' automatic conversions\n\nPandas remains useful for its huge ecosystem. Polars wins when the volume is borderline or when you want predictable code."
+ },
+ "py-033": {
+  "q": "What does it mean for a library to be \"Arrow-native\"?",
+  "a": "That it keeps data in memory in the Arrow columnar format, so it can exchange data with other tools **without conversion**.\n\nPractical consequence: a DuckDB result lands in Polars, and from there in a Spark DataFrame, with almost no copy cost.\n\nThis is also where the speed of Spark's Pandas UDFs comes from: the JVM → Python transfer goes through Arrow, not through row-by-row serialisation."
+ },
+ "py-034": {
+  "q": "How do you run the same logic locally and on a cluster?",
+  "a": "You separate the **logic** from the **engine**: the transformation functions take and return DataFrames, while reading and writing live elsewhere.\n\nThen: the tests run on a local Spark session with `master(\"local[2]\")` and `shuffle.partitions=1`, and production runs on the cluster — the same code, different configuration.\n\nWhat breaks the pattern: absolute paths written in code, `dbutils` called from the transformation functions, and configurations set in the middle of the logic."
+ },
+ "spark-001": {
+  "q": "RDD vs DataFrame: what is the practical difference?",
+  "a": "**RDD** offers distributed operations over objects, with explicit control. **DataFrame** represents data with a schema, and native expressions can be analysed and optimised by Spark SQL.\n\nA schema does not guarantee that every error surfaces before the run: reading, conversions and business rules can fail or produce invalid values at execution time. Choose the API according to the operations and requirements, usually favouring DataFrame/SQL expressions for tabular data."
+ },
+ "spark-002": {
+  "q": "Transformation vs action. Why does lazy evaluation matter?",
+  "a": "**Transformations** (lazy): `select`, `filter`, `join`, `groupBy`, `withColumn` — they only build the plan.\n**Actions** (trigger execution): `count`, `collect`, `show`, `write`, `take`, `foreach`.\n\nLazy evaluation lets Catalyst see the whole chain before executing, so it can combine filters, drop columns and reorder operations.\n\nPitfall: every action re-executes the whole chain unless you cache."
+ },
+ "spark-003": {
+  "q": "Which operations trigger a shuffle?",
+  "a": "`groupBy` / `agg`, `join` (non-broadcast), `distinct`, `dropDuplicates`, `orderBy` / `sort`, `repartition`, window functions with `partitionBy`.\n\nShuffle = writing to disk + network transfer between executors. It is the most expensive operation in Spark.\n\n`coalesce`, `filter`, `select`, `withColumn`, `union` do **not** shuffle."
+ },
+ "spark-004": {
+  "q": "Narrow vs wide dependency",
+  "a": "**Narrow**: each parent partition feeds a single child partition (`map`, `filter`, `union`). It runs pipelined, in the same stage.\n\n**Wide**: a child partition depends on several parent partitions (`groupByKey`, `join`, `repartition`). It requires a shuffle and **cuts the stage**.\n\nThat is why the number of stages in the Spark UI ≈ the number of shuffles + 1."
+ },
+ "spark-005": {
+  "q": "What does Catalyst do, stage by stage?",
+  "a": "1. **Analysis** — resolves column/table names against the catalog and checks types.\n2. **Logical optimisation** — rules: predicate pushdown, column pruning, constant folding, projection elimination.\n3. **Physical planning** — generates several physical plans (e.g. broadcast vs sort-merge join) and picks one by cost.\n4. **Code generation (Tungsten)** — compiles the stage into Java bytecode (whole-stage codegen).\n\n`df.explain(True)` shows you all four plans."
+ },
+ "spark-006": {
+  "q": "What does AQE (Adaptive Query Execution) solve?",
+  "a": "It re-optimises the plan **during execution**, based on real shuffle statistics:\n- **Coalesces** small shuffle partitions → fewer useless tasks\n- **Changes the join strategy** (sort-merge → broadcast) if one side turns out to be small\n- **Splits skewed partitions** into sub-partitions\n\nEnabled by default since Spark 3.2 (`spark.sql.adaptive.enabled=true`).\n\nIt does not solve everything: extreme skew or sources without statistics still need manual intervention."
+ },
+ "spark-007": {
+  "q": "When does Spark choose a broadcast join?",
+  "a": "When one side is estimated to be below `spark.sql.autoBroadcastJoinThreshold` (default **10 MB**). The small table is sent in full to every executor → **no shuffle** on the large side.\n\nForced: `df.join(broadcast(small), \"key\")`.\nDisabled: set the threshold to `-1`.\n\nWarning: broadcasting a table that is too large → OOM on the driver (during collection) and on the executors."
+ },
+ "spark-008": {
+  "q": "Data skew: how do you recognise it and what do you do?",
+  "a": "**Symptoms**: 199 tasks finish in 10 s, one runs for 40 minutes; large spill on a single task.\n\n**Solutions, in order of effort**:\n1. AQE skew join (`spark.sql.adaptive.skewJoin.enabled`)\n2. Broadcast the small side, if it fits\n3. **Salting**: add a random suffix to the key on the large side and expand the small side\n4. Separate the “hot” keys and process them separately\n\nFrequent cause: `NULL` keys or a default code (“UNKNOWN”) on millions of rows."
+ },
+ "spark-009": {
+  "q": "What does salting look like for a skewed join?",
+  "a": "```python\nfrom pyspark.sql import functions as F\n\nN = 20  # factor de salt\nbig_s = big.withColumn(\"salt\", (F.rand() * N).cast(\"int\"))\nsmall_s = (small\n    .withColumn(\"salt\", F.explode(F.array([F.lit(i) for i in range(N)]))))\n\nout = big_s.join(small_s, [\"key\", \"salt\"]).drop(\"salt\")\n```\nThe small side is multiplied N times (acceptable if it is small), and the large side is spread evenly across N sub-keys."
+ },
+ "spark-010": {
+  "q": "What does `spark.sql.shuffle.partitions` refer to, and what is the pitfall?",
+  "a": "The number of partitions produced after a shuffle. Default: **200**, regardless of data volume.\n\n- Small data → 200 nearly empty tasks, scheduling overhead\n- Large data → huge partitions, spill and OOM\n\nStarting rule: aim for ~128–200 MB per shuffle partition. With AQE enabled, coalescing automatically corrects the “too many small partitions” case."
+ },
+ "spark-011": {
+  "q": "`cache()` vs `persist()`",
+  "a": "`cache()` = `persist(StorageLevel.MEMORY_AND_DISK)` for DataFrames (for RDDs, the default is `MEMORY_ONLY`).\n\n`persist()` lets you choose the level: `MEMORY_ONLY`, `MEMORY_AND_DISK`, `DISK_ONLY`, `_SER` variants and `_2` (replication).\n\nBoth are **lazy**: they materialise on the first action. You release them with `unpersist()`."
+ },
+ "spark-012": {
+  "q": "When is caching NOT worth it?",
+  "a": "- The DataFrame is used **only once** (the cache just consumes memory)\n- It is cheaper to re-read from a filtered Delta/Parquet table than to hold it in memory\n- Cache memory pushes out execution memory → more spill than you gain\n\nCaching is worth it for: multiple iterations over the same dataset (ML, loops), or an expensive intermediate DataFrame reused 2–3 times. And put `unpersist()` afterwards."
+ },
+ "spark-013": {
+  "q": "`repartition` vs `coalesce`",
+  "a": "**`repartition(n)`** — full shuffle, even distribution, can increase or decrease the number of partitions. Accepts columns: `repartition(\"data\")`.\n\n**`coalesce(n)`** — only **decreases** the number of partitions, without a shuffle, by merging existing partitions. Fast, but can produce uneven partitions.\n\nPitfall: `coalesce(1)` before writing squeezes the entire upstream pipeline into a single task. If you want a single file on large data, `repartition(1)` is often safer."
+ },
+ "spark-014": {
+  "q": "`repartition(col)` vs `partitionBy(col)` when writing",
+  "a": "`repartition(\"zi\")` — organises the data **in memory**, before writing.\n`.partitionBy(\"zi\")` — creates **directories** on disk: `/zi=2026-01-01/...`\n\nThey are used together: without `repartition`, every task writes into every partition → an explosion of small files.\n\n```python\n(df.repartition(\"zi\")\n   .write.partitionBy(\"zi\")\n   .mode(\"overwrite\").format(\"delta\").save(path))\n```"
+ },
+ "spark-015": {
+  "q": "Why are Python UDFs slow and what do you use instead?",
+  "a": "A Python UDF runs in a separate Python process: every row is serialised from the JVM → Python → back. Catalyst optimisations are lost too (the UDF is a black box, with no pushdown).\n\nOrder of preference:\n1. Native functions (`pyspark.sql.functions`) or Spark SQL\n2. **Pandas UDF** (vectorised, Arrow, on batches of rows)\n3. Plain Python UDF — last resort"
+ },
+ "spark-016": {
+  "q": "Predicate pushdown and column pruning",
+  "a": "**Predicate pushdown** — the filter is pushed down to the source: Parquet/Delta skip entire row groups based on the min/max statistics in the footer.\n**Column pruning** — only the requested columns are read (possible because Parquet is columnar).\n\nThey are lost when: you apply a UDF before the filter, or you read row-based formats (CSV, JSON) that have no statistics."
+ },
+ "spark-017": {
+  "q": "The relationship between executor, core, task and partition",
+  "a": "An **executor** = a JVM process with N **cores** (execution slots).\nA **task** processes exactly **one partition**.\nAn executor runs as many tasks simultaneously as it has cores.\n\nTotal parallelism = number of executors × cores per executor.\n\nIf you have 100 slots and only 20 partitions, 80 slots sit idle."
+ },
+ "spark-018": {
+  "q": "Typical causes of OOM on an executor",
+  "a": "- **Skew**: one enormous partition does not fit in the task's memory\n- **Broadcast** of a table that is too large\n- `collect()` / `toPandas()` on a large volume (actually an OOM on the driver)\n- Too few shuffle partitions\n- Window function with `partitionBy` on a low-cardinality key\n- Aggressive caching that eats into execution memory\n\nFirst reflex: look in the Spark UI at the distribution of durations and at spill, rather than blindly increasing memory."
+ },
+ "spark-019": {
+  "q": "Why is `collect()` dangerous?",
+  "a": "It brings **all** rows into the driver's memory. On a large table → `OutOfMemoryError` on the driver and a dead job, no matter how many executors you have.\n\nAlternatives: `take(n)`, `show(n)`, `limit(n).toPandas()`, or write the result to a table and read it from there.\n\nLegitimate exception: collecting a small aggregated result (e.g. a list of 50 partitions to process)."
+ },
+ "spark-020": {
+  "q": "What does “spill” mean in the Spark UI?",
+  "a": "The task does not have enough execution memory and writes temporary data to disk (spill memory / spill disk).\n\nIt is not an error, but it is a signal of a major slowdown: sort and aggregation become I/O-bound.\n\nRemedies: more shuffle partitions, fixing skew, less caching, or executors with more memory."
+ },
+ "spark-021": {
+  "q": "The small files problem: why does it occur and how do you fix it?",
+  "a": "Every file = one listing operation + one open. Tens of thousands of small files make listing on ADLS slower than the actual reading, and bloat the metadata.\n\nCauses: frequent micro-batches, `partitionBy` on a high-cardinality column, no `repartition` before writing.\n\nSolutions: `OPTIMIZE` (Delta), auto-compaction / optimised writes, `repartition` before writing, partitioning at a coarser granularity (month instead of hour)."
+ },
+ "spark-022": {
+  "q": "Parquet vs CSV vs Avro — when to use which?",
+  "a": "**Parquet** — columnar, compressed, with statistics. The default for analytics (and the basis of Delta).\n**Avro** — row-based, evolvable schema, good for messages / streaming and row-by-row writes.\n**CSV/JSON** — only for interchange with external systems or deliveries to stakeholders. No schema, no statistics, expensive to read.\n\nRule: CSV goes into bronze; it does not stay in silver/gold."
+ },
+ "spark-023": {
+  "q": "What does `partitionOverwriteMode=dynamic` do?",
+  "a": "With standard `mode(\"overwrite\")`, Spark deletes the **entire** table (or the entire target directory).\n\nWith:\n```python\nspark.conf.set(\"spark.sql.sources.partitionOverwriteMode\", \"dynamic\")\n```\n**only the partitions present in the DataFrame being written** are overwritten. Perfect for reloading a single day.\n\nOn Delta, the more explicit and safer alternative is `replaceWhere`."
+ },
+ "spark-024": {
+  "q": "`checkpoint()` vs `cache()`",
+  "a": "**`cache`** keeps the data, but **retains the lineage**: if a partition is lost, Spark recomputes it.\n**`checkpoint`** writes to durable storage and **cuts the lineage**.\n\nA checkpoint is useful when the logical plan becomes huge (iterative loops, dozens of joins) and analysis/planning start to cost more than execution. It is also mandatory in Structured Streaming, but there it has a different role (state + offsets)."
+ },
+ "spark-025": {
+  "q": "What do you look at first in the Spark UI when a job is slow?",
+  "a": "1. **Stages** — which stage consumes the time\n2. Within the stage: the **distribution of task durations** (min / median / max) → max >> median = skew\n3. **Shuffle read/write** — how much moves over the network\n4. **Spill** (memory & disk)\n5. **SQL tab** → the physical plan: which join type it chose, how many rows estimated vs actual\n\nOnly then do you look at memory configuration."
+ },
+ "spark-026": {
+  "q": "Window functions in PySpark: the basic syntax",
+  "a": "```python\nfrom pyspark.sql import Window, functions as F\n\nw = (Window.partitionBy(\"client_id\")\n            .orderBy(F.col(\"data_tranzactie\").desc()))\n\ndf = (df.withColumn(\"rn\", F.row_number().over(w))\n        .filter(F.col(\"rn\") == 1))\n```\nA classic deduplication pattern: “the latest record per key”.\n\nWarning: `Window.partitionBy` without good partitioning = shuffle + possible skew. Without `partitionBy`, everything ends up in a single partition."
+ },
+ "spark-027": {
+  "q": "What is whole-stage code generation?",
+  "a": "Spark can combine compatible operators into a region of generated code, reducing call and interpretation overhead. Markers in the plan identify codegen regions.\n\nThe gain depends on the workload and the engine; there is no universal multiplier. A Python UDF operation introduces a Python execution boundary, but it does not prove that all the other regions of the plan lose every optimisation."
+ },
+ "spark-028": {
+  "q": "Sort-merge join vs shuffle-hash join vs broadcast-hash join",
+  "a": "Three join strategies, which the engine chooses according to the size of the sides and the statistics.\n\n**Broadcast-hash** — the small table goes to all executors. No shuffle, the fastest, if it fits.\n**Shuffle-hash** — both sides are shuffled by key, and a hash table is built on the small side of each partition.\n**Sort-merge** — both sides are shuffled and **sorted**, then traversed in parallel. The default for large tables; resilient to limited memory (can spill)."
+ },
+ "spark-029": {
+  "q": "What is dynamic partition pruning?",
+  "a": "In a join between a partitioned fact table and a filtered dimension, Spark does not know at planning time which partitions are needed. DPP computes the filter from the small side **during execution** and pushes it into the fact scan.\n\n```sql\nSELECT * FROM vanzari v JOIN dim_zi z ON v.zi = z.zi\nWHERE z.luna = '2026-10'\n```\nWithout DPP you read all partitions. With DPP (enabled by default in Spark 3) you read only the relevant months — often tens of times less I/O."
+ },
+ "spark-030": {
+  "q": "What are join hints and when do you use them?",
+  "a": "```python\ndf.join(small.hint(\"broadcast\"), \"key\")\n```\n```sql\nSELECT /*+ BROADCAST(d) */ * FROM f JOIN d ON f.k = d.k\n```\nVariants: `BROADCAST`, `MERGE` (sort-merge), `SHUFFLE_HASH`, `SHUFFLE_REPLICATE_NL`.\n\nYou use them when the statistics lie — usually because the source has no statistics (CSV, complex views) and Spark underestimates or overestimates the size. A hint is a last-resort solution: it freezes a decision that would otherwise adapt to the data."
+ },
+ "spark-031": {
+  "q": "How is an executor's memory divided?",
+  "a": "Broadly: **reserved** (fixed) → **unified** (execution + storage) → **user memory** → **overhead** (off-heap).\n\nThe unified region is shared dynamically: execution (shuffle, sort, join) can borrow from the cache, but the reverse is limited — execution has priority.\n\nHence: aggressive caching does not cause OOM directly, but it forces spill. `spark.memory.fraction` (default 0.6) controls how much of the heap is the unified region."
+ },
+ "spark-032": {
+  "q": "What is memory overhead and when do you increase it?",
+  "a": "The container's **off-heap** memory outside the JVM: network buffers, Python workers, native structures.\n\nTypical symptom: the container is killed by YARN/Kubernetes with “killed by external signal” or exit 137, even though the heap was not full.\n\nIt appears mostly with **PySpark** (Python processes live in the overhead) and with Arrow. Remedy: increase `spark.executor.memoryOverhead`, or use fewer cores per executor."
+ },
+ "spark-033": {
+  "q": "Dynamic allocation: what does it do and what breaks it?",
+  "a": "Spark adds and removes executors depending on pending tasks.\n\nThe problem: an executor that holds shuffle data cannot be released, otherwise the data is lost. It is solved with the **external shuffle service** or with shuffle tracking.\n\nUseful for jobs with an uneven profile (one heavy stage, then a light one). Useless and even harmful for short, uniform jobs, where you only add allocation latency."
+ },
+ "spark-034": {
+  "q": "What is speculative execution and when is it dangerous?",
+  "a": "Spark relaunches on another node the tasks that are much slower than the median and keeps the result that finishes first. It helps with faulty or slow nodes.\n\nThe pitfall: on **skew** it does not help at all — the task is slow because it has more data, and the copy will be just as slow; you only double the consumption.\n\nA second pitfall: with writes that have non-idempotent side effects (external calls), two copies may execute the same action twice."
+ },
+ "spark-035": {
+  "q": "`repartition` vs `repartitionByRange`",
+  "a": "`repartition(n, col)` splits by **hash** — even distribution, but close values end up scattered.\n\n`repartitionByRange(n, col)` splits by **ranges**, using sampling to find the boundaries. Close values stay together, so the resulting files have tight min/max → good data skipping on read.\n\nFor writing a table that will be filtered on a time column, `repartitionByRange` gives much more “selective” files than `repartition`."
+ },
+ "spark-036": {
+  "q": "What kinds of pandas UDF exist and what are they used for?",
+  "a": "- **Series → Series** (scalar): element-wise, vectorised transformation\n- **Iterator of Series → Iterator of Series**: when you have expensive initialisation (loading a model) to do only once per partition\n- **Series → Scalar**: a user-defined aggregation, also usable in windows\n- **`applyInPandas`** on groups: you receive the whole group as a pandas DataFrame\n\nAll use Arrow for transfer. Watch the memory: an entire group must fit in the Python worker's memory."
+ },
+ "spark-037": {
+  "q": "What modes does `df.explain()` have?",
+  "a": "`explain(\"simple\")` — only the physical plan\n`explain(\"extended\")` — parsed, analysed, optimised logical and physical\n`explain(\"cost\")` — with estimated statistics (if available)\n`explain(\"formatted\")` — the most readable: numbered operators, with details separate\n`explain(\"codegen\")` — the generated Java code\n\nFor everyday debugging, `formatted` is the most useful: you quickly see the join type, the pushed filters (`PushedFilters`) and the columns read."
+ },
+ "spark-038": {
+  "q": "What does an empty `PushedFilters` in the plan mean?",
+  "a": "That no filter reached the source: you read everything, then filter in memory.\n\nFrequent causes: a source without support (CSV/JSON), a filter applied **after** a UDF, a filter on a computed column, or a join that prevents pushdown.\n\nChecking is straightforward: `df.explain(\"formatted\")` and look for `PushedFilters` and the list of columns in `ReadSchema`."
+ },
+ "spark-039": {
+  "q": "Why is `count()` after `filter` misleading as a performance test?",
+  "a": "Because Spark can optimise a `count()` aggressively: with Parquet/Delta it can answer from metadata without reading the data, and it can eliminate columns and projections that the count does not need.\n\nResult: `count()` runs in 5 seconds, while `write()` on the same query takes 40 minutes.\n\nFor realistic measurements, materialise as in production: write to a temporary table or do a `foreach` over the result."
+ },
+ "spark-040": {
+  "q": "What is `spark.sql.files.maxPartitionBytes` and when does it matter?",
+  "a": "The target size of a partition at **read** time (default 128 MB). Spark splits large files into slices of this size and groups small files together.\n\nIt matters when: you have very large files that cannot be split into chunks (e.g. gzip, which is not splittable) — then one file = one partition, regardless of the setting; or when you want more read parallelism and lower the value.\n\nTogether with `openCostInBytes`, it explains why 10,000 small files become far fewer partitions than you expect."
+ },
+ "sql-002": {
+  "q": "HASH, round-robin and replication: what problems do they solve?",
+  "a": "In a distributed engine that offers these strategies, HASH places rows by the chosen key, round-robin distributes without colocation by the business key, and replication keeps complete copies on the relevant nodes.\n\nA join can become local only when the distribution, the keys and the plan are compatible. The eligible size, maintenance and availability of the strategies depend on the engine; do not apply a universal gigabyte threshold."
+ },
+ "sql-003": {
+  "q": "How do you choose a hash distribution key?",
+  "a": "You check the distribution of values, NULLs, cardinality and the dominant operations. A very frequent key can concentrate the work on one node, even if the table has many distinct keys.\n\nColocation helps only joins and compatible distribution schemes. Updating the key and redistribution depend on the engine. You compare the plan, the transferred volumes and the per-node timings; you do not automatically pick the date or the most distinct column."
+ },
+ "sql-004": {
+  "q": "Columnstore: what workload justifies column-oriented organisation?",
+  "a": "Analytical scans that read few columns from many rows can benefit from compression and batch processing. Point lookups, updates and the quality of the row groups can change the advantage.\n\nIn SQL Server you check the rowgroups, the open groups and the deleted rows together with the plan. There is no universal threshold of 60 million rows for all engines and all tables."
+ },
+ "sql-005": {
+  "q": "`PARTITION BY` in window functions vs table partitioning",
+  "a": "They have nothing to do with each other.\n\n**Window `PARTITION BY`** — logically splits the rows for computation (e.g. rank per client), at query time.\n**Table partitioning** — physical organisation on disk, for partition elimination and fast `SWITCH`.\n\nThis confusion comes up often in interviews."
+ },
+ "sql-006": {
+  "q": "`ROW_NUMBER` vs `RANK` vs `DENSE_RANK`",
+  "a": "On the values 10, 10, 9:\n- `ROW_NUMBER` → 1, 2, 3 (unique, arbitrary among ties)\n- `RANK` → 1, 1, 3 (skips positions)\n- `DENSE_RANK` → 1, 1, 2 (no gaps)\n\nFor deduplication you use `ROW_NUMBER`; for “top N with ties included”, `RANK`/`DENSE_RANK`."
+ },
+ "sql-007": {
+  "q": "What does `ROWS BETWEEN` do in a window?",
+  "a": "It defines the **frame** over which the aggregation is computed:\n```sql\nSUM(suma) OVER (\n  PARTITION BY client_id ORDER BY zi\n  ROWS BETWEEN 6 PRECEDING AND CURRENT ROW\n) AS total_7zile\n```\nWithout an explicit frame, with `ORDER BY` present, the default is `RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW` — which treats **equal values as one block** and can give surprising results.\n\nRule: if you want a sliding window, write `ROWS` explicitly."
+ },
+ "sql-008": {
+  "q": "How do you find duplicates on a business key?",
+  "a": "Duplicates are searched for on the business key, not on the whole row: two rows may differ by a technical column and still be the same client.\n\n```sql\nSELECT client_id, COUNT(*) AS n\nFROM silver.client\nGROUP BY client_id\nHAVING COUNT(*) > 1;\n```\nTo see the full rows:\n```sql\nSELECT * FROM (\n  SELECT *, COUNT(*) OVER (PARTITION BY client_id) AS n\n  FROM silver.client\n) t WHERE n > 1;\n```"
+ },
+ "sql-009": {
+  "q": "Why is `NOT IN` dangerous with NULLs?",
+  "a": "If the subquery returns **at least one NULL**, `NOT IN` returns an empty set — because `x <> NULL` is UNKNOWN, not TRUE.\n\n```sql\n-- riscant\nWHERE id NOT IN (SELECT client_id FROM x)\n-- sigur\nWHERE NOT EXISTS (SELECT 1 FROM x WHERE x.client_id = t.id)\n```\n`NOT EXISTS` handles NULLs correctly and usually has a better plan too."
+ },
+ "sql-010": {
+  "q": "CTE, subquery and intermediate table: where do they materialise?",
+  "a": "A CTE names an expression within the query; it offers no universal promise of materialisation or of the number of executions. The optimiser and the dialect decide how the expressions are used.\n\nAn intermediate table persists a result, with a cost in writing, space and maintenance. In PostgreSQL, the MATERIALIZED / NOT MATERIALIZED rules also matter. In Spark, a temporary view is not by itself a cache. You check the plan and the actual reuse."
+ },
+ "sql-011": {
+  "q": "CREATE TABLE AS SELECT: what do you keep and what do you recheck?",
+  "a": "CTAS creates a table from the result of a query in the dialects that offer it.\n\n```sql\n-- PostgreSQL / SQLite: exemplu de bază\nCREATE TABLE vanzari_nou AS\nSELECT client_id, SUM(suma) AS total\nFROM staging\nGROUP BY client_id;\n```\nDo not assume that all keys, indexes, permissions and constraints are copied. Publishing by swapping tables requires checks of dependencies and atomicity in the engine used."
+ },
+ "sql-012": {
+  "q": "`MERGE` in T-SQL: what should you watch for?",
+  "a": "```sql\nMERGE dim.client AS t\nUSING stg.client AS s ON t.client_id = s.client_id\nWHEN MATCHED AND t.hash <> s.hash THEN UPDATE SET ...\nWHEN NOT MATCHED BY TARGET THEN INSERT (...) VALUES (...);\n```\nWatch out for: a source with duplicates (runtime error), `WHEN NOT MATCHED BY SOURCE`, which can delete more than you want, and the need for a `;` at the end.\n\nMany teams prefer separate `UPDATE` + `INSERT`, which are more predictable and easier to test."
+ },
+ "sql-015": {
+  "q": "Data movement: why is data transferred between nodes?",
+  "a": "A join or an aggregation may require redistributing or broadcasting the data. A transfer may be necessary even in a correct plan.\n\nColocation by compatible keys, filtering before the transfer and a suitable strategy for the small input can reduce the cost. Statistics improve the choice of plan, but do not physically move the rows on their own. You measure the bytes and timings per stage; you do not declare every shuffle an error."
+ },
+ "sql-016": {
+  "q": "SQL statistics: how do you check a cardinality estimate?",
+  "a": "The optimiser uses statistics and models to estimate rows and choose the plan. Column correlation, rare values, parameters and data changes can produce differences from execution.\n\nYou compare the estimates with the actual rows under comparable conditions, then test the intervention: statistics, query or physical organisation. The syntax and automatic updating depend on the engine. Updating statistics is not a guaranteed remedy for every slow job."
+ },
+ "sql-017": {
+  "q": "SARGability: why is `WHERE YEAR(data) = 2026` slow?",
+  "a": "Applying a function to the **column** prevents the use of the index (the predicate is no longer *search-argumentable*) → full scan.\n\n```sql\n-- lent\nWHERE YEAR(data_tranzactie) = 2026\n-- rapid\nWHERE data_tranzactie >= '2026-01-01'\n  AND data_tranzactie <  '2027-01-01'\n```\nThe same principle in Spark: a function over the partition column blocks partition pruning."
+ },
+ "sql-018": {
+  "q": "The difference between `WHERE` and `HAVING`",
+  "a": "`WHERE` filters **rows** before aggregation; `HAVING` filters **groups** after aggregation.\n\n```sql\nSELECT client_id, SUM(suma) s\nFROM tranzactii\nWHERE zi >= '2026-01-01'   -- înainte\nGROUP BY client_id\nHAVING SUM(suma) > 10000;  -- după\n```\nPutting a row filter in `HAVING` sometimes works, but it needlessly processes data that could have been eliminated early."
+ },
+ "sql-019": {
+  "q": "The logical execution order of a SELECT",
+  "a": "`FROM` → `JOIN` → `WHERE` → `GROUP BY` → `HAVING` → `SELECT` → `DISTINCT` → `ORDER BY` → `LIMIT/TOP`\n\nTwo rules follow from this: you cannot use an alias from `SELECT` in `WHERE` (it does not exist yet), but you can use it in `ORDER BY`.\n\nThe **physical** order is decided by the optimiser and can be completely different."
+ },
+ "sql-020": {
+  "q": "`UNION` vs `UNION ALL`",
+  "a": "`UNION` removes duplicates → it involves a sort / hash distinct over the entire result, hence extra cost.\n`UNION ALL` just concatenates.\n\nIf you know the sets are disjoint (e.g. different partitions, different days), always use `UNION ALL`. In Spark, `union` is already `UNION ALL`."
+ },
+ "sql-021": {
+  "q": "What is a surrogate key and why do we use it?",
+  "a": "An artificial key (a sequential integer or a hash) that identifies a row in the dimension, independent of the natural key from the source.\n\nReasons: the natural key may change or may be composite/long; SCD Type 2 needs several rows for the same natural key; joins on integers are cheaper.\n\nIn the lakehouse, a deterministic hash is often used (e.g. SHA2 over the natural keys) — reproducible and parallelisable, unlike a sequence."
+ },
+ "sql-022": {
+  "q": "DELETE, TRUNCATE and DROP: what contract do you check?",
+  "a": "DELETE removes selected rows and can have a WHERE. TRUNCATE empties the table through the engine's own mechanisms. DROP removes the object.\n\nRollback, triggers, identity, permissions, locks and foreign keys depend on the dialect. Do not assume that TRUNCATE is unlogged or impossible to undo in every engine. Before emptying a staging table, you check the readers, the dependencies and the recovery requirements."
+ },
+ "sql-023": {
+  "q": "How do you compare two tables to see what differs?",
+  "a": "```sql\nSELECT 'doar_in_A' AS sursa, * FROM A\nEXCEPT SELECT 'doar_in_A', * FROM B\nUNION ALL\nSELECT 'doar_in_B', * FROM B\nEXCEPT SELECT 'doar_in_B', * FROM A;\n```\nMore practical on large volumes: you compare **hashes** per key (`SHA2(CONCAT_WS('|', col1, col2, ...))`) and list only the keys with a different hash.\n\nIn Spark: `df_a.exceptAll(df_b)` plus a join on the key for details."
+ },
+ "sql-024": {
+  "q": "`COUNT(*)` vs `COUNT(col)` vs `COUNT(DISTINCT col)`",
+  "a": "- `COUNT(*)` — all rows, including those with NULL\n- `COUNT(col)` — only the rows where `col` is **not NULL** (useful as a quick completeness test)\n- `COUNT(DISTINCT col)` — distinct values; expensive, requires shuffle/sort\n\nThe profiling trick: `SELECT COUNT(*), COUNT(col), COUNT(DISTINCT col)` on a column tells you in a single query how many NULLs and how much cardinality it has."
+ },
+ "sql-025": {
+  "q": "What does `QUALIFY` do and why does it simplify the code?",
+  "a": "It filters on the result of a **window function**, without a subquery:\n\n```sql\nSELECT client_id, zi, suma\nFROM tranzactii\nQUALIFY ROW_NUMBER() OVER (PARTITION BY client_id ORDER BY zi DESC) = 1;\n```\nThe classic equivalent requires an extra surrounding `SELECT` level. Available in Databricks SQL, Snowflake, BigQuery — **not** in T-SQL, where you stay with a subquery or CTE."
+ },
+ "sql-026": {
+  "q": "`GROUPING SETS`, `ROLLUP`, `CUBE`",
+  "a": "Several aggregation levels in a single pass over the data:\n\n```sql\nSELECT regiune, produs, SUM(suma)\nFROM vanzari\nGROUP BY ROLLUP (regiune, produs);\n```\n`ROLLUP` gives the hierarchy (region+product, region, total). `CUBE` gives all combinations. With `GROUPING SETS` you enumerate them yourself.\n\nThe alternative — `UNION ALL` between several `GROUP BY`s — reads the data multiple times. `GROUPING()` tells you whether a NULL is a subtotal or a real value."
+ },
+ "sql-027": {
+  "q": "How do you unpack an array or a JSON into rows?",
+  "a": "Spark SQL:\n```sql\nSELECT id, e.* FROM evenimente LATERAL VIEW explode(items) t AS e;\n-- sau, mai modern:\nSELECT id, item FROM evenimente, LATERAL (SELECT explode(items) AS item);\n```\nPySpark: `df.select(\"id\", F.explode(\"items\").alias(\"item\"))`.\n\n`explode` drops rows with an empty or NULL array; `explode_outer` keeps them with NULL — the difference that explains “I lost rows after explode”."
+ },
+ "sql-028": {
+  "q": "`PIVOT` and `UNPIVOT`",
+  "a": "```sql\nSELECT * FROM vanzari\nPIVOT (SUM(suma) FOR luna IN ('01' AS ian, '02' AS feb));\n```\n`PIVOT` turns values into columns (for reporting), `UNPIVOT` does the reverse — it turns columns into rows, which you often need in ingestion, when the source comes with one column per month.\n\nIn Spark, the list of values in `IN` can be omitted (it discovers them itself), but then the result schema depends on the data — which breaks a stable pipeline."
+ },
+ "sql-029": {
+  "q": "Higher-order functions on arrays",
+  "a": "```sql\nSELECT\n  transform(preturi, p -> p * 1.19) AS cu_tva,\n  filter(preturi, p -> p > 100)     AS mari,\n  aggregate(preturi, 0D, (acc, x) -> acc + x) AS total,\n  exists(coduri, c -> c = 'RO')     AS are_ro\nFROM produse;\n```\nThey process arrays **without explode + group by**, so there is no shuffle. On semi-structured data (JSON from APIs) they make the difference between a 10-second query and a 10-minute one."
+ },
+ "sql-030": {
+  "q": "How do you calculate the change versus the previous period?",
+  "a": "```sql\nSELECT zi, suma,\n       LAG(suma) OVER (ORDER BY zi) AS suma_ant,\n       suma - LAG(suma) OVER (ORDER BY zi) AS delta,\n       ROUND(100.0 * (suma / NULLIF(LAG(suma) OVER (ORDER BY zi), 0) - 1), 1) AS pct\nFROM vanzari_zilnice;\n```\n`NULLIF(..., 0)` avoids division by zero. Beware of **missing days**: `LAG` takes the previous row in the set, not the previous calendar day — that is why you need a calendar dimension and a left join."
+ },
+ "sql-031": {
+  "q": "Gaps and islands: consecutive days",
+  "a": "The classic trick — the difference between the date and a `row_number()` is constant within a consecutive series:\n\n```sql\nWITH g AS (\n  SELECT client_id, zi,\n         DATEADD(day, -ROW_NUMBER() OVER (PARTITION BY client_id ORDER BY zi), zi) AS grup\n  FROM activitate\n)\nSELECT client_id, MIN(zi) AS de_la, MAX(zi) AS pana_la, COUNT(*) AS zile\nFROM g GROUP BY client_id, grup;\n```\nIt shows up in: streaks of active days, validity periods, detecting interruptions in a feed."
+ },
+ "sql-032": {
+  "q": "Recursive CTE: when and how",
+  "a": "```sql\nWITH ierarhie AS (\n  SELECT id, manager_id, nume, 0 AS nivel\n  FROM angajati WHERE manager_id IS NULL\n  UNION ALL\n  SELECT a.id, a.manager_id, a.nume, i.nivel + 1\n  FROM angajati a JOIN ierarhie i ON a.manager_id = i.id\n)\nSELECT * FROM ierarhie;\n```\nFor hierarchies of unknown depth (org charts, reference lists, BOMs). In T-SQL, limit the depth with `OPTION (MAXRECURSION 100)`, otherwise a loop in the data will lock up your server."
+ },
+ "sql-033": {
+  "q": "Azure SQL temporal tables: what time does the history represent?",
+  "a": "A system-versioned table automatically keeps versions of modified rows, according to the engine's rules and configuration. FOR SYSTEM_TIME lets you query the history.\n\nThis is system time, not automatically the business validity of an SCD Type 2. Retroactive changes, retention and conversion to a dimensional model require additional rules. It is not a universal replacement for CDC, nor free business history."
+ },
+ "sql-034": {
+  "q": "When do you use approximate functions?",
+  "a": "```sql\nSELECT approx_count_distinct(client_id) FROM tranzactii;\n```\nThey use HyperLogLog: typical error of ~1–2%, but constant memory and no massive shuffle.\n\nSuitable for: exploration, volume dashboards, monitoring cardinality in quality checks.\n\nUnsuitable for: any figure that is reported financially or reconciled — there, exactness is non-negotiable."
+ },
+ "stream-001": {
+  "q": "How does Structured Streaming work, conceptually?",
+  "a": "The stream is treated as an **infinite table** into which new rows keep arriving. You write the same DataFrame logic as in batch; the engine runs it repeatedly on micro-batches and maintains the result incrementally.\n\nThe practical advantage: the same code can run as batch and as streaming, and the semantics (joins, aggregations) are the same."
+ },
+ "stream-002": {
+  "q": "What is the checkpoint for and what does it contain?",
+  "a": "It is the stream's memory between restarts. It contains:\n- The **offsets** read from the source (how far you have got)\n- The **commit log** (which batches have completed)\n- The **state** of stateful operators (aggregations, joins, dedup)\n- Source metadata (e.g. the files already seen)\n\nWithout a checkpoint, a restart starts from scratch or loses data. One checkpoint = exactly one stream; do not reuse it across different queries."
+ },
+ "stream-003": {
+  "q": "What happens if you delete the checkpoint?",
+  "a": "The stream loses its position and state: it resumes from `startingOffsets` (usually from the beginning or from the latest), with a risk of **duplicates** or **lost data**, and stateful aggregations start empty.\n\nIt is done only deliberately (e.g. after an incompatible logic change), with an explicit plan: what gets reprocessed, how to avoid duplicates in the destination (idempotent MERGE)."
+ },
+ "stream-004": {
+  "q": "What code changes are incompatible with an existing checkpoint?",
+  "a": "- Changing the source type or key options\n- Adding/removing **stateful** operators or changing the aggregation keys\n- Changing the state schema\n- Changing `outputMode`\n\nGenerally safe: modifying stateless projections and filters, changing trigger parameters, adding derived columns.\n\nIf you change the stateful logic, prepare a new checkpoint + controlled reprocessing."
+ },
+ "stream-005": {
+  "q": "Event time vs processing time",
+  "a": "**Event time** — when the event happened (from the payload). The only correct one for business logic.\n**Processing time** — when your system saw it.\n\nThe difference between them is the **lateness**, caused by the network, retries, offline devices. Window aggregations must be done on event time, otherwise the results depend on how busy the cluster was."
+ },
+ "stream-006": {
+  "q": "What does a watermark do in Structured Streaming?",
+  "a": "It declares how late you accept data: `withWatermark(\"ts\", \"30 minutes\")`.\n\nThe engine keeps state only for windows that can still receive data; anything older than `max(event_time) - 30min` is finalised and the state is **released**. Events arriving after that are ignored.\n\nThe trade-off: a large watermark = more correct results but more state and higher latency; a small one = the opposite."
+ },
+ "stream-007": {
+  "q": "Window aggregation: how is it written?",
+  "a": "```python\n(df.withWatermark(\"ts\", \"10 minutes\")\n   .groupBy(F.window(\"ts\", \"5 minutes\"), \"client_id\")\n   .agg(F.sum(\"suma\").alias(\"total\")))\n```\n`window` produces a struct column with `start` and `end`. For sliding windows: `F.window(\"ts\", \"10 minutes\", \"5 minutes\")` (duration, slide).\n\nWithout `withWatermark`, state grows indefinitely with `outputMode(\"update\")` and you cannot use `append`."
+ },
+ "stream-008": {
+  "q": "Output modes: append, update, complete",
+  "a": "- **append** — only new, finalised rows; requires a watermark for aggregations. The only one suitable for writing to files.\n- **update** — only the rows that changed in this batch.\n- **complete** — the entire result table, rewritten on every batch; only for small aggregations.\n\nThe choice limits which operations are allowed, not just the output format."
+ },
+ "stream-009": {
+  "q": "Triggers: `processingTime`, `availableNow`, `continuous`",
+  "a": "- `trigger(processingTime=\"1 minute\")` — micro-batch at a fixed interval\n- `trigger(availableNow=True)` — processes everything that exists **now**, in several batches, then stops (it replaced `once=True`)\n- `trigger(continuous=\"1 second\")` — experimental mode, very low latency, limited support\n\nA very useful pattern: streaming logic with `availableNow`, run as a scheduled job — you get incrementality and a checkpoint, without a cluster running non-stop."
+ },
+ "stream-010": {
+  "q": "How do you get exactly-once in a Delta sink?",
+  "a": "The combination of:\n1. A **replayable** source (can re-read from an offset: Kafka, Event Hubs, Auto Loader)\n2. A **checkpoint** that commits the offsets\n3. An **idempotent/transactional** sink — the Delta write commits atomically, with `txnAppId`/`txnVersion` per batch\n\nIf you write to a non-transactional external system (API, SQL without a unique key), you only get at-least-once → you need deduplication at the destination."
+ },
+ "stream-011": {
+  "q": "`foreachBatch`: when do you use it?",
+  "a": "When your sink does not exist natively or you need batch logic inside the stream — typically: **MERGE** into a Delta table.\n\n```python\ndef upsert(batch_df, batch_id):\n    (delta_tbl.alias(\"t\")\n      .merge(batch_df.alias(\"s\"), \"t.id = s.id\")\n      .whenMatchedUpdateAll().whenNotMatchedInsertAll()\n      .execute())\n\nstream.writeStream.foreachBatch(upsert).option(\"checkpointLocation\", chk).start()\n```\n`batch_id` lets you make the operation idempotent."
+ },
+ "stream-012": {
+  "q": "Deduplication in streaming",
+  "a": "```python\ndf.withWatermark(\"ts\", \"1 hour\").dropDuplicates([\"event_id\", \"ts\"])\n```\nThe state retains the seen IDs only within the watermark window; without a watermark, the state grows without bound.\n\nFor deduplication over long horizons (days), a `MERGE` on the business key in `foreachBatch` is safer than keeping the state in memory."
+ },
+ "stream-013": {
+  "q": "Stream-static join vs stream-stream join",
+  "a": "**Stream-static** — the stream is enriched with a table (a dimension). Simple, stateless; the static table is re-read on every micro-batch (watch out for consistency).\n\n**Stream-stream** — both sides are streams; it requires a **watermark on both** plus a time condition (`ON a.ts BETWEEN b.ts - 10 min AND b.ts + 10 min`), so that the state can be cleaned up. Outer joins emit unmatched rows only after the watermark has passed."
+ },
+ "stream-014": {
+  "q": "Backpressure: how do you limit a micro-batch?",
+  "a": "If the stream has been stopped, the first batch may try to swallow the entire backlog → OOM or an hours-long batch.\n\nPer-source limits:\n- Kafka / Event Hubs: `maxOffsetsPerTrigger`\n- Auto Loader: `cloudFiles.maxFilesPerTrigger`, `maxBytesPerTrigger`\n- Delta source: `maxFilesPerTrigger`, `maxBytesPerTrigger`\n\nSet them **from the start**, not after the first incident."
+ },
+ "stream-015": {
+  "q": "What do you monitor on a production stream?",
+  "a": "- **Processing latency** vs the trigger interval (`batchDuration` > interval = you are falling behind)\n- **inputRowsPerSecond** vs **processedRowsPerSecond**\n- **Lag** relative to the source (remaining offsets)\n- The **state** size (`stateOperators.numRowsTotal`) — continuous growth = missing watermark\n- Restarts and errors\n\n`StreamingQueryListener` or the metrics in `query.lastProgress`."
+ },
+ "stream-016": {
+  "q": "When do you NOT need streaming?",
+  "a": "When the real freshness requirement is \"data as of this morning\" or \"every hour\". Streaming brings: checkpoints to maintain, state, a more complex failure mode, a cluster that is always on.\n\nThe honest alternative: incremental batch (or `availableNow`) run every 15 minutes — 90% of the benefit, at a fraction of the complexity.\n\nAsk first: *what decision gets made faster if the data is 10 minutes fresher?*"
+ },
+ "stream-017": {
+  "q": "What is a dead-letter path and why do you need one?",
+  "a": "The place where you put messages that cannot be parsed or that fail validation, instead of stopping the stream or discarding them.\n\nAt a minimum: the raw payload, the rejection reason, the timestamp, the source offset/file.\n\nThis way the pipeline continues, and you can reprocess the rejected batch once the source is fixed. Without it, the choice is between \"everything breaks\" and \"we silently lose data\"."
+ },
+ "stream-018": {
+  "q": "Auto Loader: `schemaLocation`, `rescuedDataColumn`, evolution modes",
+  "a": "`schemaLocation` — where Auto Loader keeps the inferred schema and its history (separate from the write checkpoint, but just as important).\n\n`_rescued_data` — a column where fields that do not match the schema end up, instead of being lost.\n\n`cloudFiles.schemaEvolutionMode`: `addNewColumns` (default — the stream stops, then restarts with the new schema), `rescue`, `failOnNewColumns`, `none`."
+ },
+ "stream-019": {
+  "q": "Directory listing vs file notification in Auto Loader",
+  "a": "**Listing** — Auto Loader lists the directory incrementally. Simple, needs no extra permissions; it becomes slow with millions of files.\n\n**File notification** — creates an Event Grid topic + Queue Storage and consumes notifications. Scales much better, but requires permissions to create resources and to clean them up afterwards.\n\nSwitching from one to the other can be done without losing your position (`cloudFiles.useNotifications`)."
+ },
+ "stream-020": {
+  "q": "Reading from Event Hubs with the Kafka connector",
+  "a": "Event Hubs exposes a Kafka-compatible endpoint, so you use `format(\"kafka\")` directly with SASL/OAuth.\n\nPoints to watch:\n- The **number of partitions** in the Event Hub limits the maximum read parallelism\n- `startingOffsets`: `earliest` / `latest` / explicit offsets\n- The payload arrives in the binary `value` column → `CAST(value AS STRING)` + `from_json` with an explicit schema (no inference)\n- Retention (1–7 days as standard) limits how far back you can re-read"
+ },
+ "stream-021": {
+  "q": "What is the RocksDB state store and when do you enable it?",
+  "a": "By default, the state of stateful operators is kept **in JVM memory**; with a large state, long GC pauses and OOM errors appear.\n\nWith RocksDB (`spark.sql.streaming.stateStore.providerClass`), the state lives on disk, with an in-memory cache — it supports states in the order of gigabytes per executor.\n\nYou enable it when: aggregations over many keys, deduplication over a long window, a stream-stream join with a large watermark. On Databricks it is the recommended option for any serious stateful stream."
+ },
+ "stream-022": {
+  "q": "Why does a stream's state grow indefinitely?",
+  "a": "Almost always: `withWatermark` is missing, so the engine cannot prove that a window will receive no more data and cleans nothing up.\n\nOther causes: a watermark on the wrong column (processing time instead of event time), keys with explosive cardinality (a unique ID per event), or `dropDuplicates` without a watermark.\n\nThe metric to watch: `stateOperators.numRowsTotal` from `lastProgress` — if it rises monotonically, you have a leak."
+ },
+ "stream-023": {
+  "q": "What does it mean that the watermark is global?",
+  "a": "A query's watermark is computed from **all** sources: by default, the engine takes the **minimum** value among them.\n\nPractical consequence: a slow or stopped stream holds the watermark in place for the whole query, so windows do not close and results do not appear in `append` mode, even if the other stream is running normally.\n\nThat is why a stream-stream join with a source that has stopped receiving data looks \"stuck\" without any error."
+ },
+ "stream-024": {
+  "q": "When do you need arbitrary stateful processing?",
+  "a": "When the logic cannot be expressed through standard aggregations: sessions of variable duration, per-entity state machines, detecting a sequence of events, custom timeouts.\n\nThe API: `flatMapGroupsWithState` (classic) or `transformWithState` (newer, with more state types and timers).\n\nThe price: you explicitly manage the state's lifecycle, including expiry. If you forget the timeout, the state is never cleaned up."
+ },
+ "stream-025": {
+  "q": "How do you reprocess a stream without breaking the destination?",
+  "a": "1. Do **not** delete the existing checkpoint in production\n2. Start a **new** query, with a new checkpoint and `startingOffsets` at the desired position\n3. Write to a staging table, or directly to the destination **if** the write is idempotent (MERGE on the key)\n4. Validate, then switch the consumers over\n\nThe new checkpoint is also the opportunity to change the stateful logic, which would otherwise be incompatible."
+ },
+ "stream-026": {
+  "q": "`availableNow` on Auto Loader: when do you choose a triggered job?",
+  "a": "`availableNow` processes the population available when the run starts, then the query finishes; files that arrive later are picked up on the next run. A stable checkpoint preserves incremental progress.\n\nDocumented example in a Databricks notebook/job with Auto Loader, an authorised JSON source and dedicated locations:\n```python\nsource_path = \"/Volumes/catalog/schema/input/events\"\nschema_path = \"/Volumes/catalog/schema/state/events_schema\"\ncheckpoint_path = \"/Volumes/catalog/schema/state/events_checkpoint\"\nquery = (spark.readStream.format(\"cloudFiles\")\n    .option(\"cloudFiles.format\", \"json\")\n    .option(\"cloudFiles.schemaLocation\", schema_path)\n    .load(source_path)\n    .writeStream.trigger(availableNow=True)\n    .option(\"checkpointLocation\", checkpoint_path)\n    .toTable(\"catalog.schema.events\"))\nquery.awaitTermination()\n```\nIt has not been executed here and does not run in the phone's offline lab.\n\nIt is an option for requirements that allow periodic runs. Choosing it over a continuous stream or a managed pipeline depends on latency, arrival volume and rhythm, compute start-up and file-discovery cost. Compare the same workload; there is no interval between 15 minutes and one hour that universally guarantees the lowest cost."
+ },
+ "stream-027": {
+  "q": "How do you handle schema drift in an Auto Loader stream?",
+  "a": "With `schemaEvolutionMode=addNewColumns` (the default), when a new column appears the stream **fails intentionally**, updates its saved schema and starts again with the extended schema.\n\nThat is why it is essential for the job to have **automatic restart** — otherwise it looks like an error, when it is actually the normal evolution mechanism.\n\nIf you do not want it to stop, `rescue` collects the unknowns in `_rescued_data` without changing the schema."
+ },
+ "stream-028": {
+  "q": "What do you check when a stream's latency increases gradually?",
+  "a": "1. `batchDuration` vs the trigger interval — if the duration exceeds the interval, you accumulate delay\n2. **State size** — monotonic growth means a missing watermark\n3. **Small files** in the destination — writes get slower and slower; run `OPTIMIZE` periodically\n4. Too many **shuffle partitions** for small micro-batches\n5. **Source lag** — perhaps the source is producing more, and you are not the one who is slower\n\nThe last check is the one skipped most often."
+ },
+ "stream-029": {
+  "q": "What is Apache Flink and how does it differ from Structured Streaming?",
+  "a": "A **stream-native** processing engine: it handles events one at a time, not in micro-batches, so it reaches latencies in the order of milliseconds.\n\nPractical differences: finer control over state and timers, good support for detecting patterns across events, and its own checkpoint model.\n\nSpark stays simpler when you already have the whole ecosystem there and a latency of a few seconds is acceptable. Flink wins on very low latency and on complex stateful logic."
+ },
+ "stream-030": {
+  "q": "What is a session window?",
+  "a": "Unlike fixed or sliding windows, a session has no predefined duration: it groups events that are close together in time and closes after a **gap of inactivity**.\n\nExample: all of a user's actions until they spend 30 minutes with no activity.\n\nIt is the window type that describes behaviour, not the calendar — and also the most expensive in terms of state, because the duration is not known in advance."
+ },
+ "stream-031": {
+  "q": "What is a replay and how do you prepare for it?",
+  "a": "Reprocessing an interval from the past through the same logic, usually after discovering a bug.\n\nConditions that make it possible:\n- the source still has the data (sufficient retention) or you have a raw archive in bronze\n- the logic is **parameterisable by interval**, and does not compute \"now\" on its own\n- the write is idempotent, so that the result replaces rather than duplicates\n- you can write to a parallel destination, so that you compare before publishing\n\nThe raw archive in bronze is the insurance that makes all of this possible."
+ }
+}
