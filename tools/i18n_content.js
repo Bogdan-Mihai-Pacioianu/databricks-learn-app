@@ -1,0 +1,98 @@
+// Conținutul în engleză (D2–D5): export pe loturi, validare și construirea fișierului încărcat doar în engleză.
+//   node tools/i18n_content.js export <tip> <dir> [mărime]   → <dir>/<tip>_in_<n>.json (doar ce nu e tradus încă)
+//   node tools/i18n_content.js check <tip> <in.json> <out.json> → validează un lot tradus
+//   node tools/i18n_content.js build app/assets               → app/assets/i18n-en-content167.js + raport de acoperire
+// Tipuri: questions (băncile de examen + SEED.questions), terms, cards, lessons.
+// Traducerile stau în content/i18n/en-content/<tip>.json, ca { id: { câmp: text } }; la întrebări, id-ul canonic
+// (fără sufixul examenului) acoperă toate copiile aceleiași întrebări.
+"use strict";
+const fs = require("fs"), path = require("path");
+const ROOT = path.join(__dirname, ".."), DIR = path.join(ROOT, "app", "assets"), SRC = path.join(ROOT, "content", "i18n", "en-content");
+global.window = {};
+for (const f of ["cards.js", "seed-lazy162.js", "balance161.js", "enrich157.js", "fixes164.js"]) (0, eval)(fs.readFileSync(path.join(DIR, f), "utf8"));
+const S = window.SEED;
+const suffix = new RegExp("-(" + Object.keys(S.teste || {}).join("|") + ")$");
+const canon = id => String(id).replace(suffix, "");
+
+function sources(type) {
+  const out = {};
+  if (type === "questions") {
+    const add = q => { const k = canon(q.id); if (out[k] || !q.q) return;
+      out[k] = { q: q.q, o: (q.o || []).map(o => (o.w ? { t: o.t, w: o.w } : { t: o.t })) }; if (q.e) out[k].e = q.e; };
+    Object.values(S.teste || {}).forEach(b => b.forEach(add)); (S.questions || []).forEach(add);
+  } else if (type === "terms") {
+    S.terms.forEach(t => { const x = { d: t.d }; if (t.detail) x.detail = t.detail; if (t.example) x.example = t.example;
+      if (t.check && t.check.q) { x.cq = t.check.q; x.ca = t.check.a || ""; } out[t.id] = x; });
+  } else if (type === "cards") {
+    S.cards.forEach(c => { out[c.id] = { q: c.q, a: c.a }; });
+  } else if (type === "lessons") {
+    (S.lectii || []).forEach(l => { const x = {}; ["titlu", "obiectiv", "explicatie", "exemplu", "rezumat", "capcana"].forEach(k => { if (typeof l[k] === "string" && l[k]) x[k] = l[k]; }); out[l.id] = x; });
+  } else throw new Error("tip necunoscut: " + type);
+  return out;
+}
+const done = type => { const p = path.join(SRC, type + ".json"); return fs.existsSync(p) ? JSON.parse(fs.readFileSync(p, "utf8")) : {}; };
+const texts = x => { const a = []; (function walk(v) { if (typeof v === "string") a.push(v); else if (Array.isArray(v)) v.forEach(walk); else if (v && typeof v === "object") Object.values(v).forEach(walk); })(x); return a; };
+
+function check(src, out) {
+  const err = [];
+  Object.keys(out).forEach(k => { if (!src[k]) err.push("id în plus: " + k); });
+  Object.keys(src).forEach(k => {
+    const a = src[k], b = out[k];
+    if (!b) { err.push("lipsește: " + k); return; }
+    const shape = v => JSON.stringify(v, (key, val) => (typeof val === "string" ? "" : val));
+    if (shape(a) !== shape(b)) { err.push(k + ": alte câmpuri sau alt număr de variante decât sursa"); return; }
+    const ta = texts(a), tb = texts(b);
+    ta.forEach((s, i) => {
+      const t = tb[i] || "";
+      if (!t.trim()) { err.push(k + ": text gol"); return; }
+      if (/[ăâîșțşţĂÂÎȘȚ]/.test(t)) err.push(k + ": diacritice românești: " + t.slice(0, 50));
+      if ((s.match(/`/g) || []).length !== (t.match(/`/g) || []).length) err.push(k + ": cod `inline` diferit: " + t.slice(0, 50));
+      const blocks = x => (x.match(/```[\s\S]*?```/g) || []).join("\n");
+      if (blocks(s) !== blocks(t)) err.push(k + ": blocurile de cod trebuie copiate identic");
+      if (s.length > 40) { const r = t.length / s.length; if (r < 0.55 || r > 1.7) err.push(k + ": lungime suspectă (" + r.toFixed(2) + ")"); }
+    });
+  });
+  return err;
+}
+
+const [mode, a1, a2, a3] = process.argv.slice(2);
+if (mode === "export") {
+  const src = sources(a1), have = done(a1), size = Number(a3) || 100;
+  const ids = Object.keys(src).filter(k => !have[k]);
+  fs.mkdirSync(a2, { recursive: true });
+  let n = 0;
+  for (let i = 0; i < ids.length; i += size) {
+    n++; const o = {}; ids.slice(i, i + size).forEach(k => { o[k] = src[k]; });
+    fs.writeFileSync(path.join(a2, a1 + "_in_" + n + ".json"), JSON.stringify(o, null, 1));
+  }
+  console.log(a1 + ": " + ids.length + " de tradus în " + n + " loturi (" + Object.keys(have).length + " deja traduse)");
+} else if (mode === "check") {
+  const src = JSON.parse(fs.readFileSync(a2, "utf8")), out = JSON.parse(fs.readFileSync(a3, "utf8"));
+  const err = check(src, out);
+  console.log(err.slice(0, 40).join("\n") || "fără erori");
+  console.log("traduse: " + Object.keys(src).filter(k => out[k]).length + " din " + Object.keys(src).length);
+  process.exitCode = err.length ? 1 : 0;
+} else if (mode === "merge") {
+  // node tools/i18n_content.js merge <tip> <in.json> <out.json>: adaugă în content/i18n/en-content/<tip>.json doar itemii valizi
+  const src = JSON.parse(fs.readFileSync(a2, "utf8")), out = JSON.parse(fs.readFileSync(a3, "utf8")), have = done(a1);
+  let n = 0, bad = 0;
+  Object.keys(src).forEach(k => { if (!out[k]) return; if (check({ [k]: src[k] }, { [k]: out[k] }).length) { bad++; return; } have[k] = out[k]; n++; });
+  fs.mkdirSync(SRC, { recursive: true });
+  const sorted = {}; Object.keys(have).sort().forEach(k => { sorted[k] = have[k]; });
+  fs.writeFileSync(path.join(SRC, a1 + ".json"), JSON.stringify(sorted, null, 1) + "\n");
+  console.log(a1 + ": +" + n + " (respinse " + bad + ") · total " + Object.keys(sorted).length);
+} else if (mode === "build") {
+  const all = {}, cov = [];
+  for (const type of ["questions", "terms", "cards", "lessons"]) {
+    const src = sources(type), have = done(type), ok = {};
+    Object.keys(have).forEach(k => { if (src[k] && !check({ [k]: src[k] }, { [k]: have[k] }).length) ok[k] = have[k]; });
+    all[type] = ok;
+    cov.push(type + " " + Object.keys(ok).length + "/" + Object.keys(src).length);
+  }
+  const js = "// Generat de tools/i18n_content.js — conținutul în engleză, încărcat doar când limba aplicației e engleza.\nwindow.I18N_EN_CONTENT167 = " + JSON.stringify(all) + ";\n";
+  fs.writeFileSync(path.join(a1 || DIR, "i18n-en-content167.js"), js);
+  console.log("i18n-en-content167.js: " + (js.length / 1048576).toFixed(2) + " MB · " + cov.join(" · "));
+} else {
+  console.log("folosire: export|check|build — vezi antetul fișierului");
+  process.exitCode = 2;
+}

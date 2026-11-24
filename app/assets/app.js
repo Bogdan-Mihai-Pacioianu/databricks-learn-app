@@ -962,7 +962,8 @@
     var row=examDomainMastery(examId).rows[index];if(!row)return false;
     var ids=wrongOnly?row.wrongIds:row.questionIds;
     var items=testExamen(examId).filter(function(q){return ids.indexOf(q.id)>=0;}).slice(0,20).map(function(q){return {type:"exam",q:q,exam:examId};});
-    prepareRelatedRun129();return startRun(items,{titlu:examenById(examId).cod+" · "+row.name});
+    var mix=wrongOnly?{items:items,mixed:false}:mixDomain168(examId,items,index);
+    prepareRelatedRun129();var ok=startRun(mix.items,{titlu:examenById(examId).cod+" · "+row.name});if(ok && mix.mixed)L.mix168=true;if(ok && mix.mixed)renderItem();return ok;
   }
   function renderDomainMastery(host,examId) {
     var mastery=examDomainMastery(examId);if(!mastery.rows.length)return;
@@ -1303,6 +1304,7 @@
              editing: null, sessionDone: 0, sessionStart: 0 };
 
   function show(screen) {
+    if (ui.screen && ui.screen !== screen) saveScroll168();
     if (ui.activeFlow) { save(true); ui.activeFlow = null; }
     ui.screen = screen;
     ["home", "learn", "browse", "stats", "settings"].forEach(function (s) {
@@ -1327,7 +1329,7 @@
       if (screen === "stats") renderStats();
       if (screen === "settings") renderSettings();
     } catch (e) { renderError164(screen, e); }
-    window.scrollTo(0, 0);
+    restoreScroll168();
   }
   // Un ecran care aruncă o excepție arată un mesaj și o cale de ieșire, nu o pagină goală.
   function renderError164(screen, e) {
@@ -1499,6 +1501,76 @@
     if (!out.length) return false;
     prepareRelatedRun129();
     return startRun(out.map(function (q) { return { type: "exam", q: q, exam: examId }; }), { titlu: examenById(examId).cod + __t(" · test de diagnostic") });
+  }
+
+  // ---------------------------------------------------------------- navigarea nouă (C6 + A5, 1.60)
+  // Poziția în pagină se reține pe fiecare ecran și tab și se restaurează la întoarcere.
+  ui.scroll168 = {};
+  function scrollKey168() { return ui.screen + (ui.screen === "learn" ? ":" + learnTab + (learnTab === "map" ? ":" + [atlasNav163.cert, atlasNav163.area, atlasNav163.ch, atlasNav163.concept].join("/") : "") : ""); }
+  function saveScroll168() { if (!ui.activeFlow && $("#lesson").hidden && $("#lab").hidden) ui.scroll168[scrollKey168()] = window.scrollY || 0; }
+  function restoreScroll168() { var y = ui.scroll168[scrollKey168()] || 0; window.scrollTo(0, y); }
+  window.addEventListener("scroll", function () { if (state && ui.screen) saveScroll168(); }, { passive: true });
+
+  /** Centrul „Exersează”: toate felurile de exersare într-un singur loc, deasupra cardurilor. */
+  function renderPracticeHub168(host) {
+    if (!host) return;
+    host.innerHTML = "";
+    host.appendChild(el("h2", "sec-title", __t("Exersează")));
+    var grid = el("div", "hub168"); grid.id = "hub168";
+    function tile(id, title, sub, fn, cls, disabled) {
+      var b = el("button", "btn " + (cls || "secondary") + " hub-b168"); b.id = id;
+      b.appendChild(el("b", null, title)); if (sub) b.appendChild(el("small", null, sub));
+      b.disabled = !!disabled; b.onclick = fn; grid.appendChild(b); return b;
+    }
+    function go(tab, mode) { return function () { learnTab = tab; if (mode) setTabMode156(tab, mode); show("learn"); }; }
+    var plan = planToday166(false);
+    tile("hub-today168", __t("Sesiunea de azi"), plan.items.length ? __t("~{m} min · ", { m: plan.minutes }) + planSummary166(plan) : __t("Nimic programat acum"), function () { startPlan166(false); }, "primary hub-wide168", !plan.items.length);
+    tile("hub-short168", __t("Sesiune scurtă"), __t("5 întrebări, ~2 min"), function () { startPlan166(true); });
+    var due = qReviewDue162().length;
+    tile("hub-review168", __t("Greșelile de recapitulat"), __t("{n} scadente", { n: due }), startReview162, null, !due);
+    var rep = fxRepairQueue159().length;
+    tile("hub-repair168", __t("Repară lacunele"), __t("{n} exerciții", { n: rep }), startRepair159, null, !rep);
+    var terms = dueTerms().length;
+    tile("hub-terms168", __t("Termeni scadenți"), __t("{n} de repetat", { n: terms }), startTermReview, null, !terms);
+    var t = target166();
+    if (t) {
+      var e = examenById(t.exam);
+      tile("hub-diag168", e.cod + " · " + __t("Test de diagnostic (15)"), __t("toate domeniile, după pondere"), function () { startDiagnostic166(t.exam); });
+      if ((SEED.examFormBlueprints || []).some(function (b) { return b.examen === t.exam; })) tile("hub-sim168", e.cod + " · " + __t("Simulare completă"), __t("ca la examen, cu timp"), function () { generateWeightedExam(t.exam); });
+    }
+    tile("hub-map168", __t("Exersează pe capitole"), __t("din Hartă: certificări și domenii"), function () { learnTab = "map"; show("learn"); }, "secondary hub-wide168");
+    tile("hub-sql168", __t("Laboratoare SQL"), null, go("sql", "practice"));
+    tile("hub-py168", __t("Python și PySpark"), null, go("py", "practice"));
+    tile("hub-scen168", __t("Scenarii"), null, go("scen", "practice"));
+    tile("hub-work168", __t("Atelier"), null, go("workshop", "practice"));
+    host.appendChild(grid);
+  }
+
+  /** Rezumatul de sus din Statistici: serie, XP pe săptămână, ce e scadent azi, pregătirea pentru examenul țintă. */
+  function appendStatsSummary168(root) {
+    var box = el("section", "stats-sum168"); box.id = "stats-sum168";
+    var w = state.learn.xpWeek168 || {}, week = 0, now = Date.now();
+    for (var i = 0; i < 7; i++) week += w[dayKey(now - i * DAY)] || 0;
+    var dueCards = buildQueue(null).filter(function (c) { var s = sched(c.id); return s.st !== "new" && s.due <= now; }).length;
+    var dueAll = dueCards + dueTerms().length + qReviewDue162().length;
+    box.appendChild(stat(String(state.streak.count), __t("zile la rând")));
+    box.appendChild(stat(String(week), __t("XP în ultimele 7 zile")));
+    box.appendChild(stat(String(dueAll), __t("de repetat azi")));
+    var t = target166();
+    if (t) { var r = readiness162(t.exam); box.appendChild(stat((r ? r.pct : 0) + "%", __t("pregătire ") + examenById(t.exam).cod)); }
+    else box.appendChild(stat(String(learnProgress().stiute), __t("termeni știuți")));
+    root.insertBefore(box, root.firstChild);
+  }
+
+  /** Amestec (A5): după 40% stăpânire pe un domeniu, 30–50% din întrebări vin din alte domenii ale examenului. */
+  function mixDomain168(examId, list, domainIndex) {
+    var m = examDomainMastery(examId), row = m.rows[domainIndex];
+    if (!row || !row.questionIds.length || row.correct / row.questionIds.length < 0.4) return { items: list, mixed: false };
+    var others = testExamen(examId).filter(function (q) { return row.questionIds.indexOf(q.id) < 0; });
+    var n = Math.max(1, Math.round(list.length * (0.3 + (hash162(dayKey()) % 21) / 100)));
+    var extra = shuffle(others).slice(0, n).map(function (q) { return { type: "exam", q: q, exam: examId }; });
+    var keep = list.slice(0, Math.max(1, list.length - n));
+    return { items: shuffle(keep.concat(extra)), mixed: true };
   }
 
   function renderHome() {
@@ -2046,6 +2118,7 @@
     };
   }
   function renderBrowse() {
+    renderPracticeHub168($("#practice-hub168"));
     var root = $("#browse-list");
     root.innerHTML = "";
     var sel = $("#browse-deck");
@@ -2125,7 +2198,7 @@
     if (!list.length) {
       root.appendChild(gol("carduri", q ? __t("Niciun card pentru „") + ui.browseFilter.trim() + "”"
                                         : __t("Niciun card aici"),
-        q ? __t("Încearcă alt cuvânt sau șterge filtrul de deck.")
+        q ? __t("Încearcă alt cuvânt sau șterge filtrul de domeniu.")
           : __t("Adaugă primul card cu butonul de sus.")));
     }
   }
@@ -3903,6 +3976,8 @@
     if (state.learn.xpDay.date !== k) state.learn.xpDay = { date: k, n: 0 };
     state.learn.xp += n;
     state.learn.xpDay.n += n;
+    var w = state.learn.xpWeek168 || (state.learn.xpWeek168 = {}); w[k] = (w[k] || 0) + n;
+    var ks = Object.keys(w).sort(); while (ks.length > 14) delete w[ks.shift()];
   }
 
   /** 3 distractori: definiții ale altor termeni, întâi din aceeași unitate. */
@@ -4227,8 +4302,9 @@
 
     if (it.type === "exam") {
       var q = it.q;
-      if (q.dom) body.appendChild(el("div", "ls-kicker", q.dom));
-      if (q.mode === "multiple") body.appendChild(el("p", "muted", __t("Răspuns multiplu · alege ") + q.o.filter(function(o){return o.ok;}).length + " variante."));
+      if (q.dom) body.appendChild(el("div", "ls-kicker" + (L.mix168 ? " hide168" : ""), tc163(q.dom)));
+      if (q.ro167) { var ro = el("span", "ro-badge167", "RO"); ro.title = __t("Încă netradusă; apare în română."); body.appendChild(ro); }
+      if (q.mode === "multiple") body.appendChild(el("p", "muted", __t("Răspuns multiplu · alege ") + q.o.filter(function(o){return o.ok;}).length + __t(" variante.")));
       var qd = el("div", "md q");
       qd.innerHTML = renderMd(q.q);
       body.appendChild(qd);
@@ -4414,6 +4490,7 @@
     var selected = L.selected && L.selected.length ? L.selected : [L.raspuns];
     var corect = q.o.every(function (o, i) { return !!o.ok === (selected.indexOf(i) >= 0); });
     L.verificat = true;
+    var kick168 = $("#ls-body .ls-kicker.hide168"); if (kick168) kick168.classList.remove("hide168");
     var opts = $("#ls-body").querySelectorAll(".opt");
     for (var i = 0; i < opts.length; i++) {
       var optionIndex=Number(opts[i].getAttribute("data-opt"));
@@ -6624,7 +6701,7 @@
   }
 
   // ---------------------------------------------------------------- UI: traseu
-  var learnTab = "paths";
+  var learnTab = "map";
 
   // ------------------------------------------------- certificări
   function examene() { return (window.SEED.certificari || []); }
@@ -6670,6 +6747,7 @@
       var r = examResult162(q), k = canonQ164(q.id); if (!r || r.correct || seen164[k]) return false; seen164[k] = true; return true;
     }); }
     if (mode === "short") t = shuffle(t.slice()).slice(0, 10);
+    else if (mode === "all" && !domain) t = shuffle(t.slice()); // „toate” amestecă domeniile
     if (!t.length) { toast(mode === "mistakes" ? __t("Nu ai greșeli de recapitulat pentru selecția aceasta.") : __t("Nicio întrebare pentru selecția aceasta.")); return false; }
     prepareRelatedRun129();
     return startRun(t.map(function (q) { return { type: "exam", q: q, exam: id }; }),
@@ -7642,25 +7720,31 @@
     root.innerHTML = "";
     discoveryEntry129(root,"learn-search-all");
 
-    var seg = el("div", "seg learning-tabs");
-    [["map", __t("Hartă")], ["paths", __t("Cursuri")], ["career", __t("Parcurs")], ["concepts", __t("Concepte")], ["terms", __t("Termeni")], ["scen", __t("Scenarii")], ["sql", "SQL"], ["py", __t("Python")],
-     ["cert", __t("Certificări")], ["projects", __t("Proiecte")], ["workshop", __t("Atelier")], ["saved", __t("Salvate")]]
-      .forEach(function (pair) {
-        var b = el("button", "seg-b" + (learnTab === pair[0] ? " on" : ""), pair[1]);
-        b.id = "seg-" + pair[0];
-        b.setAttribute("aria-pressed",String(learnTab===pair[0]));
-        var tabIcons={map:"graf",concepts:"graf",career:"tinta",paths:"carte",terms:"carte",scen:"balon",sql:"baza",py:"terminal",cert:"insigna",projects:"cub",workshop:"cheie",saved:"carduri"};
-        b.textContent="";b.appendChild(ico(tabIcons[pair[0]],"cozy-tab-icon"));b.appendChild(el("span",null,pair[1]));
-        b.onclick = function () { learnTab = pair[0]; renderLearn(); };
+    // 1.60 (A5): subtaburile sunt grupate în trei rânduri de chipuri derulabile: Cursuri · Practică · Referință.
+    var LABELS168 = { map: __t("Hartă"), paths: __t("Cursuri"), career: __t("Parcurs"), concepts: __t("Concepte"), terms: __t("Termeni"), scen: __t("Scenarii"), sql: "SQL", py: __t("Python"),
+      cert: __t("Certificări"), projects: __t("Proiecte"), workshop: __t("Atelier"), saved: __t("Salvate") };
+    var tabIcons={map:"graf",concepts:"graf",career:"tinta",paths:"carte",terms:"carte",scen:"balon",sql:"baza",py:"terminal",cert:"insigna",projects:"cub",workshop:"cheie",saved:"carduri"};
+    var groups168 = el("div", "learn-groups168");
+    [[__t("Cursuri"), ["map", "paths", "career", "concepts", "workshop"]], [__t("Practică"), ["sql", "py", "scen", "projects"]], [__t("Referință"), ["terms", "cert", "saved"]]].forEach(function (g) {
+      var row = el("div", "learn-group168"); row.appendChild(el("span", "learn-group-l168", g[0]));
+      var seg = el("div", "seg learning-tabs chips168"); seg.setAttribute("role", "group"); seg.setAttribute("aria-label", g[0]);
+      g[1].forEach(function (id) {
+        var b = el("button", "seg-b" + (learnTab === id ? " on" : ""), LABELS168[id]);
+        b.id = "seg-" + id;
+        b.setAttribute("aria-pressed",String(learnTab===id));
+        b.textContent="";b.appendChild(ico(tabIcons[id],"cozy-tab-icon"));b.appendChild(el("span",null,LABELS168[id]));
+        b.onclick = function () { saveScroll168(); learnTab = id; renderLearn(); restoreScroll168(); };
         seg.appendChild(b);
       });
-    root.appendChild(seg);
+      row.appendChild(seg); groups168.appendChild(row);
+    });
+    root.appendChild(groups168);
     if (learnTab === "map") { renderAtlas163(root); return; }
 
     var mode156 = tabMode156(learnTab);
     var modeSeg = el("div", "seg term-mode156");
     modeSeg.setAttribute("role", "group"); modeSeg.setAttribute("aria-label", __t("Mod de lucru"));
-    [["learn", __t("Învață")], ["practice", __t("Practică")]].forEach(function (m) {
+    [["learn", __t("Citește")], ["practice", __t("Exersează")]].forEach(function (m) {
       var b = el("button", "seg-b" + (mode156 === m[0] ? " on" : ""), m[1]);
       b.id = "tab-mode-" + m[0];
       b.setAttribute("data-tab-mode", m[0]);
@@ -7685,7 +7769,7 @@
     if (learnTab === "sql") { if(courses145Api())courses145Api().returnBanner(root); if (practice156) { renderLabPath(root); renderTabPractice156(root, "sql"); } else renderCourseLearn156(root, ["sql", "relational"]); return; }
     if (learnTab === "scen") { if (practice156) renderScenPath(root); else renderScenLearn156(root); return; }
     if (practice156) { renderTermPractice156(root); return; }
-    var glossary = el("button", "btn big secondary", __t("Caută în glosar · ") + allTerms().length + __t(" concepte"));
+    var glossary = el("button", "btn big secondary", __t("Caută în glosar · ") + allTerms().length + __t(" termeni"));
     glossary.id = "open-glossary";
     glossary.style.cssText = __t("width:100%;margin:10px 0 16px");
     glossary.onclick = openGlossary; root.appendChild(glossary);
@@ -7764,6 +7848,7 @@
     var root = $("#stats-body");
     root.innerHTML = "";
     if(courses145Api())courses145Api().stats(root);
+    appendStatsSummary168(root);
     renderAutonomy159(root);
     var now = Date.now();
 
@@ -7793,7 +7878,7 @@
     }
 
     // 2. compozitie
-    root.appendChild(el("h2", "sec-title", __t("Compoziția colecției")));
+    root.appendChild(el("h2", "sec-title", __t("Compoziția cardurilor")));
     var tot = Math.max(1, cards.length);
     var bar = el("div", "stackbar");
     [["nou", buckets.nou], ["invat", buckets.invat], ["tanar", buckets.tanar], ["matur", buckets.matur]]
@@ -7968,7 +8053,7 @@
       deckRows.push(row);
     });
     var deckDetails=el("details","deck-progress141");
-    deckDetails.appendChild(el("summary","sec-title",__t("Progres pe deck · ")+deckCount+__t(" colecții")));
+    deckDetails.appendChild(el("summary","sec-title",__t("Progres pe domeniu · ")+deckCount+__t(" colecții")));
     deckRows.forEach(function(row){deckDetails.appendChild(row);});root.appendChild(deckDetails);
   }
   var STARI = {

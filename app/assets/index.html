@@ -853,6 +853,21 @@ section:not([hidden]) > .wrap{animation:intra .18s ease-out}
 .exam-dock166{position:fixed;left:0;right:0;bottom:0;z-index:5;display:flex;gap:8px;padding:10px 16px calc(10px + var(--sab,0px));background:var(--surface,#162030);border-top:1px solid var(--line,#2a3a52)}
 .exam-dock166 .btn{flex:1;min-height:48px}
 .has-dock166{padding-bottom:96px}
+.ro-badge167{display:inline-block;font-size:.72em;font-weight:700;letter-spacing:.06em;padding:2px 6px;border:1px solid var(--muted,#8a99ad);border-radius:6px;color:var(--muted,#8a99ad);margin:0 0 6px}
+</style>
+<style id="nav168-css">
+/* 1.60: navigarea nouă — grupuri de chipuri, centrul Exersează, rezumatul din Statistici */
+.learn-groups168{display:flex;flex-direction:column;gap:6px;margin:0 0 10px}
+.learn-group168{display:flex;flex-direction:column;gap:3px}
+.learn-group-l168{font-size:.72em;letter-spacing:.08em;text-transform:uppercase;color:var(--muted,#8a99ad)}
+.learning-tabs.chips168{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.learning-tabs.chips168 .seg-b{flex:0 0 auto;min-width:76px;padding:8px 10px}
+.hub168{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 16px}
+.hub168 .hub-b168{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;min-height:64px;padding:10px 12px}
+.hub168 .hub-b168 small{opacity:.8;font-weight:400}
+.hub168 .hub-wide168{grid-column:1 / -1}
+.stats-sum168{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 14px}
+.ls-kicker.hide168{visibility:hidden}
 </style>
 <style id="safety164">
 /* 1.54.0: ecranul de recuperare și mesajul de eroare al unui ecran */
@@ -878,9 +893,11 @@ section:not([hidden]) > .wrap{animation:intra .18s ease-out}
 <!-- CARDURI -->
 <section id="sc-browse" hidden>
   <div class="wrap">
+    <div id="practice-hub168"></div>
+    <h2 class="sec-title" id="browse-title168">Carduri</h2>
     <div class="filters">
       <input id="browse-q" type="search" placeholder="Caută în carduri…" autocomplete="off">
-      <select id="browse-deck"><option value="">Toate deck-urile</option></select>
+      <select id="browse-deck"><option value="">Toate domeniile</option></select>
     </div>
     <div class="bar-actions">
       <span class="muted" id="browse-count"></span>
@@ -961,7 +978,7 @@ section:not([hidden]) > .wrap{animation:intra .18s ease-out}
       <div class="muted" style="margin-top:6px">Alegi din nou domeniile, nivelul și obiectivul.</div>
     </div>
 
-    <h2 class="sec-title">Deck-uri active</h2>
+    <h2 class="sec-title">Domenii active</h2>
     <div class="srow" id="set-decks"></div>
 
     <h2 class="sec-title">Afișare</h2>
@@ -1030,8 +1047,8 @@ section:not([hidden]) > .wrap{animation:intra .18s ease-out}
 <!-- pictogramele se injectează din app.js (setul SVG), ca să fie identice pe orice telefon -->
 <nav id="nav" aria-label="Secțiuni">
   <button id="tab-home" class="on" data-ico="tinta" aria-current="page"><span class="ic"></span>Azi</button>
-  <button id="tab-learn" data-ico="invata"><span class="ic"></span>Învață</button>
-  <button id="tab-browse" data-ico="carduri"><span class="ic"></span>Carduri</button>
+  <button id="tab-learn" data-ico="graf"><span class="ic"></span>Hartă</button>
+  <button id="tab-browse" data-ico="eprubeta"><span class="ic"></span>Exersează</button>
   <button id="tab-stats" data-ico="statistici"><span class="ic"></span>Statistici</button>
   <button id="tab-settings" data-ico="setari"><span class="ic"></span>Setări</button>
 </nav>
@@ -1122,7 +1139,7 @@ section:not([hidden]) > .wrap{animation:intra .18s ease-out}
   <div class="sheet">
     <div class="sheet-h"><b id="ed-title">Card nou</b></div>
     <div class="sheet-b">
-      <div class="field"><label for="ed-deck">Deck</label><select id="ed-deck"></select></div>
+      <div class="field"><label for="ed-deck">Domeniu</label><select id="ed-deck"></select></div>
       <div class="field"><label for="ed-q">Întrebare</label>
         <textarea id="ed-q" placeholder="Ce verifici?"></textarea></div>
       <div class="field"><label for="ed-a">Răspuns</label>
@@ -1145,6 +1162,8 @@ section:not([hidden]) > .wrap{animation:intra .18s ease-out}
 <script src="balance161.js"></script>
 <script src="enrich157.js"></script>
 <script src="fixes164.js"></script>
+<script>if (window.__t && window.__t.lang === "en") document.write('<script src="i18n-en-content167.js"><\/script>');</script>
+<script src="i18n-content167.js"></script>
 <script src="practice141.js"></script>
 <script src="career142.js"></script>
 <script src="courses145-data.js"></script>
