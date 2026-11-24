@@ -25,6 +25,12 @@ const path = require("path"), device = require("./device.js");
   const q = await p.evaluate(() => { const x = window.SEED.teste.dp750[0]; return { q: x.q, ro: !!x.ro167, opt: x.o[0].t }; });
   console.log("întrebare în engleză:", q.q.slice(0, 80));
   if (q.ro || /[ăâîșț]/.test(q.q.replace(/```[\s\S]*?```/g, "") + q.opt)) fail("întrebările de examen ar trebui să apară în engleză");
+  // 2.6.0: scenariile, modulele lor și studiile de caz apar în engleză
+  const sc = await p.evaluate(() => { const S = window.SEED, all = S.scen.scenarios, ro = all.filter(x => x.ro167).length + S.caseStudies.filter(x => x.ro167).length;
+    const x = all[0], c = S.caseStudies[0], m = S.scen.modules[0];
+    return { ro, text: [x.titlu, x.s, x.q, x.o[0].t, x.e, x.v ? x.v.q : "", c.titlu, c.context, (c.sarcini || [])[0] || "", m.nume].join(" | ") }; });
+  console.log("scenarii și studii de caz:", sc.ro, "netraduse ·", sc.text.slice(0, 160));
+  if (sc.ro || /[ăâîșț]/.test(sc.text.replace(/```[\s\S]*?```/g, ""))) fail("scenariile sau studiile de caz nu apar în engleză");
   // Pe fiecare ecran: niciun text de interfață netradus (un text egal cu o cheie românească a dicționarului) și nicio depășire orizontală.
   const report = {};
   for (const screen of ["home", "learn", "browse", "stats", "settings"]) {

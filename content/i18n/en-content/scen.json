@@ -1479,6 +1479,1264 @@
    "e": "Inherited decisions often seem irrational because you cannot see their context. The question “who else depends on this?” is the first step in any optimisation — and the reason lineage proves useful only when you urgently need it."
   }
  },
+ "sc118-1001": {
+  "titlu": "Three lines and two versions",
+  "s": "An order has three line items. The customers table has two versions for the customer, and the join uses only client_id. Both versions match each line item.",
+  "q": "How many rows can this order produce after an inner join?",
+  "o": [
+   {
+    "t": "Six: each of the three line items meets both versions."
+   },
+   {
+    "t": "Three, because a join cannot change the number of line items.",
+    "w": "The join produces all the matches of the condition; it does not automatically check the uniqueness of the version in the dimension."
+   },
+   {
+    "t": "Two, because there are two customer versions.",
+    "w": "The two versions do not replace the line items: each of them is associated with each of the three line items."
+   }
+  ],
+  "e": "The multiplicity on the key is 3 × 2. For a temporal model, the version valid at the time of the event must be selected, if that is the requirement.",
+  "v": {
+   "s": "A colleague proposes DISTINCT on all columns after the join. The customer's versions have different cities.",
+   "q": "Why does this not repair the temporal rule?",
+   "o": [
+    {
+     "t": "Because DISTINCT cannot be applied over data that contains text.",
+     "w": "The text type is not the relevant prohibition; the variants have different values and legitimately remain distinct for the engine."
+    },
+    {
+     "t": "Because both versions must be summed first.",
+     "w": "Aggregating before correcting the relationship would fix the multiplication of the measures into the result, without establishing the correct version."
+    },
+    {
+     "t": "The rows can remain distinct, and the operation does not choose the city valid at the time of the sale."
+    }
+   ],
+   "e": "Correct the condition and check the uniqueness of the match at the granularity of the fact. DISTINCT is not a validity rule."
+  }
+ },
+ "sc118-1002": {
+  "titlu": "The last row without a tie-breaker",
+  "s": "For the same key there are two changes with an equal timestamp, but with source sequences 70 and 71. You choose row_number ordered only by timestamp descending.",
+  "q": "What is missing for a reproducible choice of the latest change?",
+  "o": [
+   {
+    "t": "More shuffle partitions.",
+    "w": "Redistribution may change the execution, but it does not add to the rule the criterion that distinguishes the two versions equal in time."
+   },
+   {
+    "t": "A cache before row_number.",
+    "w": "The cache may reuse a result, but it does not prove that the chosen result represents the correct business version."
+   },
+   {
+    "t": "The source sequence as a stable tie-breaker in the ordering."
+   }
+  ],
+  "e": "An incomplete ordering leaves ties unresolved. Add the authoritative criterion that identifies the newer version.",
+  "v": {
+   "s": "The source provides neither a sequence nor any other precedence rule. The values contradict each other.",
+   "q": "How do you handle the situation?",
+   "o": [
+    {
+     "t": "You remove both versions without a record or alert.",
+     "w": "Silent removal loses information and does not resolve the business rule the consumer needs."
+    },
+    {
+     "t": "You flag it as a contract ambiguity and obtain a rule, before any arbitrary choice."
+    },
+    {
+     "t": "You pick the lexicographically greater value and declare it automatically correct.",
+     "w": "Lexicographic ordering may be reproducible, but it does not demonstrate the semantic correctness of a version."
+    }
+   ],
+   "e": "Determinism and correctness are not synonyms. An arbitrary technical rule must be explicitly accepted if it becomes part of the contract."
+  }
+ },
+ "sc118-1003": {
+  "titlu": "State grows, even though there is a checkpoint",
+  "s": "A streaming aggregation keeps a new key for every event and has no state expiry rule. The checkpoint is configured and working.",
+  "q": "Why does the checkpoint not stop the state growing?",
+  "o": [
+   {
+    "t": "Because it must be deleted at every micro-batch.",
+    "w": "Deleting it destroys progress and may cause rereading, without defining a safe semantic limit for the state."
+   },
+   {
+    "t": "It preserves progress and recovery; it does not by itself define what state can be removed."
+   },
+   {
+    "t": "Because any checkpoint is merely an optional cache.",
+    "w": "The checkpoint serves recovery and coordination; reducing it to a cache confuses two different mechanisms."
+   }
+  ],
+  "e": "Choose the key, the window and the expiry rules suited to the operator. Retaining state must be tied to the output requirement.",
+  "v": {
+   "s": "The aggregation now has time windows and a suitable watermark. One event is older than the retention boundary.",
+   "q": "What must you not assume without checking the operator?",
+   "o": [
+    {
+     "t": "That the engine will automatically treat it according to any correction policy the business requires."
+    },
+    {
+     "t": "That the lateness policy affects correctness.",
+     "w": "The lateness policy does influence which results can be updated; it is not an assumption to be avoided."
+    },
+    {
+     "t": "That late events must be observed.",
+     "w": "Monitoring lateness is useful; the problem is attributing a complete business policy to a mere technical mechanism."
+    }
+   ],
+   "e": "The watermark has guarantees specific to the engine and the operator. Late corrections and a record of exceptions may require an additional path."
+  }
+ },
+ "sc118-1004": {
+  "titlu": "Version in the history, file gone",
+  "s": "An old version of the table still appears in the operation history. Its data files were removed by maintenance in line with retention.",
+  "q": "Can you guarantee reading that version from the history entry alone?",
+  "o": [
+   {
+    "t": "No; historical metadata does not replace the necessary data files."
+   },
+   {
+    "t": "Yes, the log always contains all the values of all the rows.",
+    "w": "The log describes states and files; it is not a universal copy of the whole content of every version."
+   },
+   {
+    "t": "Yes, if you now increase the driver's memory.",
+    "w": "Memory cannot reconstruct files that no longer exist in storage or in another recovery source."
+   }
+  ],
+  "e": "Retention and recovery are designed before removal. Confirm that the data exists, not just a historical reference.",
+  "v": {
+   "s": "The team needs 30-day restoration, but the policy keeps the necessary data for only seven days.",
+   "q": "What change must be decided?",
+   "o": [
+    {
+     "t": "A verbal promise that the history will remain sufficient.",
+     "w": "The promise does not change the physical removal and does not provide an alternative source from which to rebuild the data."
+    },
+    {
+     "t": "Repeating the same read command until the version reappears.",
+     "w": "An error caused by removed files is not repaired by unlimited retries of the read."
+    },
+    {
+     "t": "Aligning the retention, or another recovery path, to the 30 days required."
+    }
+   ],
+   "e": "The recovery objective must be supported by a technical policy and a restore exercise, with all its dependencies."
+  }
+ },
+ "sc118-1005": {
+  "titlu": "An apparently orphaned Iceberg file",
+  "s": "A clean-up process finds a recent file that does not appear in the current snapshot. At the same time a writer is running that has not finished its commit.",
+  "q": "Why do you not delete it immediately?",
+  "o": [
+   {
+    "t": "Any recent file must be kept permanently.",
+    "w": "A small age calls for caution in this operation, but it does not define an obligation to keep permanently."
+   },
+   {
+    "t": "The current snapshot proves that any invisible file is definitively useless.",
+    "w": "A published state does not automatically describe all the files of an operation that has not yet published its commit."
+   },
+   {
+    "t": "It may belong to the operation in progress; clean-up must respect concurrency and safety thresholds."
+   }
+  ],
+  "e": "Use the supported maintenance and the engine's safety policy. A simple listing difference is not sufficient in the presence of concurrent writes.",
+  "v": {
+   "s": "Later an old snapshot expires, but a retained branch still references it under the policy.",
+   "q": "What must be checked before removing historical data?",
+   "o": [
+    {
+     "t": "Only the file name, if it looks temporary.",
+     "w": "The appearance of a name is not proof of referencing and does not replace interpretation of the table's metadata."
+    },
+    {
+     "t": "All the references and the relevant retention rules, including branches and tags."
+    },
+    {
+     "t": "Only the age of the file in days.",
+     "w": "An old file may remain necessary to an active reference; age alone does not prove it is unused."
+    }
+   ],
+   "e": "Snapshot expiry, references and file clean-up must be administered together, with the mechanisms of the catalogue and the engine."
+  }
+ },
+ "sc118-1006": {
+  "titlu": "The cache that consumes everything",
+  "s": "A pipeline adds a cache after every transformation. Most results are read only once, and execution starts to lose time to memory pressure.",
+  "q": "What do you measure before adding even more memory?",
+  "o": [
+   {
+    "t": "Only the time of the first cell, after which you apply cache everywhere.",
+    "w": "A single cell does not describe the duration and pressure of the whole pipeline, and universal persistence is precisely the hypothesis under investigation."
+   },
+   {
+    "t": "The real reuse and the cost of persistence versus recomputation, on a comparable workload."
+   },
+   {
+    "t": "Only the number of lines in the notebook.",
+    "w": "The length of the code does not measure the materialised volume, the reuse or the effect on available memory."
+   }
+  ],
+  "e": "Cache is a choice for reuse, not a free acceleration. Compare results and costs and release the materialisations that are no longer needed.",
+  "v": {
+   "s": "A small, expensive result is used five times. After persistence the time drops, and the results are identical.",
+   "q": "What decision is supported by this evidence?",
+   "o": [
+    {
+     "t": "You keep persistence at that point and release it after the last use."
+    },
+    {
+     "t": "You remove all persistence, because the first experiment was weak.",
+     "w": "The first result concerned use without reuse; the current case has evidence for a useful point of persistence."
+    },
+    {
+     "t": "You automatically extend the cache to all large datasets read once.",
+     "w": "The benefit of a small reused result does not prove the same benefit for large materialisations without reuse."
+    }
+   ],
+   "e": "The decision is made for each point in the plan, based on reuse, size and the measured effect on the whole run."
+  }
+ },
+ "sc118-1101": {
+  "titlu": "The network works, the read does not",
+  "s": "The job resolves the private address and opens the connection to storage. The request is, however, refused for lack of rights for the identity used by the credential.",
+  "q": "Which check answers the error directly?",
+  "o": [
+   {
+    "t": "Opening the container publicly to avoid the check.",
+    "w": "Exposure does not correctly remedy the authorisation and widens access beyond the requirement."
+   },
+   {
+    "t": "The identity's roles on the storage and the privileges required in the catalogue."
+   },
+   {
+    "t": "Increasing the number of executors.",
+    "w": "A bigger resource does not grant the identity the rights that the service reports as absent."
+   }
+  ],
+  "e": "Connectivity and authorisation are different boundaries. Follow the effective identity from the credential and check the minimum access at each level.",
+  "v": {
+   "s": "The administrator can read the data, but the job scheduled with a service principal still fails.",
+   "q": "What test must be repeated?",
+   "o": [
+    {
+     "t": "Reading with the job's run-as identity and the same execution resources."
+    },
+    {
+     "t": "Reading again with the administrator, until it passes several times.",
+     "w": "The administrator's success does not demonstrate the privileges of another identity that actually executes the job."
+    },
+    {
+     "t": "Changing the name of the notebook.",
+     "w": "The notebook's name does not change the execution identity and does not grant access to the necessary objects."
+    }
+   ],
+   "e": "Reproduce the access from the operational context. Testing with a privileged account can hide an incomplete configuration."
+  }
+ },
+ "sc118-1102": {
+  "titlu": "Private endpoint, public DNS",
+  "s": "The private endpoint exists. From the job's network, however, the service name resolves to the public address, and public access is blocked.",
+  "q": "What do you investigate first?",
+  "o": [
+   {
+    "t": "The private DNS zone, the links and the resolution path used by the job's network."
+   },
+   {
+    "t": "The SQL user's password, with no other checks.",
+    "w": "The symptom is wrong resolution of the destination before authentication; the password does not change the DNS response."
+   },
+   {
+    "t": "The numeric type of the amount column.",
+    "w": "The table schema has nothing to do with how the service name is resolved on the network."
+   }
+  ],
+  "e": "Test from the real execution environment. Creating the endpoint does not automatically configure all networks and all DNS servers.",
+  "v": {
+   "s": "Someone proposes connecting through a manually copied IP and disabling certificate verification to avoid the name error.",
+   "q": "What is the appropriate remedy?",
+   "o": [
+    {
+     "t": "You permanently disable certificate verification.",
+     "w": "This removes a check on the server's identity and hides the faulty configuration instead of repairing it."
+    },
+    {
+     "t": "You grant administration rights over all the data.",
+     "w": "Data privileges do not repair the mismatch between the service name and the connection's certificate."
+    },
+    {
+     "t": "You correct the resolution and the connection name, keeping the TLS identity verification."
+    }
+   ],
+   "e": "Routing, the name and the server's identity must be coherent. A copied IP does not replace the correct DNS and TLS configuration."
+  }
+ },
+ "sc118-1103": {
+  "titlu": "SELECT without the parent",
+  "s": "A group has SELECT on a table, but lacks the usage privileges on the necessary parents. It must not be able to modify other objects.",
+  "q": "How do you complete the access?",
+  "o": [
+   {
+    "t": "You grant ALL PRIVILEGES on the entire catalogue.",
+    "w": "Global rights exceed the requirement and are not necessary to complete a missing usage permission."
+   },
+   {
+    "t": "You copy the table into a public container.",
+    "w": "A public copy bypasses governance and exposes the data without correcting the privilege model required."
+   },
+   {
+    "t": "You grant the necessary parent privileges, keeping the minimum scope of access."
+   }
+  ],
+  "e": "Access must be checked across the entire hierarchy. Grant exactly what the group needs and also validate the prohibitions.",
+  "v": {
+   "s": "A colleague grants privileges at catalogue level for convenience. New sensitive tables will also be created in the catalogue.",
+   "q": "What impact must be assessed?",
+   "o": [
+    {
+     "t": "Only the length of the catalogue name.",
+     "w": "The name does not describe the scope of the inherited privileges and does not automatically limit access to sensitive data."
+    },
+    {
+     "t": "Inheritance and access to descendant objects, including those created later."
+    },
+    {
+     "t": "Only access to the table that existed on the day of the grant.",
+     "w": "A grant on a parent can affect other objects and new ones, according to the privilege model."
+    }
+   ],
+   "e": "The level of the grant is a scope decision. Check the effect over time, not only the immediate result of a single read."
+  }
+ },
+ "sc118-1104": {
+  "titlu": "Valid bundle, wrong production",
+  "s": "The bundle configuration passes validation. After deployment, the production job writes to the development catalogue because of a wrong target value.",
+  "q": "What is missing from the acceptance of the delivery?",
+  "o": [
+   {
+    "t": "Removing all tests, because the deployment succeeded.",
+    "w": "Deployment confirms that the definitions were applied, not that they meet the required purpose and scope."
+   },
+   {
+    "t": "Checking the effective configuration and the result under the production target and identity."
+   },
+   {
+    "t": "Only a new syntactic validation of the same file.",
+    "w": "A configuration can be syntactically valid and still designate a wrong business destination."
+   }
+  ],
+  "e": "Tie the artefact and the environment configuration to integration checks and a controlled destination before publication.",
+  "v": {
+   "s": "You want to promote the corrected version. In CI a fixed wheel was tested, but the installation in prod always uses the latest version available.",
+   "q": "What do you change to preserve the evidence of testing?",
+   "o": [
+    {
+     "t": "You deliver the versioned artefact and dependencies that were validated."
+    },
+    {
+     "t": "You reinstall any new version that appeared after the tests finished.",
+     "w": "This changes the combination that was verified and breaks the link between the test result and the code actually delivered."
+    },
+    {
+     "t": "You keep only the package name in the documentation.",
+     "w": "A name without a version or artefact identification does not prove that you are running the same combination that was tested."
+    }
+   ],
+   "e": "Reproducibility includes the code, the artefacts, the dependencies and the configuration. Promotion must preserve these links."
+  }
+ },
+ "sc118-1105": {
+  "titlu": "Technical success, zero rows",
+  "s": "Ingestion finishes successfully, but produces zero rows. The requirement says not to run the export when the batch is empty.",
+  "q": "What condition is needed in addition to the success dependency?",
+  "o": [
+   {
+    "t": "A condition on the volume produced, passed as a controlled value between tasks."
+   },
+   {
+    "t": "Only all succeeded, because success means data is present.",
+    "w": "A task can succeed with an empty result; the execution state does not on its own represent the business condition."
+   },
+   {
+    "t": "Only all done, regardless of the upstream result.",
+    "w": "The completion of dependencies does not check the number of rows and may include failed or invalid results."
+   }
+  ],
+  "e": "Separate technical success from the business condition. Branching on values and the Run if rules have different responsibilities.",
+  "v": {
+   "s": "The clean-up task must also run after a failure, but the export must be published only after validated results.",
+   "q": "How do you design the branches?",
+   "o": [
+    {
+     "t": "With the same permissive condition for every task.",
+     "w": "Clean-up and publication have different requirements; a common condition may expose data after a failure."
+    },
+    {
+     "t": "You remove the dependencies and start everything in parallel.",
+     "w": "Unconditional parallel execution does not respect validation and may publish before the data is ready."
+    },
+    {
+     "t": "With distinct rules for clean-up and publication, checked also in the failure and skipped-task cases."
+    }
+   ],
+   "e": "The graph describes both the work and the behaviour after an incident. Test all the branches that can modify or expose results."
+  }
+ },
+ "sc118-1201": {
+  "titlu": "The library left in your session",
+  "s": "The Fabric notebook works in your session after a manual installation. The scheduled job does not find the same library and uses a different default configuration.",
+  "q": "What do you prepare for a reproducible run?",
+  "o": [
+   {
+    "t": "An edit role for all readers of the report.",
+    "w": "Readers' rights do not define the libraries and runtime used by the scheduled job."
+   },
+   {
+    "t": "Several retries of the same incomplete configuration.",
+    "w": "A retry does not install a missing dependency and does not automatically align the configuration with the interactive session."
+   },
+   {
+    "t": "A published Environment, associated with the workload, with a verified runtime and dependencies."
+   }
+  ],
+  "e": "The operational configuration must be declared and associated with the real items. Verify a fresh run, without the assumptions of the personal session.",
+  "v": {
+   "s": "You publish a new version of the environment with an updated library. Startup succeeds.",
+   "q": "What check is still needed before promotion?",
+   "o": [
+    {
+     "t": "Only the colour of the Environment icon.",
+     "w": "The look of the interface does not verify the types, the logic or the actual result of the transformations."
+    },
+    {
+     "t": "Results and compatibility on a representative set, including edge cases."
+    },
+    {
+     "t": "No check, because the absence of an error at startup demonstrates the same calculations.",
+     "w": "Startup validates only part of the environment; a library change can modify the results of some operations."
+    }
+   ],
+   "e": "Reproducibility must be verified through behaviour and data. A session that has started is not equivalent to an accepted transformation."
+  }
+ },
+ "sc118-1202": {
+  "titlu": "UPDATE on the Lakehouse endpoint",
+  "s": "The requirement involves updating the Delta tables of a Lakehouse. The team proposes UPDATE through the SQL analytics endpoint.",
+  "q": "What limit must be corrected in the design?",
+  "o": [
+   {
+    "t": "It is enough to move the files into the Files directory.",
+    "w": "Moving files does not turn the Lakehouse's SQL surface into an UPDATE engine for this data."
+   },
+   {
+    "t": "The endpoint offers T-SQL read access over these tables; a supported write path is needed."
+   },
+   {
+    "t": "It is enough to grant more SQL grants.",
+    "w": "A grant cannot add a write operation that the Lakehouse endpoint does not offer."
+   }
+  ],
+  "e": "Choose the engine according to the operations required. The capability of the service and the user's authorisation are different questions.",
+  "v": {
+   "s": "After a Spark load, a new table is not yet visible in the SQL endpoint, although the data can be read in Spark.",
+   "q": "What do you check before copying everything again?",
+   "o": [
+    {
+     "t": "The registration and synchronisation of the metadata, the compatibility of the types and the access."
+    },
+    {
+     "t": "Only the refresh frequency of the final report.",
+     "w": "The report is downstream; the table's absence from the SQL surface calls for checking the metadata and the endpoint's access."
+    },
+    {
+     "t": "Immediately deleting the valid data from the Lakehouse.",
+     "w": "The existence of the data in Spark points to a possible visibility problem; deleting does not diagnose it and may cause loss."
+    }
+   ],
+   "e": "Separate the existence of the data from the visibility of the metadata. The remedy must target the component that does not yet reflect the expected state."
+  }
+ },
+ "sc118-1203": {
+  "titlu": "KQL and the match that is missing",
+  "s": "Two legitimate events have the same key. In KQL you write a join without kind and observe that the left side does not keep its desired multiplicity.",
+  "q": "What implicit rule do you check?",
+  "o": [
+   {
+    "t": "The default innerunique join and the deduplication of the left side by key."
+   },
+   {
+    "t": "You assume that any join in any language has the semantics of a SQL INNER JOIN.",
+    "w": "Defaults differ between languages; this assumption hides precisely the rule that must be checked."
+   },
+   {
+    "t": "You assume that an event was necessarily deleted from the source.",
+    "w": "The difference may be produced by the query's operator without the source data having been deleted."
+   }
+  ],
+  "e": "Specify the join type and test the cardinality on a small example with legitimate duplicates. Do not automatically import the semantics of another language.",
+  "v": {
+   "s": "The requirement becomes keeping all the events, including those without device metadata.",
+   "q": "What do you choose for the association?",
+   "o": [
+    {
+     "t": "inner, to remove unknown devices.",
+     "w": "This choice removes the events without a match, even though the requirement explicitly says they must be kept."
+    },
+    {
+     "t": "take 1 before the join on the whole events table.",
+     "w": "A global limit loses legitimate events and does not resolve the missing metadata for each key."
+    },
+    {
+     "t": "leftouter with the events on the left and a check on the uniqueness of the metadata."
+    }
+   ],
+   "e": "The join type must be chosen according to the population that must be kept. The uniqueness of the other side remains necessary to avoid multiplication."
+  }
+ },
+ "sc118-1204": {
+  "titlu": "The incremental that cannot see the deletion",
+  "s": "A copy job tracks an incremental column. The source physically removes a customer without leaving any signal in the remaining rows.",
+  "q": "What mechanism must be added for deletions?",
+  "o": [
+   {
+    "t": "Running the same selection twice as often.",
+    "w": "The removed row can no longer be selected by the incremental column, regardless of how often it is read."
+   },
+   {
+    "t": "Manually raising the watermark above all the data.",
+    "w": "Advancing the boundary does not create the information about the deletion and may skip changes not yet processed."
+   },
+   {
+    "t": "A supported mechanism: CDC, soft delete or reconciliation of the population."
+   }
+  ],
+  "e": "Specify inserts, updates and deletes separately. Incremental does not automatically prove complete replication of all changes.",
+  "v": {
+   "s": "Resetting the state triggers a new initial batch. The destination already holds the old data.",
+   "q": "What do you check before executing?",
+   "o": [
+    {
+     "t": "Changing the job's name, without changing the write rule.",
+     "w": "The name does not define the identity of the rows and does not prevent the batch being reapplied over the existing data."
+    },
+    {
+     "t": "Whether the target's strategy prevents duplication and how the reinitialisation will be reconciled."
+    },
+    {
+     "t": "Only that the initial batch starts without error.",
+     "w": "Starting does not prove that the old data and the reread data combine correctly in the destination."
+    }
+   ],
+   "e": "The progress state and the destination's strategy together form the recovery behaviour. Reinitialisation must be planned as a data operation."
+  }
+ },
+ "sc118-1205": {
+  "titlu": "The shared capacity at eight o'clock",
+  "s": "At eight o'clock, ingestion, notebooks and the BI refresh all become slow simultaneously. Outside that window the same code and volumes run normally.",
+  "q": "Which hypothesis do you check first?",
+  "o": [
+   {
+    "t": "That the data is automatically corrupted because the duration has increased.",
+    "w": "High latency does not on its own prove data corruption; performance and correctness must be checked separately."
+   },
+   {
+    "t": "Concurrency, consumption and waiting on the shared capacity."
+   },
+   {
+    "t": "That all three teams necessarily introduced the same code defect.",
+    "w": "Simultaneity and good behaviour in isolation point first to a common dependency, not to evidence of identical bugs."
+   }
+  ],
+  "e": "Correlate the timeline and the consumption, then choose the scheduling, isolation or sizing that fits the evidence.",
+  "v": {
+   "s": "Moving a flexible refresh by one hour removes the overlap, and all the business deadlines are still met.",
+   "q": "What conclusion is supported?",
+   "o": [
+    {
+     "t": "Scheduling can resolve the competition without changing all the transformations."
+    },
+    {
+     "t": "The capacity must be increased anyway, regardless of the evidence.",
+     "w": "Sizing may be an option, but the experiment met the requirement through scheduling and does not on its own justify additional cost."
+    },
+    {
+     "t": "You can permanently remove capacity monitoring.",
+     "w": "Workloads and volumes can change; a present remedy does not eliminate the need for later observation."
+    }
+   ],
+   "e": "Keep the measurement and check the deadlines over time. Optimise according to the requirement and the evidence, not according to a preference for a particular solution."
+  }
+ },
+ "sc118-1301": {
+  "titlu": "The forbidden document in the AI answer",
+  "s": "A RAG assistant searches all the internal documents, and then the prompt asks it not to reveal content the user has no access to.",
+  "q": "What essential control is missing?",
+  "o": [
+   {
+    "t": "A longer prompt that repeats the prohibition.",
+    "w": "Natural-language instructions do not substitute for an access control enforced before the information is exposed."
+   },
+   {
+    "t": "A larger number of confidential fragments in the context.",
+    "w": "More unauthorised content increases the potential exposure and does not enforce the user's rights."
+   },
+   {
+    "t": "Authorisation of the retrieval and exposure of documents according to the user's identity."
+   }
+  ],
+  "e": "Apply the rights in search and serving, and check the fragments, citations and cache. An answer must be built only from authorised evidence.",
+  "v": {
+   "s": "The access filter is correct, but the answer cache is shared by all users, without the context of rights.",
+   "q": "What risk remains?",
+   "o": [
+    {
+     "t": "Only a spelling error in the answer.",
+     "w": "The problem concerns the distribution of content among identities with different rights, not the form of the text."
+    },
+    {
+     "t": "An answer authorised for one person may be served to another person without the same rights."
+    },
+    {
+     "t": "No risk, because the filter was applied when the answer was created.",
+     "w": "Authorisation valid for the first user does not automatically transfer to everyone who reads the cache later."
+    }
+   ],
+   "e": "Include the access context in the cache strategy and re-evaluate permissions at serving time when the security model requires it."
+  }
+ },
+ "sc118-1302": {
+  "titlu": "The mask in SQL, the file open",
+  "s": "A user sees data masked through a SQL view, but also has an uncontrolled direct path to the raw files.",
+  "q": "Can you consider the protection complete for that user?",
+  "o": [
+   {
+    "t": "Yes, if the report displays only the last four characters.",
+    "w": "The appearance of the report does not control another path by which the user can read the original content."
+   },
+   {
+    "t": "No; the alternative paths to the raw values must also be checked and restricted."
+   },
+   {
+    "t": "Yes, because a mask automatically changes the physical value in every copy.",
+    "w": "Masking the query result does not imply cryptographic rewriting or a change to all the source files."
+   }
+  ],
+  "e": "List the engines, files, copies and identities that can access the data. A local control does not prove coverage of all the boundaries.",
+  "v": {
+   "s": "The raw access is removed. The tests are run only with the administrator's account.",
+   "q": "What security test is still needed?",
+   "o": [
+    {
+     "t": "Reading and expected denial with representative authorised and unauthorised identities."
+    },
+    {
+     "t": "None, the administrator is the best representative of all roles.",
+     "w": "The administrator may have special privileges and does not represent the experience or the restrictions of ordinary consumers."
+    },
+    {
+     "t": "Only measuring the view's execution time.",
+     "w": "Speed does not prove that unauthorised users are stopped or that legitimate ones see exactly the permitted data."
+    }
+   ],
+   "e": "Check both permitted and forbidden access. Effective rights depend on the identity tested and the path used."
+  }
+ },
+ "sc118-1303": {
+  "titlu": "Secret deleted in the last layer",
+  "s": "A Dockerfile copies a private token into a layer, installs a package and deletes it in a later layer.",
+  "q": "Why can the token still be recoverable from the image?",
+  "o": [
+   {
+    "t": "The earlier layer may retain the content introduced, even if the final system does not display it."
+   },
+   {
+    "t": "Because all deleted files are automatically republished in the application logs.",
+    "w": "That is not a rule of containers; the specific risk is the retention of data in the image layers."
+   },
+   {
+    "t": "Because a token cannot exist as a text file.",
+    "w": "Tokens can be written in text; it is precisely their inclusion in a distributable artefact that creates the risk."
+   }
+  ],
+  "e": "Use the build's secret mechanism and check the artefacts and logs. Deleting afterwards does not automatically cancel the history of the layers.",
+  "v": {
+   "s": "The build now uses a secret mount, but the install command prints the full URL with the credential in the CI log.",
+   "q": "What else must be corrected?",
+   "o": [
+    {
+     "t": "Nothing, a secret mount guarantees that no log can contain the value.",
+     "w": "The mount mechanism cannot prevent a command from explicitly printing the secret that it receives."
+    },
+    {
+     "t": "Keeping the log public as evidence that the installation succeeded.",
+     "w": "Evidence of execution does not justify publishing the credential; results and identifiers can be kept without the sensitive value."
+    },
+    {
+     "t": "Removing the exposure from commands and logs and treating the credential already exposed according to policy."
+    }
+   ],
+   "e": "Protecting the secret must be tracked along the whole path: source, process, artefact and diagnostics. A good mechanism does not repair deliberate exposure in the code."
+  }
+ },
+ "sc118-1304": {
+  "titlu": "Access revoked, copy remaining",
+  "s": "A partner has legitimately read a dataset and saved a local copy. You revoke their access to the share.",
+  "q": "What can you assert on the basis of the revocation alone?",
+  "o": [
+   {
+    "t": "All the partner's local files are removed instantly.",
+    "w": "Control of future access does not automatically operate on all the copies held in the recipient's infrastructure."
+   },
+   {
+    "t": "Revocation necessarily also deletes the provider's source table.",
+    "w": "Withdrawing the recipient's right does not imply removing the source object or the rights of the other consumers."
+   },
+   {
+    "t": "Future access through the mechanism is withdrawn; the copy already obtained is not automatically deleted."
+   }
+  ],
+  "e": "Minimise the data shared and define the use and retention of copies. Revocation and the administration of copies resolve different boundaries.",
+  "v": {
+   "s": "A new collaboration needs only approved statistics over the sensitive data, without general access to the raw rows.",
+   "q": "What category of solution is worth evaluating?",
+   "o": [
+    {
+     "t": "A password common to all partners for the raw storage.",
+     "w": "A shared identity reduces traceability and provides general access, instead of the limited computation required."
+    },
+    {
+     "t": "A controlled collaboration and compute environment, with rules for code and results."
+    },
+    {
+     "t": "A fully public export, as it is simpler to distribute.",
+     "w": "That exposes more than the requirement and loses control over the raw data that the collaboration must not reveal."
+    }
+   ],
+   "e": "Evaluate mechanisms such as clean rooms according to platform support and the rules for results. The product name does not replace the design of the protection."
+  }
+ },
+ "sc118-1305": {
+  "titlu": "Logical deletion, data still retained",
+  "s": "A sensitive record has been removed from the current result of the table. Old versions and working copies may still retain it.",
+  "q": "What do you check in the technical retention plan?",
+  "o": [
+   {
+    "t": "Only changing the person's name in the report.",
+    "w": "Changing the display does not administer all the places where the information or a version of it is retained."
+   },
+   {
+    "t": "The history, files, copies and dependencies, according to the approved policy and the platform's functions."
+   },
+   {
+    "t": "Only SELECT on the current version of a single view.",
+    "w": "Absence from that result does not prove that the information has disappeared from versions, files and alternative copies."
+   }
+  ],
+  "e": "Tie the implementation to the approved scope and policy. The technical check tracks all the relevant representations, not just a current result.",
+  "v": {
+   "s": "The team proposes immediately removing all the historical files, but there are active readers who may need them.",
+   "q": "How is the operation decided?",
+   "o": [
+    {
+     "t": "The retention requirement, the readers and the safe removal mechanism are coordinated, according to the approved policy."
+    },
+    {
+     "t": "Any reader is ignored, because absence from the current version always makes removal safe.",
+     "w": "A reader may use an earlier version; uncoordinated removal can cause errors and interruptions."
+    },
+    {
+     "t": "Every copy is kept permanently, without reviewing the policy.",
+     "w": "This solution ignores precisely the retention requirement and does not establish a technical behaviour in line with the approved rule."
+    }
+   ],
+   "e": "The policy sets the purpose, and the implementation must anticipate the dependencies and the supported operations. Do not equate logical deletion with removal of all copies."
+  }
+ },
+ "sc118-1401": {
+  "titlu": "Backfill in parallel with the current day",
+  "s": "You rebuild six months of data through the same DAG that loads the current day. Both may overwrite the same partition, and the parameters sometimes use today's date.",
+  "q": "What must be established before launch?",
+  "o": [
+   {
+    "t": "Explicit intervals, coordination of writes and concurrency limits for the recovery."
+   },
+   {
+    "t": "Only as large a number of simultaneous runs as possible.",
+    "w": "Concurrency without scope and coordination can produce overwrites or unnecessary pressure on the source and the target."
+   },
+   {
+    "t": "Hiding the alerts for the duration of the backfill.",
+    "w": "Reducing visibility does not control conflicts and may hide degradation of the production flow."
+   }
+  ],
+  "e": "A recovery must describe exactly the data and resources used. Separate the run date from the business interval and prevent incompatible writes.",
+  "v": {
+   "s": "The backfill now uses correct intervals, but saturates the operational source used by the application.",
+   "q": "What do you adjust without losing the correctness of the intervals?",
+   "o": [
+    {
+     "t": "You go back to parameters calculated from today for all the batches.",
+     "w": "That changes the meaning of the batches again and is not a method of controlling pressure on the source."
+    },
+    {
+     "t": "You remove the checks in order to launch even more requests.",
+     "w": "More requests may worsen the saturation, and removing the checks reduces confidence in the result of the recovery."
+    },
+    {
+     "t": "The pace and concurrency of the extraction, with checking of progress and of the impact on the source."
+    }
+   ],
+   "e": "The backfill competes with current traffic. Design a useful throughput and an operational limit, not merely as aggressive an execution as possible."
+  }
+ },
+ "sc118-1402": {
+  "titlu": "Connector stopped, log growing",
+  "s": "The PostgreSQL CDC consumer has been stopped for two days. Its slot retains the necessary log, and the source's storage is approaching its limit.",
+  "q": "What does the situation show about the pipeline's dependencies?",
+  "o": [
+   {
+    "t": "The source cannot be affected, because the error is in the destination.",
+    "w": "Log retention for the consumer creates a dependency in the source, even if the initial problem arose elsewhere."
+   },
+   {
+    "t": "The log is a copy with no space cost.",
+    "w": "Log data occupies real resources and must be monitored together with the consumer's position and pace."
+   },
+   {
+    "t": "The defect in the consumer can also affect the resources of the source system."
+   }
+  ],
+  "e": "Track the lag, the space and the slot's rules. The recovery plan must protect both the source and the continuity of the changes.",
+  "v": {
+   "s": "Someone proposes deleting the slot to free space, with no reinitialisation plan.",
+   "q": "What must be assessed beforehand?",
+   "o": [
+    {
+     "t": "Only the colour of the storage dashboard.",
+     "w": "The visual indicator does not explain what history will still be available and how the destination will become complete again."
+    },
+    {
+     "t": "The loss of the ability to resume from the old position and the need for a new snapshot."
+    },
+    {
+     "t": "Only the fact that the slot's name can be reused.",
+     "w": "Reusing a name does not reconstruct the log or the consistent boundary lost by removing the slot."
+    }
+   ],
+   "e": "Freeing space may require an urgent decision, but the effect on CDC continuity and on rebuilding the data must be made explicit."
+  }
+ },
+ "sc118-1403": {
+  "titlu": "Two tables published, one missing",
+  "s": "A batch updates three tables without a common transaction. The first two writes are confirmed, the third fails, and reports can read all the tables immediately.",
+  "q": "What risk arises before the rerun?",
+  "o": [
+   {
+    "t": "Only a delay of the job's name in the catalogue.",
+    "w": "The problem concerns partly confirmed data visible to consumers, not the update of an operational label."
+   },
+   {
+    "t": "Consumers may combine states from different batches."
+   },
+   {
+    "t": "Nothing arises: any failure automatically undoes the other services.",
+    "w": "The statement specifies the lack of a common transaction; confirmed writes are not automatically undone by the failure of another component."
+   }
+  ],
+  "e": "Separate preparation from publication and define an accepted batch version or another coherent mechanism for all the objects involved.",
+  "v": {
+   "s": "The rerun is idempotent and can bring all the tables to the final state, but it takes two hours.",
+   "q": "Is it enough on its own to protect the report during those two hours?",
+   "o": [
+    {
+     "t": "No; a visibility policy for the partial state is also needed for consumers."
+    },
+    {
+     "t": "Yes, the correct final state makes incorrect intermediate consumption impossible.",
+     "w": "Correctness after the rerun does not prevent reading inconsistent combinations before it finishes."
+    },
+    {
+     "t": "Yes, if the rerun is started manually and not automatically.",
+     "w": "The way it is started does not remove the interval in which the separately confirmed tables are visible in different states."
+    }
+   ],
+   "e": "Recoverability and visibility are separate requirements. Choose blocking, a batch version or controlled publication according to the consumers' contract."
+  }
+ },
+ "sc118-1404": {
+  "titlu": "The database confirms, the message does not go out",
+  "s": "The application confirms an order change in the database, then crashes before publishing the message to the pipeline. There is no common transaction with the broker.",
+  "q": "Which pattern can durably link the change to the intention to publish?",
+  "o": [
+   {
+    "t": "Transactional outbox: the change and the record of the message to be published are committed together locally."
+   },
+   {
+    "t": "Only publishing the message before any write to the database.",
+    "w": "Reversing the order moves the failure window: the message may exist without the change confirmed in the database."
+   },
+   {
+    "t": "Several messages without identifiers after every restart.",
+    "w": "Uncontrolled repetition does not prove the existence of a durable intention and may produce duplicate effects at consumers."
+   }
+  ],
+  "e": "Outbox keeps the intention within the same transactional boundary as the local data. A separate process can publish and track progress.",
+  "v": {
+   "s": "The publisher may send the same message again when the broker's confirmation is lost.",
+   "q": "What control is still needed at the consumer?",
+   "o": [
+    {
+     "t": "No control, because outbox means universal exactly-once transport.",
+     "w": "Outbox links the change to the intention to publish, but publication and consumption may involve redeliveries."
+    },
+    {
+     "t": "Removing all the messages that have the same type.",
+     "w": "The event type does not identify a unique occurrence; you would lose legitimate events of different orders or versions."
+    },
+    {
+     "t": "Idempotent application or an atomic record of the messages already processed."
+    }
+   ],
+   "e": "Every boundary must be checked. The message identity and the consumer's local transaction can prevent the same effect being reapplied."
+  }
+ },
+ "sc118-1405": {
+  "titlu": "Retries on every floor",
+  "s": "Three layers of an application each retry an unavailable dependency five times, without a coordinated pause.",
+  "q": "What effect can result?",
+  "o": [
+   {
+    "t": "The total remains certainly five, regardless of the layers.",
+    "w": "Independent policies can compound and multiply; one layer's limit is not automatically the limit of the whole operation."
+   },
+   {
+    "t": "Any permanent error is inevitably repaired after enough calls.",
+    "w": "Schema, authorisation or contract errors do not become valid merely by repeating the same request."
+   },
+   {
+    "t": "Multiplication of calls and prolonged pressure on the failing service."
+   }
+  ],
+  "e": "Establish a time and attempt budget across the whole path, suitable pauses and different treatment for transient and permanent errors.",
+  "v": {
+   "s": "The circuit is temporarily open for the dependency. A critical requirement does not allow requests to be lost.",
+   "q": "What must be designed in addition to interrupting the calls?",
+   "o": [
+    {
+     "t": "Reporting all the requests as successful.",
+     "w": "An open circuit shows precisely that the operation was not confirmed by the dependency; fictitious success loses traceability."
+    },
+    {
+     "t": "A durable path for waiting or explicit refusal, with limits and recovery, according to the contract."
+    },
+    {
+     "t": "Silently discarding all the requests.",
+     "w": "That violates the requirement not to lose work and hides the requests that were not applied."
+    }
+   ],
+   "e": "A circuit breaker protects the dependency, but does not by itself define what happens to the work not executed. The contract must cover both."
+  }
+ },
+ "sc118-1501": {
+  "titlu": "Header money repeated on the lines",
+  "s": "A table has a line for each product of the order. The order total, 300, is repeated on all three lines. The report sums this column.",
+  "q": "Why does it report 900 for the order?",
+  "o": [
+   {
+    "t": "The header measure is repeated at line granularity and is summed three times."
+   },
+   {
+    "t": "Because the sum 300 cannot be represented numerically.",
+    "w": "The problem is not the representation of the value, but the number of occurrences over which the aggregation is applied."
+   },
+   {
+    "t": "Because all product reports must triple the revenue.",
+    "w": "Reporting by product does not justify multiplying the measure; a measure or an allocation at the appropriate granularity is needed."
+   }
+  ],
+  "e": "Define the measure at the correct level. The header total may require a separate table or an explicit rule for allocation to the lines.",
+  "v": {
+   "s": "The order's shipping must be distributed among the products in proportion to the value of the lines. After rounding, one cent remains.",
+   "q": "What completes the allocation rule?",
+   "o": [
+    {
+     "t": "Dropping the cent without a record.",
+     "w": "It would produce a reconciliation difference and leave the rule for distributing the confirmed amount incomplete."
+    },
+    {
+     "t": "Allocating the cent to a randomly chosen line on every run.",
+     "w": "Random choice changes the result between reruns and prevents the allocation being reproduced for audit."
+    },
+    {
+     "t": "A deterministic rule for the remainder and a check of equality with the header total."
+    }
+   ],
+   "e": "Granularity and rounding are designed together. The allocation must preserve the total and be reproducible."
+  }
+ },
+ "sc118-1502": {
+  "titlu": "Today's rate in the old report",
+  "s": "The report contract requires converting transactions at the approved daily rate for the relevant date. The code reads only the latest rate available.",
+  "q": "What is missing from the join?",
+  "o": [
+   {
+    "t": "Only a format with more decimals for display.",
+    "w": "More precise display does not select the temporal rate and the type of rate required by the contract."
+   },
+   {
+    "t": "Only using the same current rate for all the months.",
+    "w": "Consistency of a wrong value does not satisfy the explicit conversion rule for the relevant date."
+   },
+   {
+    "t": "The currency, the relevant date, the type of rate and the version of the approved source."
+   }
+  ],
+  "e": "Follow the approved conversion policy and preserve the provenance of the rate. A table with a single current value cannot on its own support historical rebuilding.",
+  "v": {
+   "s": "The provider retrospectively corrects the rate for a day already reported. The report that was submitted must be reproduced exactly.",
+   "q": "What do you keep in order to distinguish the original from a recalculation?",
+   "o": [
+    {
+     "t": "Only the job's date today.",
+     "w": "The execution date does not identify which version of the rate and which rules produced the earlier result."
+    },
+    {
+     "t": "The version of the rate and of the report used at publication, plus the explicit correction policy."
+    },
+    {
+     "t": "Only the latest rate value, overwritten over the original.",
+     "w": "Overwriting without history removes the information needed to reproduce the value used in the report already submitted."
+    }
+   ],
+   "e": "Separate the reproduction of the submitted report from any restated values. Both must be tied to documented versions and policies."
+  }
+ },
+ "sc118-1503": {
+  "titlu": "The old correction, a recent-only refresh",
+  "s": "The Power BI model refreshes only the last seven days. An invoice from two months ago is corrected in the source.",
+  "q": "Why can a successful ordinary refresh leave the old invoice unchanged in the report?",
+  "o": [
+   {
+    "t": "Because an older invoice can no longer be corrected in any system.",
+    "w": "The possibility and the policy of correction are set by the system and the business, not universally forbidden by the age of the record."
+   },
+   {
+    "t": "The affected historical partition may be outside the refreshed window."
+   },
+   {
+    "t": "Because any successful refresh automatically means the complete history is corrected.",
+    "w": "Success applies to the configured operation; it does not prove that periods excluded by the policy were reread."
+   }
+  ],
+  "e": "Define a path for refreshing or rebuilding the affected period and check the result against the source.",
+  "v": {
+   "s": "The team extends the windows, using an inclusive start and end for each day. A row exactly at midnight appears in two partitions.",
+   "q": "What rule must be corrected?",
+   "o": [
+    {
+     "t": "The boundaries must form non-overlapping intervals, for example inclusive start and exclusive end."
+    },
+    {
+     "t": "Only the name of the measure displayed in the report.",
+     "w": "Renaming the measure does not remove the same record being loaded into two overlapping windows."
+    },
+    {
+     "t": "Deleting all the rows at midnight.",
+     "w": "That loses legitimate transactions; the problem is solved by membership of a single window, not by removal."
+    }
+   ],
+   "e": "Explicitly check boundary cases and the time zone. The windows must cover the required population exactly once."
+  }
+ },
+ "sc118-1504": {
+  "titlu": "The rate calculated on a different population",
+  "s": "The numerator of a rate contains the errors from the last hour. The denominator contains all the requests from the last day.",
+  "q": "What is wrong with the rate displayed?",
+  "o": [
+   {
+    "t": "It compares different time populations and does not express the error rate of the last hour."
+   },
+   {
+    "t": "No problem if the division produces no runtime error.",
+    "w": "Arithmetic validity does not prove that the numerator and denominator describe the same business population."
+   },
+   {
+    "t": "It is correct if the percentage looks plausible.",
+    "w": "A plausible number can be built from incompatible populations; appearance does not validate the definition."
+   }
+  ],
+  "e": "Define together the period, the filters and the unit of the numerator and denominator. Also check for missing observations.",
+  "v": {
+   "s": "For two regions you have rates of 10% out of 10 requests and 1% out of 1000 requests. The overall rate for the same period is requested.",
+   "q": "How do you calculate it?",
+   "o": [
+    {
+     "t": "You take the simple average of the two percentages.",
+     "w": "That gives the same weights to regions with very different populations and does not express the rate of all the requests."
+    },
+    {
+     "t": "You add the percentages and use the sum as the overall rate.",
+     "w": "Percentages are not additive quantities of the same population; their sum is not the combined rate."
+    },
+    {
+     "t": "You sum the number of errors and the number of requests, then divide."
+    }
+   ],
+   "e": "Keep the additive components needed for the calculation. An average of rates requires suitable weights, not just the percentages already displayed."
+  }
+ },
+ "sc118-1505": {
+  "titlu": "Reversal or overwrite",
+  "s": "The approved internal policy requires keeping the original entries and linking the corrections. A wrong amount has already been included in a closed period.",
+  "q": "Which option complies with the stated policy?",
+  "o": [
+   {
+    "t": "Silently overwriting the original value.",
+    "w": "That removes the evidence of the value previously reported and violates the explicit requirement to keep the original."
+   },
+   {
+    "t": "Deleting the original and reusing the ID for the new amount.",
+    "w": "Reusing the ID after deletion does not preserve the link and the history that the stated policy requires."
+   },
+   {
+    "t": "A correction explicitly linked to the original, with the treatment of the period set by the approved policy."
+   }
+  ],
+  "e": "The scenario sets an internal rule, not a universal accounting procedure. The technical model must preserve the trail required for correction and reporting.",
+  "v": {
+   "s": "The same application also contains a temporary telemetry set with no history requirement. The contract allows replacing the invalid batch with a correct one.",
+   "q": "Must the same reversal model necessarily be imposed?",
+   "o": [
+    {
+     "t": "The correctness of the replaced batch no longer needs to be checked.",
+     "w": "The permission to replace simplifies the history, but does not remove validation of the result and protection on rerun."
+    },
+    {
+     "t": "No; you choose the repeatable and verifiable correction allowed by the contract of that set."
+    },
+    {
+     "t": "Yes, because any data must be kept in double-entry form.",
+     "w": "Double entry and the audit requirement of the first set do not automatically become rules for any temporary telemetry."
+    }
+   ],
+   "e": "Choose the strategy by requirement and scope. A solution necessary in one domain should not be turned into a universal rule."
+  }
+ },
+ "sc118-1601": {
+  "titlu": "The lock that seems stuck",
+  "s": "A Terraform plan waits for a lock to be released. You have not checked whether the execution that holds it is still running.",
+  "q": "What do you do before force-unlock?",
+  "o": [
+   {
+    "t": "You directly delete all the resources described in the state.",
+    "w": "That is an action on the infrastructure and does not diagnose the owner or the state of the lock."
+   },
+   {
+    "t": "You identify the owner and confirm that no legitimate active operation remains."
+   },
+   {
+    "t": "You force it immediately, because any waiting proves an abandoned lock.",
+    "w": "The waiting may be caused by an active operation; removing the protection may allow concurrent modifications."
+   }
+  ],
+  "e": "Locking protects the coordination of the state. Unlocking is justified only after understanding the operation and the team's procedure.",
+  "v": {
+   "s": "During an execution with a valid lock, an operator manually changes a resource in the portal.",
+   "q": "Why did the lock not prevent the change?",
+   "o": [
+    {
+     "t": "The lock coordinates access to the state, not every path of direct modification of the infrastructure."
+    },
+    {
+     "t": "Because no backend can have locking.",
+     "w": "Some backends do offer locking; the relevant limit is its scope, not the universal non-existence of the mechanism."
+    },
+    {
+     "t": "Because a lock guarantees only query performance.",
+     "w": "State locking concerns the coordination of managed changes, not the speed of queries or data processing."
+    }
+   ],
+   "e": "Manage direct access, drift detection and ownership of resources. Protection of one path does not automatically cover all the other paths."
+  }
+ },
+ "sc118-1602": {
+  "titlu": "Process alive, service not ready",
+  "s": "The container starts quickly, but for two minutes it loads its model and cannot respond correctly. It receives traffic as soon as the process exists.",
+  "q": "What check is missing for accepting traffic?",
+  "o": [
+   {
+    "t": "Readiness, which reflects the application's readiness for requests."
+   },
+   {
+    "t": "Only the existence of the process as sufficient proof of readiness.",
+    "w": "A process may be started without having finished the initialisation needed to serve requests."
+   },
+   {
+    "t": "Restarting every second until it responds.",
+    "w": "Repeated restarts may prevent the initialisation from finishing and do not define the safe moment to serve."
+   }
+  ],
+  "e": "Separate start-up, health and readiness for traffic. Choose probes that reflect the roles and the real initialisation time.",
+  "v": {
+   "s": "A strict liveness check restarts the application before the slow initialisation finishes, every time.",
+   "q": "What configuration is worth evaluating?",
+   "o": [
+    {
+     "t": "An even lower threshold for all the checks.",
+     "w": "Reducing the tolerance worsens the restart cycle and does not separate a normal initialisation from a defect."
+    },
+    {
+     "t": "Removing all the probes for good.",
+     "w": "That hides post-start defects; the problem calls for differentiating the stages and suitable thresholds."
+    },
+    {
+     "t": "A startup probe and thresholds suited to initialisation, distinct from later checks."
+    }
+   ],
+   "e": "Different probes answer different questions. Test slow-start and post-start defect scenarios before promotion."
+  }
+ },
+ "sc118-1603": {
+  "titlu": "dbt and the correction from a month ago",
+  "s": "An incremental model filters only event_time greater than the maximum in the target. A correction arrives for an event from a month ago.",
+  "q": "What must be re-evaluated?",
+  "o": [
+   {
+    "t": "Only the order of the columns in the SELECT.",
+    "w": "Column order does not make visible a row excluded by the time filter that defines the population processed."
+   },
+   {
+    "t": "Only the model's name, without changing the logic.",
+    "w": "Renaming does not change the predicate that omits the late correction from the older period."
+   },
+   {
+    "t": "The incremental criterion and the recovery path for old corrections."
+   }
+  ],
+  "e": "Tie the incremental to the semantics of the change and define the window or backfill needed. Check the write type and the adapter.",
+  "v": {
+   "s": "unique_key is used as the remedy, but the source contains two contradictory versions of the same key.",
+   "q": "What else is needed before applying it?",
+   "o": [
+    {
+     "t": "Removing all repeated keys without analysis.",
+     "w": "You may lose legitimate changes or events needed for the history; the rule must be tied to the contract."
+    },
+    {
+     "t": "A rule for choosing or keeping versions and a test for the uniqueness required."
+    },
+    {
+     "t": "The assumption that unique_key automatically repairs the order of versions.",
+     "w": "The configuration identifies the match, but does not on its own establish which version is correct or whether the input data is unique."
+    }
+   ],
+   "e": "The key, the ordering and the verification of the source are distinct requirements. Do not treat a materialisation setting as a complete validation of the data."
+  }
+ },
  "sc118-1604": {
   "titlu": "Future information in training",
   "s": "A model predicts risk at the time of the request. The training set includes an attribute calculated after the case was closed, which is not available at decision time.",
@@ -1551,6 +2809,228 @@
     }
    ],
    "e": "Link the metric to the requirement. For a completion deadline, the slow cases matter too, not only the average speed-up."
+  }
+ },
+ "sc118-901": {
+  "titlu": "The snapshot that started too late",
+  "s": "You export a live database to files. The CDC log only starts being read once the export has finished. You did not keep the initial position or a coordinated snapshot.",
+  "q": "What risk must be checked before you declare the copy complete?",
+  "o": [
+   {
+    "t": "Changes made during the export may be missing or may appear uncoordinated between the snapshot and the log."
+   },
+   {
+    "t": "Only the order of the columns in the file.",
+    "w": "Column order may matter at read time, but it does not resolve the uncoordinated interval between the export and the log."
+   },
+   {
+    "t": "No risk: two mechanisms, each complete on its own, automatically produce a consistent copy.",
+    "w": "Each mechanism can work correctly on its own without there being a common boundary that links the changes to the snapshot."
+   }
+  ],
+  "e": "Coordinate snapshot visibility and log position through the source and connector mechanism. Do not infer consistency merely from both stages succeeding.",
+  "v": {
+   "s": "The connector now provides a consistent snapshot and an associated log position. After a restart, the same CDC event may be delivered again.",
+   "q": "What control is still needed when applying the changes?",
+   "o": [
+    {
+     "t": "Removing all messages with the same timestamp.",
+     "w": "A timestamp may be shared by several legitimate changes; global removal can lose real information."
+    },
+    {
+     "t": "Giving up the checkpoint after each batch.",
+     "w": "Deleting progress encourages rereading and does not define whether the change has already been applied in the target."
+    },
+    {
+     "t": "A repeatable application, based on identity and the event sequence."
+    }
+   ],
+   "e": "The consistent boundary resolves the initial link; safe reapplication resolves redeliveries. They are two distinct requirements."
+  }
+ },
+ "sc118-902": {
+  "titlu": "The boundary with two equal values",
+  "s": "A source allows updates with the same updated_at value for many rows. A row with the timestamp of the last boundary becomes visible after the batch has been read.",
+  "q": "Why can a strictly-greater-than filter on the last value lose the row?",
+  "o": [
+   {
+    "t": "Because any equal timestamp proves a duplicate.",
+    "w": "Several rows or legitimate changes may have the same timestamp; equality does not define identity."
+   },
+   {
+    "t": "Because updated_at must necessarily be converted to text.",
+    "w": "Changing the representation does not recover the row excluded by the comparison and may even affect ordering."
+   },
+   {
+    "t": "Equality with the boundary excludes it, even though it has not yet been loaded."
+   }
+  ],
+  "e": "Choose a stable boundary with a tie-breaker, or a controlled overlap and an idempotent application. Check the precision and the guarantees of the source.",
+  "v": {
+   "s": "You decided to reread the last two hours. The target still uses append with no deduplication key.",
+   "q": "What problem does this change introduce?",
+   "o": [
+    {
+     "t": "No new event can be processed any more.",
+     "w": "The window includes new data too; the problem is the reapplication of old data, not an inability to process new arrivals."
+    },
+    {
+     "t": "The same events may be appended several times."
+    },
+    {
+     "t": "The overlap removes duplicates by itself.",
+     "w": "Rereading increases the chance of recovering the latecomers, but does not automatically change the semantics of an append write."
+    }
+   ],
+   "e": "Overlap and idempotence are designed together. Check both the recovered late event and the absence of duplicate effects."
+  }
+ },
+ "sc118-903": {
+  "titlu": "The page that moves",
+  "s": "An API lists active customers by offset. Between two requests, new rows appear ahead of the positions already read. The API does not promise a stable snapshot.",
+  "q": "What can happen to the full extraction?",
+  "o": [
+   {
+    "t": "It is complete as soon as all the responses have a success code.",
+    "w": "HTTP success confirms the individual requests, not the consistency of the population traversed by several requests."
+   },
+   {
+    "t": "It may repeat or omit rows because the positions change between requests."
+   },
+   {
+    "t": "It is guaranteed complete if each page has the same number of rows.",
+    "w": "A constant number of rows per page does not guarantee that the pages cover the same population without overlaps."
+   }
+  ],
+  "e": "Look for a supported cursor or snapshot and a stable ordering. Keep keys and control metadata for reconciliation.",
+  "v": {
+   "s": "The API offers a cursor valid for 15 minutes, and the extraction takes 40 minutes. The cursor expires midway.",
+   "q": "How do you handle the resumption?",
+   "o": [
+    {
+     "t": "You follow the expiry contract and resume in a controlled way, with reconciliation and tolerance for repeats."
+    },
+    {
+     "t": "You reuse the expired token until it is accepted.",
+     "w": "Token expiry is not remedied by unlimited repetition of the same invalid request."
+    },
+    {
+     "t": "You ignore the remaining pages and mark the whole export as successful.",
+     "w": "A partial extraction does not become complete just because the pages at the start were received correctly."
+    }
+   ],
+   "e": "Design the resumption around the API's guarantees: a token limit may require a new export or a special continuation mechanism."
+  }
+ },
+ "sc118-904": {
+  "titlu": "The same order in two notifications",
+  "s": "A webhook redelivers the same creation event three times. Each attempt has a new transport ID, but keeps the same business event_id.",
+  "q": "Which identity do you use to avoid repeating the effect?",
+  "o": [
+   {
+    "t": "The stable identity of the event, together with the source's versioning rules."
+   },
+   {
+    "t": "The new ID of the transport attempt.",
+    "w": "That distinguishes the attempts, so it does not recognise that they all carry the same business change."
+   },
+   {
+    "t": "Only the local time of the server receiving the request.",
+    "w": "The receipt time differs on redelivery and may be equal for different events; it does not provide the identity needed."
+   }
+  ],
+  "e": "Record the application of the event in an atomic boundary suited to the destination. Do not confuse the transport attempt with the business effect.",
+  "v": {
+   "s": "Later, a legitimate update to the same order arrives, with a new event_id and a higher sequence.",
+   "q": "Why do you not deduplicate all messages on order_id alone?",
+   "o": [
+    {
+     "t": "Because order_id cannot be stored as text.",
+     "w": "The text type is not the cause: the problem is that the identity of the entity does not distinguish its successive events."
+    },
+    {
+     "t": "Because every message must always be applied, including redeliveries.",
+     "w": "Redeliveries of the same event must be recognised, and new events must be kept; the rule is not blind application."
+    },
+    {
+     "t": "You would remove legitimate changes to the same entity."
+    }
+   ],
+   "e": "Separate the entity key, the event key and the ordering of versions. Each answers a different question in the processing."
+  }
+ },
+ "sc118-905": {
+  "titlu": "The file that is only half complete",
+  "s": "A producer writes a large export directly into the location the consumer watches. The consumer may see the file before the producer confirms completion.",
+  "q": "What publication contract is needed?",
+  "o": [
+   {
+    "t": "The assumption that the existence of the file name proves completion.",
+    "w": "The visibility of the name does not prove completeness if the protocol and the storage do not provide that guarantee."
+   },
+   {
+    "t": "Waiting a fixed number of seconds for any file.",
+    "w": "A fixed pause does not guarantee completion at different volumes and speeds and may hide incomplete deliveries."
+   },
+   {
+    "t": "A supported mechanism that makes explicit when the content is complete and can be consumed."
+   }
+  ],
+  "e": "Use atomic publication if it is supported, or a verifiable manifest or completeness signal. Confirm the guarantees of the specific storage.",
+  "v": {
+   "s": "The manifest declares 12 files and the total number of rows. Only 11 files have arrived.",
+   "q": "Can you publish the report as a complete batch?",
+   "o": [
+    {
+     "t": "Yes, if you rename the files so that the numbering is continuous.",
+     "w": "Renaming does not recover the absent content and destroys the very evidence that points to the missing part."
+    },
+    {
+     "t": "No; a declared part of the batch is missing and the policy for delay or partial publication must be followed."
+    },
+    {
+     "t": "Yes, if the 11 files have all passed the schema validations.",
+     "w": "The validity of the files received does not prove the completeness of the batch declared in the manifest."
+    }
+   ],
+   "e": "Validate the batch as a whole. The partial publication policy must be set explicitly, and the complete state must have a verifiable criterion."
+  }
+ },
+ "sc118-906": {
+  "titlu": "A delete missing from the batch",
+  "s": "An incremental batch contains the changes for 50 products. Someone proposes deleting from the target all the products that are missing from that batch.",
+  "q": "What do you check before accepting?",
+  "o": [
+   {
+    "t": "Only that product_id is numeric.",
+    "w": "The type of the key does not say whether absence from a batch of changes means the entity has disappeared from the source."
+   },
+   {
+    "t": "Whether the batch represents a complete population; a batch of changes does not justify deleting everything that is absent."
+   },
+   {
+    "t": "Only the speed of the MERGE operation.",
+    "w": "A fast operation can apply a semantically wrong delete; performance does not define the completeness of the source."
+   }
+  ],
+  "e": "Absence proves deletion only under a suitable completeness contract. For CDC you explicitly use the delete events.",
+  "v": {
+   "s": "Instead you receive a complete snapshot only for the North region, and the target contains all the regions.",
+   "q": "What is the correct scope for reconciling absences?",
+   "o": [
+    {
+     "t": "Only the North population fully covered by the snapshot."
+    },
+    {
+     "t": "The whole target, because the snapshot is called complete.",
+     "w": "Completeness is relative to the declared scope; the data of other regions is not represented by this snapshot."
+    },
+    {
+     "t": "No reconciliation is ever possible with snapshots.",
+     "w": "A complete and coherent snapshot for one scope can support reconciliation of that scope."
+    }
+   ],
+   "e": "Describe the extent of the data in the contract and in the operation's predicates. Complete does not automatically mean all the company's data."
   }
  },
  "sc119-00051dce1e8d": {
