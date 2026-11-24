@@ -875,6 +875,374 @@
   "q": "Spark Developer: how do you prepare effectively?",
   "a": "The exam tests **recognising correct code**, so preparation is done by writing, not reading.\n\nA programme that works: take ten common transformations, write them in the DataFrame API, then in Spark SQL, then compare the plans with `explain()`.\n\nAnd explicitly cover the three small areas, Structured Streaming, Spark Connect and the Pandas API, which together make up 20%, i.e. nine questions out of 45. They are the cheapest marks to pick up, precisely because the other candidates skip them."
  },
+ "d750-026": {
+  "q": "A team must create managed tables in `fin.lucru`. What do you grant?",
+  "a": "For a grant limited to fin.lucru, you grant USE CATALOG on fin, and USE SCHEMA and CREATE TABLE on the schema fin.lucru. CREATE TABLE can also be granted on the catalog in the current Unity Catalog model, in which case it is inherited by existing and future schemas; this is a broader scope, not an invalid grant. USE CATALOG and USE SCHEMA remain necessary. You choose the minimum level needed, also checking other effective grants.\n```sql\nGRANT USE CATALOG ON CATALOG fin TO `fin-ingineri`;\nGRANT USE SCHEMA, CREATE TABLE ON SCHEMA fin.lucru TO `fin-ingineri`;\n```\nThe creator usually becomes the owner of the created object. SELECT on other people's objects requires an applicable grant; ownership and inherited grants must be examined separately."
+ },
+ "d750-027": {
+  "q": "You grant SELECT on a catalog to a group; what coverage do inherited privileges give, and which USE privileges do you still check?",
+  "a": "SELECT granted on a catalog can be inherited by existing and future tables, under the applicable privilege model.\n\nAccess also requires USE CATALOG and USE SCHEMA on the object's path, as well as compliance with the other applicable controls. Do not present SELECT on a catalog as sufficient access on its own. Check the extent of the inheritance and grant privileges at the level required by the group's responsibility."
+ },
+ "d750-028": {
+  "q": "Who can grant privileges on a table: the owner, someone with `MANAGE`, or someone with `ALL PRIVILEGES`?",
+  "a": "The first two. `ALL PRIVILEGES` does **not** include `MANAGE`; the documentation explicitly excludes it, to prevent accidental privilege escalation.\n\nThey are three different things, easy to confuse. The **owner** has all capabilities on the object by default and there is only one. **`MANAGE`** gives administration (grant, revoke, transfer ownership, drop). It can be given to several principals and is inherited downwards, but it gives no implicit access to the data: whoever has it must explicitly grant themselves `SELECT`. **`ALL PRIVILEGES`** is the opposite: all rights on the data, with no administration rights."
+ },
+ "d750-029": {
+  "q": "You want the same group to be able to receive privileges in several workspaces. Where do you define it?",
+  "a": "At the **account level**, not in a workspace. Account groups are visible to all the workspaces linked to the metastore.\n\nA group defined only in one workspace cannot be used in `GRANT`s on objects in another workspace, which leads to groups with the same name and different members, the quietest form of access leakage. Synchronisation from Entra ID is also done at the account level, so that is also where the source of truth for membership lies."
+ },
+ "d750-030": {
+  "q": "For a governed external table, what different roles do the storage credential and the external location play in access to storage?",
+  "a": "The storage credential represents authentication to the cloud, while the external location binds a path to that credential and provides a manageable boundary. The recommended flow for a team uses USE CATALOG/SCHEMA and CREATE TABLE on the target schema, plus CREATE EXTERNAL TABLE on an authorised external location. A working credential does not implicitly grant these rights to the user.\n\nDo not say that privileges exist only on the location: the UC reference allows privileges on the storage credential as well, including CREATE EXTERNAL LOCATION and certain rights for external access. These can have a broad scope and require separate analysis. Cloud configuration/RBAC, UC privileges and path boundaries are different frontiers. For files in volumes you use READ VOLUME/WRITE VOLUME plus USE; do not assume that READ FILES is equivalent."
+ },
+ "d750-031": {
+  "q": "A catalog with production data must not be visible from the development workspace, although both use the same metastore. What do you do?",
+  "a": "You explicitly bind the catalog to the permitted workspaces, instead of leaving it accessible to everyone in the metastore.\n\nBy default, a catalog is available in all the workspaces attached to the metastore. Binding it to an explicit list is the isolation mechanism between environments, complementary to privileges: even if someone has `SELECT`, they cannot reach the catalog from the wrong workspace. It is the first line of dev-prod separation, ahead of any `GRANT`."
+ },
+ "d750-032": {
+  "q": "How do you restrict a table's rows by the user's branches, and what do you check compared with a dynamic view?",
+  "a": "You apply a boolean function to the table as a row filter and test the result with the consumers' identities.\n\nThe filter bound to the table applies to queries on that table. SELECT granted to the consumer does not disable the filter. A dynamic view is a different mechanism: if the view is the only protection, direct access to the base table must be restricted separately.\n\nA group-to-branch mapping must be managed and tested for multiple memberships and for a missing mapping. You use distinct names for the parameter and the mapping column, so that the expression actually compares the current row. You check direct file access separately through cloud permissions. The example is configuration to be reviewed, not executed in a Databricks workspace.\n\n```sql\nCREATE FUNCTION fin.sec.filtru_sucursala(p_sucursala STRING)\nRETURNS BOOLEAN\nRETURN EXISTS (\n  SELECT 1 FROM fin.sec.acces_sucursale AS a\n  WHERE a.sucursala = p_sucursala\n    AND is_account_group_member(a.grup)\n);\n\nALTER TABLE fin.gold.tranzactii\n  SET ROW FILTER fin.sec.filtru_sucursala ON (sucursala);\n```"
+ },
+ "d750-033": {
+  "q": "How do you hide an IBAN from everyone except one group, without creating another table?",
+  "a": "A mask function, applied to the column: it receives the value and returns what the user will see.\n\nThe function transforms values at query time, without rewriting the stored data. The parameters and the result must be compatible with the types the mask requires; the result must be convertible to the column's type. Check the runtime and the function's restrictions. The mask and the row filter can be combined; do not infer from this a universal physical order or implicit access to the raw value in WHERE.\n\nDocumented SQL example in an authorised workspace, with the schema fin.sec and the table fin.gold.clienti already existing:\n```sql\nCREATE FUNCTION fin.sec.mascheaza_iban(iban STRING)\nRETURN CASE\n  WHEN is_account_group_member('fin-complet') THEN iban\n  ELSE CONCAT('****', RIGHT(iban, 4))\nEND;\n\nALTER TABLE fin.gold.clienti\n  ALTER COLUMN iban SET MASK fin.sec.mascheaza_iban;\n```\n\nIt was not executed here and does not run in the offline lab."
+ },
+ "d750-034": {
+  "q": "Requirement: all analysts see all transactions, but only the compliance team sees the customer's name. What do you use?",
+  "a": "A **column mask**, on the column with the name. A row filter would hide transactions, which was not requested.\n\nYou choose according to what exactly must be hidden: whole rows or values in certain columns. Confusion between them is one of the most frequent in the exam, because both sound like \"data-level security\". The two can be combined, but each solves something different."
+ },
+ "d750-035": {
+  "q": "In what order are privileges, the row filter and the column mask evaluated?",
+  "a": "Privileges, row filters and column masks have different roles and are checked together at query time.\n\nA row filter limits the visible rows; a column mask controls the returned values. Do not use a universal rule of physical execution and do not assume that WHERE can bypass the mask. Test filters, aggregations and results with representative identities, including with direct access to the base tables."
+ },
+ "d750-036": {
+  "q": "The policy requires masking any column with personal data, including in tables created from now on. Which mechanism do you choose?",
+  "a": "A **tag**-based policy: you tag the column, and the policy applies wherever the tag appears, including on future objects.\n\nGranting per object solves what exists today and requires intervention for every new table, which means that, in practice, some will be forgotten. A tag policy moves the effort to the moment the object is created: whoever adds a sensitive column tags it, and the rest happens automatically. The cost is tagging discipline, which must be enforced and verified."
+ },
+ "d750-037": {
+  "q": "For restricting rows per user, how does a row filter on a table differ from a dynamic view over that table?",
+  "a": "A row filter protects queries on the table; a dynamic view offers a filtered or transformed interface over base objects.\n\nIf a user can query the base table directly, a separate view does not remove that access path. You choose based on administration, transformations and the consumption contract. Do not claim that one option is preferred in the exam without an official objective that requires it."
+ },
+ "d750-038": {
+  "q": "The organisation already keeps all its secrets in Azure Key Vault. What type of secret scope do you configure in Databricks?",
+  "a": "For a compatible workspace secret scope you can use Key Vault-backed, but you check the access policy, the scope ACL and the UC alternatives.\n\nThe scope is read-only towards Key Vault, uses the service's identity and requires a Vault access policy, not Azure RBAC. The ACL is at scope level and can authorise all the secrets of the associated vault; separate vaults by access. UC secrets with external backing and service credentials are distinct mechanisms, with their own requirements. Do not assume per-user auditing from Key Vault alone."
+ },
+ "d750-039": {
+  "q": "A secret's value is automatically redacted in output. What can you not rely on?",
+  "a": "Redaction covers direct display of the value. It does not cover the transformed value: split into pieces, encoded or written to a file.\n\nThe mechanism looks for the exact value in what is displayed and replaces it. Code that prints the first five characters, or that writes the secret to a table, gets past it. That is why redaction is a net against ordinary accidents, not a security control to rely on against intent."
+ },
+ "d750-040": {
+  "q": "A job runs in Azure and writes to a storage account. The requirement is minimum administration. Which identity do you use?",
+  "a": "A **managed identity**, bound to the storage credential in Unity Catalog. There is no secret to rotate.\n\nFor Azure UC storage, an Access Connector with a managed identity can be used through a storage credential, with no client secret to rotate. The job's run_as principal is a separate Databricks identity. Service principals can also use OAuth federation without a secret; being in Azure or the phrase \"without passwords\" does not universally establish the only solution. Check the integration, authorisation and compatibility."
+ },
+ "d750-041": {
+  "q": "A user downloads an extract and copies it outside the platform; why does Unity Catalog lineage not prove the entire subsequent path?",
+  "a": "Lineage can be missing for unsupported operations and does not automatically track the path of downloaded copies.\n\nRelationships are recorded when they can be inferred in supported operations. Not all queries in the platform necessarily have complete lineage either. You correlate the audit, the query history and the inventory of exports, stating the coverage and period available. The absence of a relationship does not prove the absence of a copy."
+ },
+ "d750-042": {
+  "q": "The audit asks \"who accessed the card-data table in October\". Where do you get the answer?",
+  "a": "From Databricks' **audit system tables**, queried with SQL. They record access to governed objects.\n\nDiagnostic logs sent to Azure are useful for correlation with other services and for long retention, but the direct answer to a question about Unity Catalog objects comes from the system tables, where the structure already exists. The difference matters in the exam: a question about access to a table has a different answer from one about centralised monitoring across Azure services."
+ },
+ "d750-043": {
+  "q": "In a Delta Sharing share with an external organisation, what does the provider control and what are the limits of revoking access?",
+  "a": "The provider controls the shared objects, the recipients and the privileges granted through Delta Sharing.\n\nRevoking access stops future accesses authorised through that share; it does not automatically delete copies already exported or results retained by the recipient. Include retention, auditing and the recipient's responsibilities in the contract, without assuming that sharing makes copying impossible."
+ },
+ "d750-044": {
+  "q": "The recipient is another organisation that does not use Databricks. What kind of sharing do you configure?",
+  "a": "An **open** share, based on a token: the recipient authenticates with it and reads through the open protocol, from their own tool.\n\nWhen both parties are on Databricks, sharing between metastores is more convenient: the recipient sees the objects in their own catalogue, with their own identities. With an outside recipient, the token becomes the credential, so it needs an expiry period and a rotation procedure. This is the part most configurations miss."
+ },
+ "d750-045": {
+  "q": "A customer requests deletion of their data. Where do copies remain after a `DELETE` on the table?",
+  "a": "Delta versions, files with soft deletes, derived data, exports, logs and backups can remain.\n\nDELETE changes the current state. For soft deletes you check the rewrite and the clean-up after retention; time travel requires the necessary files and history. Removing an identifier mapping does not guarantee anonymisation: quasi-identifiers and other copies can allow re-identification. You inventory every copy and the restore policy."
+ },
+ "d750-046": {
+  "q": "Why do column descriptions and comments matter beyond documentation?",
+  "a": "Because they feed data discovery and the instructions for natural-language querying. An undocumented column produces plausible but wrong answers.\n\nWhen someone asks a natural-language question over the catalogue, the translation into a query relies on names and descriptions. A column called `val` with no comment will be guessed at, and the result will look credible. Descriptions are therefore part of the correctness of the answers, not an optional layer of politeness.\n\n```sql\nCOMMENT ON COLUMN fin.gold.tranzactii.val IS\n  'Valoarea tranzacției în moneda contului, fără comisioane.';\n```"
+ },
+ "d750-047": {
+  "q": "An analyst can query the table but gets zero rows, although the data exists. What do you check?",
+  "a": "The row filter: its function probably finds no allocation for the groups the user belongs to.\n\nAn access denial and an empty result look completely different, and that sends the search in the wrong direction. You check in order: which groups the user effectively has, which rows the allocation table has for those groups, and whether the group name in the table matches the real one exactly. A difference in capitalisation or a renamed group produces exactly this symptom.\n\n```sql\n-- ce grupuri are, din perspectiva lui\nSELECT current_user(),\n       is_account_group_member('fin-analisti') AS e_analist;\n```"
+ },
+ "d750-048": {
+  "q": "What happens to the privileges granted on a table if you rename it?",
+  "a": "They stay attached to the object, because privileges are bound to the object, not to the name. However, references elsewhere that used the old name are lost.\n\nWhat breaks is not the privilege but everything written on the basis of the name: views, jobs, reports, policies that name the object explicitly. That is why renaming a production object is a migration operation, not a cosmetic correction, and requires checking the consumers through lineage beforehand."
+ },
+ "d750-049": {
+  "q": "In a metastore used by several teams, to whom do you grant the right to create catalogues, and what responsibility do you separate?",
+  "a": "A small group of platform administrators, not the product teams. Creating a catalogue is a structural decision, not a project one.\n\nThe catalogue is the broadest level of isolation, and their number should be small and stable: per environment, per business domain, possibly per legal entity. If every team can create catalogues, in six months there are thirty, with no naming convention and no clear owner. Schemas, by contrast, can be delegated."
+ },
+ "d750-050": {
+  "q": "A new analytics team needs access to sales data, without personal data. What steps do you follow, in order?",
+  "a": "Account group → traversal and read privileges on the necessary objects → mask on the personal columns → verification from the perspective of a team member.\n\nThe order matters. You start with the group, because privileges are not granted by name. Then you grant at the lowest level that meets the requirement: the schema, not the catalogue. Masking is applied to columns, not by excluding the table, so the team can use the rest of the data. The last step, the one most often skipped, is the actual verification: you query as a member of the group and confirm what you see and what you do not."
+ },
+ "d750-051": {
+  "q": "A production table is owned by the engineer who created it, and they are leaving the organisation. What do you change and why?",
+  "a": "You transfer ownership to a **group**, not to another person. An object has exactly one owner, and if that is an account that disappears, the object is left with no one able to grant privileges on it.\n\nOwnership by an individual is a debt that falls due on resignation. With a group, someone leaving only changes the group's membership. The alternative, if group ownership is not possible, is `MANAGE` granted to a group, but then someone must remain the owner, so the problem moves rather than disappears."
+ },
+ "d750-052": {
+  "q": "You corrected a file and put it at the same path. `COPY INTO` runs without error, but the new data does not appear. Why?",
+  "a": "Because `COPY INTO` skips files that have already been loaded, even if they were modified after loading. The file is known as processed, so it is ignored.\n\nIdempotence is exactly why the command is safe to rerun, but it relies on the file's identity, not its content. Correcting in place is therefore invisible. There are two clean solutions: you write the corrected file under a new name, or you force a reload and handle the duplicates yourself."
+ },
+ "d750-053": {
+  "q": "How do you deliberately reload files that `COPY INTO` has already loaded?",
+  "a": "COPY_OPTIONS ('force'='true') allows already loaded files to be read again, but it does not remove the previous effects.\n\nCOPY INTO appends rows. DELETE followed by COPY does not automatically form an atomic transaction; a failure between the commands can leave the target incomplete. You use validated staging and transactional/idempotent publication suited to the destination, with a batch identity and reconciliation. A new file name does not replace the old data."
+ },
+ "d750-054": {
+  "q": "The source has started sending a new column. Which option do you let `COPY INTO` use to accept it?",
+  "a": "`COPY_OPTIONS ('mergeSchema' = 'true')`. By default it is `false`, so the schema does not change on its own.\n\nWithout it, the command does not accept the new column, and that is sometimes exactly what you want, because a column that appears unannounced can mean a change in the source that nobody has validated. The decision is architectural: the bronze layer usually accepts it, the silver layer does not, so the change is stopped where someone notices it.\n\n```sql\nCOPY INTO fin.bronze.tranzactii\nFROM 'abfss://date@cont.dfs.core.windows.net/tranzactii/'\nFILEFORMAT = JSON\nCOPY_OPTIONS ('mergeSchema' = 'true');\n```"
+ },
+ "d750-055": {
+  "q": "You gave Auto Loader a complete schema and, alongside it, `cloudFiles.schemaHints`. What effect do the hints have?",
+  "a": "None. The documentation is explicit: Auto Loader uses schema hints **only** if you do not provide a schema.\n\nHints are a tool for when you want inference, but not entirely: you correct the type of a few columns and leave the rest inferred. If you provide the complete schema, you have already said everything, so there is nothing left to correct. The confusion costs time when debugging, because the hints are accepted without a warning and appear not to work.\n\n```python\n(spark.readStream.format(\"cloudFiles\")\n   .option(\"cloudFiles.format\", \"json\")\n   .option(\"cloudFiles.schemaLocation\", loc)\n   .option(\"cloudFiles.schemaHints\", \"suma DECIMAL(18,2), data DATE\")\n   .load(cale))\n```"
+ },
+ "d750-056": {
+  "q": "The source will start sending a new column next month. Can you fix its type now?",
+  "a": "Yes. A schema hint can add to the inferred schema a column that does not yet exist in the data, and its type is already the one you want.\n\nThis avoids an unpleasant pattern: the column appears, is inferred as text, and everything written before the correction stays text. Fixing the type in advance means the first value to arrive enters correctly straight away. Hints change only the columns you name; the rest keep their inferred types."
+ },
+ "d750-057": {
+  "q": "With `addNewColumns`, what happens when a new column appears?",
+  "a": "The stream **fails** with `UnknownFieldException`, after adding the column to the schema. On restart it resumes processing, with the new schema.\n\nThe failure looks like a defect, but it is intentional: stopping is the signal that the schema has changed, and restarting confirms that you have accepted it. That is why an ingestion job needs automatic restart configured; otherwise every new column from the source becomes a night-time incident. The types of existing columns do not change."
+ },
+ "d750-058": {
+  "q": "The bronze layer must never stop, and nothing must be lost. Which evolution mode do you choose?",
+  "a": "`rescue`: the schema never evolves and the stream does not fail because of schema changes, while new columns end up in the rescued data column.\n\n`failOnNewColumns` is the opposite: the stream fails and does not restart until you update the schema or remove the offending file; it is suitable where an unannounced column must block delivery. The choice is not about preference, but about which layer is allowed to stop. Bronze, usually, is not."
+ },
+ "d750-059": {
+  "q": "Why do two identical Auto Loader jobs handle a new column differently?",
+  "a": "Because the default mode depends on what you gave it: with no schema, the default is `addNewColumns`; with a supplied schema, the default is `none`, and new columns are ignored.\n\nThe difference explains a whole class of surprises: the same source, apparently the same code, opposite behaviour. With `none`, nothing fails and nothing is added; the column simply does not exist, and its data can be recovered only if you set the rescued data column. With `addNewColumns`, the job stops once and then carries on with the new column."
+ },
+ "d750-060": {
+  "q": "What do you find in Auto Loader's rescued data column?",
+  "a": "A JSON object with the columns that did not match the schema, plus the path of the file they came from.\n\nThe source path is the part that makes it operationally useful: you know where to go back to. The column captures three different situations: columns missing from the schema, type mismatches and differences in upper and lower case in column names. The question to ask periodically is not \"does the column exist\" but \"what has been collected in it this week\"."
+ },
+ "d750-061": {
+  "q": "With `mode = DROPMALFORMED`, `df.count()` returns 7, but reading the rows gives 6. Which is correct?",
+  "a": "6. `count()` does not need the column values, so full parsing can be skipped, and a row with a wrong type is not detected as defective and is included in the count.\n\nThe behaviour is reproducible: I ran it three times on open-source Apache Spark 4.3.0, with the same result. The practical consequence is that a quality check done with `count()` on a `DROPMALFORMED` read confirms a number that does not match the data read. The honest check counts after materialisation or on the table already written.\n\n```python\ndf = (spark.read.schema(sch)\n        .option(\"mode\", \"DROPMALFORMED\").json(cale))\ndf.count()        # 7 — parsarea poate fi sărită\ndf.write.saveAsTable(t)   # 6 rânduri ajung în tabel\n```"
+ },
+ "d750-062": {
+  "q": "You read JSON in `PERMISSIVE` mode and want to see the rows that failed to parse. What must you do?",
+  "a": "Add `_corrupt_record` to the schema explicitly. If it is not in the schema, the defective row becomes a row of null values, with no indication that it was defective.\n\nThat is the difference between \"we lost data\" and \"we know what we lost\". A row with all columns null cannot be told apart from a legitimate row with missing values, so the loss becomes invisible in any report. With the column in the schema, the raw text of the row remains available for repair.\n\n```python\nsch_c = StructType(sch.fields +\n    [StructField(\"_corrupt_record\", StringType())])\ndf = spark.read.schema(sch_c).option(\"mode\", \"PERMISSIVE\").json(cale)\ndf.filter(\"_corrupt_record is not null\").show()\n```"
+ },
+ "d750-063": {
+  "q": "You load into bronze from a source that occasionally sends broken rows. Which parsing mode do you choose?",
+  "a": "`PERMISSIVE`, with `_corrupt_record` in the schema: nothing is lost and everything defective is identifiable.\n\nOn the following layers the reasoning changes. `DROPMALFORMED` discards silently, so it is suitable only if the loss is explicitly accepted. `FAILFAST` stops at the first defective row, which suits a load that must be complete or not happen at all, such as a reconciliation file. The rule: bronze keeps, silver decides, gold assumes clean."
+ },
+ "d750-064": {
+  "q": "You read JSON in PERMISSIVE mode, with an explicit numeric schema, but a value is text; why can the row appear in _corrupt_record?",
+  "a": "In PERMISSIVE mode, some mismatches against the JSON schema can produce null values and a row marked as unparseable.\n\nThe behaviour depends on the format, schema, options and version. Keep a string column for _corrupt_record and verify with an edge case of an incompatible type. The old observation about execution in another environment does not prove the result on the version used in this project."
+ },
+ "d750-065": {
+  "q": "How do you add to each ingested row the file it came from?",
+  "a": "By selecting the hidden `_metadata` column. It has `file_path`, `file_name`, `file_size` and `file_modification_time`, and it works both in batch reads and in Auto Loader.\n\nIt is the column that turns \"something is wrong in bronze\" into a question with an answer. Because it is hidden, it does not appear in `SELECT *`; it must be requested by name, which also means you can use it without bloating your schema. If the source already has a column named `_metadata`, rename it, otherwise queries return the column from the source.\n\n```python\ndf = (spark.read.schema(sch).json(cale)\n        .selectExpr(\"*\", \"_metadata.file_name as fisier_sursa\",\n                    \"_metadata.file_modification_time as adus_la\"))\n```"
+ },
+ "d750-066": {
+  "q": "Accounting says a day has extra rows. You have `_metadata` written in bronze. How do you find the cause?",
+  "a": "You group by `file_name` for that day: a file delivered twice under different names immediately shows up as two sources for the same keys.\n\nWithout the provenance column, the investigation is done by comparing sums and takes days. With it, it becomes a query. The second thing it shows is `file_modification_time`: if the source rewrote a file after loading, the difference is visible without asking anyone. That is why provenance is written at ingestion, not reconstructed after an incident.\n\n```sql\nSELECT _metadata_file_name, COUNT(*), COUNT(DISTINCT tranzactie_id)\nFROM fin.bronze.tranzactii\nWHERE data_contabila = '2026-10-14'\nGROUP BY 1 ORDER BY 2 DESC;\n```"
+ },
+ "d750-067": {
+  "q": "You were reading `/vanzari/` and had the column `an`. You read `/vanzari/an=2026/` directly and the column disappeared. Why?",
+  "a": "Partition columns are inferred from the directory names **below** the path being read. Starting from inside the partition, there is nothing left to infer.\n\nThe remedy is `basePath`, which says where the inference should start, even if you read deeper. Without it, two symptoms appear: the column is missing, or a union between two reads made from different depths fails on a different schema. It is a frequent cause for pipelines that work in development, on a single partition, and fail in production.\n\n```python\ndf = (spark.read.option(\"basePath\", \"/vanzari/\")\n        .parquet(\"/vanzari/an=2026/\"))\n```"
+ },
+ "d750-068": {
+  "q": "Why is a large JSON file read with `multiLine` not processed in parallel?",
+  "a": "Because an object spread over several lines cannot be cut into independent pieces. The file must be read by a single task, from start to finish.\n\nThe consequence is that a file of a few gigabytes becomes a single task, however large the cluster is, and usually an `OutOfMemory`. The one-object-per-line format can be split and scales. When the source cannot send it any other way, the solution is a normalisation step that breaks the file up before the actual ingestion, not a bigger node."
+ },
+ "d750-069": {
+  "q": "You load hundreds of CSV files with the same structure daily. Do you leave `inferSchema` on?",
+  "a": "No. Inference requires an extra pass over the data just to deduce the types, which you already know. An explicit schema removes the pass and fixes the types.\n\nThe second gain is stability: inference can give different types from one day to the next, if on one day a column contains only integers and on another decimals. That produces write failures that seem random. Inference remains useful for exploration, for an unknown file, and as a starting point for the schema you then write in code."
+ },
+ "d750-070": {
+  "q": "You must rebuild a reporting table daily. CTAS or `CREATE OR REPLACE TABLE`?",
+  "a": "`CREATE OR REPLACE TABLE`. It replaces the contents while keeping the object's identity, so the privileges granted on it remain. CTAS presupposes a table that does not exist.\n\nThe difference is felt on the second run. `DROP` plus CTAS creates a new object: the privileges granted on the old one disappear with it, and the history starts from zero. `CREATE OR REPLACE` is a transaction over the same object, so concurrent readers see either the old version or the new one, never a missing table."
+ },
+ "d750-071": {
+  "q": "You must reload only October of a two-year-old table. What do you use?",
+  "a": "`replaceWhere` on the month's predicate: it atomically replaces only the rows that satisfy it, without touching the rest.\n\n`CREATE OR REPLACE TABLE` would rewrite two years to correct one month; the cost and risk bear no relation to the size of the problem. `INSERT OVERWRITE` without a predicate rewrites the whole table, and with partitions it depends on configuration, so it is harder to predict. The condition for `replaceWhere` is that the predicate be precise: if it catches more than you wrote, you lose exactly what you are not replacing.\n\n```python\n(df_octombrie.write.format(\"delta\").mode(\"overwrite\")\n   .option(\"replaceWhere\", \"data >= '2026-10-01' AND data < '2026-11-01'\")\n   .saveAsTable(\"fin.gold.tranzactii\"))\n```"
+ },
+ "d750-072": {
+  "q": "You want to read a Delta table as a stream, but without reprocessing the entire history. What do you use?",
+  "a": "For a new Delta stream you can specify startingVersion or startingTimestamp, if the point is available. Without them, the initial current snapshot is processed first, then the new commits.\n\nIt is not by default a rebuild of all the historical versions. When resuming with an existing checkpoint, the saved progress takes precedence. A new checkpoint and other options require a plan for the source, state and the effects on the target; you check CDF reading separately if that is the contract."
+ },
+ "d750-073": {
+  "q": "A stream has got stuck. Someone proposes deleting the checkpoint. What follows?",
+  "a": "Losing the checkpoint means losing progress and state; the new starting point depends on the source and the options.\n\nA new Delta stream can re-read the current snapshot, while other sources have other rules. Duplicates, omissions or incomplete aggregation state can appear. You check the available history, the configuration, the operation's identity and the effects already published. MERGE is idempotent only with suitable keys, source, sequencing and conditions; the name of the operation is not a guarantee."
+ },
+ "d750-074": {
+  "q": "The source resends the same event with a different event time. How do you deduplicate it without the state growing without bound?",
+  "a": "With `dropDuplicatesWithinWatermark` on the unique identifier. It removes duplicates even if other fields, including the time, differ between them. It requires Databricks Runtime 13.3 LTS or later.\n\nThe guarantee is tied to the threshold: duplicates arriving within the watermark threshold are always removed; those outside it may be removed, but without a guarantee. So the threshold is chosen as the maximum time difference between two occurrences of the same event, not as the source's usual delay.\n\n```python\n(df.withWatermark(\"sosit_la\", \"2 hours\")\n   .dropDuplicatesWithinWatermark([\"eveniment_id\"]))\n```"
+ },
+ "d750-075": {
+  "q": "You must read from an Event Hub in Structured Streaming. Which route do you choose?",
+  "a": "The Kafka-compatible endpoint, with Spark's `kafka` source. It is the route supported by the Spark ecosystem and does not require a separate library to maintain.\n\nThe choice is not about performance, but about what you have to maintain: a separate connector must be matched to the runtime version at every update, and a mismatch shows up as a job that does not start after an upgrade. What remains to be checked in both cases is the authentication configuration and the number of partitions, which limits read parallelism."
+ },
+ "d750-076": {
+  "q": "You need data from Salesforce in the lakehouse. Lakeflow Connect has a connector. Do you still write code?",
+  "a": "No, if the connector covers the objects you need. The real cost of custom code is not writing it, but tracking changes to the source's API.\n\nA custom connector is justified when the source is not covered, when you need a transformation at read time that the connector does not do, or when network requirements do not allow the managed service. Otherwise, the question to ask is who will fix the connector in the third month after its author changes teams."
+ },
+ "d750-077": {
+  "q": "Can you have both liquid clustering and directory partitioning on the same table?",
+  "a": "No. The documentation says explicitly that clustering is compatible with neither partitioning nor `ZORDER`. On migration, the former partition columns and those from `ZORDER BY` become clustering keys.\n\nThis simplifies the decision: you do not choose how much of each, you choose one. The reason is that both solve the same problem, getting as few files as possible to be read, but through mechanisms that would get in each other's way: partitioning fixes the layout in directories, while clustering maintains it incrementally in metadata."
+ },
+ "d750-078": {
+  "q": "You have a table partitioned by `an` and want clustering. Which command converts it?",
+  "a": "`ALTER TABLE ... REPLACE PARTITIONED BY WITH CLUSTER BY (...)`, available from Databricks Runtime 18.1. A plain `CLUSTER BY` applies to unpartitioned tables.\n\nAfter the conversion there is one more mandatory step: `OPTIMIZE`, otherwise the new keys bring no benefit, because the existing data has not yet been rearranged. The conversion also has restrictions to remember: streaming tables and materialised views from pipelines are not supported; for them you change the pipeline's definition.\n\n```sql\nALTER TABLE fin.gold.tranzactii\n  REPLACE PARTITIONED BY WITH CLUSTER BY (data_contabila, sucursala);\nOPTIMIZE fin.gold.tranzactii;\n```"
+ },
+ "d750-079": {
+  "q": "You changed the keys with `ALTER TABLE ... CLUSTER BY`. Is the old data rearranged?",
+  "a": "Not on its own. New writes and `OPTIMIZE` use the new keys, but existing data is rearranged only by `OPTIMIZE FULL`.\n\nThis is the source of a frequent disappointment: the keys change in a second, queries do not improve, and the conclusion is drawn that clustering does not work. `OPTIMIZE FULL` can take hours on a large table, but it skips files already arranged on the current keys, so the second run is cheap. The fact that the keys **can** be changed is the main advantage over partitioning, where the choice was practically irrevocable.\n\n```sql\nALTER TABLE fin.gold.tranzactii CLUSTER BY (client_id, data_contabila);\nOPTIMIZE fin.gold.tranzactii FULL;\n```"
+ },
+ "d750-080": {
+  "q": "On a table with liquid clustering, how does OPTIMIZE differ from OPTIMIZE FULL after a change of clustering keys?",
+  "a": "OPTIMIZE maintains the layout incrementally. After clustering is enabled or the keys are changed, OPTIMIZE FULL can rearrange files that are unclustered or arranged with other keys. It does not rewrite files already clustered with the current keys. If the keys have not changed, FULL can have the same incremental behaviour as OPTIMIZE.\n\nFor DBR 18.1+, OPTIMIZE FULL WHERE can limit the eligible scope; a file is included when its range overlaps the predicate. You check the predicate/runtime restrictions. Do not infer from the word FULL that every run rewrites absolutely all the data or has the same cost."
+ },
+ "d750-081": {
+  "q": "The query patterns on a table change from month to month. How do you choose the keys?",
+  "a": "`CLUSTER BY AUTO`: predictive optimisation analyses the query history and changes the keys only when the estimated gain exceeds the cost of rearranging. It requires Databricks Runtime 15.4 LTS and a managed Delta table in Unity Catalog.\n\nManual selection assumes that you know the patterns and that they stay stable, which is true for a reporting table with fixed queries and false for one explored by analysts. The condition for the automatic option to make sense is that there is a query history: on a new table it has nothing to infer from.\n\n```sql\nALTER TABLE fin.gold.tranzactii CLUSTER BY AUTO;\n```"
+ },
+ "d750-082": {
+  "q": "You have five columns frequently used for filtering. How many do you set as clustering keys?",
+  "a": "At most four, because that is how many are allowed. And, on tables under 10 TB, more keys can slow down filters on a single column.\n\nThe trade-off is real: each extra key divides the data more finely across more dimensions, so a filter on a single column ends up touching more files. The choice is made according to the actual frequency of the filters, not the list of \"important\" columns. The most filtered column goes first."
+ },
+ "d750-083": {
+  "q": "`MERGE` fails with `DELTA_MULTIPLE_SOURCE_ROW_MATCHING_TARGET_ROW_IN_MERGE`. What happened?",
+  "a": "Several source rows match the same target row, so it cannot be decided which of them updates it. The remedy is in the source: one row per key.\n\nThe error is a safeguard, not a defect: the alternative would be a non-deterministic update. The usual cause is a CDC source that contains several changes to the same key in the same batch; deduplication must keep the latest change per key, not an arbitrary one. Mind the version: in Databricks Runtime 15.4 LTS and earlier, only the conditions in `ON` are taken into account before evaluating multiple matches."
+ },
+ "d750-084": {
+  "q": "Which operation in `WHEN MATCHED` is allowed even if several source rows match?",
+  "a": "An unconditional `DELETE`. The documentation treats it as unambiguous: whichever source row decides, the result is the same, as the target row disappears.\n\nThe logic is worth remembering because it explains the general rule: the ambiguity does not come from the number of matches, but from the fact that the result would depend on which match is chosen. For a delete it does not. For an `UPDATE` it does, because the values differ between source rows. A conditional `DELETE` becomes ambiguous again, because the condition can be true for some source rows and false for others."
+ },
+ "d750-085": {
+  "q": "In a MERGE with WHEN NOT MATCHED BY SOURCE, which actions are allowed and why can you not reference the source's values for that row?",
+  "a": "Only `DELETE` and `UPDATE SET`. Inserting makes no sense here, and the expressions can reference only columns of the target table.\n\nThe clause applies to target rows that find no match in the source, so there is nothing corresponding to the row from which to take new values. Hence the restriction on columns: an expression that references the source produces an analysis error. It is the mechanism by which a `MERGE` can close rows that have disappeared from a full extract, not just update what exists.\n\n```sql\nMERGE INTO fin.silver.clienti t USING extras s\n  ON t.client_id = s.client_id\nWHEN MATCHED THEN UPDATE SET *\nWHEN NOT MATCHED THEN INSERT *\nWHEN NOT MATCHED BY SOURCE THEN UPDATE SET t.activ = false;\n```"
+ },
+ "d750-086": {
+  "q": "You use `WHEN NOT MATCHED BY SOURCE THEN DELETE`, and one day the source brings only part of the data. What happens?",
+  "a": "Everything missing from the extract is deleted, that is, the rest of the table. The clause applies to all unmatched target rows, not only those in the range brought.\n\nThat is why the documentation recommends a condition that limits the rows touched. The safe pattern ties the clause to the slice the source actually covers (a day, a branch), so that a partial extract can delete at most within the slice. Without that, an incomplete delivery from upstream becomes a data loss indistinguishable from a legitimate deletion.\n\n```sql\nWHEN NOT MATCHED BY SOURCE\n  AND t.data_contabila = date '2026-10-14'\n  THEN DELETE\n```"
+ },
+ "d750-087": {
+  "q": "The source has gained a new column and you want `MERGE` to add it to the target. How?",
+  "a": "`MERGE WITH SCHEMA EVOLUTION INTO ...`, from Databricks Runtime 15.2. The target's schema is updated to follow the source's.\n\nThe syntax puts the evolution in the statement, not in a session setting, which is a gain in clarity: reading the code, you know that this `MERGE` is allowed to change the schema, and the others are not. The decision stays the same as for ingestion: on silver and gold, an unannounced new column is a signal, not a convenience.\n\n```sql\nMERGE WITH SCHEMA EVOLUTION INTO fin.silver.clienti t\nUSING extras s ON t.client_id = s.client_id\nWHEN MATCHED THEN UPDATE SET *\nWHEN NOT MATCHED THEN INSERT *;\n```"
+ },
+ "d750-088": {
+  "q": "You ran `DELETE` on a table with deletion vectors. The files are the same size. Why?",
+  "a": "Because the deletion is recorded in the metadata as a marker, not by rewriting the files. The data stays in Parquet until a rewrite.\n\nThe rewrite is triggered by `OPTIMIZE`, by `REORG TABLE ... APPLY (PURGE)` or by a write with auto-compaction that touches that file. The documentation warns, however, that `OPTIMIZE` does not guarantee that all markers are resolved: files that are not candidates for compaction remain untouched. For a deletion you must be able to prove, the right command is the purge one.\n\n```sql\nREORG TABLE fin.gold.clienti APPLY (PURGE);\n```"
+ },
+ "d750-089": {
+  "q": "You deleted rows from a table with deletion vectors and ran REORG APPLY PURGE; what else do you check before removing the old files?",
+  "a": "REORG APPLY PURGE rewrites the affected active files; the old files can remain until a clean-up compatible with retention.\n\nYou check the time of the purge, the retention policy, concurrent readers, streaming and recovery requirements before VACUUM. Do not recommend RETAIN 0 HOURS as a default procedure. Separately confirm external copies and backups if the requirement concerns removing the data from the entire system."
+ },
+ "d750-090": {
+  "q": "You convert text to numbers and some values are not numeric. `cast` or `try_cast`?",
+  "a": "`try_cast`: it returns null for whatever cannot be converted, regardless of session settings. The behaviour of `cast` depends on configuration.\n\nI verified by execution on Apache Spark 4.2.0: with ANSI mode disabled, `cast` returns null, exactly like `try_cast`; with ANSI mode enabled, the same `cast` fails with `CAST_INVALID_INPUT`, while `try_cast` continues to return null. So the same code gives different results depending on a setting that someone else can change. `try_cast` writes the intent into the code.\n\n```sql\nSELECT try_cast(suma_text AS DOUBLE) AS suma,\n       suma_text AS suma_originala\nFROM bronze.tranzactii;\n```"
+ },
+ "d750-091": {
+  "q": "You used `dropDuplicates([\"id\"])` on CDC data and the old values remained. Why?",
+  "a": "Because deduplication keeps an **arbitrary** row per key, not the most recent one. There is no guarantee which version survives.\n\nI ran the case on Apache Spark 4.2.0: with two rows for the same key, one old and one new, the old values consistently remained, in three runs in a row. \"Arbitrary\" does not mean random on each run; it means you cannot rely on either behaviour. For \"the most recent per key\" you use a window function, which says explicitly what to order by.\n\n```sql\nSELECT * FROM (\n  SELECT *, ROW_NUMBER() OVER (\n    PARTITION BY id ORDER BY modificat_la DESC) AS rn\n  FROM bronze.clienti\n) WHERE rn = 1;\n```"
+ },
+ "d750-092": {
+  "q": "You combined two tables with `union()` and the values ended up in the wrong columns. Why was there no error?",
+  "a": "Because `union()` combines **by position**, not by name. If the types are compatible, the columns overlap without any complaint.\n\nI executed the case on Apache Spark 4.2.0: a table with the columns `id, a` and another with `id, b` produced, through `union()`, a result in which the value of `b` ended up in column `a`. `unionByName` combines by name and, without identical columns, gives the error `UNRESOLVED_COLUMN_AMONG_FIELD_NAMES`, which is exactly what you want. Practical rule: in pipelines, `unionByName` by default, `union()` only when the position is guaranteed.\n\n```python\n# periculos: potrivire pe poziție\na.union(b)\n# sigur: potrivire pe nume, eroare dacă nu se potrivesc\na.unionByName(b)\n```"
+ },
+ "d750-093": {
+  "q": "Two extracts have the same keys, but each has a few columns of its own. How do you combine them?",
+  "a": "`unionByName(b, allowMissingColumns=True)`: columns missing from one side are filled with nulls, and matching is done by name.\n\nThe option is useful when combining two generations of the same source, where the schema has been extended. Executed on Apache Spark 4.2.0, the result contains the union of the columns, with nulls where one of the sides did not have the column. The risk to watch for is a different one: if the names differ by a single letter, the column appears twice, each half empty, and nothing signals the problem.\n\n```python\ntot = a.unionByName(b, allowMissingColumns=True)\n```"
+ },
+ "d750-094": {
+  "q": "You pivoted sales by month and the total no longer matches. What was lost?",
+  "a": "The values that do not appear in the `IN` list. `PIVOT` keeps only the explicitly listed values, and the rest disappear without a warning.\n\nI verified by execution on Apache Spark 4.2.0: out of three months totalling 129, a pivot that listed only two returned 10 and 20. The difference of 99 appears nowhere. That is why a pivot in production needs a totals check before and after, or a list generated from the data, not written by hand.\n\n```sql\nSELECT * FROM vanzari\nPIVOT (SUM(suma) FOR luna IN ('01' AS ian, '02' AS feb));\n-- luna '03' nu apare în rezultat și nici în vreun avertisment\n```"
+ },
+ "d750-095": {
+  "q": "You store the time of a meeting, the same local time everywhere. `TIMESTAMP` or `TIMESTAMP_NTZ`?",
+  "a": "`TIMESTAMP_NTZ`. The value stays as it was written, regardless of the session time zone. `TIMESTAMP` denotes an absolute moment and is displayed converted.\n\nExecuted on Apache Spark 4.2.0: the same value `2026-03-29 02:30:00`, read with the session time zone on UTC and then on `Europe/Bucharest`, gave `05:30:00` for `TIMESTAMP` and stayed `02:30:00` for `TIMESTAMP_NTZ`. The choice follows the meaning of the date: a moment when something happened is absolute, a scheduled time is local. The confusion usually shows up for the first time at the switch to summer time."
+ },
+ "d750-096": {
+  "q": "Which type do you use for an amount in lei, on which aggregations are done?",
+  "a": "`DECIMAL` with a fixed scale, not `DOUBLE`. Floating point introduces rounding errors that accumulate in aggregations and make reconciliation to the cent impossible.\n\nThe problem is not the precision of a single value, but the fact that the sum of millions of floating-point values depends on the order of addition, and the order, in distributed execution, is not stable. So the same total can come out different on two runs. `DECIMAL(18,2)` covers large amounts with exact cents; the scale is chosen according to the rounding requirement, not by how the source data looks."
+ },
+ "d750-097": {
+  "q": "A column must never be null. A table constraint or an expectation in the pipeline?",
+  "a": "A table constraint, if the rule is absolute: it rejects the write, whoever makes it. An expectation in the pipeline covers only the writes that go through that pipeline.\n\nThe difference is who guarantees the rule. The constraint is a property of the table, so it withstands a notebook written by someone else in six months. The expectation is a property of the process, more expressive (it can report, drop the row or stop the update) but bypassable. The usual pattern uses both: expectations for statistical rules and for reporting, constraints for the invariants that nobody should be able to violate."
+ },
+ "d750-098": {
+  "q": "In silver, a row violates a quality rule. Do you report it, drop the row or stop the update?",
+  "a": "It depends on what the row means. If it is recoverable, it is dropped and counted. If its presence means that upstream has broken, the update is stopped.\n\nThe useful criterion is the question: is a report built without this row wrong or merely incomplete? With a missing financial transaction, the report is wrong, so stopping is correct. With a missing descriptive attribute, it is only incomplete. Simple reporting remains suitable in bronze, where the aim is to lose nothing and to see the trend."
+ },
+ "d750-099": {
+  "q": "You are asked for an \"optimised\" fact table. What do you ask before choosing the clustering keys?",
+  "a": "What the grain of a row is. Without it, any choice of physical layout is a gamble, because you know neither the volume nor the filters.\n\nThe grain decides the rest: one row per transaction and one row per day and product are two different tables, with volumes that differ by orders of magnitude and with other filter columns. The question is put in business words (\"what exactly does one row mean?\") and the answer is written in the table's documentation, because it is the first thing everyone forgets."
+ },
+ "d750-100": {
+  "q": "A table partitioned by `client_id` has become slow, with tens of thousands of small files. What went wrong?",
+  "a": "Partitioning on a high-cardinality column creates a directory per value, hence many tiny files. The listing cost outweighs the filtering gain.\n\nThe old rule required each partition to be large enough, on the order of a gigabyte, which rules out identifiers. Today the question is no longer posed the same way: for filtering on high-cardinality columns, the answer is clustering, which creates no directories and can be changed later. Partitioning remains reasonable only on columns with few values, usually temporal ones."
+ },
+ "d750-101": {
+  "q": "On which tables do you no longer need to schedule `OPTIMIZE` and `VACUUM`?",
+  "a": "On managed Delta tables in Unity Catalog, where predictive optimisation decides on its own what to run and when, including statistics collection.\n\nThe useful distinction is between managed and external: for external tables, maintenance remains yours. Hence a practical argument for managed tables, beyond governance: a whole category of night-time jobs that must be monitored disappears. What does not disappear are migration operations, such as `OPTIMIZE FULL` after a change of keys: those remain explicit decisions."
+ },
+ "d750-136": {
+  "q": "A job with variable volume is still useful after 20 minutes, but the team must be notified at 15; do you choose a warning or a timeout?",
+  "a": "A warning at 15 minutes; a timeout answers a different requirement, which is stopping the run.\n\nA warning threshold signals that the duration has been exceeded; a timeout can stop the work. You set the delivery deadline separately from the limit beyond which the result no longer justifies running. You also measure queue time to explain the delay.\n\nA high-volume day delays the report, but it does not invalidate a correctly computed result."
+ },
+ "d750-137": {
+  "q": "A local function computes net consumption from signed quantities; which test detects both ignored corrections and corrections turned into positive values?",
+  "a": "You test a case with an original, a cancellation and a replacement, and check the numeric result.\n\nThe test checks an observable result and does not copy the implementation's loop. You also add an empty set or zero quantities. This example runs in standard Python; it does not claim to execute a Spark DataFrame or a platform query.\n\n```python\ndef net(values):\n    return sum(values)\nassert net([10, -10, 8]) == 8\nassert net([]) == 0\n```"
+ },
+ "d750-138": {
+  "q": "The transformation passes the unit tests, but the production identity cannot read the source; which level of testing is missing?",
+  "a": "An integration test that uses the relevant configuration and permissions.\n\nA unit test isolates the logic; integration checks interactions such as permissions, formats and resources. Do not treat a successful local test as proof of cloud permissions. You also keep fast tests for functional defects.\n\nA local dataset proves the filtering is correct, but it does not validate the storage credential in the target environment."
+ },
+ "d750-139": {
+  "q": "The pipeline finishes without errors and the schema is correct, but revenue includes cancelled orders; which check would have caught the violated requirement?",
+  "a": "A business-rule test with acceptance examples, including cancelled orders.\n\nTechnical success and type compatibility do not confirm a metric's definition. You define the expected results with the stakeholder and include cases that could change the report. An end-to-end test also verifies how data passes between components.\n\nThe acceptance set contains one completed order and one cancelled order, with expected revenue coming only from the first."
+ },
+ "d750-140": {
+  "q": "After a change, count() is faster, but writing all columns is still slow; why is that benchmark not enough?",
+  "a": "The optimiser can avoid work that writing the full result does perform.\n\nYou compare the same final operation, the same dataset and documented cache conditions. An action that does not consume all the expressions does not prove that they got faster. You repeat the measurement and check the result, not just the timing.\n\nAn expensively computed column is not needed to count the rows."
+ },
+ "d750-141": {
+  "q": "A single task takes ten times longer than the rest after a join; what do you check before doubling the number of workers?",
+  "a": "You compare partition sizes, keys and the volume processed by the slow task.\n\nA long tail of a few tasks can indicate skew, but it must be confirmed from data and metrics. More nodes do not automatically split a single problematic partition. You test a change in distribution and verify that the result is identical.\n\nA very frequent key concentrates a large part of the join in a single task."
+ },
+ "d750-142": {
+  "q": "Two jobs spill to disk, but only one slows down significantly; which comparison justifies a memory intervention?",
+  "a": "You correlate the spill with volume, time, partitions and memory pressure.\n\nSpill can be a normal mechanism for large operations. Its size alone does not establish the dominant cause of the duration. You compare the stages, I/O, distribution and the cost of the change; you do not impose a zero-spill goal regardless of resources.\n\nA large sort makes spill predictable, while another job also suffers from unbalanced partitions."
+ },
+ "d750-143": {
+  "q": "You want to compare a native filter with a Python UDF before benchmarking; which command shows the plan without proving the execution time?",
+  "a": "`df.explain(\"formatted\")` shows the plan; measuring also requires a relevant action.\n\nThe plan helps identify operators, boundaries and reads. It is not a performance measurement and does not confirm the actual volume on its own. The formatted command was run locally with Spark 4.3.0 on a small fixture in 1.22.1. It is not a production benchmark and does not run in the Python engine on the phone.\n\n```python\ndf.explain(\"formatted\")\n```"
+ },
+ "d750-144": {
+  "q": "The driver dies right after collect(), and the executors have no memory errors; why might adding workers not fix the incident?",
+  "a": "collect() brings the result into the driver; the problem must be diagnosed at that boundary.\n\nYou identify the process that failed and the amount moved before scaling resources. For large results you prefer aggregation, distributed writes or controlled extraction. Do not assume that the memory of all the workers adds up in the driver.\n\nThe intermediate result fits when distributed, but does not fit in the process that collects it."
+ },
+ "d750-145": {
+  "q": "The code and runtime are the same, but the job has become three times slower; what evidence about the data do you ask for before a rollback?",
+  "a": "Volume, key distribution, files, cardinality and filter selectivity.\n\nAn unchanged version can process a different workload. You keep metrics and a representative dataset for comparison. Rolling back the code does not automatically remove skew or small files introduced by a changed source.\n\nA new source massively increases the frequency of a key that was previously rare."
+ },
+ "d750-146": {
+  "q": "In a teaching calculation, the job uses 4 nodes for 30 minutes at 2 relative units per node-hour; what cost results for 30 runs?",
+  "a": "120 relative units, under the exercise's explicit assumptions.\n\nConverting minutes to hours and including all the nodes are part of the contract. The example uses no real rates. Before budgeting, you separate the verifiable formula from missing components such as start-up, storage and transfer.\n\n```python\nnodes, minutes, rate, runs = 4, 30, 2, 30\nassert nodes * minutes / 60 * rate * runs == 120\n```"
+ },
+ "d750-147": {
+  "q": "Execution takes five minutes, but the data reaches the consumer an hour later; which intervals do you separate to explain the delay?",
+  "a": "Source availability, waiting, start-up, execution and publication.\n\nTask duration does not automatically cover end-to-end latency. You define the clocks and the moment from which the delivery deadline starts. Optimising execution may have little effect if the dominant delay comes before it.\n\nThe job waits 50 minutes in the queue and runs for only five minutes."
+ },
+ "d750-148": {
+  "q": "After connecting a legitimate source, the volume alert fires daily; how do you change the threshold without also normalising a possible data loss?",
+  "a": "You validate the contract change and the distribution, then update the threshold and the tests.\n\nAn alert can become inappropriate after a legitimate change, but reducing sensitivity is not the first diagnosis. You check the segments, the source and the reconciliation. You keep in the history the reason for the change and a case that should still raise an alert.\n\nTotal volume grows legitimately, but an old segment disappears; the new global threshold must not hide that."
+ },
+ "d750-149": {
+  "q": "A production run fails with an access error after a group change; what do you save and what do you fix before relaunching?",
+  "a": "The identity, the object, the error and the permission change, then the required privilege.\n\nYou separate data causes from configuration causes, keep the run identifiers and check for partial effects. The fix must restore the required access without granting general administrative rights. You relaunch after verifying the data window.\n\nThe service account lost USE SCHEMA, although SELECT on the table remained."
+ },
+ "d750-150": {
+  "q": "One run failed at publication, and another must be redone because a business rule changed; why are repair and replay not the same decision?",
+  "a": "Repair recovers a failed run; a controlled replay reprocesses a defined window.\n\nYou establish the cause, the logic and the data that must be redone. A repair is not proof that the entire history uses the new rule. For a replay you check the available source, the destination, the keys, repeated effects and the reconciliation of the result.\n\nA VAT correction may require redoing a whole month, not just repairing the last failed task."
+ },
+ "d750-151": {
+  "q": "A release changed the schema and wrote new data, then failed; why is reverting to the previous commit not a complete rollback plan on its own?",
+  "a": "The old code may no longer be compatible with the schema and the effects already published.\n\nYou analyse the readers' contracts, the transformations performed and the option of fixing forward or backward. You keep a verifiable copy or a separate target when necessary. Restoring the code does not automatically reverse the data changes.\n\nAn old reader cannot interpret the new mandatory column or the new meaning of the values."
+ },
  "dbt-001": {
   "q": "What does dbt do and what does it NOT do?",
   "a": "**It does**: transforms data that is **already** in the warehouse, using SQL (`SELECT`), and takes care of execution order, materialisation, testing and documentation.\n\n**It does not**: extract or load data (it is not an ingestion tool), it is not a general orchestrator and it has no compute engine of its own; everything runs in Databricks, Snowflake, BigQuery etc.\n\nIn short: it is the \"T\" in ELT. You do ingestion with something else, and orchestration on top likewise."
@@ -2591,6 +2959,606 @@
   "q": "What is segregation of duties and what does it look like in a pipeline?",
   "a": "A principle from financial control: whoever builds is not the one who approves, and whoever approves is not the one who executes in production.\n\nIn a pipeline: the engineer writes the code, a colleague reviews the PR, and delivery to production is done by an automated process with its own identity — not the engineer from their laptop.\n\nThe goal is not distrust of people, but that a single mistake or a single compromised account should not be enough."
  },
+ "skill119-0092a1a2c14d-apply": {
+  "q": "Liquid clustering compatibility: how do you apply the idea?",
+  "a": "The team wants to move a Delta table to a new physical organisation.\n\nYou check the requirements, the clients and the choice of keys before the change. You measure pruning and maintenance cost for the real filters."
+ },
+ "skill119-0092a1a2c14d-debug": {
+  "q": "Liquid clustering compatibility: why is the proposal wrong?",
+  "a": "The team wants to move a Delta table to a new physical organisation.\n\nProposal: You automatically combine all the partitioning and clustering techniques.\n\nThe techniques are not interchangeable and may have restrictions on combining them. You measure pruning and maintenance cost for the real filters."
+ },
+ "skill119-0092a1a2c14d-design": {
+  "q": "Liquid clustering compatibility: how do you design and validate the solution?",
+  "a": "The team wants to move a Delta table to a new physical organisation.\n\nYou check the requirements, the clients and the choice of keys before the change. You measure pruning and maintenance cost for the real filters.\n\n**Rejected alternative:** You choose the keys only by cardinality, without looking at queries. The usefulness of the organisation depends on the predicates and the distribution of the data."
+ },
+ "skill119-0092a1a2c14d-understand": {
+  "q": "What does Liquid clustering compatibility mean?",
+  "a": "Verifying that liquid clustering is compatible with the table and the clients used.\n\nThe techniques are not interchangeable and may have restrictions on combining them."
+ },
+ "skill119-07f38e47a6dd-design": {
+  "q": "Cloud DLP inspection: how do you design and validate the solution?",
+  "a": "An old lake may contain personal identifiers in text fields.\n\nYou configure inspection, sampling and the handling of results according to the targeted types. You measure false positives and misses on controlled samples.\n\n**Rejected alternative:** You publish the detected examples in full in open logs. You could create a new copy of the sensitive information."
+ },
+ "skill119-0817765e5b99-apply": {
+  "q": "Snowflake persisted result: how do you apply the idea?",
+  "a": "The second run of a query looks instant, and the team declares the optimisation a success.\n\nYou separate result reuse from the measurement of actual execution. You check the cache conditions and compare representative runs."
+ },
+ "skill119-0817765e5b99-debug": {
+  "q": "Snowflake persisted result: why is the proposal wrong?",
+  "a": "The second run of a query looks instant, and the team declares the optimisation a success.\n\nProposal: You compare a cold run with one that reuses the result.\n\nYou would measure different conditions and wrongly attribute the gain to the code. You check the cache conditions and compare representative runs."
+ },
+ "skill119-0817765e5b99-design": {
+  "q": "Snowflake persisted result: how do you design and validate the solution?",
+  "a": "The second run of a query looks instant, and the team declares the optimisation a success.\n\nYou separate result reuse from the measurement of actual execution. You check the cache conditions and compare representative runs.\n\n**Rejected alternative:** You assume that any query reuses its result forever. Reuse has conditions and limits; it is not a universal guarantee."
+ },
+ "skill119-0817765e5b99-understand": {
+  "q": "What does Snowflake persisted result mean?",
+  "a": "Reuse of a previous result when the platform's conditions are met.\n\nYou would measure different conditions and wrongly attribute the gain to the code."
+ },
+ "skill119-0c0917106d96-apply": {
+  "q": "Auto Loader schema recovery: how do you apply the idea?",
+  "a": "A producer adds a column, and the Auto Loader stream stops.\n\nYou check the evolution mode and the saved schema before resuming. You test the new column and the recovered data in the real flow."
+ },
+ "skill119-0c0917106d96-debug": {
+  "q": "Auto Loader schema recovery: why is the proposal wrong?",
+  "a": "A producer adds a column, and the Auto Loader stream stops.\n\nProposal: You delete the checkpoint as the first remedy.\n\nYou could reintroduce files that have already been processed and lose track of progress. You test the new column and the recovered data in the real flow."
+ },
+ "skill119-0c0917106d96-design": {
+  "q": "Auto Loader schema recovery: how do you design and validate the solution?",
+  "a": "A producer adds a column, and the Auto Loader stream stops.\n\nYou check the evolution mode and the saved schema before resuming. You test the new column and the recovered data in the real flow.\n\n**Rejected alternative:** You ignore the data saved as rescued data. You would hide type or schema violations that are needed for the diagnosis."
+ },
+ "skill119-0c0917106d96-understand": {
+  "q": "What does Auto Loader schema recovery mean?",
+  "a": "Handling schema changes and data rescued for investigation in incremental ingestion.\n\nYou could reintroduce files that have already been processed and lose track of progress."
+ },
+ "skill119-0c09d82a46aa-apply": {
+  "q": "Delta retention coordination: how do you apply the idea?",
+  "a": "A stream can stay stopped for longer than the retention used for cleanup.\n\nYou choose the retention and the recovery procedure according to the maximum tolerated interruption. You test resumption with a lagging consumer before reducing the retention."
+ },
+ "skill119-0c09d82a46aa-debug": {
+  "q": "Delta retention coordination: why is the proposal wrong?",
+  "a": "A stream can stay stopped for longer than the retention used for cleanup.\n\nProposal: You reduce the retention to zero to save space.\n\nYou can remove files that readers or recovery still depend on. You test resumption with a lagging consumer before reducing the retention."
+ },
+ "skill119-0c09d82a46aa-design": {
+  "q": "Delta retention coordination: how do you design and validate the solution?",
+  "a": "A stream can stay stopped for longer than the retention used for cleanup.\n\nYou choose the retention and the recovery procedure according to the maximum tolerated interruption. You test resumption with a lagging consumer before reducing the retention.\n\n**Rejected alternative:** You assume that the log alone rebuilds the deleted files. Historical metadata does not recreate the physical content that was removed."
+ },
+ "skill119-0c09d82a46aa-understand": {
+  "q": "What does Delta retention coordination mean?",
+  "a": "Aligning file and history retention with readers, replay and recovery.\n\nYou can remove files that readers or recovery still depend on."
+ },
+ "skill119-12efaee0e0bb-apply": {
+  "q": "Snowflake connectivity: how do you apply the idea?",
+  "a": "A client has valid credentials, but the connection is blocked from the job's network.\n\nYou check the endpoint, the DNS, the route and the applicable access policies. You separate the connectivity test from authentication and SQL authorisation."
+ },
+ "skill119-12efaee0e0bb-debug": {
+  "q": "Snowflake connectivity: why is the proposal wrong?",
+  "a": "A client has valid credentials, but the connection is blocked from the job's network.\n\nProposal: You grant additional SQL privileges before diagnosing the network.\n\nTable privileges do not fix a connection that does not reach the service. You separate the connectivity test from authentication and SQL authorisation."
+ },
+ "skill119-12efaee0e0bb-design": {
+  "q": "Snowflake connectivity: how do you design and validate the solution?",
+  "a": "A client has valid credentials, but the connection is blocked from the job's network.\n\nYou check the endpoint, the DNS, the route and the applicable access policies. You separate the connectivity test from authentication and SQL authorisation.\n\n**Rejected alternative:** You put all the secrets in the error message sent to the team. The diagnosis must identify the problem without disclosing credentials."
+ },
+ "skill119-12efaee0e0bb-understand": {
+  "q": "What does Snowflake connectivity mean?",
+  "a": "Connecting clients through supported drivers, authentication and network policies.\n\nTable privileges do not fix a connection that does not reach the service."
+ },
+ "skill119-155298098a41-apply": {
+  "q": "ML point-in-time dataset: how do you apply the idea?",
+  "a": "The labels are historical, and the features include updates published later.\n\nYou build temporal lookups based on when the information was actually available. You test that no future value enters the training rows."
+ },
+ "skill119-155298098a41-debug": {
+  "q": "ML point-in-time dataset: why is the proposal wrong?",
+  "a": "The labels are historical, and the features include updates published later.\n\nProposal: You use the latest value available today for any historical date.\n\nYou would introduce information from the future and overestimate the model's performance. You test that no future value enters the training rows."
+ },
+ "skill119-155298098a41-design": {
+  "q": "ML point-in-time dataset: how do you design and validate the solution?",
+  "a": "The labels are historical, and the features include updates published later.\n\nYou build temporal lookups based on when the information was actually available. You test that no future value enters the training rows.\n\n**Rejected alternative:** You split randomly without analysing temporal dependencies. Random splitting can preserve leakage between training and evaluation."
+ },
+ "skill119-155298098a41-understand": {
+  "q": "What does ML point-in-time dataset mean?",
+  "a": "A training set that uses only the information available at the time of prediction.\n\nYou would introduce information from the future and overestimate the model's performance."
+ },
+ "skill119-187b9d6f08f6-apply": {
+  "q": "Snowflake multi-cluster: how do you apply the idea?",
+  "a": "Individual queries are fast, but many users are waiting in the queue.\n\nYou evaluate multi-cluster and the scaling policy for concurrency. You track waiting time separately from query duration."
+ },
+ "skill119-187b9d6f08f6-debug": {
+  "q": "Snowflake multi-cluster: why is the proposal wrong?",
+  "a": "Individual queries are fast, but many users are waiting in the queue.\n\nProposal: You promise that more clusters speed up any individual query.\n\nHandling concurrency is not the same problem as optimising a single execution. You track waiting time separately from query duration."
+ },
+ "skill119-187b9d6f08f6-design": {
+  "q": "Snowflake multi-cluster: how do you design and validate the solution?",
+  "a": "Individual queries are fast, but many users are waiting in the queue.\n\nYou evaluate multi-cluster and the scaling policy for concurrency. You track waiting time separately from query duration.\n\n**Rejected alternative:** You only change the table's clustering key without analysing the queue. Data organisation does not automatically remove the limit on concurrent compute."
+ },
+ "skill119-187b9d6f08f6-understand": {
+  "q": "What does Snowflake multi-cluster mean?",
+  "a": "Several clusters of a warehouse to handle supported concurrency.\n\nHandling concurrency is not the same problem as optimising a single execution."
+ },
+ "skill119-1b1f2d57b354-apply": {
+  "q": "Snowflake COPY INTO: how do you apply the idea?",
+  "a": "A batch contains valid files and rows with incompatible types.\n\nYou choose the error policy and inspect the load result. You reconcile the files, the accepted rows and the reported errors."
+ },
+ "skill119-1b1f2d57b354-debug": {
+  "q": "Snowflake COPY INTO: why is the proposal wrong?",
+  "a": "A batch contains valid files and rows with incompatible types.\n\nProposal: You treat execution without an exception as proof of completeness.\n\nTolerance options can allow loads that need reconciliation. You reconcile the files, the accepted rows and the reported errors."
+ },
+ "skill119-1b1f2d57b354-design": {
+  "q": "Snowflake COPY INTO: how do you design and validate the solution?",
+  "a": "A batch contains valid files and rows with incompatible types.\n\nYou choose the error policy and inspect the load result. You reconcile the files, the accepted rows and the reported errors.\n\n**Rejected alternative:** You force a reload without duplicate control. You could reintroduce effects for files that have already been loaded."
+ },
+ "skill119-1b1f2d57b354-understand": {
+  "q": "What does Snowflake COPY INTO mean?",
+  "a": "Loading data from files into tables, with options and load records.\n\nTolerance options can allow loads that need reconciliation."
+ },
+ "skill119-26a453277094-apply": {
+  "q": "Snowflake role hierarchy: how do you apply the idea?",
+  "a": "The users of a team need the same privileges on a set of objects.\n\nYou assign privileges to roles and relationships according to least privilege. You test the active roles and access with representative identities."
+ },
+ "skill119-26a453277094-debug": {
+  "q": "Snowflake role hierarchy: why is the proposal wrong?",
+  "a": "The users of a team need the same privileges on a set of objects.\n\nProposal: You grant every user all the global privileges directly.\n\nAdministration becomes hard to audit and exceeds the team's requirement. You test the active roles and access with representative identities."
+ },
+ "skill119-26a453277094-design": {
+  "q": "Snowflake role hierarchy: how do you design and validate the solution?",
+  "a": "The users of a team need the same privileges on a set of objects.\n\nYou assign privileges to roles and relationships according to least privilege. You test the active roles and access with representative identities.\n\n**Rejected alternative:** You treat the role name as proof of effective access. Privileges result from grants and context, not from the name."
+ },
+ "skill119-26a453277094-understand": {
+  "q": "What does Snowflake role hierarchy mean?",
+  "a": "Relationships between roles, used to manage privileges.\n\nAdministration becomes hard to audit and exceeds the team's requirement."
+ },
+ "skill119-29f5fc5873f2-apply": {
+  "q": "Snowflake zero-copy clone: how do you apply the idea?",
+  "a": "The team wants a test environment starting from a large table.\n\nYou create the clone and isolate the test environment's access and changes. You check the permissions and the cost of data that diverges later."
+ },
+ "skill119-29f5fc5873f2-debug": {
+  "q": "Snowflake zero-copy clone: why is the proposal wrong?",
+  "a": "The team wants a test environment starting from a large table.\n\nProposal: You assume that any future change stays free of storage cost.\n\nNew data and divergence may require additional storage. You check the permissions and the cost of data that diverges later."
+ },
+ "skill119-29f5fc5873f2-design": {
+  "q": "Snowflake zero-copy clone: how do you design and validate the solution?",
+  "a": "The team wants a test environment starting from a large table.\n\nYou create the clone and isolate the test environment's access and changes. You check the permissions and the cost of data that diverges later.\n\n**Rejected alternative:** You treat the clone as a complete recovery policy. A test object does not by itself establish retention and a disaster procedure."
+ },
+ "skill119-29f5fc5873f2-understand": {
+  "q": "What does Snowflake zero-copy clone mean?",
+  "a": "An initial clone that reuses the existing data through the platform's mechanisms.\n\nNew data and divergence may require additional storage."
+ },
+ "skill119-2b5f441ca959-apply": {
+  "q": "Delta Sharing recipient: how do you apply the idea?",
+  "a": "A partner receives only a project's approved tables.\n\nYou define the share, the recipient and the access according to the contract. You check visibility, revocation and the authentication options used."
+ },
+ "skill119-2b5f441ca959-debug": {
+  "q": "Delta Sharing recipient: why is the proposal wrong?",
+  "a": "A partner receives only a project's approved tables.\n\nProposal: You directly expose the entire storage location.\n\nYou would bypass the data boundary approved for the partner. You check visibility, revocation and the authentication options used."
+ },
+ "skill119-2b5f441ca959-design": {
+  "q": "Delta Sharing recipient: how do you design and validate the solution?",
+  "a": "A partner receives only a project's approved tables.\n\nYou define the share, the recipient and the access according to the contract. You check visibility, revocation and the authentication options used.\n\n**Rejected alternative:** You assume that sharing removes the need for a schema contract. Consumers can be affected by changes even if the authorisation remains valid."
+ },
+ "skill119-2b5f441ca959-understand": {
+  "q": "What does Delta Sharing recipient mean?",
+  "a": "An authorised consumer of the data published through the sharing mechanism.\n\nYou would bypass the data boundary approved for the partner."
+ },
+ "skill119-3725f65ee06d-apply": {
+  "q": "Unity Catalog volume boundary: how do you apply the idea?",
+  "a": "The team keeps input PDFs and wants central access control.\n\nYou use a volume and define permissions for the files. You test reading, writing and the paths used by the real applications."
+ },
+ "skill119-3725f65ee06d-debug": {
+  "q": "Unity Catalog volume boundary: why is the proposal wrong?",
+  "a": "The team keeps input PDFs and wants central access control.\n\nProposal: You create a column for each PDF file.\n\nGoverning files does not require distorting them into a column model. You test reading, writing and the paths used by the real applications."
+ },
+ "skill119-3725f65ee06d-design": {
+  "q": "Unity Catalog volume boundary: how do you design and validate the solution?",
+  "a": "The team keeps input PDFs and wants central access control.\n\nYou use a volume and define permissions for the files. You test reading, writing and the paths used by the real applications.\n\n**Rejected alternative:** You assume that a volume automatically provides Delta transactions. A space for files is not in itself a Delta table."
+ },
+ "skill119-3725f65ee06d-understand": {
+  "q": "What does Unity Catalog volume boundary mean?",
+  "a": "A governed volume for files, distinct from a relational table.\n\nGoverning files does not require distorting them into a column model."
+ },
+ "skill119-4c334955467d-apply": {
+  "q": "BigQuery sharing: how do you apply the idea?",
+  "a": "Two organisations want the same data definition without uncontrolled daily extracts.\n\nYou evaluate the sharing mechanism and the access, region and consumption conditions. You test the identities and track schema changes and costs."
+ },
+ "skill119-4c334955467d-debug": {
+  "q": "BigQuery sharing: why is the proposal wrong?",
+  "a": "Two organisations want the same data definition without uncontrolled daily extracts.\n\nProposal: You grant public access to simplify the integration.\n\nAuthorised collaboration does not require exposing the data to any user. You test the identities and track schema changes and costs."
+ },
+ "skill119-4c334955467d-design": {
+  "q": "BigQuery sharing: how do you design and validate the solution?",
+  "a": "Two organisations want the same data definition without uncontrolled daily extracts.\n\nYou evaluate the sharing mechanism and the access, region and consumption conditions. You test the identities and track schema changes and costs.\n\n**Rejected alternative:** You ignore the schema contract for consumers. Working access does not protect applications from incompatible changes."
+ },
+ "skill119-4c334955467d-understand": {
+  "q": "What does BigQuery sharing mean?",
+  "a": "Controlled publication of datasets to authorised consumers.\n\nAuthorised collaboration does not require exposing the data to any user."
+ },
+ "skill119-58f4e36f7839-apply": {
+  "q": "Snowflake task: how do you apply the idea?",
+  "a": "The update of the aggregates must follow the application of the changes.\n\nYou model the tasks and their dependencies and make the writes idempotent. You test intermediate failure, resumption and the task role's privileges."
+ },
+ "skill119-58f4e36f7839-debug": {
+  "q": "Snowflake task: why is the proposal wrong?",
+  "a": "The update of the aggregates must follow the application of the changes.\n\nProposal: You schedule all the steps independently at the same time.\n\nCoincidence in time does not guarantee dependency order. You test intermediate failure, resumption and the task role's privileges."
+ },
+ "skill119-58f4e36f7839-design": {
+  "q": "Snowflake task: how do you design and validate the solution?",
+  "a": "The update of the aggregates must follow the application of the changes.\n\nYou model the tasks and their dependencies and make the writes idempotent. You test intermediate failure, resumption and the task role's privileges.\n\n**Rejected alternative:** You test exclusively in the administrator's session. The task's identity may have different privileges from the interactive session."
+ },
+ "skill119-58f4e36f7839-understand": {
+  "q": "What does Snowflake task mean?",
+  "a": "An object that runs SQL or supported code on a schedule or based on dependencies.\n\nCoincidence in time does not guarantee dependency order."
+ },
+ "skill119-5a572fd4bab2-apply": {
+  "q": "Photon fallback: how do you apply the idea?",
+  "a": "A pipeline is dominated by Python UDFs and the speed-up is small.\n\nYou inspect the profile and evaluate native functions for the dominant operations. You compare the time and cost before and after on the same result."
+ },
+ "skill119-5a572fd4bab2-debug": {
+  "q": "Photon fallback: why is the proposal wrong?",
+  "a": "A pipeline is dominated by Python UDFs and the speed-up is small.\n\nProposal: You promise that Photon accelerates any Python code.\n\nCode that leaves the native engine does not automatically get the same acceleration. You compare the time and cost before and after on the same result."
+ },
+ "skill119-5a572fd4bab2-design": {
+  "q": "Photon fallback: how do you design and validate the solution?",
+  "a": "A pipeline is dominated by Python UDFs and the speed-up is small.\n\nYou inspect the profile and evaluate native functions for the dominant operations. You compare the time and cost before and after on the same result.\n\n**Rejected alternative:** You conclude that any UDF cancels the whole pipeline's gain. Other supported portions may benefit; the overall effect is measured."
+ },
+ "skill119-5a572fd4bab2-understand": {
+  "q": "What does Photon fallback mean?",
+  "a": "Running some operations outside the Photon engine when they are not supported there.\n\nCode that leaves the native engine does not automatically get the same acceleration."
+ },
+ "skill119-6d0156591336-understand": {
+  "q": "What does Declarative expectations policy mean?",
+  "a": "Choosing the consequence of a quality rule in a declarative pipeline.\n\nYou would lose both completeness and the information needed to correct the source."
+ },
+ "skill119-74622f39d2e2-apply": {
+  "q": "Snowflake VARIANT: how do you apply the idea?",
+  "a": "JSON events have optional attributes, and the report requires a numeric sum.\n\nYou explicitly extract and cast the required field before aggregating. You test missing fields, nulls and values of the wrong type."
+ },
+ "skill119-74622f39d2e2-debug": {
+  "q": "Snowflake VARIANT: why is the proposal wrong?",
+  "a": "JSON events have optional attributes, and the report requires a numeric sum.\n\nProposal: You assume that all extracted values are already clean numbers.\n\nThe flexible shape does not by itself enforce the numeric contract that is needed. You test missing fields, nulls and values of the wrong type."
+ },
+ "skill119-74622f39d2e2-design": {
+  "q": "Snowflake VARIANT: how do you design and validate the solution?",
+  "a": "JSON events have optional attributes, and the report requires a numeric sum.\n\nYou explicitly extract and cast the required field before aggregating. You test missing fields, nulls and values of the wrong type.\n\n**Rejected alternative:** You remove validation because the parser accepts the JSON. Syntactic validity does not guarantee the meaning of the fields."
+ },
+ "skill119-74622f39d2e2-understand": {
+  "q": "What does Snowflake VARIANT mean?",
+  "a": "A type that can hold semi-structured values and allows fields to be extracted.\n\nThe flexible shape does not by itself enforce the numeric contract that is needed."
+ },
+ "skill119-784231f9a325-apply": {
+  "q": "Snowflake Time Travel: how do you apply the idea?",
+  "a": "A wrong DELETE was committed and the previous state must be recovered.\n\nYou identify the point in time and recover the data within the retention limits. You validate the recovered state before publishing it to consumers."
+ },
+ "skill119-784231f9a325-debug": {
+  "q": "Snowflake Time Travel: why is the proposal wrong?",
+  "a": "A wrong DELETE was committed and the previous state must be recovered.\n\nProposal: You assume that any history can be recovered after any period.\n\nThe available retention limits the recovery window. You validate the recovered state before publishing it to consumers."
+ },
+ "skill119-784231f9a325-design": {
+  "q": "Snowflake Time Travel: how do you design and validate the solution?",
+  "a": "A wrong DELETE was committed and the previous state must be recovered.\n\nYou identify the point in time and recover the data within the retention limits. You validate the recovered state before publishing it to consumers.\n\n**Rejected alternative:** You confuse Time Travel with an unlimited independent backup. Dependencies and retention must be analysed separately from the long-term archive."
+ },
+ "skill119-784231f9a325-understand": {
+  "q": "What does Snowflake Time Travel mean?",
+  "a": "Access to historical versions within the available retention period.\n\nThe available retention limits the recovery window."
+ },
+ "skill119-8a05c050247f-apply": {
+  "q": "Runtime dependency pinning: how do you apply the idea?",
+  "a": "The notebook works interactively, but the scheduled job cannot find the library.\n\nYou declare the dependencies in the environment used by the job and test a clean install. You check the version, the compatibility and the identity of the scheduled run."
+ },
+ "skill119-8a05c050247f-debug": {
+  "q": "Runtime dependency pinning: why is the proposal wrong?",
+  "a": "The notebook works interactively, but the scheduled job cannot find the library.\n\nProposal: You install manually only in your personal session.\n\nThat session does not define the environment of every future run. You check the version, the compatibility and the identity of the scheduled run."
+ },
+ "skill119-8a05c050247f-design": {
+  "q": "Runtime dependency pinning: how do you design and validate the solution?",
+  "a": "The notebook works interactively, but the scheduled job cannot find the library.\n\nYou declare the dependencies in the environment used by the job and test a clean install. You check the version, the compatibility and the identity of the scheduled run.\n\n**Rejected alternative:** You update all the dependencies directly in production. You would combine incompatible changes without isolated verification."
+ },
+ "skill119-8a05c050247f-understand": {
+  "q": "What does Runtime dependency pinning mean?",
+  "a": "Pinning and verifying runtime and library versions for reproducible runs.\n\nThat session does not define the environment of every future run."
+ },
+ "skill119-8b28a57f927a-apply": {
+  "q": "Snowflake micro-partition: how do you apply the idea?",
+  "a": "A query reads almost all the data even though the filter is selective.\n\nYou inspect pruning and the distribution of values across micro-partitions. You compare the scanned partitions and the total data read in the profile."
+ },
+ "skill119-8b28a57f927a-debug": {
+  "q": "Snowflake micro-partition: why is the proposal wrong?",
+  "a": "A query reads almost all the data even though the filter is selective.\n\nProposal: You manually create one micro-partition for each row.\n\nMicro-partitions are managed by the platform, not created that way by the user. You compare the scanned partitions and the total data read in the profile."
+ },
+ "skill119-8b28a57f927a-design": {
+  "q": "Snowflake micro-partition: how do you design and validate the solution?",
+  "a": "A query reads almost all the data even though the filter is selective.\n\nYou inspect pruning and the distribution of values across micro-partitions. You compare the scanned partitions and the total data read in the profile.\n\n**Rejected alternative:** You only increase the size of the displayed result. The number of displayed rows does not fix the physical organisation for the filter."
+ },
+ "skill119-8b28a57f927a-understand": {
+  "q": "What does Snowflake micro-partition mean?",
+  "a": "An automatic unit of columnar organisation, with metadata used for pruning.\n\nMicro-partitions are managed by the platform, not created that way by the user."
+ },
+ "skill119-8e425aa4032e-apply": {
+  "q": "Snowflake stage: how do you apply the idea?",
+  "a": "An import reads from object storage without including credentials in the SQL.\n\nYou configure the stage and the storage integration with the necessary privileges. You test listing and reading the files under the execution role."
+ },
+ "skill119-8e425aa4032e-debug": {
+  "q": "Snowflake stage: why is the proposal wrong?",
+  "a": "An import reads from object storage without including credentials in the SQL.\n\nProposal: You put the secret directly in the notebook text.\n\nThe secret spreads through history and artefacts instead of being managed separately. You test listing and reading the files under the execution role."
+ },
+ "skill119-8e425aa4032e-design": {
+  "q": "Snowflake stage: how do you design and validate the solution?",
+  "a": "An import reads from object storage without including credentials in the SQL.\n\nYou configure the stage and the storage integration with the necessary privileges. You test listing and reading the files under the execution role.\n\n**Rejected alternative:** You treat the stage as the final analysis table. Input files and loaded data have different roles and checks."
+ },
+ "skill119-8e425aa4032e-understand": {
+  "q": "What does Snowflake stage mean?",
+  "a": "A reference and configuration for files used in loading or unloading.\n\nThe secret spreads through history and artefacts instead of being managed separately."
+ },
+ "skill119-9000adf48a9f-apply": {
+  "q": "Snowflake dynamic table: how do you apply the idea?",
+  "a": "A derived model must be updated with a declared target freshness.\n\nYou evaluate dynamic tables and the query's support for the desired refresh. You monitor the real lag, the errors and the refresh cost."
+ },
+ "skill119-9000adf48a9f-debug": {
+  "q": "Snowflake dynamic table: why is the proposal wrong?",
+  "a": "A derived model must be updated with a declared target freshness.\n\nProposal: You promise zero latency based only on the target lag.\n\nA freshness target does not replace observing the actual behaviour. You monitor the real lag, the errors and the refresh cost."
+ },
+ "skill119-9000adf48a9f-design": {
+  "q": "Snowflake dynamic table: how do you design and validate the solution?",
+  "a": "A derived model must be updated with a declared target freshness.\n\nYou evaluate dynamic tables and the query's support for the desired refresh. You monitor the real lag, the errors and the refresh cost.\n\n**Rejected alternative:** You automatically treat it as a view with no storage. A maintained result implies storage and update work."
+ },
+ "skill119-9000adf48a9f-understand": {
+  "q": "What does Snowflake dynamic table mean?",
+  "a": "A table whose result is maintained declaratively from a query and refresh policies.\n\nA freshness target does not replace observing the actual behaviour."
+ },
+ "skill119-939da2364b0b-apply": {
+  "q": "Snowpipe: how do you apply the idea?",
+  "a": "Files arrive frequently, and consumers do not want to wait for the nightly batch.\n\nYou evaluate Snowpipe and notifications for ingesting from files. You monitor the load history and reconcile the population of files."
+ },
+ "skill119-939da2364b0b-debug": {
+  "q": "Snowpipe: why is the proposal wrong?",
+  "a": "Files arrive frequently, and consumers do not want to wait for the nightly batch.\n\nProposal: You describe it as row-by-row processing of any stream.\n\nIngesting from files is not the same as any streaming interface. You monitor the load history and reconcile the population of files."
+ },
+ "skill119-939da2364b0b-design": {
+  "q": "Snowpipe: how do you design and validate the solution?",
+  "a": "Files arrive frequently, and consumers do not want to wait for the nightly batch.\n\nYou evaluate Snowpipe and notifications for ingesting from files. You monitor the load history and reconcile the population of files.\n\n**Rejected alternative:** You omit the notification mechanism and assume instant discovery. The trigger must be configured and verified on the path actually used."
+ },
+ "skill119-939da2364b0b-understand": {
+  "q": "What does Snowpipe mean?",
+  "a": "Managed continuous loading of files, based on the supported mechanisms.\n\nIngesting from files is not the same as any streaming interface."
+ },
+ "skill119-9e15dff8b3c6-apply": {
+  "q": "Snowflake clustering key: how do you apply the idea?",
+  "a": "A very large table is repeatedly filtered by the same dimensions.\n\nYou evaluate the clustering key by the queries and the maintenance cost. You measure pruning, duration and consumption before and after."
+ },
+ "skill119-9e15dff8b3c6-debug": {
+  "q": "Snowflake clustering key: why is the proposal wrong?",
+  "a": "A very large table is repeatedly filtered by the same dimensions.\n\nProposal: You add clustering on any small table.\n\nThe benefit may not justify the maintenance on small amounts of data. You measure pruning, duration and consumption before and after."
+ },
+ "skill119-9e15dff8b3c6-design": {
+  "q": "Snowflake clustering key: how do you design and validate the solution?",
+  "a": "A very large table is repeatedly filtered by the same dimensions.\n\nYou evaluate the clustering key by the queries and the maintenance cost. You measure pruning, duration and consumption before and after.\n\n**Rejected alternative:** You assume that any unique key is optimal. Uniqueness does not prove that the organisation helps the real filters."
+ },
+ "skill119-9e15dff8b3c6-understand": {
+  "q": "What does Snowflake clustering key mean?",
+  "a": "Expressions that can improve the co-location of data for the relevant access.\n\nThe benefit may not justify the maintenance on small amounts of data."
+ },
+ "skill119-a065934e9527-apply": {
+  "q": "Snowflake stream: how do you apply the idea?",
+  "a": "An incremental consumer must apply the changes without rereading the whole table.\n\nYou use the stream in the appropriate apply transaction and monitor retention. You test commit, rollback and the risk of a stream becoming stale."
+ },
+ "skill119-a065934e9527-debug": {
+  "q": "Snowflake stream: why is the proposal wrong?",
+  "a": "An incremental consumer must apply the changes without rereading the whole table.\n\nProposal: You assume that the stream keeps a full copy indefinitely.\n\nChange tracking depends on retention and consumption conditions. You test commit, rollback and the risk of a stream becoming stale."
+ },
+ "skill119-a065934e9527-design": {
+  "q": "Snowflake stream: how do you design and validate the solution?",
+  "a": "An incremental consumer must apply the changes without rereading the whole table.\n\nYou use the stream in the appropriate apply transaction and monitor retention. You test commit, rollback and the risk of a stream becoming stale.\n\n**Rejected alternative:** You delete the source before checking the consumers. You could lose the basis needed to track and apply the changes."
+ },
+ "skill119-a065934e9527-understand": {
+  "q": "What does Snowflake stream mean?",
+  "a": "An object that tracks changes to a source object for incremental consumption.\n\nChange tracking depends on retention and consumption conditions."
+ },
+ "skill119-a1859d396aa9-apply": {
+  "q": "Unity Catalog object hierarchy: how do you apply the idea?",
+  "a": "SELECT on the table exists, but the user cannot use the parent schema.\n\nYou add the required usage privileges on the parents. You test the full name and the privileges under the user's identity."
+ },
+ "skill119-a1859d396aa9-debug": {
+  "q": "Unity Catalog object hierarchy: why is the proposal wrong?",
+  "a": "SELECT on the table exists, but the user cannot use the parent schema.\n\nProposal: You grant ALL PRIVILEGES on all the catalogs.\n\nYou would widen access far beyond the specific missing privilege. You test the full name and the privileges under the user's identity."
+ },
+ "skill119-a1859d396aa9-design": {
+  "q": "Unity Catalog object hierarchy: how do you design and validate the solution?",
+  "a": "SELECT on the table exists, but the user cannot use the parent schema.\n\nYou add the required usage privileges on the parents. You test the full name and the privileges under the user's identity.\n\n**Rejected alternative:** You move the files without checking authorisation. The physical location does not by itself resolve an object's usage privileges."
+ },
+ "skill119-a1859d396aa9-understand": {
+  "q": "What does Unity Catalog object hierarchy mean?",
+  "a": "The organisation of governed objects by catalog, schema and object.\n\nYou would widen access far beyond the specific missing privilege."
+ },
+ "skill119-adb0a68e0e68-apply": {
+  "q": "Delta incremental delete boundary: how do you apply the idea?",
+  "a": "A batch contains updates for one hundred out of a million customers.\n\nYou apply only the batch's explicit changes and deletes. You check the completeness contract before deleting the absent keys."
+ },
+ "skill119-adb0a68e0e68-debug": {
+  "q": "Delta incremental delete boundary: why is the proposal wrong?",
+  "a": "A batch contains updates for one hundred out of a million customers.\n\nProposal: You delete any target that does not appear in the batch.\n\nAbsence from a partial batch does not prove deletion at the source. You check the completeness contract before deleting the absent keys."
+ },
+ "skill119-adb0a68e0e68-design": {
+  "q": "Delta incremental delete boundary: how do you design and validate the solution?",
+  "a": "A batch contains updates for one hundred out of a million customers.\n\nYou apply only the batch's explicit changes and deletes. You check the completeness contract before deleting the absent keys.\n\n**Rejected alternative:** You rebuild the full population from that batch alone. The partial set does not contain enough information about all the entities."
+ },
+ "skill119-adb0a68e0e68-understand": {
+  "q": "What does Delta incremental delete boundary mean?",
+  "a": "The difference between absence from a CDC batch and absence from a full snapshot.\n\nAbsence from a partial batch does not prove deletion at the source."
+ },
+ "skill119-b52289b186f7-apply": {
+  "q": "Delta MERGE source uniqueness: how do you apply the idea?",
+  "a": "A CDC batch contains two updates to the same key.\n\nYou establish the order of the versions and reduce the source to the applicable change. You test equal versions and the behaviour on conflicts."
+ },
+ "skill119-b52289b186f7-debug": {
+  "q": "Delta MERGE source uniqueness: why is the proposal wrong?",
+  "a": "A CDC batch contains two updates to the same key.\n\nProposal: You pick a source row at random for each key.\n\nYou would get a nondeterministic state when the batch is replayed. You test equal versions and the behaviour on conflicts."
+ },
+ "skill119-b52289b186f7-design": {
+  "q": "Delta MERGE source uniqueness: how do you design and validate the solution?",
+  "a": "A CDC batch contains two updates to the same key.\n\nYou establish the order of the versions and reduce the source to the applicable change. You test equal versions and the behaviour on conflicts.\n\n**Rejected alternative:** You assume that any MERGE resolves versions by itself. The conflict rules must be defined according to the data semantics and the runtime."
+ },
+ "skill119-b52289b186f7-understand": {
+  "q": "What does Delta MERGE source uniqueness mean?",
+  "a": "A design condition that avoids several conflicting source rows for the same target.\n\nYou would get a nondeterministic state when the batch is replayed."
+ },
+ "skill119-c009a44dedf2-apply": {
+  "q": "Snowflake virtual warehouse: how do you apply the idea?",
+  "a": "Data loading interferes with the BI team's queries.\n\nYou evaluate separate warehouses to isolate compute. You compare concurrency, duration and credits for each workload."
+ },
+ "skill119-c009a44dedf2-debug": {
+  "q": "Snowflake virtual warehouse: why is the proposal wrong?",
+  "a": "Data loading interferes with the BI team's queries.\n\nProposal: You duplicate the tables just to separate compute.\n\nSeparating compute does not automatically require an independent copy of the same data. You compare concurrency, duration and credits for each workload."
+ },
+ "skill119-c009a44dedf2-design": {
+  "q": "Snowflake virtual warehouse: how do you design and validate the solution?",
+  "a": "Data loading interferes with the BI team's queries.\n\nYou evaluate separate warehouses to isolate compute. You compare concurrency, duration and credits for each workload.\n\n**Rejected alternative:** You assume that stopping the warehouse deletes the tables. Persistent storage does not have the same lifetime as the compute resource."
+ },
+ "skill119-c009a44dedf2-understand": {
+  "q": "What does Snowflake virtual warehouse mean?",
+  "a": "A compute resource for running workloads, separate from data storage.\n\nSeparating compute does not automatically require an independent copy of the same data."
+ },
+ "skill119-c67567de1b72-apply": {
+  "q": "Snowflake file format: how do you apply the idea?",
+  "a": "The CSV uses a semicolon separator, has a header and contains quoted fields.\n\nYou define the appropriate file format and test the rows with quoting. You compare the interpreted columns and the rejected rows on edge-case files."
+ },
+ "skill119-c67567de1b72-debug": {
+  "q": "Snowflake file format: why is the proposal wrong?",
+  "a": "The CSV uses a semicolon separator, has a header and contains quoted fields.\n\nProposal: You split each line on the comma, ignoring the quoting.\n\nSeparators inside quoted fields are not necessarily column boundaries. You compare the interpreted columns and the rejected rows on edge-case files."
+ },
+ "skill119-c67567de1b72-design": {
+  "q": "Snowflake file format: how do you design and validate the solution?",
+  "a": "The CSV uses a semicolon separator, has a header and contains quoted fields.\n\nYou define the appropriate file format and test the rows with quoting. You compare the interpreted columns and the rejected rows on edge-case files.\n\n**Rejected alternative:** You change the column types in the table without checking the parser. Conversion at the destination does not fix the wrong segmentation of the record."
+ },
+ "skill119-c67567de1b72-understand": {
+  "q": "What does Snowflake file format mean?",
+  "a": "A reusable configuration for how files are interpreted.\n\nSeparators inside quoted fields are not necessarily column boundaries."
+ },
+ "skill119-d1bf16063fec-apply": {
+  "q": "Unity Catalog external location: how do you apply the idea?",
+  "a": "The job must read ADLS without account keys in the notebook.\n\nYou configure the credential and the external location with the necessary identity and privileges. You test access to the permitted objects and denial outside the boundary."
+ },
+ "skill119-d1bf16063fec-debug": {
+  "q": "Unity Catalog external location: why is the proposal wrong?",
+  "a": "The job must read ADLS without account keys in the notebook.\n\nProposal: You publish the account key in the shared configuration.\n\nYou would widen access and scatter a secret that is hard to control. You test access to the permitted objects and denial outside the boundary."
+ },
+ "skill119-d1bf16063fec-design": {
+  "q": "Unity Catalog external location: how do you design and validate the solution?",
+  "a": "The job must read ADLS without account keys in the notebook.\n\nYou configure the credential and the external location with the necessary identity and privileges. You test access to the permitted objects and denial outside the boundary.\n\n**Rejected alternative:** You assume that the location's name grants cloud access. The identity must also be authorised at the level of the actual storage."
+ },
+ "skill119-d1bf16063fec-understand": {
+  "q": "What does Unity Catalog external location mean?",
+  "a": "An object that associates an external path with a governed storage credential.\n\nYou would widen access and scatter a secret that is hard to control."
+ },
+ "skill119-d43b0e727c33-apply": {
+  "q": "Snowflake secure sharing: how do you apply the idea?",
+  "a": "A partner must consume only an authorised selection of data.\n\nYou configure the sharing and the exposed objects according to the agreed contract. You test the consumer's access and the limits of visibility."
+ },
+ "skill119-d43b0e727c33-debug": {
+  "q": "Snowflake secure sharing: why is the proposal wrong?",
+  "a": "A partner must consume only an authorised selection of data.\n\nProposal: You send public exports daily as a substitute for authorisation.\n\nYou would widen access and create uncontrolled copies. You test the consumer's access and the limits of visibility."
+ },
+ "skill119-d43b0e727c33-design": {
+  "q": "Snowflake secure sharing: how do you design and validate the solution?",
+  "a": "A partner must consume only an authorised selection of data.\n\nYou configure the sharing and the exposed objects according to the agreed contract. You test the consumer's access and the limits of visibility.\n\n**Rejected alternative:** You assume that any schema change is harmless. The consumer may depend on the contract's types and fields."
+ },
+ "skill119-d43b0e727c33-understand": {
+  "q": "What does Snowflake secure sharing mean?",
+  "a": "Controlled sharing of data using the platform's supported mechanisms.\n\nYou would widen access and create uncontrolled copies."
+ },
+ "skill119-d78294c63e4c-apply": {
+  "q": "GCP migration cutover: how do you apply the idea?",
+  "a": "The database copy has finished, but CDC still has a ten-minute lag.\n\nYou wait for the synchronisation criteria and validate before switching. You compare keys, totals and the CDC position, and prepare the rollback."
+ },
+ "skill119-d78294c63e4c-debug": {
+  "q": "GCP migration cutover: why is the proposal wrong?",
+  "a": "The database copy has finished, but CDC still has a ten-minute lag.\n\nProposal: You switch over merely because the initial transfer has finished.\n\nNew data may not yet be applied at the destination. You compare keys, totals and the CDC position, and prepare the rollback."
+ },
+ "skill119-d78294c63e4c-design": {
+  "q": "GCP migration cutover: how do you design and validate the solution?",
+  "a": "The database copy has finished, but CDC still has a ten-minute lag.\n\nYou wait for the synchronisation criteria and validate before switching. You compare keys, totals and the CDC position, and prepare the rollback.\n\n**Rejected alternative:** You delete the source before validation. You would remove a rollback path before proving the result."
+ },
+ "skill119-d78294c63e4c-understand": {
+  "q": "What does GCP migration cutover mean?",
+  "a": "Controlled switching of consumers after migration and reconciliation.\n\nNew data may not yet be applied at the destination."
+ },
+ "skill119-e06e38804400-apply": {
+  "q": "Unity Catalog policy test: how do you apply the idea?",
+  "a": "A regional filter is verified only by the table owner.\n\nYou test identities with different access and the relevant consumption paths. You compare the visible rows and the audit with the declared policy."
+ },
+ "skill119-e06e38804400-debug": {
+  "q": "Unity Catalog policy test: why is the proposal wrong?",
+  "a": "A regional filter is verified only by the table owner.\n\nProposal: You consider the administrator's result sufficient for all roles.\n\nThe administrator's privileges and context may differ from the consumer's. You compare the visible rows and the audit with the declared policy."
+ },
+ "skill119-e06e38804400-design": {
+  "q": "Unity Catalog policy test: how do you design and validate the solution?",
+  "a": "A regional filter is verified only by the table owner.\n\nYou test identities with different access and the relevant consumption paths. You compare the visible rows and the audit with the declared policy.\n\n**Rejected alternative:** You only test whether the SQL compiles. Compiling does not confirm that the visible population complies with the policy."
+ },
+ "skill119-e06e38804400-understand": {
+  "q": "What does Unity Catalog policy test mean?",
+  "a": "Verifying access policies in the context of real identities and paths.\n\nThe administrator's privileges and context may differ from the consumer's."
+ },
+ "skill119-e5ca50587640-apply": {
+  "q": "Snowflake auto-suspend: how do you apply the idea?",
+  "a": "A warehouse is used in short bursts and stays running between them.\n\nYou choose auto-suspend and auto-resume according to the frequency and the acceptable latency. You measure the credits and the effect of resuming on queries."
+ },
+ "skill119-e5ca50587640-debug": {
+  "q": "Snowflake auto-suspend: why is the proposal wrong?",
+  "a": "A warehouse is used in short bursts and stays running between them.\n\nProposal: You leave it running permanently because it is not executing SQL.\n\nThe absence of queries does not prove that the compute resource is not consuming. You measure the credits and the effect of resuming on queries."
+ },
+ "skill119-e5ca50587640-design": {
+  "q": "Snowflake auto-suspend: how do you design and validate the solution?",
+  "a": "A warehouse is used in short bursts and stays running between them.\n\nYou choose auto-suspend and auto-resume according to the frequency and the acceptable latency. You measure the credits and the effect of resuming on queries.\n\n**Rejected alternative:** You set the suspension without checking the real bursts. Frequent resumes can change the latency and the expected savings."
+ },
+ "skill119-e5ca50587640-understand": {
+  "q": "What does Snowflake auto-suspend mean?",
+  "a": "Automatic shutdown of a warehouse after the configured inactivity.\n\nThe absence of queries does not prove that the compute resource is not consuming."
+ },
+ "skill119-f1a844c269d5-apply": {
+  "q": "Snowflake FLATTEN: how do you apply the idea?",
+  "a": "An order has an array of line items, and the report requires one row per item.\n\nYou use FLATTEN and keep the order key and the identity of the line item. You check the cardinality and the behaviour for empty arrays."
+ },
+ "skill119-f1a844c269d5-debug": {
+  "q": "Snowflake FLATTEN: why is the proposal wrong?",
+  "a": "An order has an array of line items, and the report requires one row per item.\n\nProposal: You sum the order total after expansion without any control.\n\nThe order-level total may be repeated for each line item. You check the cardinality and the behaviour for empty arrays."
+ },
+ "skill119-f1a844c269d5-design": {
+  "q": "Snowflake FLATTEN: how do you design and validate the solution?",
+  "a": "An order has an array of line items, and the report requires one row per item.\n\nYou use FLATTEN and keep the order key and the identity of the line item. You check the cardinality and the behaviour for empty arrays.\n\n**Rejected alternative:** You deduplicate by product to get back to a single row. The same product can legitimately appear on several line items."
+ },
+ "skill119-f1a844c269d5-understand": {
+  "q": "What does Snowflake FLATTEN mean?",
+  "a": "A table function that expands elements of semi-structured data.\n\nThe order-level total may be repeated for each line item."
+ },
+ "skill119-f998b2332f74-apply": {
+  "q": "COPY INTO versus Auto Loader: how do you apply the idea?",
+  "a": "A flow frequently receives many new files and must be tracked incrementally.\n\nYou evaluate Auto Loader and the checkpoint for repeated ingestion. You compare discovery, evolution and resumption at a realistic volume."
+ },
+ "skill119-f998b2332f74-debug": {
+  "q": "COPY INTO versus Auto Loader: why is the proposal wrong?",
+  "a": "A flow frequently receives many new files and must be tracked incrementally.\n\nProposal: You consider both options identical in every scenario.\n\nThe interfaces and operational behaviour differ and must be chosen according to the requirement. You compare discovery, evolution and resumption at a realistic volume."
+ },
+ "skill119-f998b2332f74-design": {
+  "q": "COPY INTO versus Auto Loader: how do you design and validate the solution?",
+  "a": "A flow frequently receives many new files and must be tracked incrementally.\n\nYou evaluate Auto Loader and the checkpoint for repeated ingestion. You compare discovery, evolution and resumption at a realistic volume.\n\n**Rejected alternative:** You use the file name as the only proof of completeness. Discovering a file does not confirm the whole input population."
+ },
+ "skill119-f998b2332f74-understand": {
+  "q": "What does COPY INTO versus Auto Loader mean?",
+  "a": "Choosing a file-ingestion path by scale, continuity and management.\n\nThe interfaces and operational behaviour differ and must be chosen according to the requirement."
+ },
+ "skill119-fbc0fef01185-apply": {
+  "q": "Databricks compute selection: how do you apply the idea?",
+  "a": "A periodic job has long pauses and does not need an interactive session.\n\nYou compare job compute and compatible serverless for the actual task. You measure the duration and the total cost, including start-up and idle time."
+ },
+ "skill119-fbc0fef01185-debug": {
+  "q": "Databricks compute selection: why is the proposal wrong?",
+  "a": "A periodic job has long pauses and does not need an interactive session.\n\nProposal: You declare that one compute type is always the cheapest.\n\nCost depends on rates, configuration and the actual time of the task. You measure the duration and the total cost, including start-up and idle time."
+ },
+ "skill119-fbc0fef01185-design": {
+  "q": "Databricks compute selection: how do you design and validate the solution?",
+  "a": "A periodic job has long pauses and does not need an interactive session.\n\nYou compare job compute and compatible serverless for the actual task. You measure the duration and the total cost, including start-up and idle time.\n\n**Rejected alternative:** You keep an interactive cluster running permanently without justification. You pay for availability that does not answer any job requirement."
+ },
+ "skill119-fbc0fef01185-understand": {
+  "q": "What does Databricks compute selection mean?",
+  "a": "Choosing the execution resource by workload, dependencies, latency and cost.\n\nCost depends on rates, configuration and the actual time of the task."
+ },
  "spark-001": {
   "q": "RDD vs DataFrame: what is the practical difference?",
   "a": "**RDD** offers distributed operations over objects, with explicit control. **DataFrame** represents data with a schema, and native expressions can be analysed and optimised by Spark SQL.\n\nA schema does not guarantee that every error surfaces before the run: reading, conversions and business rules can fail or produce invalid values at execution time. Choose the API according to the operations and requirements, usually favouring DataFrame/SQL expressions for tabular data."
@@ -2998,5 +3966,617 @@
  "stream-031": {
   "q": "What is a replay and how do you prepare for it?",
   "a": "Reprocessing an interval from the past through the same logic, usually after discovering a bug.\n\nConditions that make it possible:\n- the source still has the data (sufficient retention) or you have a raw archive in bronze\n- the logic is **parameterisable by interval**, and does not compute \"now\" on its own\n- the write is idempotent, so that the result replaces rather than duplicates\n- you can write to a parallel destination, so that you compare before publishing\n\nThe raw archive in bronze is the insurance that makes all of this possible."
+ },
+ "v117-ai-1576fe8cff": {
+  "q": "Why do you version the embedding model together with the index?",
+  "a": "The vectors and the search must use compatible representations.\n\nChanging the model or the text preprocessing may require rebuilding the index and re-evaluating. Having the same number of dimensions does not prove that two representation spaces are compatible.\n\n**Example:** The index and the queries use the same documented version of the model."
+ },
+ "v117-ai-6969baa16e": {
+  "q": "Why do you measure document retrieval and answer quality separately in a RAG system?",
+  "a": "A weak answer can come from unsuitable documents or from using them wrongly.\n\nKeep sets of questions and expected evidence. Change one component at a time and also evaluate citation, freshness and access to sources.\n\n**Example:** The correct document is missing from the results; changing the prompt alone does not fix the search."
+ },
+ "v117-capcane-320e899aae": {
+  "q": "What do the precision and scale of a decimal type describe?",
+  "a": "Precision limits the total digits, while scale describes the fractional digits according to the engine.\n\nChoose the type based on the maximum amounts and the calculation rules, then verify type propagation in operations. A field suitable for a price may be too small for the aggregated total.\n\n**Example:** The individual price fits, but the annual sum of millions of transactions exceeds the chosen type."
+ },
+ "v117-capcane-c8d10e596e": {
+  "q": "Why can the sum of rounded values differ from the rounding of the sum?",
+  "a": "Rounding introduces a change each time it is applied, and the order of operations matters.\n\nThe rule must be set contractually and applied consistently in all systems that are reconciled. Keep the intermediate precision needed, not just the displayed value.\n\n**Example:** Three values of 0.004 rounded separately differ from their total rounded to two decimals."
+ },
+ "v117-dbra-02967bc37f": {
+  "q": "How does a declarative pipeline determine the order between datasets?",
+  "a": "It analyses the dependencies declared through the reads between datasets.\n\nThe names and references of the sources must be correct. The order of files or cells must not be used as a substitute for an explicit dependency between results.\n\n**Example:** Silver reads bronze, and gold reads silver; the graph follows from these relationships."
+ },
+ "v117-dbra-040ae34871": {
+  "q": "Why can a cleanup task have a different condition from publishing?",
+  "a": "Cleanup may be needed after completion, including after a failure.\n\nDependencies also define the operational behaviour. Check the semantics of skipped tasks and excluded branches, not just the case where all tasks succeed.\n\n**Example:** You release temporary resources after the branches finish, while the report is published only after success."
+ },
+ "v117-dbra-05a8cae796": {
+  "q": "When is it risky to automatically drop rows that violate a rule?",
+  "a": "When their disappearance alters totals or hides transactions that need remediation.\n\nDocument the rule, measure the loss and keep a recovery path. For financial data, quarantine and blocking publication until reconciliation may be necessary.\n\n**Example:** An invalid amount is isolated and flagged, without disappearing from the explanation of the daily total."
+ },
+ "v117-dbra-2ae60fb765": {
+  "q": "What does bundle validate demonstrate, and what must be checked after deploy?",
+  "a": "Configuration validation does not demonstrate data correctness or the success of a run.\n\nAfter validation and delivery, check the resources, the execution identity and a controlled result. An accepted definition may reference an inaccessible source or contain wrong logic.\n\n**Example:** The job configuration is valid, but the production identity cannot read the source table."
+ },
+ "v117-dbra-31994b2500": {
+  "q": "What do you use for a branch that depends on the row count, not on the task status?",
+  "a": "An If/else condition based on a value produced by a task, where available.\n\nRun if interprets the success or failure of dependencies. A requirement such as row count greater than zero expresses a business condition, not an execution state.\n\n**Example:** The ingestion task publishes the row count, and the gold branch runs only for a non-empty batch."
+ },
+ "v117-dbra-36c62f53b0": {
+  "q": "When do you choose to stop the update on violating an expectation?",
+  "a": "When publishing non-conforming data is worse than a delay in availability.\n\nUse a critical rule and a remediation plan. Stopping has operational effects, so tie it to an alert, an owner and a resumption procedure.\n\n**Example:** You do not publish the report if the primary key of the payments set contains missing values."
+ },
+ "v117-dbra-4dcdfb02e3": {
+  "q": "Why do you limit the number of connections when extracting through JDBC?",
+  "a": "Parallelism can overload the operational source and exceed its connection limits.\n\nIncreasing executors does not increase the source database's capacity without limit. Choose partitioning and ranges based on distribution, filters and the limits agreed with the source owner.\n\n**Example:** An export with 8 controlled connections protects the database that also serves the order application."
+ },
+ "v117-dbra-531316f275": {
+  "q": "Why does the run-as identity of an automatically deployed job matter?",
+  "a": "It determines the effective rights used during execution.\n\nThe person who deploys and the identity that executes may have different access. Test with the operational identity and grant only the privileges required by the sources and destinations.\n\n**Example:** The pipeline is deployed by CI but runs with a service principal dedicated to production."
+ },
+ "v117-dbra-707d7c92b3": {
+  "q": "Why can SELECT on a Unity Catalog table be insufficient for reading?",
+  "a": "The usage privileges on the parent catalogue and schema are also required.\n\nCheck the effective access at each level and the identity of the group used. Granting the usage privilege does not by itself provide reading of all the tables.\n\n**Example:** A user has SELECT but lacks USE SCHEMA on the finance schema."
+ },
+ "v117-dbra-73f42d6cf9": {
+  "q": "What information do you ask for before choosing the ingestion connector?",
+  "a": "Volume, latency, formats, access, changes and recovery requirements.\n\nA correct choice starts from the source's semantics and the connector's capabilities. Separate a periodic file transfer from the replication of an operational database's changes.\n\n**Example:** A daily file export and a CDC stream of orders call for different solutions."
+ },
+ "v117-dbra-7864db2389": {
+  "q": "Why must the function that declares a dataset not send notifications or perform auxiliary writes?",
+  "a": "The declaration describes data and may be evaluated by the engine for planning.\n\nSeparate the dataset's definition from the external effects of operations. Actions taken during analysis may be repeated or run at a different time than assumed.\n\n**Example:** You declare the table transformation and send the alert through the monitoring mechanism."
+ },
+ "v117-dbra-793dd69f5a": {
+  "q": "What do you check when a project depends on objects owned by a departing employee?",
+  "a": "Ownership, the execution identities and the privileges needed for administration.\n\nTransfer responsibility to stable groups and identities according to the organisation's policy. Jobs and data objects may have different owners and must be inventoried separately.\n\n**Example:** The team takes ownership of the critical objects and tests runs without the personal account."
+ },
+ "v117-dbra-7d4461341c": {
+  "q": "Why is the sum of usage_quantity not automatically the cost in money?",
+  "a": "The consumption quantity must be interpreted with the unit, the SKU and the applicable rate.\n\nSeparate technical consumption from the contractual price and from additional cloud components. A comparable analysis keeps the same currency, period and pricing rule.\n\n**Example:** You compare two jobs by consumption and apply the appropriate rates for each SKU."
+ },
+ "v117-dbra-81f771cca2": {
+  "q": "What happens when a quality rule monitors violations without dropping or stopping?",
+  "a": "The rows stay in the result, and the violations can be tracked through metrics.\n\nThis policy allows observation before a sanction is applied. Check whether consumers can tolerate non-conforming data, and do not confuse having a rule with enforcing it.\n\n**Example:** You initially monitor the percentage with an unknown country in order to set a cleanup plan."
+ },
+ "v117-dbra-83e42479f3": {
+  "q": "Why must a cost analysis take correction records into account?",
+  "a": "Billing can include retractions and restatements of the initial consumption.\n\nRead the schema and the semantics of the record types. Removing corrections or counting only the initial records can produce an incorrect sum.\n\n**Example:** A cost report includes the adjustments, not just the first quantities published."
+ },
+ "v117-dbra-8a85dfff6e": {
+  "q": "Why do you ship the same tested artifact version, without rebuilding differently in production?",
+  "a": "To preserve the link between the test results and the code that is executed.\n\nRecord the version, the commit and the dependencies. An uncontrolled rebuild can introduce a new library even if the application source appears unchanged.\n\n**Example:** The same wheel verified in test is promoted together with the target's configuration."
+ },
+ "v117-dbra-91c67b59a8": {
+  "q": "Why can a grant on a catalogue have a wider impact than a grant on a single table?",
+  "a": "Inherited privileges can apply to descendant objects, according to the privilege model.\n\nChoose the grant level according to the actual scope of responsibility. Also check the new objects that will be created later, not just today's list of tables.\n\n**Example:** An analyst group gets rights on the permitted schema, not on all of the company's domains."
+ },
+ "v117-dbra-a7b6639483": {
+  "q": "Why does schemaLocation not replace the checkpoint of an Auto Loader read?",
+  "a": "Schema and processing progress are two different kinds of state.\n\nThe schema location tracks field inference and evolution. The query checkpoint keeps the progress and the information needed to resume processing. Manage them according to the role of each.\n\n**Example:** You keep the evolved schema and the stream's offsets in explicitly managed locations."
+ },
+ "v117-dbra-b9fd710cae": {
+  "q": "Why do you keep the file identifier and the ingestion time in bronze?",
+  "a": "For traceability, reconciliation and selecting the batches that must be rebuilt.\n\nTechnical metadata does not replace the business event time. Keep both, and identify the batch, source and contract version where relevant.\n\n**Example:** A wrong total is traced back to the file and batch that introduced it."
+ },
+ "v117-dbra-e997da027e": {
+  "q": "Why must data saved in rescued data be tracked, not just kept?",
+  "a": "It signals mismatches against the expected schema and requires a remediation decision.\n\nKeeping it prevents loss of the raw information, but does not automatically make the field usable in silver. Measure the frequency and decide who investigates type or column changes.\n\n**Example:** The amount starts arriving as text with a currency symbol and is isolated for analysis."
+ },
+ "v117-dbrp-05bb35c762": {
+  "q": "Why do you compare cost per unit of output, not just the cost of a single run?",
+  "a": "Two runs may process different volumes or amounts of work.\n\nNormalise by a relevant unit, such as a million events or validated GB. Also keep latency and correctness indicators, so that a saving does not hide a degradation.\n\n**Example:** The cost rises by 10%, but the processed volume rises threefold."
+ },
+ "v117-dbrp-0ac266489d": {
+  "q": "Why do you re-evaluate the physical layout strategy after the dominant queries change?",
+  "a": "An organisation that is efficient for the old filters may help the new workload very little.\n\nMeasure data read, selectivity and maintenance cost. A change of strategy must be evaluated on a representative set of queries and volumes, not on a single example.\n\n**Example:** Analyses move from filters by country to lookups by customer and time interval."
+ },
+ "v117-dbrp-0f76c2ef05": {
+  "q": "Why do you isolate developers' resources instead of having everyone test on the same job?",
+  "a": "To limit overwrites and interference between experiments.\n\nThe bundles' development mode provides behaviours dedicated to development. Check the effective names, schedules and destinations; resource isolation does not justify writing to shared production tables.\n\n**Example:** Each developer tests their own job and their own test dataset."
+ },
+ "v117-dbrp-11107b11dc": {
+  "q": "Why must the retention of deletion information be tied to source lateness?",
+  "a": "An old event must not accidentally recreate an entity that has already been deleted.\n\nThe state representing the deletion helps interpret events that arrive out of order. Configure retention according to the engine and the greatest lateness tolerated.\n\n**Example:** An old update appears after a delete and must be recognised as preceding the deletion."
+ },
+ "v117-dbrp-179bf3c677": {
+  "q": "How do you check whether a declarative pipeline dropped data because of quality rules?",
+  "a": "Analyse the rule metrics and execution events, not just the final success state.\n\nA flow can succeed after dropping rows. Correlate input, output and violations for the same update and the same rule before explaining the difference.\n\n**Example:** The source has 1000 rows, the output 970, and the valid-amount rule dropped 30."
+ },
+ "v117-dbrp-21e0c008d8": {
+  "q": "What controls do you add when ai_query enriches the data of a production pipeline?",
+  "a": "Control of errors, cost and access, and evaluation of the model's output.\n\nInference does not automatically have the semantics of a deterministic business function. Version the configuration and decide whether the results are kept for audit and for reproducible replays.\n\n**Example:** Message classification keeps the result, the model version and the attempt status."
+ },
+ "v117-dbrp-3b4482da1a": {
+  "q": "Why do you investigate the first relevant error before downstream errors?",
+  "a": "A single upstream failure can produce several symptoms in dependent datasets.\n\nFollow the graph and the update timeline. Fixing each symptom in isolation takes time and can introduce unnecessary changes to correct transformations.\n\n**Example:** A schema change in bronze blocks silver, and then gold becomes stale."
+ },
+ "v117-dbrp-4ad7bafb2c": {
+  "q": "What do you do if two source events can update the same target row?",
+  "a": "Establish the ordering and reduce the source to the applicable change, according to the contract.\n\nA MERGE does not automatically choose the correct business event among ambiguous matches. Check the semantics of the runtime version and whether the history of all changes must be kept.\n\n**Example:** For the current state, you pick the maximum sequence per entity key before the update."
+ },
+ "v117-dbrp-5a11d332a4": {
+  "q": "When do you choose query federation instead of periodically copying the entire external table?",
+  "a": "For interactive access to external data, when latency, source load and limits are acceptable.\n\nA federated query depends on the source's availability and performance. Repeated large-scale analyses may justify local ingestion and materialisation.\n\n**Example:** An analyst occasionally checks a few current orders in an operational database."
+ },
+ "v117-dbrp-5b6ec6c540": {
+  "q": "What do you check when promoting a bundle to production, beyond the success of the deploy command?",
+  "a": "The identity, schedules, parameters, destinations and artifact version.\n\nA deploy confirms that the configuration was installed, not that business rules are met. Tie promotion to tests and to the ability to roll back in a controlled way to a known version.\n\n**Example:** After deploy, you verify that the job uses the prod catalogue and the operations team's identity."
+ },
+ "v117-dbrp-653a83c799": {
+  "q": "Why does revoking access not automatically delete copies the recipient made earlier?",
+  "a": "Authorising future access and managing copies already obtained are distinct problems.\n\nDesign data minimisation and usage agreements together with the technical mechanism. Revocation cannot withdraw information the recipient has already received.\n\n**Example:** A collaboration ends, access is revoked, and the retention of copies follows the agreed terms."
+ },
+ "v117-dbrp-67a40a6233": {
+  "q": "How does source unavailability affect a report based on query federation?",
+  "a": "The report can become unavailable even though the Databricks platform is working normally.\n\nDocument the dependency and the freshness requirement. For a critical report, a controlled copy with a known level of delay may be preferable.\n\n**Example:** The operational database goes into maintenance, and the federated query can no longer complete."
+ },
+ "v117-dbrp-6936206807": {
+  "q": "Why do you establish attribution tags before investigating team costs?",
+  "a": "Without stable identification, consumption may remain impossible to allocate correctly.\n\nLink jobs and resources to an owner and a purpose according to the platform's policy. Check what metadata is available for each type of compute and for the period analysed.\n\n**Example:** A finance job's consumption is associated with the project and the production environment."
+ },
+ "v117-dbrp-6f7731e9f0": {
+  "q": "Why is a deletion based on absence from the source dangerous for an incremental batch?",
+  "a": "An incremental batch does not contain all the entities that still exist in the full source.\n\nAbsence from the batch does not prove the entity was deleted. Apply such a rule only to a window or a snapshot that has the required completeness semantics.\n\n**Example:** The batch contains 100 updates out of a million customers; the others must not be removed."
+ },
+ "v117-dbrp-779fcc5c76": {
+  "q": "What does a metric view in Unity Catalog centralise?",
+  "a": "The metric definitions and the dimensions available for grouping and filtering.\n\nDefining them centrally reduces variation between consumers. Do not confuse the semantic definition of a metric with the physical materialisation of all its possible results.\n\n**Example:** Revenue per customer is defined once and can be analysed by the available dimensions."
+ },
+ "v117-dbrp-94beef2ef5": {
+  "q": "Why is VARIANT useful for semi-structured data with different shapes?",
+  "a": "It can represent objects, arrays and semi-structured scalar values.\n\nYou extract the fields explicitly and convert them to controlled types for the consumption models. The flexibility of the format does not replace contracts and quality checks.\n\n**Example:** JSON events have optional attributes, and silver exposes the validated fields needed for reporting."
+ },
+ "v117-dbrp-9abd2ce91a": {
+  "q": "Why can governed sharing reduce the need for manually distributed copies?",
+  "a": "The consumer gets controlled access to the shared data through the supported protocol.\n\nDefine the recipient, the objects and the rights. Check the features available for the recipient type and set the retention and usage requirements for local copies separately.\n\n**Example:** A partner gets access only to the approved set of indicators."
+ },
+ "v117-dbrp-bb3187985e": {
+  "q": "Why is arrival time not a reliable CDC sequence for the source's state?",
+  "a": "An old change can arrive after a newer one.\n\nUse the ordering defined by the source and a stable tie-breaker. If you keep history, also check the representation of intervals, deletions and late changes.\n\n**Example:** Sequence 42 arrives before 41; the current state must remain version 42."
+ },
+ "v117-dbrp-c2845522e0": {
+  "q": "Why do you also restrict the target when reprocessing a time window through MERGE?",
+  "a": "So that the change has exactly the scope of data authorised by the requirement.\n\nThe time predicate does not replace the logical key. Check the boundaries, late events and any changes that cross the window before publishing the result.\n\n**Example:** You rebuild only October, using the transaction key and an explicit time boundary."
+ },
+ "v117-dbrp-c70f7dc169": {
+  "q": "Why do you check which filters actually reach the external database in a federated query?",
+  "a": "To avoid unnecessary transfer and processing a large volume outside the source.\n\nNot every expression can be pushed down identically to every connector. Inspect the plan and measure the rows transferred instead of inferring efficiency from the SQL text alone.\n\n**Example:** A one-day filter should reduce the extraction before it crosses the network."
+ },
+ "v117-dbrp-e224606de0": {
+  "q": "Can liquid clustering fix the wrong granularity of a fact table?",
+  "a": "No; physical organisation and the logical unit a row represents are distinct things.\n\nChoose the key and the granularity before optimising file layout. An efficient physical strategy can speed up an aggregation that remains semantically wrong.\n\n**Example:** A table at order-line level must distinguish two lines with the same product."
+ },
+ "v117-dbrp-eb18db75e9": {
+  "q": "What difference do you design for between a snapshot source and a CDC event source?",
+  "a": "A snapshot describes a state at a point in time; CDC describes changes to the state.\n\nA full snapshot can be compared with the previous one, but it requires ordering and completeness. A feed has its own operations and progress positions; do not assume the same rules for both.\n\n**Example:** A full nightly export is processed differently from a continuous log of inserts, updates and deletes."
+ },
+ "v117-dbt-aa83624691": {
+  "q": "Does a unique_key configured in dbt automatically enforce uniqueness of the input data?",
+  "a": "No; it describes the match used by the incremental strategy, not a universal validation.\n\nTest the key separately and reduce the source to the intended semantics. The strategy's behaviour also depends on the adapter, and missing key values can produce unexpected results.\n\n**Example:** A model receives two versions of the same order and ranks them before the merge."
+ },
+ "v117-dbt-e2951d8594": {
+  "q": "Why do you sometimes re-read a recent window in a dbt incremental model?",
+  "a": "To include late changes whose timestamp is earlier than the saved boundary.\n\nThe window must be combined with a write that tolerates reapplication and with a documented limit on lateness. Older data may require a separate backfill.\n\n**Example:** You re-read the last three days and upsert on the full key."
+ },
+ "v117-distributed-071627fc65": {
+  "q": "Why must the source's retention be compared with the maximum recovery time?",
+  "a": "A consumer cannot replay data that has already expired from the source.\n\nMeasure the accumulation rate and the recovery capacity, not just the current lag. Also include maintenance, incidents and the time needed to rebuild the destination.\n\n**Example:** The source retains three days, but recovering from an incident would take five days."
+ },
+ "v117-distributed-66da1106f0": {
+  "q": "What must be exactly-once in a business requirement: message delivery or the final effect?",
+  "a": "The observable effect the business requires; delivery alone does not guarantee it.\n\nA message can be redelivered, and the destination can apply the change only once through a key and a transaction. Define the boundary of the guarantee and the behaviour of each destination.\n\n**Example:** A redelivered payment does not create a second accounting entry."
+ },
+ "v117-distributed-837de5cc93": {
+  "q": "Why do you set a total time budget for all retries?",
+  "a": "Multiple timeouts and pauses can add up beyond the time limit of the whole process.\n\nChoose the number of attempts and the pauses together with the final deadline. A reasonable local policy can produce an unacceptable total time if repeated at every layer.\n\n**Example:** Three services each apply five retries and multiply the total delay."
+ },
+ "v117-distributed-a22d1a920b": {
+  "q": "Why does a partitioned stream not automatically provide global ordering across all messages?",
+  "a": "Ordering is defined within the limits of the mechanism and the partition, not between any two messages.\n\nChoose the key according to the entity that requires ordering and preserve the business sequence. Increasing parallelism can change the distribution without providing a universal chronology.\n\n**Example:** Events of the same order use a stable key to preserve their local relationship."
+ },
+ "v117-distributed-b68f33bac6": {
+  "q": "How do you correct a flow that has already committed changes in independent services?",
+  "a": "Through compensating operations designed according to the rules of each effect.\n\nCompensation is not always identical to returning exactly to the previous state. It must be tracked, repeatable and tolerant of its own errors.\n\n**Example:** You cancel a confirmed reservation when the next step can no longer be completed."
+ },
+ "v117-distributed-cd0f1d4404": {
+  "q": "What problem does a circuit breaker solve for an unavailable dependency?",
+  "a": "It temporarily stops calls that would keep failing and allows recovery to be checked.\n\nIt does not replace retry and does not repair the service. It limits the propagation of pressure and waiting to the calling application while the dependency has problems.\n\n**Example:** The pipeline suspends calls to a faulty API and tries again in a controlled way after a pause."
+ },
+ "v117-distributed-cd5b1dd96e": {
+  "q": "Why must an old consumer not acknowledge or write after it has lost ownership of the work?",
+  "a": "It could apply effects concurrently with the new owner and invalidate coordination.\n\nUse the group, transaction or versioning mechanisms the system provides. A local state check does not replace the protection enforced at the destination.\n\n**Example:** A delayed worker is stopped after the partition is reassigned to another worker."
+ },
+ "v117-distributed-e2ace346ed": {
+  "q": "What do you keep in order to recover a process made up of separately committed steps?",
+  "a": "The state of the steps, the identifiers of the effects, and the rules for continuing or compensating.\n\nThe process must be able to recognise where it stopped and what is already committed. Without this record, restarting from the beginning can duplicate effects.\n\n**Example:** A publishing flow resumes only the unconfirmed step and verifies the steps already completed."
+ },
+ "v117-dp700-00e08fdd69": {
+  "q": "What advantage are you seeking when you choose a pool prepared for Spark sessions?",
+  "a": "Reducing the preparation time before execution, within the limits of the available configuration.\n\nSeparate the need for a fast start from the need for power during processing. Environment and library compatibility can affect the time to the first operation.\n\n**Example:** A short job should not spend most of its duration preparing the session."
+ },
+ "v117-dp700-038d5fc597": {
+  "q": "What do you check separately after Git synchronisation and after promotion in Fabric?",
+  "a": "Git tracks the definitions, while promotion requires checking the destination's bindings and configuration.\n\nVersioned code does not prove that the data, connections and permissions are correct in the target environment. Do a verification run and compare the results with a controlled set.\n\n**Example:** The notebook exists in test, but its connection still points to the development source."
+ },
+ "v117-dp700-07714452c4": {
+  "q": "When do you advance the watermark of a load you designed yourself?",
+  "a": "After the destination and the necessary checks have been successfully confirmed.\n\nIf you advance the state before the write, a crash can permanently skip data. If you advance it after, a rerun may repeat data, so the destination must support reapplication.\n\n**Example:** First you confirm the batch, then you save the new boundary in the control table."
+ },
+ "v117-dp700-1ab7671fe4": {
+  "q": "What is the difference between certifying a Fabric item and certifying a person?",
+  "a": "Endorsement marks organisational trust in an item, not professional qualification.\n\nPromoting or certifying an item helps the discovery of recommended sources. It does not replace quality monitoring, the data owner or access controls.\n\n**Example:** The team recommends the validated finance model and documents its owner."
+ },
+ "v117-dp700-2b52221a6d": {
+  "q": "When do you use extend and when project in KQL?",
+  "a": "extend adds or computes columns; project selects the shape of the result.\n\nAn intermediate calculation can be kept through extend, and then the final result is narrowed with project. Check the column names so you do not accidentally hide an original value.\n\n**Example:** You compute the duration in seconds and deliver only the ID and the duration."
+ },
+ "v117-dp700-3a834765ed": {
+  "q": "What state must be kept between two runs of an incremental Copy job?",
+  "a": "The position up to which the data has been processed, for example a watermark or checkpoint.\n\nIncremental loading depends on this state. Identify the connector's mechanism and the effects of a reset before rerunning; a reinitialisation can trigger re-reading of the data.\n\n**Example:** After the first full batch, only the changes identified later are picked up."
+ },
+ "v117-dp700-3f54e23a93": {
+  "q": "The data exists in Spark but does not yet appear in the Fabric SQL endpoint. What do you check?",
+  "a": "Metadata registration and synchronisation, permissions and the supported data types.\n\nSeparate catalogue visibility from the existence of the files. A metadata or access problem is not fixed by recopying the entire dataset.\n\n**Example:** The new table is valid in Spark; you investigate the refresh of the endpoint's metadata."
+ },
+ "v117-dp700-4145af5e63": {
+  "q": "What does dynamic masking protect, and what must be verified additionally?",
+  "a": "It changes the displayed result for some users; it does not encrypt the stored value.\n\nCheck the privileges that allow unmasked reading and the alternative paths to the data. Protecting files, roles and access through other engines remain necessary.\n\n**Example:** The operator sees only the last digits, while an authorised role sees the full value."
+ },
+ "v117-dp700-4db9d4a98f": {
+  "q": "Why must session startup and code execution be measured separately?",
+  "a": "Startup includes allocating and preparing the environment, before any transformations.\n\nHigh latency before the first cell can come from the pool or library customisation. Optimising a join does not fix the time spent before the code begins.\n\n**Example:** The job takes 6 minutes: 4 are startup, and 2 are processing."
+ },
+ "v117-dp700-52e5587a79": {
+  "q": "Can you update a Lakehouse's Delta tables through the SQL analytics endpoint?",
+  "a": "The endpoint provides T-SQL read access over the Delta tables, not DML writes into them.\n\nTo modify data you use the Lakehouse's write mechanisms. The endpoint may have its own SQL objects and permissions; that does not turn it into a Warehouse with the same capabilities.\n\n**Example:** The analyst queries sales through SQL, while the Spark notebook loads them."
+ },
+ "v117-dp700-54e3b2e8c4": {
+  "q": "Why is access to a Fabric item not equivalent to the Contributor role in the workspace?",
+  "a": "The workspace role can grant much broader rights than access to a single item.\n\nGrant the minimum right and test with the consumer's identity. Check the effective access through all the engines used, including SQL, Spark and semantic models.\n\n**Example:** An analyst reads a report without being given the right to modify pipelines."
+ },
+ "v117-dp700-61171b0c78": {
+  "q": "How do you separate configuration values between dev, test and prod in Fabric?",
+  "a": "Through variables and value sets corresponding to the delivery environments.\n\nThe variable library holds configuration reusable by compatible items. Check the support of each item type; not every field automatically accepts a variable.\n\n**Example:** The same pipeline definition selects the destination appropriate to the environment."
+ },
+ "v117-dp700-6a6eabd167": {
+  "q": "When do you choose a Spark job definition instead of an interactive notebook?",
+  "a": "For a packaged Spark application, executed as a job with parameters and dependencies.\n\nThe notebook favours cell-based exploration; the job definition declares the main file and the resources an application needs. The choice depends on the development and operating model.\n\n**Example:** A nightly transformation script receives the batch date as a parameter."
+ },
+ "v117-dp700-73709259a5": {
+  "q": "How do you rerun a Warehouse operation that lost a transaction conflict?",
+  "a": "Rerun the logical unit after the rollback, with repeatable limits and effects.\n\nCheck the error and the state of the operation before retrying. A partial rerun can apply only half of the business rules or duplicate external effects.\n\n**Example:** You rebuild the whole batch identified by batch_id after the transaction is cancelled."
+ },
+ "v117-dp700-7785ca2c99": {
+  "q": "Why do you load two dependent tables in one transaction, where the operations are supported?",
+  "a": "To commit the changes together or to cancel them together.\n\nThe transaction boundary must be designed according to the consistency required. Do not assume that a SQL transaction automatically includes notebooks, APIs or writes to other services.\n\n**Example:** The balance update and the movement record are committed as a single unit."
+ },
+ "v117-dp700-852bad44f8": {
+  "q": "What do you keep in a Fabric Environment for reproducible runs?",
+  "a": "The Spark configuration, the runtime and the libraries associated with notebooks or jobs.\n\nPublish the changes and associate the environment with the items that use it. A library installed only in the interactive session does not fully describe the scheduled job's environment.\n\n**Example:** You test the same notebook in development and production with pinned dependency versions."
+ },
+ "v117-dp700-921f4a960e": {
+  "q": "Does a Fabric sensitivity label replace permissions?",
+  "a": "No; information classification and user authorisation are distinct controls.\n\nLabels can support protection and organisational policies, but effective access must be configured and verified for the item and the data. Do not infer isolation from the mere presence of a label.\n\n**Example:** A table is labelled confidential and separately has limited permissions."
+ },
+ "v117-dp700-a47eb0e329": {
+  "q": "When do you configure compute through an Environment instead of changing the entire workspace default?",
+  "a": "When a workload has different runtime, pool or sizing requirements.\n\nA dedicated configuration limits the effect of the change on other notebooks. Also check the permissions, the available capacity and the library compatibility before publishing.\n\n**Example:** A heavy job uses its own environment, while exploration notebooks keep the shared one."
+ },
+ "v117-dp700-a9d9ba08db": {
+  "q": "Why can two jobs that are fine separately become slow when they run together in Fabric?",
+  "a": "They compete for capacity and can cause waiting or resource throttling.\n\nCompare the run timeline, the consumption and the queues. Moving the schedule can resolve the overlap more cheaply than repeatedly optimising the same code.\n\n**Example:** The BI refresh and the bulk ingestion start simultaneously and delay each other."
+ },
+ "v117-dp700-aafa7dbc9a": {
+  "q": "Why does a Parquet file placed in Files not automatically appear as a SQL table?",
+  "a": "A file and a registered Delta table are different objects.\n\nTo query it as a table, it needs the organisation and metadata recognised by the Lakehouse. Check the format, the location and the registration, not just the existence of a file in storage.\n\n**Example:** The input file is transformed into a Delta table in the Tables area."
+ },
+ "v117-dp700-bc58ab1239": {
+  "q": "Why does reverting to a commit not automatically fix modified tables?",
+  "a": "The code history and the state of the data have distinct lifecycles.\n\nA faulty version may already have written results. Reverting the code must be accompanied by a plan to rebuild, replay or restore the affected data.\n\n**Example:** You revert to the good notebook and rebuild only the altered partitions."
+ },
+ "v117-dp700-beb58a5276": {
+  "q": "How do you avoid losses when several rows have the same modification timestamp?",
+  "a": "Use a stable boundary, with a tie-breaker or an overlap and deduplication.\n\nThe timestamp alone may have insufficient precision. Keep an additional key or re-read a controlled window and apply the changes idempotently.\n\n**Example:** Two rows have the time 10:00:00; you resume from a stable timestamp-ID pair."
+ },
+ "v117-dp700-befa3a832b": {
+  "q": "Why do you filter early and project the needed columns in a KQL query?",
+  "a": "You reduce the rows and the data that reach the subsequent operations.\n\nThe operator pipeline transforms the dataset step by step. Check the result of each stage and avoid aggregating the entire history when the requirement is a recent window.\n\n**Example:** Events | where Timestamp > ago(1h) | project Timestamp, DeviceId."
+ },
+ "v117-dp700-cb4242e289": {
+  "q": "Why does a watermark on updated_at not detect physical deletions on its own?",
+  "a": "A deleted row no longer exists to be selected by timestamp.\n\nYou need CDC, tombstones, soft deletes or reconciliation with the source. The semantics must be set explicitly; a stream of updates is not automatically also a stream of deletions.\n\n**Example:** An order removed from the source is sent separately as a delete event."
+ },
+ "v117-dp700-d6e96b9a29": {
+  "q": "How do you count events in five-minute intervals in KQL?",
+  "a": "Use summarize count() by bin(Timestamp, 5m).\n\nThe bin function groups time into fixed-width intervals. Explicitly choose the window, the relevant time zone and any additional dimensions to avoid groupings that differ from the requirement.\n\n**Example:** Alarms are counted for each device and each five-minute interval."
+ },
+ "v117-dp750-0cb05710cc": {
+  "q": "Why do you check the NULLs produced by try_cast instead of accepting them automatically?",
+  "a": "A tolerated conversion can turn invalid data into missing values.\n\nKeep the raw value and measure the failures for critical fields. Handling conversion errors must be part of the quality contract.\n\n**Example:** A text that is not a valid amount is isolated before the financial report is calculated."
+ },
+ "v117-dp750-64efc2f308": {
+  "q": "Why do you check both Azure roles and Unity Catalog privileges for external access?",
+  "a": "The system must authorise the technical identity in storage and the consumer in the catalogue.\n\nThe error can occur at either level. Do not replace checking each boundary by making the container public or giving administrative rights to the whole team.\n\n**Example:** The technical identity reads the container, while the analysts group gets access only to the approved table."
+ },
+ "v117-dp750-66467f1045": {
+  "q": "What identifiers do you keep to link a job error to the data produced?",
+  "a": "The identifiers of the run, task, batch and code version.\n\nThese connect the technical logs to the affected data interval. A message without context may say which operation failed, but not which results must be withdrawn or rebuilt.\n\n**Example:** The incident points to run_id, task_key, batch_id and the commit that produced the table."
+ },
+ "v117-dp750-69b31dbce0": {
+  "q": "Why can immediately retrying all tasks make an outage worse?",
+  "a": "It simultaneously increases pressure on a service that is already not responding.\n\nApply limits, progressive pauses and randomisation where appropriate. Separate transient errors from permanent ones; an invalid schema is not fixed by repeating the same request.\n\n**Example:** After the API rate-limits, the tasks wait and resume at a controlled pace."
+ },
+ "v117-dp750-7aea0d4070": {
+  "q": "What do you check before changing the Databricks Runtime version of a critical job?",
+  "a": "Compatibility of code, libraries and connectors, and behaviour changes.\n\nCompare the results on representative data, not just whether the cluster starts. A new version may change validations, types, optimisations or support for functions in use.\n\n**Example:** You test the reconciliation job on the same batch before and after the upgrade."
+ },
+ "v117-dp750-9fb0613978": {
+  "q": "What is the role of an Access Connector for governed access to Azure storage?",
+  "a": "It allows a managed identity to be used when configuring storage access.\n\nThe identity also needs the appropriate rights in Azure. The Unity Catalog credential and external location then define users' governed access to the data.\n\n**Example:** You configure container access through a managed identity and Unity Catalog objects."
+ },
+ "v117-dp750-a9060b4c84": {
+  "q": "Why does access to compute not automatically imply access to data?",
+  "a": "Authorisation of the execution resource and authorisation of data objects are separate.\n\nA user may start or attach a resource and still lack rights on the catalogue. Separately verify the permissions of the execution identity and the supported access mode.\n\n**Example:** An analyst can use the warehouse but cannot read the human resources schema."
+ },
+ "v117-dp750-f06af96b5c": {
+  "q": "When can TIMESTAMP_NTZ be useful, and what information does it not represent on its own?",
+  "a": "It represents a local date and time without a time zone; it does not identify a global instant on its own.\n\nFor global events, keep an instant and the necessary time-zone context. A wall-clock time can be ambiguous at clock changes or between countries.\n\n**Example:** A shop's daily schedule is local, but the moment of payment must be globally comparable."
+ },
+ "v117-dp750-f9a0298261": {
+  "q": "What do you check before repairing only the failed tasks of a job?",
+  "a": "Whether the retained upstream results are still valid and compatible with a rerun.\n\nA selective repair saves work, but it can combine results from different moments or versions. Check the parameters, the code and external effects before rerunning.\n\n**Example:** The successful ingestion is reused, and the repaired transformation processes the same batch_id."
+ },
+ "v117-fabric-32fe8f58be": {
+  "q": "Why do you separate source, transformation and destination time when diagnosing a Dataflow Gen2?",
+  "a": "A total delay can have different causes at each stage of the flow.\n\nMeasure throughput and waiting time per stage. Optimising the transformation does not fix a limited connector or a destination that is slow to acknowledge writes.\n\n**Example:** Extraction takes one minute, transformation two, and loading into the target twenty."
+ },
+ "v117-fabric-8fb25ef0f5": {
+  "q": "Why do you identify the step at which a Dataflow transformation is no longer pushed down to the source?",
+  "a": "Later steps may process locally more data than you expect.\n\nApply filters and column selection as early as possible where supported. Verify connector support and the results, not just how the steps look in the interface.\n\n**Example:** A simple filter runs in the source database before an unsupported function breaks folding."
+ },
+ "v117-iceberg-77b3e76931": {
+  "q": "Why do field identifiers help with Iceberg schema evolution?",
+  "a": "A field's identity can be tracked independently of its name or position.\n\nEngines must respect the format's metadata. This identity reduces the risk of interpreting a rename as a different column or of mixing up different positions.\n\n**Example:** A column is renamed without being mistaken for a new field when reading history."
+ },
+ "v117-iceberg-b338134b5a": {
+  "q": "Why are snapshot expiration and orphan file removal distinct operations?",
+  "a": "Snapshots are historical references; orphan files no longer have the expected references.\n\nApply maintenance according to the engine's rules and concurrency safety. A recently created file may still be part of an operation that has not finished committing.\n\n**Example:** You keep the history needed for audit and separately clean up leftovers confirmed as unreferenced."
+ },
+ "v117-interviu-b7d9136772": {
+  "q": "How do you turn an event rate into an initial estimate of the daily volume?",
+  "a": "Multiply the average rate by the duration and the average size, then check the assumptions.\n\nSeparate average from peak, on-the-wire bytes from stored data, and retention from daily volume. The initial estimate guides the experiment; it does not replace representative measurement.\n\n**Example:** 1000 events per second means roughly 86.4 million per day at a constant rate."
+ },
+ "v117-kafka-c208612e8b": {
+  "q": "How do you send a document that is too large for an ordinary message through a messaging system?",
+  "a": "Store the document separately and send a controlled reference to it.\n\nTie the document's retention, access and acknowledgement to the message lifecycle. The consumer must be able to obtain the content for as long as the message can be replayed.\n\n**Example:** The message contains the ID and location of a large file, plus integrity metadata."
+ },
+ "v117-kafka-d4d1183205": {
+  "q": "What do you check when a message refers to an external file?",
+  "a": "Whether the referenced content exists, its version, the access rights and its integrity.\n\nAn address alone may point to an object that changed between publication and reading. Use versions or content identifiers when the contract requires exact reproduction.\n\n**Example:** The consumer checks the object version and the checksum of the expected document."
+ },
+ "v117-kql-1aab15f956": {
+  "q": "How do you get in KQL the row associated with the greatest time value for each device?",
+  "a": "Use summarize arg_max(Timestamp, *) by DeviceId.\n\nThe operation returns a row associated with the maximum, not just the maximum value. If time does not distinguish between versions, set an additional rule before claiming a deterministic result.\n\n**Example:** You keep the last known measurement together with its status and values."
+ },
+ "v117-kql-342b34f734": {
+  "q": "What do you lose if you select only max(Timestamp) for a device?",
+  "a": "You keep the maximum moment, but not the rest of the row that corresponds to it.\n\nChoose the aggregation according to the shape of the result required. A scalar maximum is enough for freshness; for the full state you need the association with that observation.\n\n**Example:** A monitoring dashboard also needs the error code from the latest observation."
+ },
+ "v117-kql-73fedcdde0": {
+  "q": "Why does take 10 not mean the ten most recent events?",
+  "a": "It limits the number of rows without defining the desired order.\n\nFor the most recent events, explicitly request ordering by time or top by the relevant column. Neither earlier display order nor an assumed ingestion order forms a contract.\n\n**Example:** You use top 10 by Timestamp desc for a list of recent events."
+ },
+ "v117-kql-8665dcf628": {
+  "q": "How do you keep all events even if some lack device metadata?",
+  "a": "Use join kind=leftouter with the events on the left side.\n\nMissing metadata must remain observable and be handled explicitly. Also check the uniqueness of the devices table so that events are not multiplied by multiple versions.\n\n**Example:** An alarm from a new device remains visible even before the catalogue is completed."
+ },
+ "v117-kql-8aa90bb483": {
+  "q": "Why do you explicitly specify kind=inner when you need all matches in KQL?",
+  "a": "The default join is innerunique, which deduplicates the left side by the join key.\n\nCheck the semantics of each variant and the cardinality of the result. SQL habits should not be carried over automatically to another language's defaults.\n\n**Example:** Two legitimate events from the same device must remain in the result."
+ },
+ "v117-kql-90c9fa5977": {
+  "q": "How does granularity change after summarize count() by DeviceId?",
+  "a": "The result has one row for each distinct DeviceId value.\n\nColumns that are neither grouped nor aggregated are no longer kept. Decide whether the analysis requires device, device-hour or another level before choosing the grouping keys.\n\n**Example:** You add bin(Timestamp, 1h) to get one row per device and hour."
+ },
+ "v117-kql-a34b200777": {
+  "q": "Why is a cardinality estimate not suitable for exact reconciliation?",
+  "a": "An approximate function can have estimation error even if the data is identical.\n\nChoose between speed and the required precision. For financial close or proof of uniqueness, use the supported exact method and verify its limits.\n\n**Example:** dcount is useful for operational indicators, but it does not prove the absence of a duplicate."
+ },
+ "v117-kql-f200429e21": {
+  "q": "Why do you apply the same time window to the numerator and denominator in an error rate?",
+  "a": "Otherwise you compare different populations and get a meaningless rate.\n\nClearly define the event time, the boundaries and the rules for late data. Also check the case where there are no events, to avoid misinterpreting the division.\n\n**Example:** Errors from the last hour are divided by all requests from the same hour."
+ },
+ "v117-net-2cc1327603": {
+  "q": "What does an NSG control, and what can it not replace?",
+  "a": "Network traffic rules; not SQL privileges or authorisation on data objects.\n\nCheck the direction, port, source, destination and priority of the rules. A permitted channel can still carry a request that the service's authorisation mechanism refuses.\n\n**Example:** The service port is reachable, but SELECT is denied to the user."
+ },
+ "v117-net-5cc0b2f679": {
+  "q": "Why can the same service name resolve differently from two networks?",
+  "a": "Clients may use different DNS configurations and different visibility of private zones.\n\nDiagnose from where the code actually runs, not just from a laptop. Differing results may be intentional in a design with both public and private access.\n\n**Example:** The laptop sees a public address, while the resource in the integrated network sees a private one."
+ },
+ "v117-net-66451e73bb": {
+  "q": "How do you tell an HTTP authentication problem from an access denial?",
+  "a": "401 requires valid authentication; 403 expresses the server's refusal of the request.\n\nA full interpretation also uses the response body and the service documentation. Retrying the same request without any change does not usually fix identity or rights.\n\n**Example:** An expired token is renewed; a missing privilege requires checking the access policy."
+ },
+ "v117-net-6e99cfe5b1": {
+  "q": "Does a timeout on a write request prove the server did not apply it?",
+  "a": "No; the response may be lost after the operation has already been applied.\n\nCheck the state or use the supported idempotency mechanism before retrying. The operation's semantics and the API contract determine which retry is safe.\n\n**Example:** The client does not receive confirmation that an export was created, but the export already exists on the server."
+ },
+ "v117-net-776ca990f4": {
+  "q": "Does a private connection to storage automatically grant the right to read files?",
+  "a": "No; network access and identity authorisation are checked separately.\n\nOnce connectivity works, verify authentication and the minimum rights required. Avoid exposing the service publicly just to work around an identity problem.\n\n**Example:** The client reaches storage over a private IP but is denied because it lacks the read role."
+ },
+ "v117-net-86580016a0": {
+  "q": "Why do you keep the service's proper name even if you know the endpoint's IP?",
+  "a": "Validating the server's identity through TLS depends on the name and the certificate presented.\n\nAccessing an IP directly can change identity verification or service routing. Fix DNS and the connection configuration instead of disabling certificate validation.\n\n**Example:** The connection uses the service name that resolves privately, not a manually copied IP."
+ },
+ "v117-net-9990d7a51d": {
+  "q": "In what order do you investigate a data connection that does not work?",
+  "a": "Separate name resolution, route and port, TLS, authentication and authorisation.\n\nTest from the job's real environment and keep the error message. Each stage has different controls; a random change can mask the problem and needlessly widen access.\n\n**Example:** A network timeout is investigated differently from a 403 response received immediately."
+ },
+ "v117-net-e676837e98": {
+  "q": "Why can a private endpoint exist while the client still resolves the public address?",
+  "a": "DNS resolution depends on the zones, links and servers the client uses.\n\nCheck the name in the connection and the DNS result from the same network as the job. The existence of the endpoint does not automatically configure all the networks and DNS servers involved.\n\n**Example:** The notebook runs in a network that has no access to the required private DNS zone."
+ },
+ "v117-orchestrare-1e1e0fd594": {
+  "q": "Why should a scheduled transformation receive its data window as a parameter?",
+  "a": "So that the same logical run can be repeated on the same data.\n\nComputing the window from the current time changes the meaning of a rerun or a backfill. Separate the moment of execution from the business period being processed.\n\n**Example:** Rerunning the batch for 1 November still processes 1 November even if it runs on the 8th."
+ },
+ "v117-orchestrare-c634d5d71c": {
+  "q": "What do you pass between tasks when the intermediate result is very large?",
+  "a": "A reference to the persisted data and the metadata needed, not the entire content.\n\nTasks must have access to that location and verify that the result has been committed. A worker's local data may be missing when the next task runs on a different worker.\n\n**Example:** One task publishes the batch location and batch_id, and the next one uses them to read."
+ },
+ "v117-relational-0a2c5b23d6": {
+  "q": "Why can a serializable level force a transaction retry?",
+  "a": "The engine may abort a concurrent execution to preserve serializable semantics.\n\nThe application must redo the transaction within controlled limits. Check external effects, since they are not automatically undone along with the database changes.\n\n**Example:** Two transactions make incompatible decisions on the same set; one is aborted and retried."
+ },
+ "v117-relational-7182e7115c": {
+  "q": "Why can two SELECTs in the same PostgreSQL Read Committed transaction see different data?",
+  "a": "Each statement can get a snapshot of the committed data as of its start.\n\nA concurrent transaction may commit changes between the two statements. If the extract needs a stable image of several tables, design the isolation or the snapshot explicitly.\n\n**Example:** You count the rows, another transaction inserts, and the second SELECT sees the new row."
+ },
+ "v117-relational-7cf1f5a928": {
+  "q": "What distinguishes a deadlock from simply waiting on a lock?",
+  "a": "A deadlock is a cycle of transactions waiting on each other's resources.\n\nThe engine may abort one of the transactions to break the cycle. A consistent order of resource access and short transactions can reduce the risk.\n\n**Example:** T1 locks A and requests B, while T2 locks B and requests A."
+ },
+ "v117-relational-82851bd892": {
+  "q": "What must be coordinated between the initial snapshot and reading the CDC log?",
+  "a": "A consistency point that avoids gaps between the initial state and later changes.\n\nThe connector must track the position and the source's rules. A plain export followed by starting the log later can miss changes or introduce duplicates.\n\n**Example:** The initial extraction is tied to a controlled log position."
+ },
+ "v117-relational-c38fbc80ed": {
+  "q": "Why does column order matter in a composite B-tree index?",
+  "a": "Conditions on the leftmost columns usually affect how effectively the scan can be narrowed.\n\nThe engine and version may use additional strategies, so check the real plan. Choose the index for the dominant filters and orderings, not just for the list of columns used somewhere.\n\n**Example:** An index on client_id and date can help look up a client's orders within a range."
+ },
+ "v117-relational-e719635eb0": {
+  "q": "Why can adding many indexes slow down ingestion in a relational database?",
+  "a": "Every modification must also maintain the relevant index structures.\n\nWeigh the read benefit together with space, writes and maintenance. An unused index can consume resources on every batch without speeding up any important requirement.\n\n**Example:** A bulk load updates five extra indexes on every row."
+ },
+ "v117-relational-eb689f9902": {
+  "q": "How can readers of an MVCC database see a consistent version while others write?",
+  "a": "The engine keeps row versions and selects visibility according to the transaction's rules.\n\nVisibility depends on the isolation level and the implementation. A consistent read does not mean every transaction immediately sees the latest value written by someone else.\n\n**Example:** A report reads a snapshot while the application records new transactions."
+ },
+ "v117-relational-ec31b0e3ec": {
+  "q": "Why can a stalled CDC consumer affect the PostgreSQL database's disk space?",
+  "a": "A replication slot may retain the log needed for the consumer to recover.\n\nMonitor the slot's progress and retention, according to the database configuration. A slow connector is not only a problem for the destination; log accumulation can affect the source.\n\n**Example:** The connector falls behind by a few days, and the retained log keeps growing."
+ },
+ "v117-sparkcert-017a8061cf": {
+  "q": "Why can a Spark task be executed multiple times even in a successful run?",
+  "a": "The engine may retry failed tasks or relaunch lost work.\n\nDistributed functions must tolerate repetition. Uncontrolled external effects, such as payment calls or writes without a key, do not become exactly-once just because the Spark action succeeded.\n\n**Example:** A partition is recomputed after the executor processing it is lost."
+ },
+ "v117-sparkcert-0e4fba1f9a": {
+  "q": "Why can an RDD-based program not be migrated mechanically to Spark Connect?",
+  "a": "Spark Connect follows the DataFrame APIs, not direct access to SparkContext and RDD.\n\nCheck API support for the version in use and replace dependencies on JVM details with supported DataFrame expressions and operations. Also test the libraries involved.\n\n**Example:** A utility that accesses df.rdd must be redesigned before migration."
+ },
+ "v117-sparkcert-114794fd1c": {
+  "q": "What does exceptAll preserve compared with a distinct set difference?",
+  "a": "The difference in row multiplicity, including the remaining duplicates.\n\nColumns are resolved by position. Align the schemas explicitly before comparing and decide whether each occurrence or only each distinct value must be checked.\n\n**Example:** A contains x three times, B once; A.exceptAll(B) contains x twice."
+ },
+ "v117-sparkcert-259a649b0d": {
+  "q": "How do you keep the parent row when its array is NULL or empty?",
+  "a": "Use explode_outer if the model requires this preservation.\n\nOrdinary explode produces no elements for an empty array. The outer variant keeps the parent's representation with a NULL element; count the elements and the parents separately.\n\n**Example:** An order without lines remains visible for data quality checks."
+ },
+ "v117-sparkcert-3659d837bb": {
+  "q": "Two identical batches each have 10 rows. How many rows does unionByName have?",
+  "a": "It has 20 rows, unless you apply deduplication separately.\n\nCombining stacks the rows. Removing duplicates requires an identity rule and, when versions differ, a criterion for choosing the correct version.\n\n**Example:** Two deliveries of the same batch double the volume after unionByName."
+ },
+ "v117-sparkcert-3ae209a3b8": {
+  "q": "What is the meaning of the NULLs introduced by unionByName with allowMissingColumns?",
+  "a": "They mark the columns missing from one of the input sets.\n\nThe option allows different schemas to be combined, but it does not decide whether the absence is acceptable under the contract. Check mandatory fields and the impact on aggregations separately.\n\n**Example:** An old supplier does not send the country; its rows get NULL in the new column."
+ },
+ "v117-sparkcert-427cd57cf8": {
+  "q": "Why can comparing with DISTINCT hide a load error?",
+  "a": "Two tables can have the same distinct values but different numbers of occurrences.\n\nReconciliation must also track granularity. Compare the row count per logical key, or differences with multiplicity, depending on the contract.\n\n**Example:** In the target, each transaction appears twice, but the DISTINCT list of IDs is correct."
+ },
+ "v117-sparkcert-45aa335f53": {
+  "q": "When do you use eqNullSafe or the SQL operator <=>?",
+  "a": "When the rule requires two NULL values to be considered equal.\n\nOrdinary equality with NULL yields unknown, which does not pass a filter. Null-safe equality is explicit; do not apply it to all keys if NULL means an absent identity.\n\n**Example:** You compare two extracts and want to recognise that both have an unknown address."
+ },
+ "v117-sparkcert-49e476a303": {
+  "q": "Why is unionByName safer than union when column order differs?",
+  "a": "It aligns columns by name; union aligns them by position.\n\nAlso check for compatible types. Neither operation automatically removes duplicates, and matching names does not validate the business meaning of the columns.\n\n**Example:** The first batch has id, amount; the second has amount, id. unionByName keeps the correct association."
+ },
+ "v117-sparkcert-4df7957dd5": {
+  "q": "Can a Spark application execute multiple jobs?",
+  "a": "Yes; the application contains the driver and the executors, and actions can trigger jobs.\n\nA notebook or a program may request several results along the way. The number of jobs is generally not equal to the number of code files or the number of applications launched.\n\n**Example:** The same program runs a count and then a write, producing distinct jobs."
+ },
+ "v117-sparkcert-509d32ad49": {
+  "q": "Why must two streaming queries not write to the same checkpoint?",
+  "a": "A checkpoint represents the state and progress of a single logical query.\n\nSharing can mix up the metadata and compromise recovery. Use distinct locations for distinct streams and keep the same location only for compatible restarts of the same stream.\n\n**Example:** Order ingestion and payment ingestion get separate checkpoint directories."
+ },
+ "v117-sparkcert-519fbc368b": {
+  "q": "How do you keep the left rows that have a match, without columns from the right?",
+  "a": "Use left_semi join, a filter on the existence of a match.\n\nUnlike an ordinary inner join, the result contains only the left columns. Multiple matches on the right do not multiply the left row.\n\n**Example:** You select the customers who have at least one order, keeping only the customer profile."
+ },
+ "v117-sparkcert-5b439a9845": {
+  "q": "Can AQE fix a join on the wrong business key?",
+  "a": "No; it optimises the execution of a plan without establishing the business meaning of the condition.\n\nA faster plan can just as quickly produce a wrong result. Check the granularity, the cardinality and the totals before considering the performance optimisation a success.\n\n**Example:** A join on product doubles sales when the correct key also includes the store."
+ },
+ "v117-sparkcert-61b5355c3d": {
+  "q": "Why can the average of a column with NULLs differ from the average with zeros?",
+  "a": "Aggregation usually ignores NULL values, while zero is a numeric observation.\n\nChoose the interpretation before filling the gaps. Zero may mean a measured null value; NULL may mean the observation is not available.\n\n**Example:** For [10, NULL], the average of the observations is 10; for [10, 0], it is 5."
+ },
+ "v117-sparkcert-6988d20e09": {
+  "q": "Why do you need aliases when doing a self join on the same DataFrame?",
+  "a": "To tell apart the columns of the two roles from the same source.\n\nQualify the columns explicitly in the condition and the selection. Identical names without a role are ambiguous and can hide a wrong comparison of a column with itself.\n\n**Example:** employees.alias('e') is joined with employees.alias('m') on manager_id and id."
+ },
+ "v117-sparkcert-6c6010a696": {
+  "q": "What do you check before converting a pandas-on-Spark DataFrame to pandas?",
+  "a": "Whether the result fits in the memory of the process that collects it.\n\nLocal conversion materialises the data in a single process. Narrow the rows and columns, or aggregate on the cluster, before converting. Arrow does not turn local memory into distributed memory.\n\n**Example:** You collect the daily summary of 100 rows, not the billions of raw events."
+ },
+ "v117-sparkcert-70a7fa4817": {
+  "q": "What distinguishes client mode from cluster mode for the driver?",
+  "a": "Where the driver runs, not where all the tasks are executed.\n\nIn client mode the driver is in the process that launches the application; in cluster mode it is launched by the cluster infrastructure. The network and the process lifetime matter for reliability.\n\n**Example:** A disconnected laptop can interrupt an application whose driver is in client mode."
+ },
+ "v117-sparkcert-7954d8792e": {
+  "q": "How do you find in Spark the keys from the source that are missing from the destination?",
+  "a": "Use left_anti on the appropriate comparison key.\n\nThe result keeps the left rows without a match. Establish the semantics of NULLs and the full key; an incomplete key can hide real gaps.\n\n**Example:** New invoices are compared with the IDs already loaded into the target."
+ },
+ "v117-sparkcert-7bd4e55736": {
+  "q": "What responsibility remains with the driver even if the data is distributed?",
+  "a": "Building and coordinating execution, including planning and collecting the requested results.\n\nDistributing the data does not remove the driver's memory and processing limits. A huge number of objects, tasks or collected results can saturate the control side.\n\n**Example:** Millions of small files create a lot of planning work before any useful processing."
+ },
+ "v117-sparkcert-7e5e0ecd26": {
+  "q": "What trade-off do you introduce when you increase the lateness allowed by the watermark?",
+  "a": "You accept more late data, but you may keep more state and delay finalisation.\n\nThe exact effect depends on the operator and the output mode. Choose the threshold from the distribution of delays and the result requirement, then monitor the state.\n\n**Example:** You go from 10 minutes to two hours for mobile sources that reconnect rarely."
+ },
+ "v117-sparkcert-a0ea4720b0": {
+  "q": "Where must files be accessible when a Connect plan is executed on the cluster?",
+  "a": "In a location that the server and the executors can access through the method used.\n\nA local path on the client does not automatically designate the same file on the server. Explicitly set the transfer or the shared location and the rights of the executing identity.\n\n**Example:** C:/date/intrare.csv on the laptop is not a source automatically available to the cluster."
+ },
+ "v117-sparkcert-aac9233d38": {
+  "q": "An ID appears 3 times on the left and 4 times on the right. How many matches does an inner join produce?",
+  "a": "It produces 12 pairs for that key, if all satisfy the condition.\n\nThe join combines matches; it does not validate uniqueness. Verify the uniqueness of dimensions or narrow down to the valid version before computing measures.\n\n**Example:** Three order lines meet four unfiltered versions of the customer."
+ },
+ "v117-sparkcert-aeeaa94985": {
+  "q": "How do you reproducibly choose the latest version when two rows have the same timestamp?",
+  "a": "Add a stable tie-breaking criterion to the window ordering.\n\nrow_number assigns positions according to the defined ordering. If it is not total, the winner among ties is not guaranteed; a test that passes once can hide the problem.\n\n**Example:** You order by event_time descending, then by source_sequence descending."
+ },
+ "v117-sparkcert-b9c40d7b75": {
+  "q": "What is missing for exactly-once when foreachBatch writes to an external service?",
+  "a": "A strategy for deduplicating or making the effects transactional at the destination.\n\nThe function may be called again after a restart. Use the batch identifier or event keys and confirmations suited to the service, not just the fact that the source has saved offsets.\n\n**Example:** The destination recognises an already confirmed batch_id and does not reapply the same batch."
+ },
+ "v117-sparkcert-bec7a0165e": {
+  "q": "Why can the choice of index affect the performance of pandas API on Spark?",
+  "a": "Some index strategies require coordination or additional operations.\n\nCheck the ordering and uniqueness requirement and consult the plan. An ordinary assumption in local pandas may imply an expensive operation when the data is distributed.\n\n**Example:** You keep an existing business identifier instead of generating an unnecessary global order."
+ },
+ "v117-sparkcert-c291fdd3f8": {
+  "q": "What does the Spark Connect client send to the server?",
+  "a": "Unresolved logical plans through a client-server protocol.\n\nThe server analyses and executes the plan with the Spark engine. The separation allows a lighter client and isolates the client application's process from the server's process.\n\n**Example:** A local IDE builds a DataFrame, and the cluster executes the transformations."
+ },
+ "v117-sparkcert-c7b10ceb42": {
+  "q": "Why can a small table on disk produce a broadcast that is too large in memory?",
+  "a": "The in-memory representation and the hash structure can exceed the size of the compressed file.\n\nMeasure the effective size and memory, the distribution and the plan. The broadcast threshold does not guarantee that every executor has the space needed alongside other operations.\n\n**Example:** A highly compressed file contains long strings that expand on reading."
+ },
+ "v117-sparkcert-d4cca543b2": {
+  "q": "Why does filter(~(col('status') == 'X')) not necessarily keep the rows with status NULL?",
+  "a": "The negation of unknown stays unknown; it does not become true.\n\nFilters keep expressions that are true. If missing values must also be kept, explicitly add the isNull condition, according to the business rule.\n\n**Example:** You keep statuses other than X plus those not yet filled in."
+ },
+ "v117-sparkcert-e6aa601343": {
+  "q": "Why does pandas API on Spark not automatically have the costs of a local pandas DataFrame?",
+  "a": "The familiar interface can trigger distributed operations, shuffles and Spark jobs.\n\nA short expression does not indicate a low cost. Analyse the plan and avoid conversions or operations that concentrate all the data in a single partition.\n\n**Example:** A global sort of a large table can require redistribution, even though the syntax resembles pandas."
+ },
+ "v117-sparkcert-fb0e2862f6": {
+  "q": "Why can persistence increase memory use without speeding up a pipeline?",
+  "a": "The stored data may be too large, used only once, or evicted before reuse.\n\nChoose the persistence point based on actual reuse and the cost of recomputation. Release the data when it is no longer needed and compare the duration with and without cache.\n\n**Example:** A 300 GB intermediate set is read only once before being written."
  }
 }
