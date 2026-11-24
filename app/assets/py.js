@@ -24,7 +24,8 @@
   })();
 
   var RUNNER = [
-    "from browser import window as _w",
+    "import browser as _bmod",
+    "_w = _bmod.window if hasattr(_bmod, 'window') else _bmod.self",
     "import _sys as _sys_budget",
     "",
     "def _ser(v):",
@@ -274,7 +275,60 @@
     return gasite;
   }
 
+  // ---- 1.62 (A6): rularea într-un Web Worker, cu oprire la timeout ----
+  // Când aplicația e servită prin http(s) (shell-ul Android nou, prin WebViewAssetLoader), codul rulează
+  // într-un Worker creat din Blob (Brython + acest fișier), deci o buclă lungă nu blochează interfața:
+  // după TIMEOUT_MS Worker-ul e oprit și înlocuit. Din file:// (shell-ul vechi, testele locale) rularea rămâne
+  // pe firul principal, cu limita de pași de mai sus.
+  var TIMEOUT_MS = 8000, worker = null, workerPromise = null, pending = {}, seq = 0;
+  var IN_WORKER = typeof document === "undefined";
+  function workerPossible() {
+    return !IN_WORKER && typeof Worker === "function" && typeof fetch === "function" && /^https?:$/.test(location.protocol);
+  }
+  function startWorker() {
+    if (workerPromise) return workerPromise;
+    workerPromise = Promise.all([fetch(BAZA + "brython.min.js").then(function (r) { return r.text(); }), fetch(BAZA + "py.js").then(function (r) { return r.text(); })])
+      .then(function (src) {
+        var code = "var window=self;\n" + src[0] + "\n;" + src[1] +
+          "\n;self.onmessage=function(e){var d=e.data,r;try{r=window.PYLAB[d.fn].apply(null,d.args);}catch(err){r={err:String(err&&err.message||err),faza:'motor',teste:[]};}postMessage({id:d.id,r:r});};";
+        worker = new Worker(URL.createObjectURL(new Blob([code], { type: "text/javascript" })));
+        worker.onmessage = function (e) { var p = pending[e.data.id]; if (!p) return; delete pending[e.data.id]; clearTimeout(p.t); p.res(e.data.r); };
+        worker.onerror = function () { killWorker("Motorul Python s-a oprit neașteptat."); };
+        return worker;
+      });
+    return workerPromise;
+  }
+  function killWorker(msg) {
+    if (worker) worker.terminate();
+    worker = null; workerPromise = null;
+    Object.keys(pending).forEach(function (id) { var p = pending[id]; delete pending[id]; clearTimeout(p.t); p.res(p.fail(msg)); });
+  }
+  function failFor(fn) {
+    return function (msg) {
+      var r = { err: msg, faza: "limita", log: "", ser: "", disp: "" };
+      if (fn === "verifica") { r.ok = false; r.teste = []; }
+      if (fn === "diagnostic") return [];
+      return r;
+    };
+  }
+  /** Rulare asincronă: PYLAB.call("verifica" | "run" | "diagnostic" | "asteptat", [argumente], timeoutMs?) → Promise. */
+  function call(fn, args, timeoutMs) {
+    if (!workerPossible()) return load().then(function () { return window.PYLAB[fn].apply(null, args); });
+    return startWorker().then(function (w) {
+      return new Promise(function (res) {
+        var id = ++seq, fail = failFor(fn);
+        pending[id] = { res: res, fail: fail, t: setTimeout(function () {
+          killWorker("Limita de timp a laboratorului a fost depășită (" + Math.round((timeoutMs || TIMEOUT_MS) / 1000) + " s). Verifică buclele și condiția de oprire.");
+        }, timeoutMs || TIMEOUT_MS) };
+        w.postMessage({ id: id, fn: fn, args: args });
+      });
+    }, function () { return load().then(function () { return window.PYLAB[fn].apply(null, args); }); });
+  }
+
   window.PYLAB = {
+    call: call,
+    inWorker: function () { return !!worker; },
+    workerPossible: workerPossible,
     load: load,
     run: run,
     verifica: verifica,

@@ -343,7 +343,7 @@
         i++;
         while (i < lines.length && !/^```/.test(lines[i])) { buf.push(lines[i]); i++; }
         i++;
-        out.push('<pre class="code" data-lang="' + escapeHtml(lang) + '"><code>' +
+        out.push('<pre class="code" tabindex="0" role="region" aria-label="' + escapeHtml(__t("Cod") + (lang ? " " + lang : "")) + '" data-lang="' + escapeHtml(lang) + '"><code>' +
           escapeHtml(buf.join("\n")) + "</code></pre>");
         continue;
       }
@@ -4304,7 +4304,7 @@
       var q = it.q;
       if (q.dom) body.appendChild(el("div", "ls-kicker" + (L.mix168 ? " hide168" : ""), tc163(q.dom)));
       if (q.ro167) { var ro = el("span", "ro-badge167", "RO"); ro.title = __t("Încă netradusă; apare în română."); body.appendChild(ro); }
-      if (q.mode === "multiple") body.appendChild(el("p", "muted", __t("Răspuns multiplu · alege ") + q.o.filter(function(o){return o.ok;}).length + __t(" variante.")));
+      body.appendChild(el("p", "muted pick-hint170", q.mode === "multiple" ? __t("Alege {n} variante.", { n: q.o.filter(function(o){return o.ok;}).length }) : __t("Alege o variantă.")));
       var qd = el("div", "md q");
       qd.innerHTML = renderMd(q.q);
       body.appendChild(qd);
@@ -4335,6 +4335,7 @@
         lx.appendChild(b);
       });
       body.appendChild(lx);
+      if (state.settings.confidence170) appendConfidence170(body);
       setFoot(__t("Verifică"), false, verificaExamen);
       $("#ls-fb").hidden = true;
       save(true);
@@ -4502,7 +4503,7 @@
     var freshXp164 = !priorXp164 || !priorXp164.last || Date.now() - priorXp164.last >= DAY;
     if (corect) {
       L.corecte++; if (freshXp164) { L.xp += XP_CORECT; addXp(XP_CORECT); }
-      feedback(true, __t("Corect."));
+      feedback(true, "");
     } else {
       L.gresite++;
       // explicația pe varianta aleasă: de ce suna bine și unde cade
@@ -4511,7 +4512,8 @@
       fb.className = "ls-fb bad";
       var reasons = selected.filter(function (i) { return !q.o[i].ok; }).map(function (i) { return q.o[i].w || ""; });
       var missed = q.o.filter(function (o, i) { return o.ok && selected.indexOf(i) < 0; }).length;
-      fb.textContent = (missed ? __t("Ai omis ") + missed + __t(" variante corecte. ") : __t("Nu. ")) + reasons.join(" ");
+      fb.textContent = __t("Greșit.") + " " + (missed && q.mode === "multiple" ? __t("Ai omis ") + missed + (missed === 1 ? __t(" variantă corectă. ") : __t(" variante corecte. ")) : __t("Varianta corectă era alta. ")) + reasons.join(" ");
+      markOpts170($("#ls-body"));
     }
     // Explicația finală se arată în ambele cazuri: și când nimerești, e util să
     // știi de ce era corect, nu doar că a fost.
@@ -4529,6 +4531,7 @@
       exam: it.exam || null, dom: q.dom || "", competency: q.competency || null,
       sc: scoredResult164(prior.last ? prior : null, corect, nowA, false) };
     qReview162(q.id, corect, it.exam || null);
+    recordConfidence170(q, corect, it.exam || null);
     if (q.competency && q.level) {
       var canonicalId = q.competency + "-q-" + q.level;
       if (canonicalId !== q.id) {
@@ -4650,8 +4653,23 @@
     fb.hidden = false;
     fb.className = "ls-fb " + (ok ? "good" : "bad");
     fb.innerHTML = "";
-    fb.appendChild(el("b", null, titlu || (ok ? __t("Bine!") : __t("Nu chiar."))));
-    fb.appendChild(el("span", null, text));
+    // 1.61 (A4): rezultatul începe mereu cu „Corect.” sau „Greșit.”, ca să fie anunțat clar de cititorul de ecran.
+    var head = ok ? __t("Corect.") : __t("Greșit.");
+    fb.appendChild(el("b", null, titlu ? head + " " + titlu : head));
+    if (text && text !== head) fb.appendChild(el("span", null, " " + text));
+    markOpts170($("#ls-body"));
+  }
+  /** Variantele verificate primesc ✓/✗ vizibil și text pentru cititorul de ecran; aria-disabled în loc de disabled,
+   *  ca butoanele să rămână în ordinea de focus și să poată fi citite. */
+  function markOpts170(root) {
+    if (!root) return;
+    root.querySelectorAll(".opt.ok, .opt.rau").forEach(function (o) {
+      if (o.querySelector(".mark170")) return;
+      var good = o.classList.contains("ok"), m = el("span", "mark170", good ? "✓ " : "✗ ");
+      m.setAttribute("aria-hidden", "true"); o.insertBefore(m, o.firstChild);
+      o.appendChild(el("span", "sr-only", good ? __t(" (răspuns corect)") : __t(" (răspunsul tău, greșit)")));
+    });
+    root.querySelectorAll(".opt[disabled]").forEach(function (o) { o.disabled = false; o.setAttribute("aria-disabled", "true"); });
   }
 
   function cardRating(c) {
@@ -6372,11 +6390,14 @@
       }
     }
 
-    function ruleaza() {
+    async function ruleaza() {
       if(faza==="gata")faza=codePhase;
       incercari++;
       remember(faza);
-      var r = window.PYLAB.verifica(tinta(), ta.value);
+      rez.setAttribute("aria-busy", "true");
+      // 1.62 (A6): în shell-ul servit prin http(s) codul rulează într-un Worker, oprit după 8 s.
+      var r = await window.PYLAB.call("verifica", [tinta(), ta.value]);
+      rez.removeAttribute("aria-busy");
       rez.innerHTML = "";
 
       if (r.err) {
@@ -6401,8 +6422,8 @@
       // Sondele sunt scrise pentru setul de date al exercițiului de bază, deci
       // nu se rulează pe variație, unde datele sunt altele.
       if (trecute < r.teste.length && codePhase === "baza" && (ex.diagnostic || []).length) {
-        var gasite = window.PYLAB.diagnostic(
-          { date: ex.date, diagnostic: ex.diagnostic }, ta.value);
+        var gasite = await window.PYLAB.call("diagnostic", [
+          { date: ex.date, diagnostic: ex.diagnostic }, ta.value]);
         if (gasite.length) rez.appendChild(cutieDiagnostic(gasite.slice(0, 2)));
       }
       rez.appendChild(el("div", "lab-lbl", __t("Teste: ") + trecute + "/" + r.teste.length));
@@ -7283,7 +7304,7 @@
     var status=el("p","muted");status.id="project-artifact-status";status.setAttribute("aria-live","polite");box.appendChild(status);var output=el("div");output.id="project-artifact-tests";box.appendChild(output);
     function store(){var value=state.projects[project.id] || {criteria:[]};value.code=editor.value.slice(0,20000);if(value.artifactProof){value.artifactHistory=(value.artifactHistory || []).concat([value.artifactProof]).slice(-10);}delete value.artifactProof;state.projects[project.id]=value;save(true);status.textContent=__t("Ciornă salvată. Rezultatele trebuie verificate pentru codul curent.");output.innerHTML="";}
     editor.oninput=store;
-    var run=el("button","btn primary",__t("Verifică artefactul pe toate datele"));run.id="project-run";run.onclick=async function(){var owner=state;run.disabled=true;status.textContent=__t("Pregătim motorul Python local…");try{await PYLAB.load();if(owner!==state || !editor.isConnected)return;var source=editor.value,result=PYLAB.verifica(ex,source);output.innerHTML="";
+    var run=el("button","btn primary",__t("Verifică artefactul pe toate datele"));run.id="project-run";run.onclick=async function(){var owner=state;run.disabled=true;status.textContent=__t("Pregătim motorul Python local…");try{await PYLAB.load();if(owner!==state || !editor.isConnected)return;var source=editor.value,result=await PYLAB.call("verifica",[ex,source]);output.innerHTML="";
       (result.teste || []).forEach(function(t,i){output.appendChild(el("p",t.ok?"bun":"rau",(t.ok?"✓ ":"× ")+(t.nume || ex.teste[i].nume)));if(!t.ok && t.motiv)output.appendChild(el("p","muted",t.motiv));});
       if(result.err || result.error)output.appendChild(el("p","rau",String(result.err || result.error)));
       if(source!==editor.value){status.textContent=__t("Codul s-a schimbat. Rulează verificarea din nou.");return;}
@@ -7849,6 +7870,7 @@
     root.innerHTML = "";
     if(courses145Api())courses145Api().stats(root);
     appendStatsSummary168(root);
+    appendCalibration170(root);
     renderAutonomy159(root);
     var now = Date.now();
 
@@ -8198,6 +8220,7 @@
     if (t === "auto") document.documentElement.removeAttribute("data-theme");
     else document.documentElement.setAttribute("data-theme", t);
     document.documentElement.style.setProperty("--fs", state.settings.fontScale);
+    applyWrap170();
     if (Bridge && Bridge.setDark) { try { Bridge.setDark(isDarkNow()); } catch (e) {} }
   }
 
@@ -8287,6 +8310,60 @@
     }catch(e){toast(__t("Fișier invalid: ")+e.message);return false;}
   };
 
+  // ---------------------------------------------------------------- încredere la răspuns (A6, 1.62)
+  // Opțional (Setări): „Sigur / Nesigur” înainte de verificare. Greșit-dar-sigur revine a doua zi, cu explicația capcanei;
+  // corect-dar-nesigur nu contează ca stăpânit (rămâne în recapitulare). Statistici arată calibrarea.
+  function appendConfidence170(body) {
+    L.conf170 = null;
+    var row = el("div", "conf170"); row.setAttribute("role", "group"); row.setAttribute("aria-label", __t("Cât de sigur ești?"));
+    row.appendChild(el("span", "muted", __t("Cât de sigur ești?")));
+    [["sure", __t("Sigur")], ["unsure", __t("Nesigur")]].forEach(function (c) {
+      var b = el("button", "btn mini ghost conf-b170", c[1]); b.setAttribute("data-conf", c[0]); b.setAttribute("aria-pressed", "false");
+      b.onclick = function () {
+        if (L.verificat) return;
+        L.conf170 = L.conf170 === c[0] ? null : c[0];
+        row.querySelectorAll(".conf-b170").forEach(function (x) { var on = x.getAttribute("data-conf") === L.conf170; x.classList.toggle("on", on); x.setAttribute("aria-pressed", String(on)); });
+      };
+      row.appendChild(b);
+    });
+    body.appendChild(row);
+  }
+  function recordConfidence170(q, corect, exam) {
+    var c = L && L.conf170; if (!c) return;
+    var cal = state.calib170 || (state.calib170 = { sure: { n: 0, ok: 0 }, unsure: { n: 0, ok: 0 } });
+    cal[c].n++; if (corect) cal[c].ok++;
+    var a = state.assessments[q.id];
+    if (corect && c === "unsure") {
+      // corect dar nesigur: nu e stăpânit; revine în recapitulare a doua zi
+      if (a) { a.unsure170 = true; if (a.sc) a.sc.c = 0; }
+      var rv = qReviewState162(), k = canonQ164(q.id);
+      rv[k] = { box: 1, due: startOfDay162(Date.now()) + DAY, last: Date.now(), exam: exam, qid: q.id };
+      var fb = $("#ls-fb"); if (fb) fb.appendChild(el("span", "conf-note170", " " + __t("Ai nimerit, dar erai nesigur: întrebarea revine mâine, ca să devină sigură.")));
+    } else if (!corect && c === "sure") {
+      var fb2 = $("#ls-fb"); if (fb2) fb2.appendChild(el("span", "conf-note170", " " + __t("Erai sigur: aici e o capcană. Citește explicația de mai jos; întrebarea revine mâine.")));
+      var ex = $("#ls-body .ex-model"); if (ex) ex.classList.add("trap170");
+    }
+  }
+  function appendCalibration170(root) {
+    var cal = state.calib170; if (!cal || cal.sure.n + cal.unsure.n < 5) return;
+    var box = el("section", "unit calib170"); box.id = "calib170";
+    box.appendChild(el("h2", "sec-title", __t("Calibrare: cât de bine îți estimezi răspunsurile")));
+    [["sure", __t("Când erai sigur")], ["unsure", __t("Când erai nesigur")]].forEach(function (r) {
+      var x = cal[r[0]], pct = x.n ? Math.round(x.ok / x.n * 100) : 0;
+      box.appendChild(el("p", null, r[1] + ": " + pct + "% " + __t("corecte") + " (" + x.ok + "/" + x.n + ")"));
+      var bar = el("progress"); bar.max = 100; bar.value = pct; bar.setAttribute("aria-label", r[1] + ": " + pct + "%"); box.appendChild(bar);
+    });
+    var s = cal.sure.n ? cal.sure.ok / cal.sure.n : 0;
+    box.appendChild(el("p", "muted", s >= 0.85 ? __t("Bine calibrat: când spui „sigur”, chiar știi.") : __t("Ești prea sigur uneori: verifică întrebările la care ai greșit deși erai sigur.")));
+    root.appendChild(box);
+  }
+
+  // ---------------------------------------------------------------- accesibilitate (A4, 1.61)
+  if (window.visualViewport) window.visualViewport.addEventListener("resize", function () {
+    document.body.classList.toggle("kb-open170", window.visualViewport.height < window.innerHeight * 0.75);
+  });
+  function applyWrap170() { document.documentElement.classList.toggle("wrap-code170", !!(state && state.settings.wrapCode170)); }
+
   // ---------------------------------------------------------------- back
   window.onBackPressed = function () {
     if (!$("#editor").hidden) { $("#editor").hidden = true; ui.editing = null; return true; }
@@ -8363,6 +8440,10 @@
       };
       tSel.onchange = saveTarget; tDate.onchange = saveTarget; tMin.onchange = saveTarget;
     }
+    var confSel = document.getElementById("set-conf170");
+    if (confSel) { confSel.checked = !!state.settings.confidence170; confSel.onchange = function () { state.settings.confidence170 = this.checked; save(true); }; }
+    var wrapSel = document.getElementById("set-wrap170");
+    if (wrapSel) { wrapSel.checked = !!state.settings.wrapCode170; wrapSel.onchange = function () { state.settings.wrapCode170 = this.checked; applyWrap170(); save(true); }; }
     var langSel = document.getElementById("set-lang");
     if (langSel) {
       langSel.value = window.__t.lang;
@@ -8780,7 +8861,7 @@
       footer:setFootLab,leave:courses145Leave,personal:function(host,id){libraryControls(host,"lesson",id);},
       gradedPractice:function(id){ui.activeFlow=null;$("#lab-scroll").onscroll=null;$("#lab").hidden=true;$("#nav").hidden=false;learnTab=id==="sql"?"sql":"py";show("learn");if(id==="spark"){var spark=$("#spark-practice-list");if(spark){var back=$(".course-return147"),summary=spark.querySelector("summary");if(back&&summary)summary.insertAdjacentElement("afterend",back);spark.open=true;spark.tabIndex=-1;spark.style.scrollMarginTop=__t("calc(var(--sat, 0px) + 12px)");requestAnimationFrame(function(){spark.scrollIntoView({block:"start"});spark.focus({preventScroll:true});});}}},
       examPractice:function(id){ui.activeFlow=null;$("#lab").hidden=true;return startExamPractice(id,"short","");},
-      run:async function(kind,code){if(kind==="python"){await PYLAB.load();var r=PYLAB.run("",code,__t("None"));return {output:r.err?String(r.err):(r.log || __t("Cod executat fără afișare. Folosește print pentru rezultate. Nu este o probă automată de corectitudine.")),error:!!r.err};}await loadSql();var db=new SQLjs.Database();try{return {output:JSON.stringify(db.exec(code),null,2),error:false};}finally{db.close();}}
+      run:async function(kind,code){if(kind==="python"){var r=await PYLAB.call("run",["",code,"None"]);return {output:r.err?String(r.err):(r.log || __t("Cod executat fără afișare. Folosește print pentru rezultate. Nu este o probă automată de corectitudine.")),error:!!r.err};}await loadSql();var db=new SQLjs.Database();try{return {output:JSON.stringify(db.exec(code),null,2),error:false};}finally{db.close();}}
     });return courses145Instance;
   }
   // expus pentru teste

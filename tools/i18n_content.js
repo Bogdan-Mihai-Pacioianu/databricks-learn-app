@@ -45,7 +45,8 @@ function check(src, out) {
     ta.forEach((s, i) => {
       const t = tb[i] || "";
       if (!t.trim()) { err.push(k + ": text gol"); return; }
-      if (/[ăâîșțşţĂÂÎȘȚ]/.test(t)) err.push(k + ": diacritice românești: " + t.slice(0, 50));
+      // blocurile de cod se copiază identic (pot avea comentarii în română), deci nu intră în verificarea diacriticelor
+      if (/[ăâîșțşţĂÂÎȘȚ]/.test(t.replace(/```[\s\S]*?```/g, ""))) err.push(k + ": diacritice românești: " + t.slice(0, 50));
       if ((s.match(/`/g) || []).length !== (t.match(/`/g) || []).length) err.push(k + ": cod `inline` diferit: " + t.slice(0, 50));
       const blocks = x => (x.match(/```[\s\S]*?```/g) || []).join("\n");
       if (blocks(s) !== blocks(t)) err.push(k + ": blocurile de cod trebuie copiate identic");
