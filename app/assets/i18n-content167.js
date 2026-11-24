@@ -59,6 +59,34 @@
     if (x.autoevaluare && t.autoevaluare) x.autoevaluare.forEach(function (a, i) { var u = t.autoevaluare[i]; if (u) { a.q = u.q; a.a = u.a; } });
     if (x.supplement140 && t.supplement140) x.supplement140.text = t.supplement140.text;
   });
+  // 2.8.0: cursurile (courses145-data.js) și Atelierul (atelier159.js) se încarcă după acest fișier. Traducerea se
+  // aplică exact când își atribuie datele, înainte ca courses145-data.js să creeze lecțiile și să aplice corecturile
+  // de material peste carduri și termeni (altfel cele 56 de corecturi ar rescrie textul englez cu cel românesc).
+  function onAssign(obj, key, fn) {
+    Object.defineProperty(obj, key, { configurable: true, enumerable: true, get: function () { return undefined; },
+      set: function (v) { try { fn(v); } catch (e) { if (window.console) console.error(e); }
+        Object.defineProperty(obj, key, { value: v, writable: true, configurable: true, enumerable: true }); } });
+  }
+  var CO = C.course || {}, CU = C.courseunit || {}, CF = C.coursefix || {}, AT = C.atelier || {};
+  onAssign(S, "courses145", function (D) {
+    (D.courses || []).forEach(function (c) { var t = CO[c.id]; if (!t) return; copy(c, t);
+      (c.levels || []).forEach(function (l, i) { if (t.levels && t.levels[i]) copy(l, t.levels[i]); });
+      if (c.project && t.project) { copy(c.project, t.project);
+        (c.project.milestones || []).forEach(function (m, i) { var u = (t.project.milestones || [])[i]; if (u) copy(m, u); }); } });
+    (D.units || []).forEach(function (x) { var t = CU[x.id]; if (!t) return; copy(x, t);
+      if (x.workedExample && t.we) copy(x.workedExample, t.we);
+      (x.practice || []).forEach(function (p, i) { var u = (t.practice || [])[i]; if (u) copy(p, u); }); });
+    (D.materialCorrections || []).forEach(function (f) { var t = CF[f.kind + ":" + f.id]; if (!t) return; copy(f, t);
+      if (t.pp && f.practice) f.practice.prompt = t.pp; });
+  });
+  onAssign(window, "ATELIER159", function (A) {
+    (A.skills || []).forEach(function (k) { var t = AT["skill:" + k.id]; if (t) copy(k, t); });
+    (A.exercises || []).forEach(function (e) { var t = AT["ex:" + e.id], p = e.payload || {}; if (!t) return; copy(e, t);
+      ["options", "hypotheses", "tests"].forEach(function (k) { (p[k] || []).forEach(function (o, i) { var u = (t[k] || [])[i]; if (!u) return; o.t = u.t; if (u.why) o.why = u.why; }); });
+      if (t.steps && p.steps && t.steps.length === p.steps.length) p.steps = t.steps.slice(); });
+    (A.cards || []).forEach(function (c) { var t = AT["card:" + c.id]; if (t) copy(c, t); });
+    if (AT.tags && A.tags) Object.keys(AT.tags).forEach(function (k) { if (A.tags[k]) A.tags[k] = AT.tags[k]; });
+  });
   (S.lectii || []).forEach(function (x) {
     var t = LS[x.id]; if (!t) { x.ro167 = true; return; }
     Object.keys(t).forEach(function (k) { x[k] = t[k]; });

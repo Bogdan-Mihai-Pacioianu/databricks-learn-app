@@ -2,7 +2,7 @@
 //   node tools/i18n_content.js export <tip> <dir> [mărime]   → <dir>/<tip>_in_<n>.json (doar ce nu e tradus încă)
 //   node tools/i18n_content.js check <tip> <in.json> <out.json> → validează un lot tradus
 //   node tools/i18n_content.js build app/assets               → app/assets/i18n-en-content167.js + raport de acoperire
-// Tipuri: questions (băncile de examen + SEED.questions), terms, cards, lessons; din 2.6.0 și scen, scenmods, cases; din 2.7.0 și exercises, sqllab, pylab, lessonobj.
+// Tipuri: questions (băncile de examen + SEED.questions), terms, cards, lessons; din 2.6.0 și scen, scenmods, cases; din 2.7.0 și exercises, sqllab, pylab, lessonobj; din 2.8.0 și course, courseunit, coursefix, atelier.
 // Traducerile stau în content/i18n/en-content/<tip>.json, ca { id: { câmp: text } }; la întrebări, id-ul canonic
 // (fără sufixul examenului) acoperă toate copiile aceleiași întrebări.
 "use strict";
@@ -15,7 +15,13 @@ const suffix = new RegExp("-(" + Object.keys(S.teste || {}).join("|") + ")$");
 const canon = id => String(id).replace(suffix, "");
 
 const CASE_FIELDS = ["titlu", "context", "mediu", "presupuneri", "date", "sarcini", "rezultat", "criterii", "indicii", "solutie", "verificat"];
-const TYPES = ["questions", "terms", "cards", "lessons", "scen", "scenmods", "cases", "exercises", "sqllab", "pylab", "lessonobj"];
+const TYPES = ["questions", "terms", "cards", "lessons", "scen", "scenmods", "cases", "exercises", "sqllab", "pylab", "lessonobj",
+  "course", "courseunit", "coursefix", "atelier"];
+// datele cursurilor și ale Atelierului, citite ca JSON (fără să ruleze codul care le aplică peste SEED)
+const jsonAfter = (file, marker) => { const t = fs.readFileSync(path.join(DIR, file), "utf8"), i = t.indexOf(marker) + marker.length;
+  return JSON.parse(t.slice(i, t.indexOf("\n", i)).trim().replace(/;$/, "")); };
+const courseData = () => jsonAfter("courses145-data.js", "window.SEED.courses145 =");
+const atelierData = () => jsonAfter("atelier159.js", "window.ATELIER159 =");
 // câmpurile-text (șiruri nevide sau liste de șiruri) ale unui obiect, în ordinea dată
 function pickFields(o, fields) { const y = {}; fields.forEach(k => { const v = o[k];
   if (typeof v === "string" && v) y[k] = v; else if (Array.isArray(v) && v.length && v.every(z => typeof z === "string")) y[k] = v.slice(); }); return y; }
@@ -68,6 +74,31 @@ function sources(type) {
       if (Array.isArray(l.autoevaluare) && l.autoevaluare.length) y.autoevaluare = l.autoevaluare.map(a => ({ q: a.q, a: a.a }));
       if (l.supplement140 && typeof l.supplement140.text === "string" && l.supplement140.text) y.supplement140 = { text: l.supplement140.text };
       if (Object.keys(y).length) out[l.id] = y; });
+  } else if (type === "course" || type === "courseunit" || type === "coursefix") {
+    // 2.8.0: unitățile de curs (courses145-data.js): cursurile, unitățile și corecturile de material
+    const C = courseData();
+    if (type === "course") C.courses.forEach(c => { const y = pickFields(c, ["name", "intro"]);
+      y.levels = (c.levels || []).map(l => pickFields(l, ["goal"]));
+      if (c.project) { y.project = pickFields(c.project, ["title", "context", "guide"]);
+        y.project.milestones = (c.project.milestones || []).map(m => pickFields(m, ["deliverable", "acceptance", "failureCases", "environment"])); }
+      out[c.id] = y; });
+    else if (type === "courseunit") C.units.forEach(u => { const y = pickFields(u, ["title", "objective", "understand", "detail", "projectStep"]);
+      if (u.workedExample) y.we = pickFields(u.workedExample, ["context", "explanation"]);
+      y.practice = (u.practice || []).map(p => pickFields(p, ["prompt", "hints", "explanation", "checks", "environment"]));
+      out[u.id] = y; });
+    else C.materialCorrections.forEach(f => { const y = pickFields(f, ["definition", "detail", "example"]);
+      if (f.practice && f.practice.prompt) y.pp = f.practice.prompt; out[f.kind + ":" + f.id] = y; });
+  } else if (type === "atelier") {
+    // 2.8.0: Atelierul (atelier159.js): abilități, exerciții (doar textul; șabloanele și codul rămân), fișe, etichete
+    const A = atelierData(), ow = o => (o.why ? { t: o.t, why: o.why } : { t: o.t });
+    A.skills.forEach(k => { out["skill:" + k.id] = pickFields(k, ["title", "summary"]); });
+    A.exercises.forEach(e => { const y = pickFields(e, ["prompt", "hint", "explanation", "impact"]), p = e.payload || {};
+      if (e.type === "tradeoff" && p.options) y.options = p.options.map(ow);
+      if (e.type === "diagnose") { if (p.hypotheses) y.hypotheses = p.hypotheses.map(ow); if (p.tests) y.tests = p.tests.map(ow); }
+      if (e.type === "order" && p.steps) y.steps = p.steps.slice();
+      out["ex:" + e.id] = y; });
+    A.cards.forEach(c => { out["card:" + c.id] = pickFields(c, ["title", "body"]); });
+    out.tags = Object.assign({}, A.tags);
   } else throw new Error("tip necunoscut: " + type);
   return out;
 }
