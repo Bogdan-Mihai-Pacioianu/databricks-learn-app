@@ -77,7 +77,7 @@
       if (x.workedExample && t.we) copy(x.workedExample, t.we);
       (x.practice || []).forEach(function (p, i) { var u = (t.practice || [])[i]; if (u) copy(p, u); }); });
     (D.materialCorrections || []).forEach(function (f) { var t = CF[f.kind + ":" + f.id]; if (!t) return; copy(f, t);
-      if (t.pp && f.practice) f.practice.prompt = t.pp; });
+      if (f.practice) { if (t.pp) f.practice.prompt = t.pp; if (t.ps) f.practice.solution = t.ps; if (t.pe) f.practice.expected = t.pe; } });
   });
   onAssign(window, "ATELIER159", function (A) {
     (A.skills || []).forEach(function (k) { var t = AT["skill:" + k.id]; if (t) copy(k, t); });

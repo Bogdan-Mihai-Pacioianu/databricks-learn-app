@@ -39,6 +39,12 @@ const path = require("path"), device = require("./device.js");
   console.log("exerciții și laboratoare:", lb.ro, "netraduse ·", lb.text.slice(0, 160));
   if (lb.ro || /[ăâîșț]/.test(lb.text.replace(/```[\s\S]*?```/g, "").replace(/`[^`]*`/g, ""))) fail("exercițiile, laboratoarele sau părțile lecțiilor nu apar în engleză");
   if (!/def |import |=/.test(lb.sol) || !/SELECT/i.test(lb.sql)) fail("codul laboratoarelor nu trebuie tradus");
+  // 2.8.0: cursurile, lecțiile lor, Atelierul și corecturile aplicate peste carduri apar în engleză
+  const cr = await p.evaluate(() => { const S = window.SEED, C = S.courses145, A = window.ATELIER159, u = C.units[0], l = S.lectii.find(x => x.id === u.id);
+    const fix = C.materialCorrections.find(f => f.kind === "card"), card = S.cards.find(c => c.id === fix.id);
+    return { text: [C.courses[0].name, C.courses[0].intro, u.title, u.understand, l && l.titlu, l && l.explicatie, A.skills[0].title, A.exercises[0].prompt, A.cards[0].body, card && card.a, (card && card.aut && card.aut.x[1]) || ""].join(" | ") }; });
+  console.log("cursuri și Atelier:", cr.text.slice(0, 160));
+  if (/[ăâîșț]|Rezultat:/.test(cr.text.replace(/```[\s\S]*?```/g, "").replace(/`[^`]*`/g, ""))) fail("cursurile, Atelierul sau corecturile de material nu apar în engleză");
   // Pe fiecare ecran: niciun text de interfață netradus (un text egal cu o cheie românească a dicționarului) și nicio depășire orizontală.
   const report = {};
   for (const screen of ["home", "learn", "browse", "stats", "settings"]) {

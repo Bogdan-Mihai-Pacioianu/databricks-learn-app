@@ -87,7 +87,8 @@ function sources(type) {
       y.practice = (u.practice || []).map(p => pickFields(p, ["prompt", "hints", "explanation", "checks", "environment"]));
       out[u.id] = y; });
     else C.materialCorrections.forEach(f => { const y = pickFields(f, ["definition", "detail", "example"]);
-      if (f.practice && f.practice.prompt) y.pp = f.practice.prompt; out[f.kind + ":" + f.id] = y; });
+      if (f.practice) { if (f.practice.prompt) y.pp = f.practice.prompt; if (f.practice.solution) y.ps = f.practice.solution; if (f.practice.expected) y.pe = f.practice.expected; }
+      out[f.kind + ":" + f.id] = y; });
   } else if (type === "atelier") {
     // 2.8.0: Atelierul (atelier159.js): abilități, exerciții (doar textul; șabloanele și codul rămân), fișe, etichete
     const A = atelierData(), ow = o => (o.why ? { t: o.t, why: o.why } : { t: o.t });
