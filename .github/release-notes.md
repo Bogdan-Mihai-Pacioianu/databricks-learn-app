@@ -1,5 +1,12 @@
 ## Ce e nou
 
+- **2.0.0 · Aplicația Android nouă, construită din proiectul Android Studio:**
+  - Se instalează peste versiunea existentă, cu același pachet și aceeași semnătură, și **păstrează progresul**.
+  - **Memento zilnic:** în Setări alegi ora, iar telefonul îți trimite o notificare în fiecare zi.
+  - **Butonul Înapoi** folosește mecanismul nou de Android (inclusiv gestul predictiv) și urcă pas cu pas prin Hartă, ferestre și sesiuni.
+  - **Laboratoarele Python** rulează separat de interfață și se opresc singure după 8 secunde, deci o buclă infinită nu mai blochează aplicația.
+  - **Zoom-ul** din pagină e permis.
+  - Conținut: 508 explicații rescrise, care spun de ce e corect răspunsul și de ce cade varianta cea mai tentantă (română și engleză).
 - **1.62.0 · Etapele 1.58–1.62 într-o singură versiune:**
   - **1.58 · Planul zilei și examenul țintă:** un singur buton principal pe Azi, „Sesiunea de azi · ~N min”, care amestecă recapitulările (~50%), materialul nou (~30%) și domeniul slab (~20%). Sesiunea scurtă are 5 întrebări. Examenul țintă arată numărătoarea inversă, tendința pregătirii, estimarea „ajungi la 80% în ~X zile” și simulări recomandate cu 21, 10 și 3 zile înainte. Configurarea are pasul „Ce vrei?”. Pagina examenului are, fixate jos, „Test de diagnostic (15)” și „Simulare completă”. Conținut: 118 întrebări noi pe domeniile subreprezentate (DE Associate, Spark, DE Professional) și fișe complete pentru cele 154 de concepte de examen (definiție, greșeli frecvente, În mediul de lucru).
   - **1.59 · Mediul de lucru și capitolele:** în Hartă, capitole practice pentru 7 platforme (Databricks, Fabric, Azure, AWS, Google Cloud, Snowflake, local), cu cont gratuit, unde găsești lucrurile în interfață, comenzi și capcane. „Învață capitolul” pornește termenii încă neștiuți, iar lecțiile capitolului apar în ordine.

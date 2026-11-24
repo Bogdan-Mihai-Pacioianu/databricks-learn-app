@@ -46,6 +46,24 @@ DataEng Learn: o aplicație Android offline, în limba română, pentru învăț
 - APK-ul nu mai stă în repo: îl construiește și îl semnează GitHub la fiecare versiune nouă (vezi „Semnarea APK-ului”). Se descarcă din pagina de Releases.
 - `app/AndroidManifest.xml`: manifestul binar cu versiunea 1.55.0; `tools/build_apk.py` îl folosește în locul celui din APK-ul original.
 
+## Aplicația Android din Android Studio (2.0.0)
+
+- **Proiectul:** `android/`, cu Gradle 8.14.3 (wrapper inclus), AGP 8.11, Kotlin, minSdk 24, targetSdk 36. Se deschide direct în Android Studio (File → Open → `android/`). Conținutul web nu se copiază: `sourceSets.main.assets` arată spre `../app/assets`.
+- **Compatibil cu shell-ul vechi:**
+  - `applicationId` `ro.dataeng.learn`, clasa `ro.dataeng.cards.MainActivity`, aceeași cheie de semnare;
+  - progresul rămâne în SharedPreferences `decards`, cheia `state`;
+  - interfața JS se numește tot `Android` (`load`, `save`, `toast`, `exportBackup`, `importBackup`, `copiaza`, `setDark`);
+  - marginile ecranului se trimit prin `window.__setInsets`, ca înainte.
+- **Nou:**
+  - fișierele se servesc prin `WebViewAssetLoader` (`https://appassets.androidplatform.net/assets/`), deci `PYLAB.call()` rulează Python într-un Web Worker, oprit la 8 s;
+  - Înapoi pe `OnBackPressedCallback`, care cheamă `window.onBackPressed()`;
+  - memento zilnic cu WorkManager (`Android.setReminder(minutul zilei | -1)`, `Android.reminderInfo()`), cu notificare și permisiunea `POST_NOTIFICATIONS` pe Android 13+.
+- **Construire:**
+  - local: `cd android && ./gradlew assembleRelease -PappVersionName=… -PappVersionCode=…`;
+  - în CI, jobul `android` construiește APK-ul nesemnat, iar jobul de release îl aliniază (`zipalign`), îl semnează cu `apksigner` și cheia din secretul `APK_SIGNING_KEY` și verifică certificatul față de `app/signing-cert.pem`;
+  - versiunile 1.x rămân pe calea veche (`tools/build_apk.py` peste `app/base/shell.apk`), care e și rezerva dacă Gradle cade.
+- **Versiunea:** `versionName` și `versionCode` se iau din `app/AndroidManifest.xml` (`tools/apk_version.py`); `android/gradle.properties` are aceleași valori pentru Android Studio.
+
 ## Etapele 1.58–1.62 (publicate împreună în 1.62.0)
 
 - **1.58 · Planul zilei (A3):**
