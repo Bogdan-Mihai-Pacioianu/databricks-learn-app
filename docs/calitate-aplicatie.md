@@ -38,7 +38,7 @@ Niciuna.
 
 ### pornire (1)
 
-- aplicația e gata în 704 ms
+- aplicația e gata în 697 ms
 
 ### backup (1)
 

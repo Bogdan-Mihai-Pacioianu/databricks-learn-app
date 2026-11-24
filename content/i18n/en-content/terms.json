@@ -5144,6 +5144,13 @@
   "cq": "On new questions you get 60%. What does the difference indicate?",
   "ca": "A limit of transfer or coverage, which calls for a diagnosis by skill and new examples, not another identical repetition."
  },
+ "term125-context-24": {
+  "d": "A measure of answers from a local set, with no demonstrated equivalence to the vendor's scale.",
+  "detail": "An official scaling may depend on difficulty and methodology that the app does not reproduce. The percentage helps with revision by material and domain; it does not prove the same result in the exam. Also state the number of observations and the multiple-choice format.\n\n16 out of 20 is 80% in the local test, not automatically 800 out of 1000 at the vendor.",
+  "example": "16 out of 20 is 80% in the local test, not automatically 800 out of 1000 at the vendor.",
+  "cq": "Two different tests give the same percentage. Are they equivalent in difficulty?",
+  "ca": "Not without calibration; I compare the mistakes, coverage and transfer, without inventing an equivalence of scores."
+ },
  "term125-dbra-1": {
   "d": "Splitting a JDBC read into work ranges; the lowerBound and upperBound limits are not, on their own, the filter of the population.",
   "detail": "It separates parallelism from the WHERE condition. The population [100,200) must be expressed through a predicate and verified with independent boundaries.",
@@ -5172,12 +5179,761 @@
   "cq": "If you add one more NULL, does the mean of the known values change?",
   "ca": "Not in this fixture: it stays 15, while the total population rises to 4 and the observed one stays at 2."
  },
+ "term128-algo-01": {
+  "d": "A set keeps the existence of keys, while a counter also keeps the number of occurrences of each key.",
+  "detail": "There is no need to multiply the state with other measures if the result requires only existence.\n\nA simple set has lost the information about multiplicity and cannot satisfy the new requirement.",
+  "example": "The task asks only whether each key has been seen before, without counting occurrences.\n\nYou use a membership structure with the key's equality defined.",
+  "cq": "The task now requires the exact frequency of each key in the input.",
+  "ca": "You keep a counter per key and validate the sum of the frequencies against the population read. A simple set has lost the information about multiplicity and cannot satisfy the new requirement."
+ },
+ "term128-algo-02": {
+  "d": "Complexity describes the growth of work relative to the input, without substituting for measuring the real implementation.",
+  "detail": "A single extreme measure does not require producing a total order of all the elements.\n\nThe new output requires more information than a maximum; the algorithm must be chosen for the requested result.",
+  "example": "The maximum of a list must be found; sorting the other elements is not required.\n\nYou traverse the list and keep the maximum, without sorting the whole result.",
+  "cq": "The requirement becomes displaying all the elements in ascending order.",
+  "ca": "You use a sorting strategy suited to the input and check the full order and multiplicity. The new output requires more information than a maximum; the algorithm must be chosen for the requested result."
+ },
+ "term128-algo-03": {
+  "d": "An approximate algorithm must be evaluated by the error allowed by the contract and the consequence of the decision.",
+  "detail": "An exact contract is not satisfied merely by a convenient estimate with an unspecified error.\n\nThe new requirement allows a controlled trade-off; the approximation must nevertheless be validated within the promised scope.",
+  "example": "The financial report requires the exact number of unique customers for the reconciliation of a batch.\n\nYou use an exact method and check the contractual identity and deduplication.",
+  "cq": "The exploratory report explicitly allows a declared statistical error and requires low memory consumption.",
+  "ca": "You can evaluate an estimate within the accepted error, keeping the method and the uncertainty. The new requirement allows a controlled trade-off; the approximation must nevertheless be validated within the promised scope."
+ },
+ "term128-algo-04": {
+  "d": "Representativeness depends on the selection mechanism and the population about which the conclusion is drawn.",
+  "detail": "The first rows may systematically exclude new data and do not justify a conclusion about the entire history.\n\nThe new condition does not accept omitting critical cases merely because a sample looks clean.",
+  "example": "The test uses the first 100 rows ordered by age and declares the quality of all months.\n\nYou flag the biased selection and design a sample relevant to the target periods.",
+  "cq": "The audit requires exact verification of all rows with critical financial risk, not an estimate on a sample.",
+  "ca": "You apply full verification of that population and keep sampling only for exploratory analysis. The new condition does not accept omitting critical cases merely because a sample looks clean."
+ },
+ "term128-algo-05": {
+  "d": "An operation that exceeds memory requires a strategy of working in batches and correct recombination.",
+  "detail": "Splitting the work is compatible with limited memory if the recombination stage respects the global result.\n\nThe new output may avoid keeping the entire order, but it does not remove the declared tie-breaking requirement.",
+  "example": "The input is larger than memory, and the contract requires a total order of all the rows.\n\nYou plan an external sort in batches and a merge that preserves the order and all occurrences.",
+  "cq": "The contract requires only the 10 largest elements, with a deterministic rule on ties.",
+  "ca": "You evaluate a bounded structure for the top 10 and test the boundary of ties. The new output may avoid keeping the entire order, but it does not remove the declared tie-breaking requirement."
+ },
+ "term128-delta-01": {
+  "d": "A table version is recoverable only if the necessary metadata and files are still available to the reader.",
+  "detail": "Verified availability allows the requested version to be read; the manifest is the evidence of the population and of the result.\n\nThe version number does not by itself reconstruct missing files; recovery depends on the entries existing.",
+  "example": "The report must be rebuilt at version 18; the inventory confirms the log and all the files needed for that version.\n\nYou explicitly read version 18 and reconcile the result with the report's manifest.",
+  "cq": "A file required by version 18 has been removed, and the inventory identifies no other available copy.",
+  "ca": "You state the recovery limit and look for a verified independent copy before promising the rebuild. The version number does not by itself reconstruct missing files; recovery depends on the entries existing."
+ },
+ "term128-delta-02": {
+  "d": "An update is accepted only if the source version respects the defined ordering rule for the same key.",
+  "detail": "The strict rule prevents regression; a redelivery does not turn an old version into a new update.\n\nThe same rule allows progress when the new version exceeds the confirmed boundary of the key.",
+  "example": "Target K has version 8, the source redelivers version 7; the contract accepts only a strictly greater version.\n\nYou keep version 8 and record the rejection of the old version.",
+  "cq": "The source delivers version 9 for K, validated and newer than the target.",
+  "ca": "You apply version 9 and keep the evidence of the version and of the operation. The same rule allows progress when the new version exceeds the confirmed boundary of the key."
+ },
+ "term128-delta-03": {
+  "d": "Accepting a new column on write is different from the semantic compatibility of the readers that consume the table.",
+  "detail": "The tests support compatibility within the declared scope, without assuming that any future change is safe.\n\nAn unchanged physical schema does not demonstrate the meaning of the values; the unit is part of the contract.",
+  "example": "The source adds an optional column; the verified readers ignore unknown columns and keep the same result.\n\nYou promote the change after write and read tests for the targeted consumers.",
+  "cq": "The source changes total from lei to euro under the same name and the same numeric type.",
+  "ca": "You treat the change as semantically incompatible and coordinate the version and the migration of the consumers. An unchanged physical schema does not demonstrate the meaning of the values; the unit is part of the contract."
+ },
+ "term128-delta-04": {
+  "d": "The visibility of a batch is confirmed by the table's transactional boundary, not by the mere presence of files.",
+  "detail": "Physical presence and logical visibility are different evidence; the consumer must be checked at the same boundary.\n\nThe new evidence demonstrates both the boundary and the contractual result visible to the consumer.",
+  "example": "The files of a batch have been uploaded, but the publication transaction is not confirmed in the model.\n\nYou do not declare the batch published; you check the commit and the result visible to the reader.",
+  "cq": "The commit is confirmed, and the reader's reconciliation shows all the required keys and sums.",
+  "ca": "You confirm the publication of the batch and keep the identifier of the validated boundary. The new evidence demonstrates both the boundary and the contractual result visible to the consumer."
+ },
+ "term128-delta-05": {
+  "d": "Maintenance of file organisation targets the cost of reading without changing the population and the semantics of the result.",
+  "detail": "A physical change is useful only together with preservation of the result and of the benchmark conditions.\n\nA speed obtained by losing part of the result does not validate the maintenance or the rewrite.",
+  "example": "After compaction, the same query returns the same keys, values and multiplicities, with fewer files read.\n\nYou measure the physical benefit on the same population and keep the result check.",
+  "cq": "The new query seems fast, but it lost the rows with a NULL key compared with the accepted result.",
+  "ca": "You reject the comparison until the population is repaired and the equivalence check is repeated. A speed obtained by losing part of the result does not validate the maintenance or the rewrite."
+ },
+ "term128-distributed-01": {
+  "d": "A timeout at the client does not demonstrate whether the server applied the effect of the request.",
+  "detail": "The absence of confirmation is not proof of the absence of the effect; repeating can produce an additional debit.\n\nA stable identity changes the replay condition; a retry no longer logically requests a new operation.",
+  "example": "The client does not receive the response to the debit, but the server may already have committed the operation; there is no deduplication.\n\nYou mark the result as unknown and check the effect before an uncontrolled repeat.",
+  "cq": "The server recognises the same operation key and returns the previous result on redelivery in the declared tests.",
+  "ca": "You replay with the same key and reconcile the confirmation of the effect. A stable identity changes the replay condition; a retry no longer logically requests a new operation."
+ },
+ "term128-distributed-02": {
+  "d": "The order guaranteed within a partition does not automatically establish an order between independent partitions.",
+  "detail": "Positions in independent logs have no declared global comparison; each describes its own sequence.\n\nThe new guarantee must be proven and distinguished from the assumption based on the earlier partitions.",
+  "example": "Events K1 are in partition A, K2 in B; the contract guarantees only the order within each partition.\n\nYou do not deduce the global order between K1 and K2 from their local positions.",
+  "cq": "The system now offers a validated global sequence that orders both populations.",
+  "ca": "You use that sequence for the global rule and keep the source of the ordering. The new guarantee must be proven and distinguished from the assumption based on the earlier partitions."
+ },
+ "term128-distributed-03": {
+  "d": "The availability of a replica and the freshness of the data read from it are different properties.",
+  "detail": "The reader observes an older boundary; local absence does not automatically invalidate the confirmed commit.\n\nEligibility depends on the freshness requirement, not on the idea that all reads must be the newest.",
+  "example": "The write of version 12 is confirmed on the primary; the available replica is still at version 10.\n\nYou do not use the replica as proof that version 12 is missing from the system.",
+  "cq": "The consumer's contract allows up to 5 minutes of lag, and the replica is verified within that limit.",
+  "ca": "You can use the replica for that contract, also displaying and monitoring the applicable boundary. Eligibility depends on the freshness requirement, not on the idea that all reads must be the newest."
+ },
+ "term128-distributed-04": {
+  "d": "A protocol that requires a majority must be evaluated by the number of members and the declared participation rule.",
+  "detail": "The calculation checks only the declared numeric condition, not all the consistency guarantees of a real system.\n\nThe new situation no longer satisfies the numeric condition; keeping availability would require another explicit contract.",
+  "example": "The model has 5 members and requires at least 3 for a decision; 2 members are unavailable.\n\nThe decision can have the numeric quorum of 3 if the remaining members meet the other conditions of the protocol.",
+  "cq": "Now 3 members are unavailable in the same model.",
+  "ca": "You do not claim that a new decision meets the majority rule with only 2 members. The new situation no longer satisfies the numeric condition; keeping availability would require another explicit contract."
+ },
+ "term128-distributed-05": {
+  "d": "The timestamps of independent clocks do not by themselves demonstrate the causal order of events.",
+  "detail": "The displayed order may come from the difference between clocks, without demonstrating a response produced before the request.\n\nProtocol evidence has a different role from wall-clock time and can establish the declared relationship.",
+  "example": "Service B's clock is 4 minutes behind; its response appears in the log before the request received from A.\n\nYou correlate the identifiers and dependencies and handle the clock skew before the temporal conclusion.",
+  "cq": "Both events now have a verified protocol sequence expressing request before response.",
+  "ca": "You use the causal sequence for the ordering relationship and the clock for measurements within its limits. Protocol evidence has a different role from wall-clock time and can establish the declared relationship."
+ },
+ "term128-finante-01": {
+  "d": "A currency conversion must preserve the currency, date, rate and valuation policy that define the result.",
+  "detail": "The historical policy fixes the applicable rate; the current rate does not automatically change that report.\n\nThe new measure is legitimate under its own contract, without erasing the explanation of the historical value.",
+  "example": "The transaction is 80 EUR, with a policy at the historical rate of 5 lei/EUR; today's rate is 6.\n\nYou report 400 lei for the historical value and keep the rate and date used.",
+  "cq": "The new report requires an explicit revaluation at the current rate of 6 lei/EUR.",
+  "ca": "You report 480 lei as a separate revaluation and explain the difference of 80 lei. The new measure is legitimate under its own contract, without erasing the explanation of the historical value."
+ },
+ "term128-finante-02": {
+  "d": "Rounding per line and rounding after aggregation can produce different results and need an explicit policy.",
+  "detail": "The policy applies rounding to each contribution before the sum; the level is part of the result.\n\nThe same input can produce a different result when the order of operations changes, without either being universally correct.",
+  "example": "Two lines are each 0.005; the declared policy is half-up rounding to two decimals per line.\n\nYou get 0.01 plus 0.01, that is a total of 0.02.",
+  "cq": "The policy changes to half-up rounding of the gross total 0.010 to two decimals.",
+  "ca": "You get 0.01 as the total rounded after aggregation. The same input can produce a different result when the order of operations changes, without either being universally correct."
+ },
+ "term128-finante-03": {
+  "d": "The equality of debit and credit does not demonstrate that all the required entries are present.",
+  "detail": "The balance invariant can pass on a subset; the manifest of identities checks the completeness of the population.\n\nThe two checks detect different defects and both must be satisfied for acceptance.",
+  "example": "The journal expects the pairs A and B; the extract has only A, with debit 100 and credit 100.\n\nYou flag the absence of B even if the available extract is balanced.",
+  "cq": "The manifest now confirms A and B, but one of the pairs has debit 100 and credit 90.",
+  "ca": "You flag the imbalance and keep the completeness evidence separately. The two checks detect different defects and both must be satisfied for acceptance."
+ },
+ "term128-finante-04": {
+  "d": "The treatment of a correction depends on the closing policy and the audit requirement of the report.",
+  "detail": "The open policy allows correction, but it does not remove the need to explain the change to the published value.\n\nThe new rule protects the reported boundary and makes the difference explainable without unauthorised rewriting.",
+  "example": "The period is open, and the validated correction of 20 lei may legitimately change the total of the original period.\n\nYou apply the correction with a version and an audit trail in the permitted period.",
+  "cq": "The period is closed and the policy requires an adjustment in the current period, linked to the original event.",
+  "ca": "You record the current adjustment and keep the link and the value of the closed period. The new rule protects the reported boundary and makes the difference explainable without unauthorised rewriting."
+ },
+ "term128-finante-05": {
+  "d": "A zero sum and the absence of a financial value have different meanings and must not be normalised without a rule.",
+  "detail": "The absence of the input does not prove the absence of interest and does not justify an invented financial value.\n\nThe new evidence distinguishes a determined value from missing information, even if both might look empty in an interface.",
+  "example": "The mandatory interest file has not arrived; the report cannot determine the day's sum.\n\nYou mark the sum as unknown and the batch as incomplete, not as zero.",
+  "cq": "The file has arrived, is reconciled and explicitly declares zero interest for the complete population.",
+  "ca": "You report zero with the evidence of completeness and of the calculation. The new evidence distinguishes a determined value from missing information, even if both might look empty in an interface."
+ },
+ "term128-iceberg-01": {
+  "d": "Removing a file must be assessed by the table's references and policy, not just by the file's date.",
+  "detail": "Age does not demonstrate non-use; the reader needs the file referenced by its boundary.\n\nThe new evidence allows controlled release, without confusing an old file with an unused one.",
+  "example": "Snapshot S is still used by a reader and references file F, although F is old.\n\nYou keep F and check all the references before maintenance that could remove data.",
+  "cq": "The reader has finished, the references are inventoried and the policy allows expiring boundary S.",
+  "ca": "You apply the table maintenance according to the policy and check the remaining readers. The new evidence allows controlled release, without confusing an old file with an unused one."
+ },
+ "term128-iceberg-02": {
+  "d": "A concurrent modification can invalidate the premises of an operation before the table's new state is published.",
+  "detail": "The conflict indicates a race condition; repeating the same assumptions does not guarantee the correctness of the effect.\n\nThe new evidence supports the replay without turning the retry into a publication based on outdated state.",
+  "example": "Operation A planned on snapshot S; B has meanwhile modified the data A relied on, and A receives a conflict.\n\nYou revalidate the premises on the current boundary before replaying A.",
+  "cq": "A is recomputed on the new boundary, and the contractual checks confirm the same valid intent.",
+  "ca": "You replay the publication with the updated boundary and evidence, keeping the operation's identity. The new evidence supports the replay without turning the retry into a publication based on outdated state."
+ },
+ "term128-iceberg-03": {
+  "d": "A change of physical organisation must be interpreted together with the metadata that describes the old and new files.",
+  "detail": "The new organisation does not make the old files disappear and does not justify ignoring part of the history.\n\nReading by the assumed convention is not equivalent to interpreting the evolved table's metadata.",
+  "example": "The table has files written with two partitioning specifications; the table's reader supports and interprets both.\n\nYou read the table through its metadata and check the population common to all the specifications.",
+  "cq": "An external reader assumes a single directory convention and omits the files of the other specification.",
+  "ca": "You block that consumption until a compatible read or a verified conversion exists. Reading by the assumed convention is not equivalent to interpreting the evolved table's metadata."
+ },
+ "term128-iceberg-04": {
+  "d": "The displayed name of a column and its identity in the table schema are different pieces of information for readers.",
+  "detail": "Preserving the identity is the evidence of continuity, not the mere position of the column in the file.\n\nThe reader has different assumptions from the table's model; the same position no longer identifies the same attribute.",
+  "example": "The model declares that a rename preserves the field's identity; the supported reader uses that identity.\n\nYou check that the values remain associated with the same field after the displayed rename.",
+  "cq": "An external consumer binds values by position only, and the order of the columns has changed.",
+  "ca": "You reject the result until a compatible, reconciled explicit mapping exists. The reader has different assumptions from the table's model; the same position no longer identifies the same attribute."
+ },
+ "term128-iceberg-05": {
+  "d": "The ability to read a data file does not demonstrate interpretation of the table's whole protocol.",
+  "detail": "The file does not by itself contain all the rules that establish the logical population and the changes applicable to the table.\n\nThe compatibility demonstrated is specific to certain conditions; it does not become a guarantee for any future feature.",
+  "example": "The engine reads a standalone Parquet file, but has not been verified for the table's metadata and features.\n\nYou do not declare full interoperability; you test reading the snapshot and the relevant effects.",
+  "cq": "The compatibility matrix and the tests confirm the boundary and the features actually used by the consumer.",
+  "ca": "You allow that consumption within the verified scope and keep the versions and the documented limits. The compatibility demonstrated is specific to certain conditions; it does not become a guarantee for any future feature."
+ },
+ "term128-model-01": {
+  "d": "Granularity declares the event represented by a row and establishes the key that distinguishes legitimate contributions.",
+  "detail": "The key is order plus line; a repeated product does not demonstrate a retransmission of the same event.\n\nAggregation changes the representation, but it must preserve the legitimate contributions at the newly required level.",
+  "example": "Order C has lines 1 and 2 for product P, with values 25 and 75; the contract requires one order line.\n\nYou keep both keys and the total of 100, even if the product repeats.",
+  "cq": "The contract now requires one row per order and product, summing the contributions of the lines.",
+  "ca": "You aggregate the two lines to the value 100 and document the new granularity. Aggregation changes the representation, but it must preserve the legitimate contributions at the newly required level."
+ },
+ "term128-model-02": {
+  "d": "A global rate uses the numerator and denominator of the population, not the unweighted average of the subgroups' rates.",
+  "detail": "The groups' rates have different denominators; adding the contributions preserves the requested population.\n\nThe new requirement gives the groups equal weight; it no longer describes the probability of an error across all cases.",
+  "example": "Group A has 2 errors out of 4 cases; B has 0 out of 96. The report asks for the rate across all cases.\n\nYou compute 2 out of 100, that is 2%, keeping the numerator and denominator.",
+  "cq": "The new report explicitly asks for the unweighted average of the rates of the two groups.",
+  "ca": "You compute the average of 50% and 0%, that is 25%, labelled as an average across groups. The new requirement gives the groups equal weight; it no longer describes the probability of an error across all cases."
+ },
+ "term128-model-03": {
+  "d": "A temporal model must define the interval boundaries and the rule for choosing the valid version.",
+  "detail": "Boundary 10 is excluded from the first version and included in the second, avoiding a doubled join.\n\nTwo versions valid at the same time violate the assumption of a single dimension row applicable to the same fact.",
+  "example": "The customer has the intervals [1,10) and [10,20); a fact is at time 10.\n\nYou associate the fact only with version [10,20), according to the half-open convention.",
+  "cq": "The data now contains [1,12) and [10,20), and the fact stays at time 10.",
+  "ca": "You stop the ambiguous join and fix the overlap before reporting. Two versions valid at the same time violate the assumption of a single dimension row applicable to the same fact."
+ },
+ "term128-model-04": {
+  "d": "A bridge-type relationship needs allocation rules when the same measure contributes to several categories.",
+  "detail": "The allocation preserves the total of 100 and respects the contributions defined for that multiple relationship.\n\nThe new measure is exposure per category, not the allocation of a sum that must be conserved across categories.",
+  "example": "A sale of 100 belongs to categories A and B, with contractual weights of 0.6 and 0.4.\n\nYou allocate 60 to A and 40 to B and check the sum of the weights.",
+  "cq": "The new contract requires full presence in each category, and the category totals are explicitly non-additive.",
+  "ca": "You show 100 in each category and mark that the sum of the categories is not a global total. The new measure is exposure per category, not the allocation of a sum that must be conserved across categories."
+ },
+ "term128-model-05": {
+  "d": "A fact with no available dimension needs an explicit policy, without inventing attributes of the entity.",
+  "detail": "Losing the information would prevent reconciliation; the unknown state must be distinguished from an invented attribute.\n\nThe acceptance condition has changed; keeping the raw data does not automatically mean eligibility for the final product.",
+  "example": "The fact for customer K arrives before the dimension; the policy allows an unknown member and later remediation.\n\nYou keep the fact with its source identity and mark the dimension as unknown for remediation.",
+  "cq": "The new policy forbids publication before the customer's identity has been validated in the register.",
+  "ca": "You put the fact on controlled hold and alert on the delay, without publishing it in full. The acceptance condition has changed; keeping the raw data does not automatically mean eligibility for the final product."
+ },
+ "term128-net-01": {
+  "d": "DNS, the transport connection and TLS validation are different boundaries in accessing a service.",
+  "detail": "Without a destination address, tuning a SQL query or the certificate does not locate the observed error.\n\nThe new evidence moves the failure boundary past DNS and transport; it is no longer the same resolution problem.",
+  "example": "The process does not obtain an address for the hostname; the connection has not even started.\n\nYou check name resolution and the DNS configuration used by that process.",
+  "cq": "The name resolves and the transport succeeds, but the verification of the certificate's name fails.",
+  "ca": "You check the endpoint's identity and the certificate for the name used. The new evidence moves the failure boundary past DNS and transport; it is no longer the same resolution problem."
+ },
+ "term128-net-02": {
+  "d": "The response code and the operation's contract guide the diagnosis and the possibility of a safe replay.",
+  "detail": "The response indicates rate pressure in this contract, not the need for a new business identity.\n\nThe new error category is not repaired by waiting alone; the identity and the operation must be checked.",
+  "example": "The API responds 429 with a declared back-off policy; the operation is idempotent and the attempts are limited.\n\nYou respect the timing policy and the retry budget for the same operation.",
+  "cq": "The response becomes 403 for the service identity lacking the required right.",
+  "ca": "You investigate the authorisation instead of repeating the same refused request without limit. The new error category is not repaired by waiting alone; the identity and the operation must be checked."
+ },
+ "term128-net-03": {
+  "d": "A name resolved to a private address does not prove the existence of a route from the process's network.",
+  "detail": "Name resolution and the reachability of the destination are distinct conditions of the connection.\n\nAfter the route is repaired, the diagnosis must follow the real request, not a test against a different destination.",
+  "example": "The name resolves to the correct private address, but the process does not have the required route to that network.\n\nYou check the route and the network rules in the environment of the process making the request.",
+  "cq": "The route and transport are verified, but the application uses a different endpoint name from the authorised one.",
+  "ca": "You check the endpoint configuration and the policies associated with the name actually used. After the route is repaired, the diagnosis must follow the real request, not a test against a different destination."
+ },
+ "term128-net-04": {
+  "d": "Full latency can include connecting, queueing, reading and retries, not just the time of a single attempt.",
+  "detail": "The timeout of one attempt is not the timeout of the whole operation; the proposed policy may exceed the deadline.\n\nThe new interface may have a different budget, but it must preserve the identity and the boundary of the final result.",
+  "example": "The contract has a 30-second deadline; three attempts of 20 seconds each plus pauses are configured automatically.\n\nYou recompute the total budget and limit the attempts to the operation's deadline.",
+  "cq": "The new contract allows asynchronous processing with an identifier, a status and a result that can be retrieved later.",
+  "ca": "You separate acceptance of the request from completion and define the checking of status and expiry. The new interface may have a different budget, but it must preserve the identity and the boundary of the final result."
+ },
+ "term128-net-05": {
+  "d": "A certificate must be evaluated for the endpoint's identity and the trust rules, not just for its existence.",
+  "detail": "Validity in time does not demonstrate that the certificate identifies the host the client wants to contact.\n\nThe new evidence shows a problem with the verification environment; it does not invalidate the need to verify the certificate.",
+  "example": "The endpoint sends a certificate that is valid in time, but the requested name is not the one covered by the certificate.\n\nYou refuse the identity proof and correct the name or the certificate according to the authorised configuration.",
+  "cq": "The name is correct, but the client's clock is wrong and rejects the validity period.",
+  "ca": "You correct the time source and repeat the check rather than permanently removing validation. The new evidence shows a problem with the verification environment; it does not invalidate the need to verify the certificate."
+ },
+ "term128-orchestrare-01": {
+  "d": "A rerun must identify the same population of data, separately from the moment the process is executed.",
+  "detail": "The execution date does not change the contractual population; parameterisation makes the rerun explainable and repeatable.\n\nExplicit boundaries allow each period to be checked without confusing a backfill with a single current day.",
+  "example": "The run for 2 November fails and is rerun on 5 November; the contract requires rebuilding the interval of 2 November.\n\nYou explicitly pass the missing interval and the same operation key.",
+  "cq": "The new request is a backfill for the interval 1-3 November, with three distinct populations.",
+  "ca": "You schedule each interval with its own identity and reconciliation, controlling the shared resources. Explicit boundaries allow each period to be checked without confusing a backfill with a single current day."
+ },
+ "term128-orchestrare-02": {
+  "d": "The success of an upstream task and the completeness of its product are distinct evidence for the consumer.",
+  "detail": "The technical status does not demonstrate the complete population needed by the dependent task.\n\nThe data may be valid even when the control confirmation is missing; the two boundaries must be reconciled.",
+  "example": "The upstream task is green, but the manifest says that one of three mandatory files is missing.\n\nYou block full consumption until the manifest's contract is satisfied or an explicit waiver is given.",
+  "cq": "The manifest is complete and reconciled, but the upstream success notification was lost.",
+  "ca": "You check the published boundary and recover the signal, without blindly recreating the confirmed effect. The data may be valid even when the control confirmation is missing; the two boundaries must be reconciled."
+ },
+ "term128-orchestrare-03": {
+  "d": "A retry policy must distinguish a transient failure from an input that cannot become valid through repetition.",
+  "detail": "The premises allow recovery from a transient incident without creating a new logical effect on every attempt.\n\nRepeating the same input does not repair the incompatibility and can delay the diagnosis with no benefit.",
+  "example": "The source responds temporarily unavailable; the operation is idempotently replayable, with a declared attempt budget.\n\nYou apply a limited retry and delay according to the policy, keeping the same identity.",
+  "cq": "The source responds with an incompatible schema, and the same invalid payload is kept for every attempt.",
+  "ca": "You stop the automatic retry, keep the evidence and ask for the contract to be remedied. Repeating the same input does not repair the incompatibility and can delay the diagnosis with no benefit."
+ },
+ "term128-orchestrare-04": {
+  "d": "Parallelism is limited in relation to the capacity of the shared sources and destinations, not just the number of tasks.",
+  "detail": "The number of available tasks does not increase the safe capacity of the external system that serves them.\n\nThe new dominant boundary is a different one; a single global threshold does not reflect all the flow's dependencies.",
+  "example": "The backfill starts 50 tasks, and the source safely accepts at most 5 concurrent requests under the contract.\n\nYou limit concurrency to the source's budget and observe the duration and errors.",
+  "cq": "The source now allows 20 requests, but the destination has a verified limit of 3 concurrent writes.",
+  "ca": "You apply the destination's limit for that stage and separate the budgets by resource. The new dominant boundary is a different one; a single global threshold does not reflect all the flow's dependencies."
+ },
+ "term128-orchestrare-05": {
+  "d": "A run condition must express exactly the relationship between the upstream state and the required downstream effect.",
+  "detail": "An isolated success state does not mean that all the business conditions have been met.\n\nThe cleanup policy has a different purpose; it must not declare data published merely because the resources were released.",
+  "example": "Reporting must be started only when the transformation succeeded and the data check confirmed completeness.\n\nYou require both conditions and keep the evidence of publication before reporting.",
+  "cq": "The new task is cleaning up temporary resources, which is also needed after the transformation fails.",
+  "ca": "You separate cleanup from publication and choose the condition that runs it after the relevant task finishes, including on failure. The cleanup policy has a different purpose; it must not declare data published merely because the resources were released."
+ },
+ "term128-perf-01": {
+  "d": "A performance comparison requires the same operation and the same result under documented conditions.",
+  "detail": "The times measure different volumes; omitting the result does not demonstrate the efficiency of the requested operation.\n\nComparable conditions support the local conclusion, without guaranteeing a speed-up of all future operations.",
+  "example": "A writes 500000 rows in 9 minutes; B writes the first 500 in 1 minute and is declared an optimisation.\n\nYou reject the conclusion until B produces the same population and the same result.",
+  "cq": "B now produces the same keys, values and multiplicities in 6 minutes, with identical resources and cache conditions.",
+  "ca": "You accept the limited evidence for that benchmark and measure the other relevant workloads separately. Comparable conditions support the local conclusion, without guaranteeing a speed-up of all future operations."
+ },
+ "term128-perf-02": {
+  "d": "Optimising a criterion is done after eliminating the variants that violate the mandatory limits.",
+  "detail": "A lower cost does not compensate for violating the declared deadline for the requested operation.\n\nThe new limit changes the feasible set; the cost criterion applies only within that set.",
+  "example": "A costs 40 and takes 11 minutes; B costs 60 and takes 7; the deadline is 8 minutes and the results are equivalent.\n\nYou choose B from these two variants, as the only eligible one.",
+  "cq": "The deadline becomes 12 minutes, with no other change to data, result or cost.",
+  "ca": "You choose A for the lower total cost among the now eligible variants. The new limit changes the feasible set; the cost criterion applies only within that set."
+ },
+ "term128-perf-03": {
+  "d": "A slow stage may come from the distribution of keys or from the cardinality of the relationship, and requires different evidence.",
+  "detail": "A disproportionate task indicates a distribution problem, without by itself demonstrating a population error.\n\nThe new evidence points to multiplication of the relationship; a uniform distribution does not make the result correct.",
+  "example": "One task processes 90% of the rows, and the total number of rows in the result is as expected.\n\nYou investigate the key distribution and the splitting of the dominant workload.",
+  "cq": "The tasks are balanced, but the join produces 50 times more rows than the contract.",
+  "ca": "You check key uniqueness and the cardinality of the join before scaling resources. The new evidence points to multiplication of the relationship; a uniform distribution does not make the result correct."
+ },
+ "term128-perf-04": {
+  "d": "The cost of reading also depends on the number and size of the files, not just the sum of the bytes.",
+  "detail": "The profile locates a cost component that can be reduced through file organisation.\n\nThe new evidence shifts the dominant cost; repeating compaction does not automatically eliminate data read unnecessarily.",
+  "example": "The same volume is split into hundreds of thousands of small files; the profile shows listing and opening time dominating.\n\nYou test controlled compaction and check that the result is preserved.",
+  "cq": "After compaction there are few files, but the reader consumes unnecessary columns that dominate the scanned volume.",
+  "ca": "You investigate column projection and the read plan for the same question. The new evidence shifts the dominant cost; repeating compaction does not automatically eliminate data read unnecessarily."
+ },
+ "term128-perf-05": {
+  "d": "Keeping an intermediate result makes sense when reuse and the cost of recomputation justify the resources occupied.",
+  "detail": "Reuse can avoid recomputation, but the gain must be measured together with the resource usage.\n\nThe new condition no longer offers the same reuse; an old result is not a substitute for current data.",
+  "example": "The expensive transformation is used by four actions, on the same stable population, and the available memory has been checked.\n\nYou test materialisation and reuse, comparing the whole flow and the results.",
+  "cq": "The transformation is used only once, and the source changes before the next run.",
+  "ca": "You avoid unjustified caching or invalidate it according to the boundary and the freshness requirement. The new condition no longer offers the same reuse; an old result is not a substitute for current data."
+ },
+ "term128-python-01": {
+  "d": "Validation establishes the type and domain of the accepted values; a conversion may lose information or accept unwanted representations.",
+  "detail": "In Python, bool is a subclass of int. For a strict contract you exclude bool or check the exact type and then the domain of the quantity.\n\nYou keep identifiers as text and separate the parsing of quantities; the desired type follows from the contract, not from the fact that a string contains digits.",
+  "example": "The contract accepts integer quantities but excludes booleans. The values are 3, True and '3'. What do you accept before the declared conversions?\n\nYou accept only the integer 3. True is not a contractual quantity, and the text requires a separate parsing rule.",
+  "cq": "The source now confirms that the string '3' is a valid representation of a quantity. What else do you accept?",
+  "ca": "You accept controlled parsing of the text '3', with rules for spaces, sign and range; booleans stay excluded if their rule has not changed."
+ },
+ "term128-python-02": {
+  "d": "The choice of numeric representation and of when rounding happens is part of the measure's contract.",
+  "detail": "The units were wrongly combined before rounding; you repair the representation and the contract of the calculation, not just the number of displayed decimals.\n\nThe representation, the rounding rule, where it is applied and the reconciliation of lines against the total; for decimal arithmetic you use a suitable, verified implementation.",
+  "example": "You have three lines of 1 ban each and store them as integers. What exact total in bani do you expect?\n\n3 bani, keeping the same unit between input, calculation and result; the display conversion to lei is a distinct step.",
+  "cq": "The rule now requires keeping fractions until the total and rounding only once. What do you change in the check?",
+  "ca": "You check the total computed before rounding and compare it with the new rule; you do not automatically add values already rounded on each line."
+ },
+ "term128-python-03": {
+  "d": "Indexing and string operations manipulate the representation; delimiters and escaping rules define how fields are interpreted.",
+  "detail": "CSV delimiting includes quoting and escaping rules; a simple split on every comma is not an equivalent parser.\n\nLimited splitting, absent separator, repeated separator and a payload that contains the separator, checking that the remainder is preserved exactly.",
+  "example": "The simple record is 'lot42:valid:2026'. The contract requires splitting only at the first ':' character. What two components do you get?\n\nYou get 'lot42' and 'valid:2026', using a split with a limit; the rest of the text must be preserved in full.",
+  "cq": "The contract becomes three separate fields, with no escaping and exactly two delimiters. What result do you accept for the example?",
+  "ca": "The list of three fields lot42, valid and 2026; the new contract allows a full split, without generalising to quoted CSV."
+ },
+ "term128-python-04": {
+  "d": "Text normalisation must preserve contractual identities and distinguish absence from a valid empty value.",
+  "detail": "It has not been shown that interior whitespace is meaningless. You keep the raw value and test the collisions of the proposed normalisation.\n\nYou define the required Unicode and case rules, the test corpus and the canonical key, keeping the source representation for audit.",
+  "example": "The received code is `'  AB-07  '`, and the contract ignores only outer spaces. What value do you normalise to?\n\nAB-07, keeping the hyphen and the interior characters; you apply only the transformation authorised by the contract.",
+  "cq": "The contract now confirms that all spaces are formatting only and all references are migrated. What transformation can you allow?",
+  "ca": "Removing them may be permitted in this context, after checking collisions and references, without imposing it on all text fields."
+ },
+ "term128-python-05": {
+  "d": "Identity asks whether two references point to the same object; equality compares values according to the type.",
+  "detail": "You use equality for the text value and reserve identity for object contracts, such as the test x is None.\n\nYou avoid a simple truthiness test that would merge all cases; you check the type and the declared absence rule for each field.",
+  "example": "Two different lists contain [1,2]. What distinction do you make between comparing values and their identity?\n\nThey can be equal by == without being the same object by is; modifying one is not explained by content equality alone.",
+  "cq": "The two variables are now references to the same list. What can modifying it through one of them produce?",
+  "ca": "The change may be observed through the other reference, since it is the same object; this is a different situation from two equal, independent lists."
+ },
+ "term128-python-06": {
+  "d": "Branching chooses the path by conditions and order; overlapping cases and the default variant are part of the result.",
+  "detail": "If the rules are mutually exclusive alternatives, you use a branch that applies only one; if they are cumulative, you check the intent and the sum of the effects.\n\nRuntime compatibility, patterns and guards, the order of the cases and the default branch; you test a value that matches no nominal case.",
+  "example": "A status can be 'nou', 'valid' or unknown. The contract publishes only 'valid'. What do you handle explicitly?\n\nYou publish only the valid case and handle the rest without automatically turning the unknown status into success.",
+  "cq": "The contract now says that two contributions are cumulative and the row satisfies both. What do you accept?",
+  "ca": "You apply both contributions once each and check the total; you do not impose exclusivity just because you previously used if/elif."
+ },
+ "term128-python-07": {
+  "d": "A loop has a population to traverse, progress and a stopping condition; break and continue have different effects.",
+  "detail": "Verifiable progress or a stopping limit is missing; the number of attempts, the time and the retryable failure types must be controlled.\n\nYou test the key found with break, the population with no match and the empty population; the loop's else depends on the absence of break, not on the number of iterations.",
+  "example": "You traverse the keys A, B, C and stop the search with break when you find B. Do you still process C in the same loop?\n\nNo; break ends the current loop. You separately check whether early stopping is permitted by the operation's contract.",
+  "cq": "You now use continue at B instead of break. Is C traversed?",
+  "ca": "Yes, continue skips the rest of the current iteration and allows the following ones; it is not equivalent to stopping the loop."
+ },
+ "term128-python-08": {
+  "d": "Lists are ordered, mutable collections; in-place operations and those that create new results have different contracts.",
+  "detail": "sort modifies the list in place and returns None; you separate the effect on the list from the returned value.\n\nA full key that includes the id and the treatment of missing values, without confusing sort stability with an undeclared business rule.",
+  "example": "The list of amounts is [30,10,20]. You need a sorted copy and the original intact. What result do you use?\n\nYou use an operation that produces a new sorted list [10,20,30] and check that the original remains [30,10,20].",
+  "cq": "The original may be modified intentionally and a copy is no longer needed. What choice becomes possible?",
+  "ca": "You can sort in place and use the modified list, without interpreting the None value as the new sorted list."
+ },
+ "term128-python-09": {
+  "d": "A shallow copy separates the outer container but may keep shared references to nested objects.",
+  "detail": "Nested mutable objects and the real operations must be tested; the identity of the outer container does not prove the separation of the whole object graph.\n\nYou choose a representation or copy suited to the depth and types, test nested mutations and keep the raw input unmodified.",
+  "example": "You have a list containing a dictionary and make a shallow copy. You then modify a field of the dictionary through the copy. What risk do you check?\n\nThe change may also be visible in the original, because both containers may reference the same inner dictionary.",
+  "cq": "The inner elements are now only immutable numbers. What difference does that make for modifying an element of the copied list?",
+  "ca": "Replacing a position in the outer copy does not change the position in the original; the case differs from mutating a shared inner dictionary."
+ },
+ "term128-python-10": {
+  "d": "An iterable can provide a traversal; an iterator keeps progress and can be exhausted, while a generator produces values on demand.",
+  "detail": "The values must be consumed or materialised for that purpose; the representation of the object is not proof that its population and effects have been evaluated.\n\nYou process incrementally with bounded state and release of batches, define the errors and the closing of the source, and avoid unconditional materialisation.",
+  "example": "The iterator provides 2,4,6. You compute the sum once and then try the same traversal of the exhausted iterator. What do you observe?\n\nThe second traversal does not automatically replay the same values; you need a new source/traversal or intentional materialisation of the population.",
+  "cq": "The population has only 20 rows and must be traversed identically ten times. What simple strategy can you justify?",
+  "ca": "You explicitly materialise the small collection or recreate the verified source for each pass, without claiming that the exhausted iterator resets itself."
+ },
+ "term128-python-11": {
+  "d": "A transformation over a collection defines the selection, the applied function and the moment of evaluation; compact syntax does not change the data contract.",
+  "detail": "Building a collection does not clarify enough the policy on effects, errors and retries; you separate the transformation from operations with external effects.\n\nThe moment of evaluation, memory consumption, reuse of the result and error handling; equivalence of values does not mean the same execution profile.",
+  "example": "From [1,2,3,4] you keep the even numbers and double them. What population and values result?\n\n[4,8], in traversal order; filtering removes 1 and 3 before the corresponding values are built.",
+  "cq": "The requirement becomes doubling all four numbers, with no filter. What result do you expect?",
+  "ca": "[2,4,6,8]; the required population has changed, so [4,8] is no longer a complete result."
+ },
+ "term128-python-12": {
+  "d": "A set expresses membership without multiplicity; a tuple offers ordered structure, and hashability also depends on content.",
+  "detail": "A tuple does not automatically make all elements hashable; mutable, unhashable content prevents that use.\n\nMembership through set operations and frequencies through counters; set equality alone does not demonstrate contractual multiplicity.",
+  "example": "The input has the keys A,A,B. The contract requires only the distinct keys. What information can you keep in a set?\n\nThe membership of A and B; the frequency of the two occurrences of A is not represented by the set and requires another structure if it becomes necessary.",
+  "cq": "The contract now requires the exact number of occurrences per key. What result is needed for the example?",
+  "ca": "A:2 and B:1, in a frequency structure; the set {A,B} alone no longer holds enough information."
+ },
+ "term128-python-13": {
+  "d": "Dictionaries associate keys with values; a missing key, a None value and overwriting are distinct situations.",
+  "detail": "Overwriting is not a verified reconciliation rule; you define the order/version or report the conflict before losing one of the values.\n\nYou validate types and presence at each level, distinguish optionality from error and keep the reasons for rejection instead of arbitrary default values.",
+  "example": "The configuration contains {'timeout':None}, and another configuration does not have the key timeout. The contract distinguishes them. What do you check?\n\nYou check the presence of the key separately from its value, using membership or an explicit sentinel for absence.",
+  "cq": "The contract now confirms that a missing timeout and None both mean no limit. What simplification can you allow?",
+  "ca": "You can treat the two representations identically for that field, keeping other type errors separate and without generalising the rule to all keys."
+ },
+ "term128-python-14": {
+  "d": "A function's signature defines the ways of calling it; default values and argument packing have distinct lifetimes and shapes.",
+  "detail": "The default value is created when the function is defined and can be shared between calls; you use controlled initialisation for new state.\n\nRequired/optional parameters, named arguments, configuration validation, no unintended effects between calls and tests with consecutive calls.",
+  "example": "The function receives extra positional arguments through `*args` and named arguments through `**kwargs`. What structures does it receive in the body?\n\nargs is a tuple, kwargs a dictionary, for the respective arguments; the parameter names do not automatically turn the values into valid configuration.",
+  "cq": "The list is now supplied explicitly by the caller in order to accumulate results intentionally. What condition must be documented?",
+  "ca": "The function may modify the shared object only if the effect is part of the contract; the case does not implicitly justify sharing between independent calls."
+ },
+ "term128-python-15": {
+  "d": "Scope establishes where a name is accessible; return transfers a value to the caller, whereas print produces output.",
+  "detail": "You check the binding rules for local names; an assignment can change the interpretation of the name and produce an error instead of the expected global read.\n\nThe inputs and the returned result, separated from display, logging and global state; you define the errors and avoid hidden dependencies that change the result.",
+  "example": "The function displays the total 42 through print and does not execute return with a value. What does the caller receive in the result variable?\n\nNone; the displayed text does not automatically become the value that the next transformation can compose.",
+  "cq": "The function now returns 42 explicitly and the display is removed. What value can the next step use?",
+  "ca": "The value 42, according to the type and the result contract; removing the display does not mean losing the returned result."
+ },
+ "term128-python-16": {
+  "d": "Transformation, validation, action and orchestration have different contracts; separating them simplifies tests and the replay of effects.",
+  "detail": "Checking the rule is mixed with an external effect; you separate the decision from the application and from the confirmation of the message in order to control replay.\n\nIt coordinates the order, errors and boundaries of effects, without hiding the transformation rules in global state that is hard to test.",
+  "example": "A function cleans a row and returns a new row with no external writes. What dominant responsibility can you test in isolation?\n\nThe transformation of values, by comparing the result with examples and edge cases, without needing a connection to an external system.",
+  "cq": "The function's contract now includes the confirmed write of an external result. What additional tests become necessary?",
+  "ca": "Integration tests, idempotence and handling of partial failures, in addition to the tests of the computed values."
+ },
+ "term128-python-17": {
+  "d": "Reading a file has a contract for encoding, delimiting, resources and boundary; a parser must respect the declared format.",
+  "detail": "A completeness boundary is missing: a manifest, naming/versioning or a publication protocol verified before final consumption.\n\nDeterministic closing, explicit encoding and format, file inventory, quarantine with reasons and reconciliation of the received population against expectations.",
+  "example": "The CSV file allows a comma inside quotes. How do you keep a value such as the description 'set, complet' as a single field?\n\nYou use the CSV parser with the declared format options and check the fields, rather than splitting on every comma.",
+  "cq": "The producer now atomically publishes the complete file and a verified checksum. What else can you confirm?",
+  "ca": "You can validate the integrity of that version and the delivered population; the semantic correctness of the rows remains a separate check."
+ },
+ "term128-python-18": {
+  "d": "Error handling distinguishes failures of data, of contract and of infrastructure, keeping the information needed for a correct action.",
+  "detail": "The failure becomes indistinguishable from a legitimately empty population; propagation or an explicit status must allow stopping and recovery.\n\nThe types and signals of errors, retry limits, idempotence of effects and completeness indicators, without deducing all cases from a single text message.",
+  "example": "Parsing a quantity meets the text 'multe', and the policy allows quarantine. What validation result do you keep?\n\nThe rejected row with its reason and provenance, without an invented quantity; you separately check the completeness of the published batch.",
+  "cq": "The policy now declares the field critical and forbids partial publication. What do you change in the batch control?",
+  "ca": "You block publication and keep the diagnostics; quarantine alone does not authorise success when the contract forbids partiality."
+ },
+ "term128-python-19": {
+  "d": "A class models state and behaviour; a data container does not automatically enforce all the rules or deep immutability.",
+  "detail": "Blocking assignment to the field does not automatically freeze the mutable objects inside; you choose representations and tests suited to the contract.\n\nInvariants, validation at the boundary, identity/equality and the treatment of mutable fields; annotations alone do not check all values at runtime.",
+  "example": "Two instances must have independent lists of errors. What property do you test after adding an error to the first instance?\n\nThe second list stays empty and has independent state; initialisation must create the appropriate container for each instance.",
+  "cq": "The model now uses only immutable values and a contractually defined key. What evidence is still needed?",
+  "ca": "You check equality, hashability and preservation of the required identity; simply changing the containers does not establish the business rule."
+ },
+ "term128-python-20": {
+  "d": "A module and an environment define which code is imported and with what dependencies; reproducing an execution requires more than copying a notebook.",
+  "detail": "Reproduction of the environment and of the interfaces used in production is missing; you check the versions, the package and the job's effective configuration.\n\nThe package and dependencies, the environment configuration, the input interface and credentials managed separately; you test installing the built artefact.",
+  "example": "Importing the module automatically starts a production load. What design effect do you refuse for a reusable library?\n\nYou separate the import of definitions from the act of execution, so that tests and other programs do not trigger the load merely by importing.",
+  "cq": "The code and dependencies are now pinned and installed identically, but the production identity differs. What additional validation do you perform?",
+  "ca": "You validate access and the result with the real identity; reproducing the code does not automatically demonstrate the access rights of another principal."
+ },
+ "term128-python-21": {
+  "d": "A test verifies a contract independent of the implementation; edge cases and negative tests distinguish a correct solution from one that is merely plausible.",
+  "detail": "The expectation reproduces the error exactly; you use an independent result, a property or a verified alternative model.\n\nPure logic, interfaces and real effects; mocks have explicit limits, and negative tests check access and failures that do not appear in the nominal case.",
+  "example": "A wrong deduplication by product passes a test with unique products. What example do you add to check the key order, line?\n\nYou add two legitimate lines for the same product and a resend of one of them; both lines must be kept exactly once.",
+  "cq": "The function now passes the key and redelivery cases, but the source sends two different values for the same version. What test is missing?",
+  "ca": "A conflict test with an explicit rejection or reconciliation policy; passing identical duplicates does not resolve incompatible values."
+ },
+ "term128-quality-01": {
+  "d": "Detecting an error and its effect on publication are two distinct components of the quality contract.",
+  "detail": "The critical rule is explicitly blocking; the success of processing the valid part does not satisfy the batch's contract.\n\nThe new policy allows controlled progress without presenting an incomplete product as complete.",
+  "example": "The batch contains 98 valid rows and 2 without a key; the contract requires blocking publication when the key is missing.\n\nYou stop publication and keep all 100 inputs with the reasons for the 2 rejections.",
+  "cq": "The contract now allows labelled partial publication, quarantine and reconciliation of the rejections.",
+  "ca": "You publish the 98 rows with an incompleteness indicator and keep the 2 in quarantine. The new policy allows controlled progress without presenting an incomplete product as complete."
+ },
+ "term128-quality-02": {
+  "d": "Two results can have the same sum but different keys or numbers of occurrences.",
+  "detail": "Equality of the total hides the replacement of an identity; the check must distinguish the populations.\n\nEqual aggregates do not demonstrate the contractual granularity or cardinality of the rows.",
+  "example": "The source has A=30 and B=70; the target has A=30 and C=70, both totalling 100.\n\nYou reject the reconciliation and flag B as missing and C as extra.",
+  "cq": "The keys are repaired, but B appears in the target twice with 35 each; the contract requires one row per key.",
+  "ca": "You also reject this variant for multiplicity, even though the sum per key is the same. Equal aggregates do not demonstrate the contractual granularity or cardinality of the rows."
+ },
+ "term128-quality-03": {
+  "d": "The freshness of a product is measured at the defined data boundary, separately from the job's green status.",
+  "detail": "The process can succeed with no new inputs or over the wrong period; a green status does not prove that the data is current.\n\nThe new evidence shifts the problem from the age of the data to the composition and cardinality of the population.",
+  "example": "The job succeeds, but the product stops at the day 4 days ago; the objective is at most 24 hours.\n\nYou open a freshness incident and check the source, progress and publication.",
+  "cq": "The product is current, but it has eight times more rows than comparable populations, with no business explanation.",
+  "ca": "You investigate the change in volume, the duplicates and the granularity before declaring normal quality. The new evidence shifts the problem from the age of the data to the composition and cardinality of the population."
+ },
+ "term128-quality-04": {
+  "d": "A validity percentage makes sense only together with the denominator and the rule that define the evaluated population.",
+  "detail": "The denominator also includes the invalid rows; otherwise the score would hide the very loss being measured.\n\nTwo populations can have different scores; labels and denominators prevent presenting them as the same measure.",
+  "example": "Out of 200 inputs, 10 are invalid. The score must be computed over all the inputs received.\n\nYou report 190 out of 200 valid, that is 95%, and keep the number of rejections.",
+  "cq": "The new report asks exclusively for the quality of the already accepted subset, declared separately from ingestion.",
+  "ca": "You report that subset's score with its own denominator and show the ingestion rejection rate separately. Two populations can have different scores; labels and denominators prevent presenting them as the same measure."
+ },
+ "term128-quality-05": {
+  "d": "A data contract includes the meaning and unit of the values, not just the names and types of the columns.",
+  "detail": "The same numeric value describes a different quantity; type validation does not protect the meaning of the measure.\n\nExplicit separation allows the old meaning to be kept and the new one introduced without ambiguity.",
+  "example": "The quantity column moves from pieces to boxes of 12, with no version; the integer type remains unchanged.\n\nYou stop the promotion and coordinate the conversion and the version with the consumers.",
+  "cq": "The new version keeps pieces and adds boxes separately, with definitions and consumer tests.",
+  "ca": "You promote only after checking compatibility and the ratio between the two units. Explicit separation allows the old meaning to be kept and the new one introduced without ambiguity."
+ },
+ "term128-relational-01": {
+  "d": "A uniqueness constraint protects a declared identity, not any similarity between values.",
+  "detail": "The two lines are distinct legitimate events; the product is not the key of that population.\n\nThe new granularity changes the identity, but it does not authorise losing contributions in aggregation.",
+  "example": "Order C has lines 1 and 2 for product P; the contractual key is order plus line.\n\nYou require uniqueness on the pair order, line and allow the repeated product.",
+  "cq": "The new model declares a single aggregated row per order and product.",
+  "ca": "You require uniqueness on order, product and aggregate the lines' contributions before publication. The new granularity changes the identity, but it does not authorise losing contributions in aggregation."
+ },
+ "term128-relational-02": {
+  "d": "Operations that jointly preserve an invariant must be treated as a single unit of commit or rollback.",
+  "detail": "Atomicity requires that the transfer not be left with only one half applied after a failure.\n\nThe new boundary includes effects already durable in another system; recovery requires an explicit protocol.",
+  "example": "The transfer deducts 40 from A, but the increase of B fails; the two effects are in the same atomic transaction.\n\nYou roll back both changes and report the transfer as uncommitted.",
+  "cq": "The two effects are in different systems with no shared transaction, and the first has already been committed.",
+  "ca": "You use reconciliation and a compensation or replay protocol, without promising a shared rollback that does not exist. The new boundary includes effects already durable in another system; recovery requires an explicit protocol."
+ },
+ "term128-relational-03": {
+  "d": "Reading availability and making the reservation must be coordinated so as not to violate a shared limit.",
+  "detail": "The same stale observation cannot authorise two effects when the invariant allows only one.\n\nThe guarantee protects the state only if the application correctly interprets the request that did not succeed.",
+  "example": "Two requests read the last free seat and both write the reservation with no shared control at write time.\n\nYou introduce an atomic check-and-update of the availability, with conflict handling.",
+  "cq": "The verified atomic control allows a single winner and returns a conflict for the second request.",
+  "ca": "You treat the conflict as a business outcome and do not confirm the second reservation. The guarantee protects the state only if the application correctly interprets the request that did not succeed."
+ },
+ "term128-relational-04": {
+  "d": "An unknown value needs an explicit rule for comparison and filtering in SQL.",
+  "detail": "A comparison with an unknown value is not automatically false; the effect of filtering differs from binary intuition.\n\nThe contract's equality rule must be expressed explicitly; it does not follow from the ordinary equality operator.",
+  "example": "The exclusion list contains NULL, and the NOT IN query does not keep the expected keys.\n\nYou check the logic of the unknown value and use a formulation with the desired semantics made explicit.",
+  "cq": "The contract declares that NULL is an explicit category equal only to NULL for reconciliation.",
+  "ca": "You implement a null-safe comparison suited to the dialect and test both NULL boundaries. The contract's equality rule must be expressed explicitly; it does not follow from the ordinary equality operator."
+ },
+ "term128-relational-05": {
+  "d": "An index is evaluated by the cost of the relevant reads and modifications, not just by its existence.",
+  "detail": "The measured benefit is conditional on selectivity and on the full cost of the required operations.\n\nAn old benefit does not guarantee usefulness when the weight of the operations and the cost of maintenance change.",
+  "example": "A repeated selective query dominates the workload; the index test reduces reading without unacceptably affecting writes.\n\nYou keep the index on the basis of the verified result for that workload profile.",
+  "cq": "The profile becomes bulk loading, and the unused indexes dominate the update time.",
+  "ca": "You re-evaluate the indexes against the new profile and check the effect of any removal on the readers. An old benefit does not guarantee usefulness when the weight of the operations and the cost of maintenance change."
+ },
+ "term128-secur-01": {
+  "d": "A policy is effective only if it protects all the relevant paths used by the consumer's identity.",
+  "detail": "The mask on one representation does not protect a copy accessible through another permission.\n\nThe controlled exception has a different purpose and a different identity; it does not justify general rights over the source.",
+  "example": "The analyst sees the phone number masked in a view, but the same identity can read the raw table.\n\nYou restrict the raw path and check both paths again with the analyst's identity.",
+  "cq": "Raw access is allowed only to a temporary, separate, logged investigation role.",
+  "ca": "You check the authorisation, expiry and log of that role, without confusing it with the analyst's role. The controlled exception has a different purpose and a different identity; it does not justify general rights over the source."
+ },
+ "term128-secur-02": {
+  "d": "The relevant rights are those of the identity under which the process executes the operation, not those of the person who configured it.",
+  "detail": "The author's rights do not demonstrate the scheduled process's access; the check must be repeated in the real context.\n\nThe new cause is the effective use of the credential, not granting the same privilege once more.",
+  "example": "The notebook works for the author, but the job runs as a service identity and is denied at the source.\n\nYou check the effective identity and the required privileges on the same path as the job.",
+  "cq": "The correct identity has access, but an old token remains in the cache after the secret was rotated.",
+  "ca": "You test reconnecting with the new credential and withdraw the old path according to policy. The new cause is the effective use of the credential, not granting the same privilege once more."
+ },
+ "term128-secur-03": {
+  "d": "Connectivity to a service and the right to use the data are distinct checks.",
+  "detail": "An available channel does not imply permission to read or modify the data transported.\n\nThe evidence locates a failure prior to authorisation; an additional privilege does not create a network route.",
+  "example": "The connection to the endpoint succeeds, but the request from identity X is denied for lack of the declared privilege.\n\nYou investigate X's authorisation on the requested resource and operation.",
+  "cq": "Identity X has the verified privilege, but the connection cannot reach the endpoint over the required route.",
+  "ca": "You investigate the route, name resolution and network rules before another privilege change. The evidence locates a failure prior to authorisation; an additional privilege does not create a network route."
+ },
+ "term128-secur-04": {
+  "d": "Protection and retention must include the derived representations and the relevant operational copies.",
+  "detail": "Removal in a single place does not demonstrate that the data has disappeared from all consumption paths.\n\nRetention for audit has its own conditions and does not authorise reappearance in consumption products.",
+  "example": "Person K is removed from the main table, but their data still appears in the analyst's export and in the search index.\n\nYou inventory and handle the copies according to policy, also checking the search results.",
+  "cq": "The policy allows isolated retention of an audit backup, inaccessible to current consumption, with defined retention.",
+  "ca": "You check the backup's isolation and expiry and prevent the data being reintroduced through an uncontrolled restore. Retention for audit has its own conditions and does not authorise reappearance in consumption products."
+ },
+ "term128-secur-05": {
+  "d": "An authorisation control must be tested both for permitted identities and for identities that must be refused.",
+  "detail": "A positive result does not demonstrate that the policy rejects requests outside the permitted scope.\n\nThe read control can be correct and yet there may be exposure through diagnostic artefacts.",
+  "example": "The test shows that the authorised user can read the data; there is not yet any test for the unauthorised user.\n\nYou add a denial test for the non-permitted identity and operation.",
+  "cq": "The negative test succeeds, but the audit log contains the full sensitive values of the request.",
+  "ca": "You treat the log as a sensitive destination and check its masking, access and retention. The read control can be correct and yet there may be exposure through diagnostic artefacts."
+ },
+ "term128-sql-01": {
+  "d": "The logical model separates building the population, filtering rows, forming groups and selecting the result.",
+  "detail": "A SELECT alias is not available at that logical stage in SQL Server. You repeat the expression or create a query level; SQLite extensions do not establish the SQL Server rule.\n\nYou filter the tenant before aggregation and check both the included rows and the counts. HAVING must not hide a mixing of populations.",
+  "example": "You have A with values 10 and 20, and B with 5. WHERE keeps values >=10, and HAVING requires SUM>=25. Which group remains?\n\nA remains with a sum of 30; B disappears at row filtering, before the group is evaluated.",
+  "cq": "The HAVING threshold becomes SUM>=35, with no other changes. Which group remains?",
+  "ca": "No group: A has 30, and B had already been removed. An empty set is a legitimate result, not a reason to relax the filter."
+ },
+ "term128-sql-02": {
+  "d": "A WHERE condition keeps the rows for which the expression is true; NULL and text matching need explicit rules.",
+  "detail": "AND binds more tightly than OR. If the activity is required in both countries, you group the country alternatives in parentheses.\n\nYou define what absence means, which spaces are ignored and the engine's collation/case rule, then test all representations separately.",
+  "example": "The codes are AB1, AB2, XAB and NULL. Which population does LIKE 'AB%' select in a comparison declared case-sensitive?\n\nAB1 and AB2; XAB does not start with AB, and NULL does not produce a true condition for LIKE.",
+  "cq": "The model now requires codes that contain AB anywhere, not only at the start. Which population do you choose?",
+  "ca": "AB1, AB2 and XAB; changing the prefix to containment changes the rule, and NULL still does not satisfy LIKE."
+ },
+ "term128-sql-03": {
+  "d": "DDL defines objects and constraints; creating the structure does not demonstrate that the data has been loaded or is correct.",
+  "detail": "You check the actual SQLite rules, possibly STRICT and explicit constraints. The declared type name alone does not demonstrate the same validation in the two engines.\n\nYou define the value for existing rows, validate the population, check the readers and keep a way back before enforcing the new condition.",
+  "example": "You create a staging table with two columns, with no INSERT or AS SELECT. What cardinality do you expect immediately after creation?\n\nZero rows: the structure exists, but no operation has been declared to populate it.",
+  "cq": "Creation becomes CREATE TABLE AS SELECT over a verified SELECT of 7 rows, with no later constraints. What do you expect?",
+  "ca": "The table is populated with the 7 rows; you check the types and constraints separately, which must not be assumed identical to the source."
+ },
+ "term128-sql-04": {
+  "d": "DML changes rows; the contract checks the affected population, the final values and the transaction boundary.",
+  "detail": "The displayed selection does not prove the modified population. You compare the full state and treat the operation as a potential modification of all rows.\n\nYou use a tested transaction, validate the final state and the relevant effects before commit, and on failure check the rollback on the same connection.",
+  "example": "Staging has the keys 11, 12, 13. An UPDATE with WHERE id=12 must correct a single value. What evidence do you ask for?\n\nYou check row 12 before and after, the number of affected rows, and that 11 and 13 remained identical.",
+  "cq": "The contract now requires a correction for 11 and 12, while 13 remains excluded. What number of affected rows do you accept?",
+  "ca": "Two rows, with values conforming to both keys; the number alone does not rule out the update of two other keys."
+ },
+ "term128-sql-05": {
+  "d": "A join combines rows according to a relationship; the granularity and the uniqueness of the key determine the multiplicity of the result.",
+  "detail": "The final predicate rejects rows with a NULL dimension; if they must be kept, the matching condition goes in ON and you check the left population.\n\nEvery invoice survives, the address intervals do not overlap and there is at most one eligible address at the time of the invoice.",
+  "example": "An invoice line of 90 matches two customer versions. What does the sum become after the simple join?\n\nIt becomes 180, if both matches survive. You must select the valid version or change the relationship contract.",
+  "cq": "The address register is corrected and has a single eligible version for the invoice of 90. What sum do you expect?",
+  "ca": "90; the cause of the multiplication has disappeared, but uniqueness must also be checked for the other invoices, not only for the repaired example."
+ },
+ "term128-sql-06": {
+  "d": "UNION removes duplicates from the result, UNION ALL keeps the multiplicities; EXCEPT and INTERSECT express membership between compatible results.",
+  "detail": "A membership difference does not automatically check multiplicity. You also compare the number of occurrences on the key and the contractual content.\n\nYou compare the differences in both directions and the frequencies of the rows or of the full keys; you explicitly establish the treatment of NULL and of types.",
+  "example": "Batch A contains the keys 1,1,2 and batch B the key 2. The contract requires all delivered rows. Which cardinality do you choose?\n\nFour rows through UNION ALL; removing duplicates would change the contract of keeping occurrences.",
+  "cq": "The requirement becomes the list of distinct keys present in at least one batch. Which cardinality is correct?",
+  "ca": "Two keys, 1 and 2; now removing repeated occurrences is part of the result contract."
+ },
+ "term128-sql-07": {
+  "d": "A row-level transformation must preserve the meaning of identity and of measures, not just produce a type accepted by the engine.",
+  "detail": "You check the collation and the engine's actual support for the required letters; native functions do not guarantee the same Unicode normalisation in every installation.\n\nYou define the character corpus and the rules for spaces/case, test edge representations in both engines and keep the raw value for reconciliation.",
+  "example": "The text codes 001 and 1 represent different customers. Which conversion do you refuse when normalising identifiers?\n\nYou refuse the common conversion to integer, which would merge the identities. You keep the text and check the contractual cleaning rule.",
+  "cq": "The contract confirms that leading zeros are meaningless formatting and all references are migrated. What normalisation can you allow?",
+  "ca": "You can unify the representations according to the confirmed rule, after reconciling all references; you do not generalise this rule to other identifiers."
+ },
+ "term128-sql-08": {
+  "d": "A correct time interval has explicit units, time zone and boundaries; representation and dialect must not be confused with real time.",
+  "detail": "You normalise the representation and the time zone, or use the functions appropriate to the engine, before comparison; lexical order is not sufficient for mixed representations.\n\nYou derive the local boundaries and the conversion to UTC instants through time-zone rules, then test both the transitions and the boundaries, without always imposing 24 hours.",
+  "example": "The day's batch is the UTC interval [2026-11-01,2026-11-02). The event is exactly at 02 November 00:00 UTC. Which batch does it fall into?\n\nIt falls into the day of 02 November, not into the batch closed at that boundary; the upper bound is exclusive.",
+  "cq": "The event is now one second before the UTC upper bound. Which batch does it fall into?",
+  "ca": "Into the batch of the day of 01 November; you check that the next batch does not include it again through a wrong lower bound."
+ },
+ "term128-sql-09": {
+  "d": "NULL expresses an unknown or absent value; CASE and replacement functions must respect the difference from zero.",
+  "detail": "You use IS NULL for absence and check the meaning of the population; an ordinary comparison with NULL does not produce a true equality.\n\nYou keep the value and an explicit status/reason, then aggregate separately the number of valid, missing and rejected observations.",
+  "example": "You have the amounts 0, 10, NULL. How many known values and what sum of the known values do you report?\n\nTwo known values and a sum of 10; you mention the unknown value separately, without declaring it a zero transaction.",
+  "cq": "The contract confirms that the absence of a fee means exactly a zero fee. What replacement becomes justified?",
+  "ca": "You can use zero for that fee according to the business rule, keeping the provenance and avoiding generalisation to other unknown columns."
+ },
+ "term128-sql-10": {
+  "d": "An aggregate measure is defined by population, granularity and denominator; the average of averages is not automatically the global average.",
+  "detail": "Grouping may sum the same contributions twice; you check the population and the key before considering the aggregate valid.\n\nYou keep additive numerators and denominators, define the rate at the requested level and check the separation of periods and populations.",
+  "example": "Channel A has 1 return out of 2 sales, B has 0 out of 98. What global rate results?\n\n1%: one return out of 100 sales. The average of the channel rates would be a different measure, with different weights.",
+  "cq": "The report now asks for the unweighted average of the rates of the two channels. What result do you justify?",
+  "ca": "25%: the average of 50% and 0%. You label the measure as an average across channels, not a global sales rate."
+ },
+ "term128-sql-11": {
+  "d": "A window keeps the rows and computes a measure over a partition and a frame; order and ties influence the result.",
+  "detail": "You add a contractual tie-breaking key and the appropriate frame; two equal values of the day do not by themselves establish the order of the payments.\n\nYou keep the payment granularity, define the partition and the full ordering, recomputing the affected interval and comparing all contributions.",
+  "example": "The payments have the same day, id1=10 and id2=20. The contract requires a running total on each row in the order day, id. What values do you expect?\n\n10 and 30, with complete tie-breaking and an explicit ROWS frame, not an implicit repeated total for all ties.",
+  "cq": "The contract now requires the day's total next to each payment, not a running total after the payment. What values are correct?",
+  "ca": "30 and 30; the population of rows stays the same, but the frame or the aggregation level matches the new measure."
+ },
+ "term128-sql-12": {
+  "d": "Ranking defines the order and the tie policy; LAG and LEAD navigate between ordered rows, they do not invent missing periods.",
+  "detail": "LAG returns the previous row in the defined order. For the previous calendar month you complete the calendar or explicitly join the period.\n\nYou establish a stable business tie-breaker, the sort direction and the treatment of NULL; you do not leave the winner to the physical order of reading.",
+  "example": "The revenues are 50, 50, 20 in descending order. What ranks do you expect from RANK and DENSE_RANK?\n\nRANK: 1,1,3 and DENSE_RANK: 1,1,2. ROW_NUMBER would number the rows distinctly, requiring a tie-breaker for stable assignment.",
+  "cq": "The requirement becomes to keep all winners on a tie. Which two rows remain for the scores 50, 50, 20?",
+  "ca": "Both scores of 50; you choose a ranking rule that preserves the tie, rather than arbitrarily cutting to a single ROW_NUMBER."
+ },
+ "term128-sql-13": {
+  "d": "EXISTS checks for the existence of a match; the choice of a predicate must take NULL and the required cardinality into account.",
+  "detail": "The contract must guarantee scalarity or define the aggregation/choice; the dialect's behaviour does not replace the business rule.\n\nAn EXISTS predicate on the customer key and the overdue condition expresses existence without turning every match into a new customer row.",
+  "example": "The customers are A, B, C; the list of orders has only A and NULL. How do you find the customers without an order, avoiding the NOT IN trap?\n\nYou use a correlated NOT EXISTS on the customer key; B and C have no match in the given model.",
+  "cq": "The list of orders now also includes B. Who remains without an order?",
+  "ca": "Only C, if the NULL key does not represent any contractual customer; you check the relationship, not just the number of source rows."
+ },
+ "term128-sql-14": {
+  "d": "A CTE names a result within a statement; recursion requires a verifiable anchor, progress and termination.",
+  "detail": "A cycle can prevent termination or repeat results; you define cycle detection, the limit and the semantics of visits before promising completeness.\n\nYou separate the readability of a CTE from the persistence of a materialised result; you choose the object, boundary, refresh and retention suited to the required lifetime.",
+  "example": "The CTE x is defined in a SELECT. The next statement tries to read x as a permanent table. What do you expect?\n\nThe definition is not automatically available in the new statement; you explicitly create the required object if the result must be kept.",
+  "cq": "The result is needed only once, within the same statement. What simple solution may be sufficient?",
+  "ca": "A CTE may be sufficient for organising the logic, without declaring a persistent table and without promising automatic materialisation."
+ },
+ "term128-sql-15": {
+  "d": "A logical view and a materialised copy have different lifetimes and refresh rules; a temporary object has an explicit scope.",
+  "detail": "The scope of the temporary object and the connection on which it was created; a shared name does not demonstrate visibility across sessions.\n\nThe boundary and population of the copy, validation, the version identifier, access and retention; a view over mutable data is not by itself the archive of the day.",
+  "example": "The view reads table T. T receives a new committed row before the next read, with no pinned snapshot. What do you distinguish from an earlier copy?\n\nThe view may reflect the new state according to read isolation; the copy created earlier is not updated by default just because the source has grown.",
+  "cq": "The requirement is now access to the latest valid state, without keeping a snapshot. What solution may be appropriate?",
+  "ca": "A logical view can express the current representation, with access rules and read isolation checked separately."
+ },
+ "term128-sql-16": {
+  "d": "Procedures and triggers can introduce additional logic and effects; execution and atomicity depend on the engine and the contract.",
+  "detail": "SQLite does not offer the same stored-procedure syntax. You separate the dialect study from the executable exercise and do not claim equivalence.\n\nThe affected population, the timing and atomicity of the audit, behaviour on rollback, per-set cost and protection against re-applying the effects.",
+  "example": "In SQL Server, an operation modifies 10 rows and fires additional logic. What do you check outside the displayed table?\n\nYou check the effects on the whole set, on dependent objects and on the transaction; you do not assume a single scalar execution for a single row.",
+  "cq": "The study moves to a SQLite trigger with its own syntax and a tested final state. What can you declare?",
+  "ca": "Only the validation of that SQLite model; the existence of triggers in both engines does not demonstrate the same rules or the same syntax."
+ },
+ "term128-sql-17": {
+  "d": "An index is an access structure with benefits and costs; the choice depends on queries, selectivity and writes.",
+  "detail": "Maintenance of the structures on write, space and concurrency; having several indexes is not a free optimisation.\n\nYou measure the patterns and the full cost, test a few relevant variants, and check the plans and the effect on ingestion before promotion.",
+  "example": "The filter uses exactly the columns of a composite key, but only 1 row in 1 million is eligible. What hypothesis do you verify through the plan?\n\nYou check whether the structure can reduce the read for that predicate and whether the plan uses it, without automatically promising a particular time.",
+  "cq": "The requirement becomes scanning almost the entire table for an aggregation. What conclusion do you refuse?",
+  "ca": "You refuse that the same selective access is necessarily optimal; the new population justifies re-evaluating the plan and the physical organisation."
+ },
+ "term128-sql-18": {
+  "d": "The plan describes the execution strategy, and estimates must be compared with real observations and the conditions of measurement.",
+  "detail": "A relative estimated cost is not a measured duration; you use execution telemetry to state times and waits.\n\nThe same inputs, results, resources, cache conditions and final operation, with repeated executions and the queue time separated from execution time.",
+  "example": "The plan estimates 5 rows, but the operator produces 500000 after the distribution changes. What do you investigate?\n\nYou investigate the estimates, the statistics and the relevant correlations, then link the cardinality error to the observed operators and resources.",
+  "cq": "The estimates are close to reality, but the duration is dominated by waiting for an external resource. What do you change in the diagnosis?",
+  "ca": "You investigate the waiting boundary and concurrency; an updated statistic does not demonstrate the remedy for a different cause."
+ },
+ "term128-sql-19": {
+  "d": "Physical partitioning organises data for access and maintenance; it is not the same notion as PARTITION BY in a window.",
+  "detail": "It is a logical grouping of the window computation, not a command for the physical organisation of the table.\n\nThe key, granularity, boundaries, volume distribution, maintenance strategies and the readers' predicates, with tests on edge periods.",
+  "example": "The table is partitioned by month, and the query asks only for November with an appropriate predicate. What effect do you check?\n\nYou check partition elimination and the volume actually read in the engine's plan and execution; you do not deduce the effect from the table definition alone.",
+  "cq": "The query now asks for all months. What promise about partition elimination do you refuse?",
+  "ca": "You do not promise a reduction in reading through month elimination, because the requested population includes all of them; maintenance may still have distinct benefits."
+ },
+ "term128-sql-20": {
+  "d": "An accepted optimisation preserves the contractual result and measures cost under comparable conditions.",
+  "detail": "You check the equivalence of the temporal population, including the boundaries; a rewrite that is possibly more efficient is not correct if it changes the meaning of the filter.\n\nYou establish the required granularity and the additive measures, check that pre-aggregation preserves the key and the contributions, then compare the plan and the full cost.",
+  "example": "Query A produces 100000 rows in 8 minutes; B uses LIMIT 100 and finishes in 1 minute. What do you refuse?\n\nYou refuse the comparison as an equivalent optimisation; B produces a different population, so the shorter time does not prove a speed-up of the same result.",
+  "cq": "B now produces the same validated population in 5 minutes, under the same declared conditions. What conclusion is supported?",
+  "ca": "You can report the measured improvement for the tested conditions, keeping separate the limits regarding other distributions, concurrency and cost."
+ },
+ "term128-stream-01": {
+  "d": "The business period and the moment at which the information becomes available are distinct boundaries of an event.",
+  "detail": "The business day is defined by the event; a delay does not automatically move the transaction to another day.\n\nThe new measure describes ingestion activity, not the population of transactions produced each day.",
+  "example": "The event is produced on Monday, arrives on Wednesday, and the report groups by the day of production and allows corrections.\n\nYou assign it to Monday and record the arrival time for correction and audit.",
+  "cq": "The new product explicitly measures the loads received per processing day.",
+  "ca": "You assign it to Wednesday in that product, keeping the business date separate. The new measure describes ingestion activity, not the population of transactions produced each day."
+ },
+ "term128-stream-02": {
+  "d": "Deduplication with bounded state offers a guarantee only within the window and identity defined by the contract.",
+  "detail": "The retransmission is within the promised horizon and can be recognised through the retained state information.\n\nThe bounded guarantee cannot be extended merely by assumption after the identity information has expired.",
+  "example": "Deduplication is guaranteed for 24 hours for the same key; the retransmission appears after 2 hours.\n\nYou recognise the retransmission and do not apply the logical effect of the same key a second time.",
+  "cq": "The same retransmission appears after 10 days, and the state of the last 24 hours is the only evidence available.",
+  "ca": "You do not promise exact historical deduplication; you check another log or flag the limit. The bounded guarantee cannot be extended merely by assumption after the identity information has expired."
+ },
+ "term128-stream-03": {
+  "d": "A consumer must distinguish a cumulative total from a new delta for the same window.",
+  "detail": "The second emission includes contributions already known, so adding would over-count part of the population.\n\nThe change in semantics requires accumulation without re-applying deltas that have already been confirmed.",
+  "example": "The window emits the cumulative total 8, then 13. The destination requires the last known total.\n\nYou keep 13 as the window's value and do not add the two emissions.",
+  "cq": "The contract instead declares two disjoint deltas, 8 and 5, with identities recognised on redelivery.",
+  "ca": "You add the unique deltas and obtain the total 13 for the same window. The change in semantics requires accumulation without re-applying deltas that have already been confirmed."
+ },
+ "term128-stream-04": {
+  "d": "The processing checkpoint and the effect on an external destination must be reconciled when there is no shared transaction.",
+  "detail": "Redelivery may repeat an effect already applied; the absence of confirmation does not demonstrate the absence of a write.\n\nA stable identity allows the confirmation to be recovered without logically requesting a new effect on every attempt.",
+  "example": "The external effect was applied, but the consumption progress was not confirmed before the crash; the target does not deduplicate.\n\nYou check the effect and introduce recognition of the operation before blind replay.",
+  "cq": "The target guarantees, and has demonstrated in tests, recognition of the same operation key.",
+  "ca": "You replay with the same key and reconcile the previously applied or newly applied effect. A stable identity allows the confirmation to be recovered without logically requesting a new effect on every attempt."
+ },
+ "term128-stream-05": {
+  "d": "A join between events needs identity and a temporal condition, not just the equality of a reusable key.",
+  "detail": "The key and the interval satisfy the rule; the result stays tied to the events that produced the match.\n\nAn equal key does not compensate for a violation of the temporal condition, especially when it is reused.",
+  "example": "Order K is at 10:00; payment K at 10:02. The rule allows payments within the following 15 minutes.\n\nYou associate the payment with that order and check the uniqueness of the events' identity.",
+  "cq": "A payment with the same key arrives for another event produced at 18:00, outside the 15-minute interval.",
+  "ca": "You do not associate it with that order on the shared key alone; you investigate the identity and the unmatched case. An equal key does not compensate for a violation of the temporal condition, especially when it is reused."
+ },
  "term133-admission-control": {
   "d": "The decision to admit, defer or refuse work before consuming the system's limited resources.",
   "detail": "It uses budgets and estimated costs. Requests with no limit on their result are hard to budget.",
   "example": "An extraction is paginated and admitted only within the limit of the available slots.",
   "cq": "Does a timeout at the end replace admission control?",
   "ca": "No; the resources may already have been consumed by the time it expires."
+ },
+ "term133-exported-snapshot": {
+  "d": "An identifier through which a PostgreSQL transaction can allow other eligible transactions to import the same visibility view.",
+  "detail": "It synchronises readers under the conditions imposed by the transactions and isolation. It is not a file copy and does not remain available indefinitely after the exporting transaction closes.",
+  "example": "Two processes read partitions of the same extraction with the same view of the data.",
+  "cq": "Does an exported snapshot replace a durable backup?",
+  "ca": "No. It is a transactional visibility mechanism, not a restorable copy of the database."
  },
  "term133-fencing-token": {
   "d": "A monotonic number associated with each new holding of a lock, used at the destination to reject operations from outdated owners.",
@@ -5200,12 +5956,75 @@
   "cq": "Can rejecting without a retry policy amplify the incident?",
   "ca": "Yes; clients may retry simultaneously and increase the load."
  },
+ "term133-logical-decoding": {
+  "d": "The transformation of WAL records into logical changes that applications can consume.",
+  "detail": "The format depends on the output plugin. After a crash, changes already seen may reappear; the consumer must handle the repetition of effects.",
+  "example": "A connector receives a change again after resuming from a previously saved position.",
+  "cq": "Does logical decoding remove duplicates in the destination on its own?",
+  "ca": "No; coordinating the position with the write and the destination's idempotence remain necessary."
+ },
+ "term133-lsm": {
+  "d": "A storage organisation that accumulates changes and later merges sorted structures through compaction.",
+  "detail": "In RocksDB, the path includes the memtable and SST files. Compaction consumes resources; write throughput also depends on how quickly this background work can keep pace.",
+  "example": "Ingestion exceeds compaction capacity, and files accumulate and put pressure on writes.",
+  "cq": "Does LSM mean no extra writes?",
+  "ca": "No. Rewrites and the merging of data are part of the organisation."
+ },
+ "term133-lsn": {
+  "d": "A position in the PostgreSQL WAL stream, represented by the pg_lsn type.",
+  "detail": "The difference between two LSNs expresses a distance in bytes, not time and not the number of transactions. Comparison requires the same log context.",
+  "example": "0/200 minus 0/100 represents 256 bytes, not 256 seconds.",
+  "cq": "Can you convert an LSN difference directly into minutes of lag?",
+  "ca": "No. You need time information or the observed rate, not just the distance in bytes."
+ },
+ "term133-memtable": {
+  "d": "An in-memory structure that holds recent writes before they are flushed to SST files.",
+  "detail": "Reads must take into account the recent data in the memtable. When it becomes immutable for flush, another memtable can receive the new writes.",
+  "example": "An updated value is in the memtable, while the old file contains the previous version.",
+  "cq": "Is it correct to read only the SSTs to find the latest value?",
+  "ca": "No; you could ignore the more recent write that is still in memory."
+ },
  "term133-negative-caching": {
   "d": "Temporarily caching a negative result, for example the non-existence of a DNS name.",
   "detail": "A remembered negative answer can outlive the repair of the source until it expires. For DNS, distinguish NXDOMAIN from the absence of a record type and follow the protocol rules.",
   "example": "The name is created, but a resolver keeps answering from the negative cache.",
   "cq": "Is creating the name enough for every cache to update immediately?",
   "ca": "No. You check the remembered answer and its validity period."
+ },
+ "term133-read-amplification": {
+  "d": "The extra read work needed to answer a logical request.",
+  "detail": "Distinguish logical reads from physical ones and specify the metric. The files and levels consulted influence the cost.",
+  "example": "A lookup checks several files before it finds the visible version.",
+  "cq": "Does a single SELECT always imply a single physical read?",
+  "ca": "No; the plan, the cache and the organisation of the data matter."
+ },
+ "term133-replica-identity": {
+  "d": "The configuration of the old-row information written to the WAL to identify UPDATE and DELETE in logical replication.",
+  "detail": "The replicated identity is not automatically the full previous image of the row. DEFAULT, USING INDEX, FULL and NOTHING have different rules.",
+  "example": "A consumer of deletes must be able to identify the row from the data actually published.",
+  "cq": "Does a key in the destination schema guarantee that the source sends that key on DELETE?",
+  "ca": "No. You check the configured identity and the message produced by the source."
+ },
+ "term133-replication-slot": {
+  "d": "A PostgreSQL object through which the server tracks the log required by a replication consumer.",
+  "detail": "It can retain WAL needed by the consumer; an abandoned slot can consume space. Monitor the retention and the configured limits. It is not the same concept as the slot lag metric.",
+  "example": "The connector is stopped, and the server keeps log for the slot that remains active.",
+  "cq": "Is dropping a slot an optimisation with no effect on resuming?",
+  "ca": "No. You may remove information needed to continue, and reinitialisation may become necessary."
+ },
+ "term133-space-amplification": {
+  "d": "The physical space occupied relative to the logical volume of data, under declared conditions and at a declared time.",
+  "detail": "Versions and temporary files can increase usage, including during compaction.",
+  "example": "A compaction needs space for its output before it removes the old files.",
+  "cq": "Is it enough to size the disk by the current logical volume?",
+  "ca": "No; you must include headroom for organisation and background operations."
+ },
+ "term133-sstable": {
+  "d": "A sorted file of key-value pairs used by engines such as RocksDB.",
+  "detail": "In the block-based format, data is split into blocks and accompanied by metadata and indexes. An SST is not a SQL table modified row by row.",
+  "example": "Compaction produces new files that replace the participating files.",
+  "cq": "Is a sorted file enough to describe the entire RocksDB database?",
+  "ca": "No. The database's state depends on the set of files and on the engine's metadata."
  },
  "term133-token-bucket": {
   "d": "A limiter that admits requests using tokens from a bucket with a defined refill rate and capacity.",
@@ -5214,12 +6033,33 @@
   "cq": "Do four processes with a local limit of 100/s together guarantee 100/s?",
   "ca": "No; without coordination, the local limits add up."
  },
+ "term133-unaligned-checkpoint": {
+  "d": "A Flink checkpoint that includes the in-flight data held in buffers, allowing barriers to overtake it.",
+  "detail": "It can help when barrier propagation is delayed by backpressure. It saves additional data and does not fix a state-storage bottleneck. Compatibility depends on the job and the version.",
+  "example": "The duration is dominated by waiting for barriers, not by uploading the snapshot to storage.",
+  "cq": "Does enabling it make every checkpoint smaller?",
+  "ca": "No. The data in the buffers can increase the size and the I/O."
+ },
+ "term133-wal": {
+  "d": "A log in which the changes needed for recovery are persisted before the corresponding data pages.",
+  "detail": "WAL allows pages to be rebuilt after a crash. The durability of a confirmation also depends on the synchronisation configuration; the existence of the log does not guarantee any level of protection.",
+  "example": "A page does not reach disk before the crash, but the durable WAL record allows REDO.",
+  "cq": "Why is modifying a page only in RAM not sufficient?",
+  "ca": "After memory is lost you need durable information to rebuild the change."
+ },
  "term133-watermark-alignment": {
   "d": "Coordinating the progress of Flink sources so that a fast source does not get too far ahead of the others in the group.",
   "detail": "It can reduce the state accumulated downstream by throttling the fast source. It requires connector support; it is not checkpoint barrier alignment.",
   "example": "A join keeps too much data arriving from the fast input.",
   "cq": "Is it the same mechanism as checkpoint alignment?",
   "ca": "No. One coordinates the progress of event time, the other coordinates the snapshot."
+ },
+ "term133-write-amplification": {
+  "d": "The ratio between the bytes written to storage and the bytes written logically to the database, for a defined measurement.",
+  "detail": "Specify the interval and which writes you include. Flush and compaction can rewrite data; the result cannot be deduced from the size of a batch alone.",
+  "example": "In an interval, 20 MB of logical writes cause 100 MB of physical writes: the ratio is 5.",
+  "cq": "Does more aggressive compaction necessarily reduce the write cost?",
+  "ca": "No. It can increase rewrites; you compare measurements on the same workload."
  },
  "term134-acid": {
   "d": "Four transactional properties: atomicity, consistency, isolation and durability.",
