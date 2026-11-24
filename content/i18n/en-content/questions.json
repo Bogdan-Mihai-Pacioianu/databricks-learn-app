@@ -52897,6 +52897,27 @@
   ],
   "e": "Delta ignores a write with the same `txnAppId`/`txnVersion` pair that has already been committed, so a replayed batch does not duplicate the data. `batch_id` is an increasing number, suitable for the version."
  },
+ "t166-sparkcert-0282b463f2": {
+  "q": "What does the code below print, which converts a `ps.DataFrame` to pandas and filters by a condition?\n```python\nimport pyspark.pandas as ps\npsdf = ps.DataFrame({\"a\": [1, 2, 3, 4]})\nprint(type(psdf.to_pandas()).__name__, psdf[\"a\"].mean(), psdf[psdf[\"a\"] > 2].shape)\n```",
+  "o": [
+   {
+    "t": "DataFrame 2.5 (2, 1)"
+   },
+   {
+    "t": "Series 2.5 (2, 1)",
+    "w": "`to_pandas()` returns a `DataFrame`."
+   },
+   {
+    "t": "DataFrame 2.0 (2, 1)",
+    "w": "The mean of the values 1-4 is 2.5."
+   },
+   {
+    "t": "DataFrame 2.5 (1, 2)",
+    "w": "The shape is (rows, columns), so (2, 1)."
+   }
+  ],
+  "e": "`to_pandas()` gives a `pandas.DataFrame`, the mean of `a` is 2.5, and the filter `a > 2` keeps 2 rows and one column."
+ },
  "t166-sparkcert-04f304e044": {
   "q": "The table `contacte` has `mobil` and `fix`, both sometimes NULL. You need the first available number, with the mobile having priority. Which SQL expression do you use?",
   "o": [
@@ -52917,6 +52938,69 @@
    }
   ],
   "e": "`coalesce` returns the first argument that is not NULL, in the given order. `concat` propagates NULL, and `greatest` compares values."
+ },
+ "t166-sparkcert-07bd76c1cf": {
+  "q": "What does the code below print, which uses `selectExpr` with and without an alias?\n```python\ndf = spark.createDataFrame([(2, 3)], [\"a\", \"b\"])\nprint(df.selectExpr(\"a * b AS p\", \"a + b\").columns)\n```",
+  "o": [
+   {
+    "t": "['p', '(a + b)']"
+   },
+   {
+    "t": "['a * b AS p', 'a + b']",
+    "w": "The column names do not repeat the expressions with `AS`."
+   },
+   {
+    "t": "['p', 'a + b']",
+    "w": "The expression without an alias gets the name `(a + b)`."
+   },
+   {
+    "t": "['p', 'sum']",
+    "w": "Spark does not generate the name `sum` for an addition."
+   }
+  ],
+  "e": "The column with an alias is named `p`, and the expression without an alias gets the generated name `(a + b)`."
+ },
+ "t166-sparkcert-0806a781c5": {
+  "q": "What does the code below print, which creates a temporary view with `CREATE OR REPLACE TEMP VIEW`?\n```python\nspark.createDataFrame([(\"a\", 1), (\"b\", 2)], [\"k\", \"v\"]).createOrReplaceTempView(\"t\")\nspark.sql(\"CREATE OR REPLACE TEMP VIEW t2 AS SELECT k, v * 10 AS v FROM t WHERE v > 1\")\nprint(spark.table(\"t2\").collect(), spark.catalog.tableExists(\"t2\"))\n```",
+  "o": [
+   {
+    "t": "[Row(k='b', v=20)] True"
+   },
+   {
+    "t": "[Row(k='b', v=2)] True",
+    "w": "The value is multiplied by 10."
+   },
+   {
+    "t": "[Row(k='a', v=10)] True",
+    "w": "`WHERE v > 1` removes row `a`, not `b`."
+   },
+   {
+    "t": "[Row(k='b', v=20)] False",
+    "w": "The temporary view exists in the session."
+   }
+  ],
+  "e": "View `t2` contains only the row filtered with `v > 1`, and the value is multiplied by 10. `tableExists` confirms that the view exists."
+ },
+ "t166-sparkcert-08a67e14b1": {
+  "q": "What does the code below print, which sorts a column containing `null` values in descending order?\n```python\nfrom pyspark.sql import functions as F\ndf = spark.createDataFrame([(1,), (None,), (3,)], \"v int\")\nprint([x[0] for x in df.orderBy(F.col(\"v\").desc()).collect()])\n```",
+  "o": [
+   {
+    "t": "[3, 1, None]"
+   },
+   {
+    "t": "[None, 3, 1]",
+    "w": "With `desc()`, `null` values appear at the end."
+   },
+   {
+    "t": "[1, 3, None]",
+    "w": "That would be the ascending order with `null` at the end."
+   },
+   {
+    "t": "[3, 1, 0]",
+    "w": "Sorting does not replace `null` with 0."
+   }
+  ],
+  "e": "By default, `desc()` puts `null` last (NULLS LAST), so the result is `[3, 1, None]`."
  },
  "t166-sparkcert-1406f217b5": {
   "q": "The table `t` has a `tags` column of array type. You need one row for each tag, keeping `id`. Which query do you use?",
@@ -52960,6 +53044,69 @@
   ],
   "e": "With `spark.sql.adaptive.skewJoin.enabled`, AQE detects the partitions much larger than the median and splits them into chunks. Several tasks then process the dominant key in parallel."
  },
+ "t166-sparkcert-21ffefb396": {
+  "q": "What does the code below print, which uses `left_anti` and a default `inner` `join`?\n```python\na = spark.createDataFrame([(1,), (2,), (3,)], [\"id\"])\nb = spark.createDataFrame([(2,), (3,), (3,)], [\"id\"])\nprint(sorted(r[0] for r in a.join(b, \"id\", \"left_anti\").collect()), a.join(b, \"id\").count())\n```",
+  "o": [
+   {
+    "t": "[1] 3"
+   },
+   {
+    "t": "[1] 2",
+    "w": "The duplicate `3` in `b` produces two rows in the `inner` join."
+   },
+   {
+    "t": "[2] 3",
+    "w": "`left_anti` returns the rows without a match, not those with one."
+   },
+   {
+    "t": "[1] 4",
+    "w": "The row count of the `inner` join is not 4."
+   }
+  ],
+  "e": "`left_anti` returns the rows from `a` that have no match (only 1). The `inner` join doubles the value 3, so it yields 3 rows."
+ },
+ "t166-sparkcert-27455f9992": {
+  "q": "What does the code below print, which compares `count`, `countDistinct` and `distinct` on a column with `null`?\n```python\nfrom pyspark.sql import functions as F\ndf = spark.createDataFrame([(\"a\",), (\"a\",), (None,), (None,)], \"k string\")\nprint(df.select(F.count(\"k\"), F.countDistinct(\"k\")).collect()[0], df.distinct().count())\n```",
+  "o": [
+   {
+    "t": "Row(count(k)=2, count(DISTINCT k)=1) 2"
+   },
+   {
+    "t": "Row(count(k)=4, count(DISTINCT k)=2) 3",
+    "w": "`count(k)` ignores `null` values."
+   },
+   {
+    "t": "Row(count(k)=2, count(DISTINCT k)=2) 2",
+    "w": "The distinct value `a` appears only once."
+   },
+   {
+    "t": "Row(count(k)=2, count(DISTINCT k)=1) 1",
+    "w": "`distinct()` keeps `null` as a separate value."
+   }
+  ],
+  "e": "`count(k)` and `countDistinct` ignore `null` (2 and 1), but `distinct()` on rows keeps both `a` and `null`, so the result is 2."
+ },
+ "t166-sparkcert-2984e2fc97": {
+  "q": "Complete the function so that `4` is printed, that is, so that rows with an empty or `null` array are also kept:\n```python\nfrom pyspark.sql import functions as F\ndf = spark.createDataFrame([(1, [10, 20]), (2, []), (3, None)], \"id int, xs array<int>\")\nprint(df.select(\"id\", F.___(\"xs\")).count())\n```",
+  "o": [
+   {
+    "t": "`explode_outer`"
+   },
+   {
+    "t": "`posexplode`",
+    "w": "It behaves like `explode`: it drops empty arrays, giving 2."
+   },
+   {
+    "t": "`inline_outer`",
+    "w": "It requires an array of structs and raises an error here."
+   },
+   {
+    "t": "`array_distinct`",
+    "w": "It does not expand the array into rows."
+   }
+  ],
+  "e": "`explode_outer` generates one `null` row for empty or `null` arrays, so 2 + 1 + 1 = 4 rows."
+ },
  "t166-sparkcert-2e82c85627": {
   "q": "A task in a stage fails because of a lost executor. What does Spark do with that task by default?",
   "o": [
@@ -52980,6 +53127,69 @@
    }
   ],
   "e": "`spark.task.maxFailures` defaults to 4, and the failed task is often rescheduled on another executor. The application fails only if the limit is exceeded."
+ },
+ "t166-sparkcert-30bc8fa461": {
+  "q": "A DataFrame `df` has the columns `k` and `v`. Which code block returns the two highest `v` values, sorted in descending order, that is `['a', 'c']` for `k`?\n```python\nfrom pyspark.sql import functions as F\ndf = spark.createDataFrame([(\"a\", 3), (\"b\", 1), (\"c\", 2)], [\"k\", \"v\"])\n```",
+  "o": [
+   {
+    "t": "`df.orderBy(F.col(\"v\").desc()).limit(2)`"
+   },
+   {
+    "t": "`df.orderBy(\"v\").limit(2)`",
+    "w": "It sorts in ascending order, so it takes the lowest values."
+   },
+   {
+    "t": "`df.limit(2).orderBy(F.col(\"v\").desc())`",
+    "w": "`limit` is applied before sorting."
+   },
+   {
+    "t": "`df.orderBy(F.col(\"v\").desc()).limit(1)`",
+    "w": "It returns only one row, not two."
+   }
+  ],
+  "e": "Sorting in descending order followed by `limit(2)` picks the two highest values. With `limit` before sorting, arbitrary rows are taken."
+ },
+ "t166-sparkcert-38040a4b38": {
+  "q": "Complete the `trigger` parameter so that the query processes the available data and stops on its own, so `q.isActive` is `False`:\n```python\nimport tempfile\ndf = spark.readStream.format(\"rate\").option(\"rowsPerSecond\", 10).load()\nq = (df.writeStream.format(\"memory\").queryName(\"m\")\n     .option(\"checkpointLocation\", tempfile.mkdtemp())\n     .trigger(___=True).start())\nq.awaitTermination(20)\nprint(q.isActive)\n```",
+  "o": [
+   {
+    "t": "`availableNow`"
+   },
+   {
+    "t": "`processingTime`",
+    "w": "It expects a text interval, not `True`."
+   },
+   {
+    "t": "`continuous`",
+    "w": "It expects a text checkpoint interval."
+   },
+   {
+    "t": "`interval`",
+    "w": "It is not a parameter of the `trigger` method."
+   }
+  ],
+  "e": "`trigger(availableNow=True)` processes everything that is available in multiple batches and then stops the query."
+ },
+ "t166-sparkcert-416728c2a4": {
+  "q": "A DataFrame `df` has the columns `a`, `b` and `c`. Which code block produces a DataFrame with the columns `['a', 'z']`?\n```python\ndf = spark.createDataFrame([(1, 2, 3)], [\"a\", \"b\", \"c\"])\n```",
+  "o": [
+   {
+    "t": "`df.drop(\"b\").withColumnRenamed(\"c\", \"z\")`"
+   },
+   {
+    "t": "`df.drop(\"b\").withColumnRenamed(\"z\", \"c\")`",
+    "w": "It renames a non-existent column and leaves `c`."
+   },
+   {
+    "t": "`df.withColumnRenamed(\"c\", \"z\")`",
+    "w": "It also keeps column `b`."
+   },
+   {
+    "t": "`df.drop(\"b\", \"c\").withColumnRenamed(\"a\", \"z\")`",
+    "w": "Only `z` remains, without `a`."
+   }
+  ],
+  "e": "`drop(\"b\")` removes column `b`, and `withColumnRenamed(\"c\", \"z\")` renames `c`. Renaming a non-existent column does nothing."
  },
  "t166-sparkcert-45703a206e": {
   "q": "A Parquet table is filtered with `WHERE data >= '2026-01-01'`. How does the team confirm from `explain()` that the filter reaches the scan level?",
@@ -53023,6 +53233,27 @@
   ],
   "e": "`coalesce` merges existing partitions and avoids the full shuffle, so it is cheap for reducing the number of files. `repartition` redistributes the entire dataset over the network."
  },
+ "t166-sparkcert-4ad7828964": {
+  "q": "What does the code below print, which compares `UNION` and `UNION ALL` between two views?\n```python\nspark.createDataFrame([(1,), (2,), (2,)], \"v int\").createOrReplaceTempView(\"a\")\nspark.createDataFrame([(2,), (3,)], \"v int\").createOrReplaceTempView(\"b\")\nprint(spark.sql(\"SELECT v FROM a UNION SELECT v FROM b\").count(), spark.sql(\"SELECT v FROM a UNION ALL SELECT v FROM b\").count())\n```",
+  "o": [
+   {
+    "t": "3 5"
+   },
+   {
+    "t": "5 5",
+    "w": "`UNION` removes duplicates."
+   },
+   {
+    "t": "3 3",
+    "w": "`UNION ALL` keeps all rows."
+   },
+   {
+    "t": "5 3",
+    "w": "The results are swapped."
+   }
+  ],
+  "e": "`UNION` removes duplicates (the values 1, 2, 3 give 3 rows), whereas `UNION ALL` keeps all of them (3 + 2 = 5)."
+ },
  "t166-sparkcert-4af12b4e6a": {
   "q": "A DataFrame applies a regular Python UDF to a column. Where does the UDF code actually run?",
   "o": [
@@ -53065,6 +53296,69 @@
   ],
   "e": "`cache()` only marks the plan for storage, and materialisation happens at the first action. Subsequent queries then read from memory."
  },
+ "t166-sparkcert-4e59d4a53f": {
+  "q": "What does the code below print, which expands an array with `LATERAL VIEW explode`?\n```python\nspark.createDataFrame([(1, [3, 4]), (2, [5])], \"id int, xs array<int>\").createOrReplaceTempView(\"t\")\nr = spark.sql(\"SELECT id, x FROM t LATERAL VIEW explode(xs) e AS x ORDER BY id, x\")\nprint([tuple(x) for x in r.collect()])\n```",
+  "o": [
+   {
+    "t": "[(1, 3), (1, 4), (2, 5)]"
+   },
+   {
+    "t": "[(1, [3, 4]), (2, [5])]",
+    "w": "`explode` produces one row for each element."
+   },
+   {
+    "t": "[(1, 3), (2, 5)]",
+    "w": "The element 4 is not lost."
+   },
+   {
+    "t": "[(1, 4), (1, 3), (2, 5)]",
+    "w": "`ORDER BY id, x` sorts by `x` in ascending order."
+   }
+  ],
+  "e": "`LATERAL VIEW explode(xs)` generates one row for each array element, and `ORDER BY` fixes the order."
+ },
+ "t166-sparkcert-54f1df9ef0": {
+  "q": "What does the code below print, which reads the `rate` stream and inspects its schema?\n```python\ndf = spark.readStream.format(\"rate\").option(\"rowsPerSecond\", 5).load()\nprint(df.isStreaming, df.columns, [f.dataType.simpleString() for f in df.schema])\n```",
+  "o": [
+   {
+    "t": "True ['timestamp', 'value'] ['timestamp', 'bigint']"
+   },
+   {
+    "t": "False ['timestamp', 'value'] ['timestamp', 'bigint']",
+    "w": "`readStream` produces a streaming DataFrame."
+   },
+   {
+    "t": "True ['key', 'value'] ['binary', 'binary']",
+    "w": "That is the schema of the Kafka source."
+   },
+   {
+    "t": "True ['value', 'timestamp'] ['bigint', 'timestamp']",
+    "w": "The column order of the `rate` source is different."
+   }
+  ],
+  "e": "The `rate` source generates the columns `timestamp` and `value` (`bigint`), and `isStreaming` is `True` for any DataFrame created with `readStream`."
+ },
+ "t166-sparkcert-5848aba252": {
+  "q": "Which code block computes the number of rows for each `k` value, that is `[('a', 2), ('b', 1)]`?\n```python\ndf = spark.createDataFrame([(\"a\", 1, 5), (\"a\", 2, 5), (\"b\", 3, 5)], [\"k\", \"v\", \"w\"])\n```",
+  "o": [
+   {
+    "t": "`df.groupBy(\"k\").count().orderBy(\"k\")`"
+   },
+   {
+    "t": "`df.groupBy(\"k\").sum(\"w\").orderBy(\"k\")`",
+    "w": "It adds up `w`, so 10 and 5."
+   },
+   {
+    "t": "`df.groupBy(\"k\").max(\"v\").orderBy(\"k\")`",
+    "w": "It computes the maximum of `v`."
+   },
+   {
+    "t": "`df.groupBy(\"v\").count().orderBy(\"v\")`",
+    "w": "It groups by `v`, not by `k`."
+   }
+  ],
+  "e": "`groupBy(\"k\").count()` counts the rows in each group; the other options aggregate a different column or group by a different key."
+ },
  "t166-sparkcert-61760193a7": {
   "q": "With AQE enabled (the default), an aggregation on small data produces 200 shuffle partitions of a few KB each. What does AQE do?",
   "o": [
@@ -53085,6 +53379,90 @@
    }
   ],
   "e": "AQE uses the statistics measured after each shuffle stage and merges small partitions up to the target size. This reduces the number of unnecessary tasks."
+ },
+ "t166-sparkcert-618979c71e": {
+  "q": "What does the code below print, which computes `RANK()` with `PARTITION BY` in Spark SQL?\n```python\nspark.createDataFrame([(\"a\", 5), (\"a\", 9), (\"b\", 4)], [\"k\", \"v\"]).createOrReplaceTempView(\"t\")\nr = spark.sql(\"SELECT k, v, RANK() OVER (PARTITION BY k ORDER BY v DESC) r FROM t ORDER BY k, v\")\nprint([tuple(x) for x in r.collect()])\n```",
+  "o": [
+   {
+    "t": "[('a', 5, 2), ('a', 9, 1), ('b', 4, 1)]"
+   },
+   {
+    "t": "[('a', 5, 1), ('a', 9, 2), ('b', 4, 1)]",
+    "w": "With `DESC` ordering, the highest value gets rank 1."
+   },
+   {
+    "t": "[('a', 5, 2), ('a', 9, 1), ('b', 4, 2)]",
+    "w": "Group `b` has a single row, so its rank is 1."
+   },
+   {
+    "t": "[('a', 5, 1), ('a', 9, 1), ('b', 4, 1)]",
+    "w": "The values 5 and 9 are not equal, so the ranks differ."
+   }
+  ],
+  "e": "In partition `a`, the value 9 comes first in descending order (rank 1) and 5 comes second (rank 2); `b` has a single row."
+ },
+ "t166-sparkcert-62de264994": {
+  "q": "Which code block adds column `c` with the running total of `v` in the order of `t`, that is `[10, 25, 37]`?\n```python\nfrom pyspark.sql import functions as F\nfrom pyspark.sql.window import Window\ndf = spark.createDataFrame([(1, 10), (2, 15), (3, 12)], [\"t\", \"v\"])\n```",
+  "o": [
+   {
+    "t": "`df.withColumn(\"c\", F.sum(\"v\").over(Window.orderBy(\"t\").rowsBetween(Window.unboundedPreceding, 0)))`"
+   },
+   {
+    "t": "`df.withColumn(\"c\", F.sum(\"v\").over(Window.partitionBy(\"t\").orderBy(\"t\")))`",
+    "w": "Each `t` is its own group, so the sum does not accumulate."
+   },
+   {
+    "t": "`df.withColumn(\"c\", F.sum(\"v\").over(Window.orderBy(\"t\").rowsBetween(-1, Window.currentRow)))`",
+    "w": "It adds up only the current row and the previous one."
+   },
+   {
+    "t": "`df.withColumn(\"c\", F.sum(\"v\").over(Window.orderBy(\"t\").rowsBetween(0, Window.unboundedFollowing)))`",
+    "w": "It adds up from the current row to the end."
+   }
+  ],
+  "e": "A frame from `unboundedPreceding` to the current row produces the running total: 10, 25, 37."
+ },
+ "t166-sparkcert-65b2cc92fa": {
+  "q": "What does the code below print, which extracts the month from a string using `split` and `getItem`?\n```python\nfrom pyspark.sql import functions as F\ndf = spark.createDataFrame([(\"2024-05-17\",)], [\"d\"])\nr = df.select(F.split(\"d\", \"-\").getItem(1).alias(\"m\"))\nprint(r.collect()[0][\"m\"], r.dtypes)\n```",
+  "o": [
+   {
+    "t": "05 [('m', 'string')]"
+   },
+   {
+    "t": "5 [('m', 'string')]",
+    "w": "The result stays `string`, so it keeps the leading zero."
+   },
+   {
+    "t": "05 [('m', 'int')]",
+    "w": "`split` produces strings, not numbers."
+   },
+   {
+    "t": "2024 [('m', 'string')]",
+    "w": "Index 1 is the second element, not the first."
+   }
+  ],
+  "e": "`split` returns an array of strings; `getItem(1)` takes the second element, `\"05\"`, of type `string`."
+ },
+ "t166-sparkcert-678d15b4e4": {
+  "q": "What does the code below print, which uses `CASE WHEN` without an `ELSE` branch and a `NULL` value?\n```python\nspark.createDataFrame([(5,), (15,), (None,)], \"v int\").createOrReplaceTempView(\"t\")\nr = spark.sql(\"SELECT CASE WHEN v > 10 THEN 'H' WHEN v <= 10 THEN 'L' END c FROM t\")\nprint(sorted(str(x[\"c\"]) for x in r.collect()))\n```",
+  "o": [
+   {
+    "t": "['H', 'L', 'None']"
+   },
+   {
+    "t": "['H', 'L', 'L']",
+    "w": "For `NULL`, no `WHEN` is true."
+   },
+   {
+    "t": "['H', 'H', 'None']",
+    "w": "The value 5 is not greater than 10."
+   },
+   {
+    "t": "['H', 'L', 'ELSE']",
+    "w": "Without `ELSE`, the result is `NULL`."
+   }
+  ],
+  "e": "Without `ELSE`, a `CASE` with no match returns `NULL`; conditions involving `NULL` are not true, so the result is `None`."
  },
  "t166-sparkcert-67bfa64b01": {
   "q": "A script runs `df.count()` and then `df.show()` on the same DataFrame, without cache. How many Spark jobs appear for these two lines?",
@@ -53149,6 +53527,48 @@
   ],
   "e": "`PARTITION BY dept` restarts the numbering in each department, and `ORDER BY salariu DESC` puts the maximum salary at position 1. Then you filter the rows numbered 1."
  },
+ "t166-sparkcert-79b556ea84": {
+  "q": "What does the code below print, which uses chained `when` and `otherwise` on a column that contains `None`?\n```python\nfrom pyspark.sql import functions as F\ndf = spark.createDataFrame([(5,), (15,), (None,)], [\"v\"])\nr = df.withColumn(\"c\", F.when(F.col(\"v\") > 10, \"high\").when(F.col(\"v\") > 1, \"low\").otherwise(\"none\"))\nprint([x[\"c\"] for x in r.collect()])\n```",
+  "o": [
+   {
+    "t": "['low', 'high', 'none']"
+   },
+   {
+    "t": "['low', 'high', 'low']",
+    "w": "For `None` the conditions are not true, so `otherwise` applies."
+   },
+   {
+    "t": "['low', 'high', None]",
+    "w": "`otherwise` is defined, so the result does not stay `None`."
+   },
+   {
+    "t": "['high', 'low', 'none']",
+    "w": "The order of the values 5 and 15 is reversed."
+   }
+  ],
+  "e": "5 satisfies the second condition (`low`), 15 satisfies the first (`high`), and `None` satisfies neither condition, so it falls into `otherwise`."
+ },
+ "t166-sparkcert-79c42c4c0b": {
+  "q": "What does the code below print, which converts a pandas DataFrame with a custom index to pandas API on Spark?\n```python\nimport pyspark.pandas as ps\nimport pandas as pd\npdf = pd.DataFrame({\"a\": [3, 1, 2]}, index=[10, 20, 30])\npsdf = ps.from_pandas(pdf)\nprint(psdf.sort_values(\"a\").index.to_list(), psdf.to_spark().columns, psdf.to_spark(index_col=\"i\").columns)\n```",
+  "o": [
+   {
+    "t": "[20, 30, 10] ['a'] ['i', 'a']"
+   },
+   {
+    "t": "[10, 20, 30] ['a'] ['i', 'a']",
+    "w": "`sort_values` sorts by `a`, not by the index."
+   },
+   {
+    "t": "[20, 30, 10] ['index', 'a'] ['i', 'a']",
+    "w": "Without `index_col`, the index does not appear in the columns."
+   },
+   {
+    "t": "[20, 30, 10] ['a'] ['a']",
+    "w": "`index_col=\"i\"` adds a column for the index."
+   }
+  ],
+  "e": "After `sort_values(\"a\")`, the index becomes `[20, 30, 10]`. `to_spark()` does not include the index, but `to_spark(index_col=\"i\")` adds it as `i`."
+ },
  "t166-sparkcert-7cf513b8b9": {
   "q": "The code `res = spark.sql(\"SELECT * FROM mare WHERE an = 2026\")` returns instantly, even though the table `mare` has billions of rows. What does `res` return?",
   "o": [
@@ -53190,6 +53610,27 @@
    }
   ],
   "e": "`spark.sql.shuffle.partitions` (default 200) sets how many partitions result after a SQL shuffle. The other settings affect reading, RDDs or resources."
+ },
+ "t166-sparkcert-87d82ae7ba": {
+  "q": "Complete the join type so that `[(1, None), (2, 'x'), (3, 'y')]` is printed, that is, all rows from `a`:\n```python\nspark.createDataFrame([(1,), (2,), (3,)], \"id int\").createOrReplaceTempView(\"a\")\nspark.createDataFrame([(2, \"x\"), (3, \"y\")], \"id int, n string\").createOrReplaceTempView(\"b\")\nr = spark.sql(\"SELECT a.id, b.n FROM a ___ JOIN b ON a.id = b.id ORDER BY a.id\")\nprint([tuple(x) for x in r.collect()])\n```",
+  "o": [
+   {
+    "t": "`LEFT OUTER`"
+   },
+   {
+    "t": "`LEFT ANTI`",
+    "w": "It returns the rows without a match and does not expose `b.n`."
+   },
+   {
+    "t": "`RIGHT OUTER`",
+    "w": "It keeps all rows from `b`, not from `a`."
+   },
+   {
+    "t": "`LEFT SEMI`",
+    "w": "It does not allow selecting columns from `b`."
+   }
+  ],
+  "e": "`LEFT JOIN` keeps all rows from `a`, filling in `NULL` where `b` has no match (row 1)."
  },
  "t166-sparkcert-89e1f37980": {
   "q": "The sales in `v(ts, suma)` span two years, and the report requires totals for each distinct calendar month. Which clause groups correctly?",
@@ -53254,6 +53695,48 @@
   ],
   "e": "`collect()` and `toPandas()` move all the rows into the driver's memory, so the problem is not solved with more executors. Writing from the executors avoids the driver entirely."
  },
+ "t166-sparkcert-92e538fab3": {
+  "q": "Which exception occurs in the code below, which starts a windowed aggregation without a watermark in `append` mode?\n```python\nfrom pyspark.sql import functions as F\ndf = spark.readStream.format(\"rate\").load()\nagg = df.groupBy(F.window(\"timestamp\", \"10 seconds\")).count()\ntry:\n    agg.writeStream.outputMode(\"append\").format(\"memory\").queryName(\"q\").start()\nexcept Exception as e:\n    print(type(e).__name__)\n```",
+  "o": [
+   {
+    "t": "AnalysisException"
+   },
+   {
+    "t": "ParseException",
+    "w": "It occurs for SQL syntax errors, not here."
+   },
+   {
+    "t": "PythonException",
+    "w": "It occurs for errors in Python functions on executors."
+   },
+   {
+    "t": "StreamingQueryException",
+    "w": "It occurs after startup, not during plan validation."
+   }
+  ],
+  "e": "Streaming aggregations in `append` mode require a watermark; the plan is rejected at `start()` with `AnalysisException`."
+ },
+ "t166-sparkcert-9528a8a119": {
+  "q": "What does the code below print, which compares `crossJoin` with a `join` on column `id`?\n```python\na = spark.range(3)\nb = spark.range(4)\nprint(a.crossJoin(b).count(), a.join(b, \"id\").count())\n```",
+  "o": [
+   {
+    "t": "12 3"
+   },
+   {
+    "t": "7 3",
+    "w": "`crossJoin` multiplies the row counts; it does not add them."
+   },
+   {
+    "t": "12 4",
+    "w": "Only the IDs 0, 1 and 2 exist in both."
+   },
+   {
+    "t": "3 12",
+    "w": "The values are swapped."
+   }
+  ],
+  "e": "`crossJoin` produces the Cartesian product 3 × 4 = 12, whereas the join on `id` keeps only the common IDs 0, 1 and 2."
+ },
  "t166-sparkcert-96b5464b91": {
   "q": "A DataFrame is written as `df.filter(F.col(\"v\") > 10).select(\"id\")`, and the temporary view `t` has the same source. Which SQL query is equivalent?",
   "o": [
@@ -53274,6 +53757,48 @@
    }
   ],
   "e": "`filter` corresponds to the WHERE clause, and `select` to the column list. HAVING filters groups, not individual rows."
+ },
+ "t166-sparkcert-99b9788829": {
+  "q": "What does the code below print, which compares `COUNT(*)`, `COUNT(v)` and the comparison `v = NULL` in SQL?\n```python\nspark.createDataFrame([(1,), (None,)], \"v int\").createOrReplaceTempView(\"t\")\nprint(spark.sql(\"SELECT COUNT(*), COUNT(v), SUM(v) FROM t\").collect()[0], spark.sql(\"SELECT * FROM t WHERE v = NULL\").count())\n```",
+  "o": [
+   {
+    "t": "Row(count(1)=2, count(v)=1, sum(v)=1) 0"
+   },
+   {
+    "t": "Row(count(1)=2, count(v)=2, sum(v)=1) 1",
+    "w": "`COUNT(v)` does not count `null` values."
+   },
+   {
+    "t": "Row(count(1)=1, count(v)=1, sum(v)=1) 0",
+    "w": "`COUNT(*)` counts all rows."
+   },
+   {
+    "t": "Row(count(1)=2, count(v)=1, sum(v)=1) 1",
+    "w": "`v = NULL` is never true."
+   }
+  ],
+  "e": "`COUNT(*)` counts 2 rows, `COUNT(v)` ignores `null`, and `v = NULL` is always unknown, so no row passes the `WHERE` clause."
+ },
+ "t166-sparkcert-9faaa43a47": {
+  "q": "What does the code below print, which uses `GROUP BY` with `HAVING` on a temporary view?\n```python\nspark.createDataFrame([(\"a\", 1), (\"a\", 2), (\"b\", 5), (\"c\", 1)], [\"k\", \"v\"]).createOrReplaceTempView(\"t\")\nr = spark.sql(\"SELECT k, SUM(v) s FROM t GROUP BY k HAVING SUM(v) > 2 ORDER BY k\")\nprint([tuple(x) for x in r.collect()])\n```",
+  "o": [
+   {
+    "t": "[('a', 3), ('b', 5)]"
+   },
+   {
+    "t": "[('a', 3), ('b', 5), ('c', 1)]",
+    "w": "`HAVING` removes the groups whose sum is 2 or less."
+   },
+   {
+    "t": "[('b', 5)]",
+    "w": "Group `a` has a sum of 3, so it passes the filter."
+   },
+   {
+    "t": "[('a', 2), ('b', 5)]",
+    "w": "The sum for `a` is 1 + 2 = 3."
+   }
+  ],
+  "e": "`HAVING` filters groups after aggregation: `c` has a sum of 1 and is removed, while `a` (3) and `b` (5) remain."
  },
  "t166-sparkcert-a7d9fc0a2f": {
   "q": "From `comenzi(client, suma)` you need to keep the customers with more than 100 orders. In the DataFrame you write `groupBy(\"client\").count().filter(\"count > 100\")`. Which SQL is equivalent?",
@@ -53296,6 +53821,111 @@
   ],
   "e": "A filter on the result of an aggregation is expressed in SQL with HAVING, applied after GROUP BY. WHERE is evaluated before grouping."
  },
+ "t166-sparkcert-ad05b07c01": {
+  "q": "Complete the function so that `['a', 'b', '?']` is printed, that is, the first non-null value in each row:\n```python\nfrom pyspark.sql import functions as F\ndf = spark.createDataFrame([(\"a\", None), (None, \"b\"), (None, None)], \"x string, y string\")\nprint([r[0] for r in df.select(F.___(\"x\", \"y\", F.lit(\"?\"))).collect()])\n```",
+  "o": [
+   {
+    "t": "`coalesce`"
+   },
+   {
+    "t": "`concat`",
+    "w": "It gives `null` if even a single value is `null`."
+   },
+   {
+    "t": "`array_join`",
+    "w": "It requires an array, not separate columns."
+   },
+   {
+    "t": "`concat_ws`",
+    "w": "It uses the first argument as a separator."
+   }
+  ],
+  "e": "`coalesce` returns the first argument that is not `null`, so `a`, `b` and the literal `?` respectively."
+ },
+ "t166-sparkcert-aebaba2d4e": {
+  "q": "What does the code below print, which counts the rows after `explode` and `explode_outer`?\n```python\nfrom pyspark.sql import functions as F\ndf = spark.createDataFrame([(1, [10, 20]), (2, []), (3, None)], \"id int, xs array<int>\")\nprint(df.select(\"id\", F.explode(\"xs\")).count(), df.select(\"id\", F.explode_outer(\"xs\")).count())\n```",
+  "o": [
+   {
+    "t": "2 4"
+   },
+   {
+    "t": "2 2",
+    "w": "`explode_outer` also keeps rows with an empty or `null` array."
+   },
+   {
+    "t": "4 4",
+    "w": "`explode` drops rows with an empty or `null` array."
+   },
+   {
+    "t": "2 3",
+    "w": "Both the empty array and `null` produce one row each with `explode_outer`."
+   }
+  ],
+  "e": "`explode` produces only 2 rows (from `[10, 20]`). `explode_outer` adds one row with `null` for the empty array and one for `null`, giving 4."
+ },
+ "t166-sparkcert-b77f837f2f": {
+  "q": "Complete the join type so that it prints `2`, that is, the rows from `a` that have a match in `b`, without duplicates from `b` and without the columns of `b`:\n```python\na = spark.createDataFrame([(1,), (2,), (3,)], [\"id\"])\nb = spark.createDataFrame([(2,), (2,), (3,)], [\"id\"])\nprint(a.join(b, \"id\", \"___\").count())\n```",
+  "o": [
+   {
+    "t": "`left_semi`"
+   },
+   {
+    "t": "`inner`",
+    "w": "It doubles the row `2`, giving 3."
+   },
+   {
+    "t": "`left_anti`",
+    "w": "It returns the rows without a match."
+   },
+   {
+    "t": "`left_outer`",
+    "w": "It keeps all rows from `a` as well as the duplicates."
+   }
+  ],
+  "e": "`left_semi` filters `a` by the existence of a match in `b` without multiplying rows: 2 and 3 remain."
+ },
+ "t166-sparkcert-be461129be": {
+  "q": "What does the code below print, which replaces missing values with `na.fill` and then applies `na.drop`?\n```python\ndf = spark.createDataFrame([(1, None), (2, 7)], \"id int, v int\")\nprint([tuple(x) for x in df.na.fill({\"v\": 0}).collect()], df.na.drop().count())\n```",
+  "o": [
+   {
+    "t": "[(1, 0), (2, 7)] 1"
+   },
+   {
+    "t": "[(1, 0), (2, 7)] 2",
+    "w": "`na.drop()` on the original DataFrame leaves only one row."
+   },
+   {
+    "t": "[(1, None), (2, 7)] 1",
+    "w": "`na.fill` replaces `None` with 0."
+   },
+   {
+    "t": "[(1, 0), (2, 7)] 0",
+    "w": "The row with `v = 7` remains after `na.drop()`."
+   }
+  ],
+  "e": "`na.fill({\"v\": 0})` replaces `None` with 0, and `na.drop()` on the original DataFrame removes the row with `null`, leaving 1."
+ },
+ "t166-sparkcert-c69987d77c": {
+  "q": "What does the code below print, which compares `union` with `unionByName` on DataFrames whose columns are in a different order?\n```python\na = spark.createDataFrame([(1, \"x\")], [\"id\", \"n\"])\nb = spark.createDataFrame([(\"y\", 2)], [\"n\", \"id\"])\nprint(a.union(b).collect(), a.unionByName(b).collect())\n```",
+  "o": [
+   {
+    "t": "[Row(id='1', n='x'), Row(id='y', n='2')] [Row(id=1, n='x'), Row(id=2, n='y')]"
+   },
+   {
+    "t": "[Row(id='1', n='x'), Row(id='y', n='2')] [Row(id='1', n='x'), Row(id='y', n='2')]",
+    "w": "`unionByName` aligns the columns by name."
+   },
+   {
+    "t": "[Row(id=1, n='x'), Row(id=2, n='y')] [Row(id='1', n='x'), Row(id='y', n='2')]",
+    "w": "The results of the two methods are swapped."
+   },
+   {
+    "t": "[Row(id=1, n='x'), Row(id=2, n='y')] [Row(id=1, n='x'), Row(id=2, n='y')]",
+    "w": "`union` aligns the columns by position, not by name."
+   }
+  ],
+  "e": "`union` matches columns by position (mixing `id` with `n` and converting everything to `string`), whereas `unionByName` matches them by name."
+ },
  "t166-sparkcert-ca2fca2016": {
   "q": "Two sessions in the same Spark application must read the same view, created with `df.createGlobalTempView(\"zile\")`. How does the second session query it?",
   "o": [
@@ -53316,6 +53946,27 @@
    }
   ],
   "e": "Global temporary views live in the `global_temp` system database and are visible across sessions until the end of the application. The name must be qualified with the prefix."
+ },
+ "t166-sparkcert-cba2a1f62d": {
+  "q": "What does the code below print, which groups a `ps.DataFrame` and converts it with `to_spark`?\n```python\nimport pyspark.pandas as ps\npsdf = ps.DataFrame({\"k\": [\"a\", \"a\", \"b\"], \"v\": [1, 2, 3]})\nprint(psdf.groupby(\"k\")[\"v\"].sum().to_dict(), type(psdf.to_spark()).__name__, psdf.to_spark().columns)\n```",
+  "o": [
+   {
+    "t": "{'a': 3, 'b': 3} DataFrame ['k', 'v']"
+   },
+   {
+    "t": "{'a': 3, 'b': 3} DataFrame ['index', 'k', 'v']",
+    "w": "By default, the index does not become a column."
+   },
+   {
+    "t": "{'a': 3, 'b': 3} DataFrame ['k', 'sum(v)']",
+    "w": "`to_spark` keeps the original column names."
+   },
+   {
+    "t": "{'a': 2, 'b': 3} DataFrame ['k', 'v']",
+    "w": "The sum for `a` is 1 + 2 = 3."
+   }
+  ],
+  "e": "`groupby(...).sum()` gives 3 for each group. Without `index_col`, `to_spark()` does not include the index and keeps the columns `k` and `v`."
  },
  "t166-sparkcert-cc366ec4af": {
   "q": "A notebook runs `df = spark.read.parquet(p).filter(\"a > 1\")` and finishes in a few milliseconds on a huge dataset. When are the files actually read?",
@@ -53379,6 +54030,27 @@
    }
   ],
   "e": "`LEFT ANTI JOIN` keeps the rows from the left with no match on the right. `LEFT SEMI JOIN` does exactly the opposite."
+ },
+ "t166-sparkcert-d4463fb64b": {
+  "q": "What does the code below print, which computes the difference from the previous row with `lag`?\n```python\nfrom pyspark.sql import functions as F\nfrom pyspark.sql.window import Window\ndf = spark.createDataFrame([(1, 10), (2, 15), (3, 12)], [\"t\", \"v\"])\nw = Window.orderBy(\"t\")\nr = df.withColumn(\"d\", F.col(\"v\") - F.lag(\"v\", 1).over(w))\nprint([x[\"d\"] for x in r.collect()])\n```",
+  "o": [
+   {
+    "t": "[None, 5, -3]"
+   },
+   {
+    "t": "[None, 5, 3]",
+    "w": "12 - 15 is negative."
+   },
+   {
+    "t": "[5, -3, None]",
+    "w": "This would resemble `lead`, not `lag`."
+   },
+   {
+    "t": "[10, 5, -3]",
+    "w": "The first row has no previous row, so the result is `null`."
+   }
+  ],
+  "e": "`lag(\"v\", 1)` returns the value of the previous row; the first row has no predecessor (`None`), then 15 - 10 = 5 and 12 - 15 = -3."
  },
  "t166-sparkcert-d49c7d2982": {
   "q": "A stage has 200 partitions, and the cluster has 4 executors with 4 cores each. How many tasks of this stage run simultaneously?",
@@ -53464,6 +54136,48 @@
   ],
   "e": "Comparison with NULL gives UNKNOWN, and `NOT IN` with a list containing NULL no longer returns any row. The solution is `NOT EXISTS` or filtering out the NULLs."
  },
+ "t166-sparkcert-de86efbd44": {
+  "q": "Complete the code so that it prints `[(10, 1), (10, 1), (7, 2)]`, that is, ranks without gaps for equal values:\n```python\nfrom pyspark.sql import functions as F\nfrom pyspark.sql.window import Window\ndf = spark.createDataFrame([(\"a\", 10), (\"a\", 10), (\"a\", 7)], [\"k\", \"v\"])\nw = Window.partitionBy(\"k\").orderBy(F.col(\"v\").desc())\nr = df.select(\"v\", F.___().over(w).alias(\"d\"))\nprint([tuple(x) for x in r.collect()])\n```",
+  "o": [
+   {
+    "t": "`dense_rank`"
+   },
+   {
+    "t": "`rank`",
+    "w": "It leaves gaps: it would give 1, 1, 3."
+   },
+   {
+    "t": "`row_number`",
+    "w": "It numbers rows uniquely: 1, 2, 3."
+   },
+   {
+    "t": "`percent_rank`",
+    "w": "It returns fractional values."
+   }
+  ],
+  "e": "`dense_rank` gives equal values the same rank and leaves no gaps, so 1, 1, 2."
+ },
+ "t166-sparkcert-e419d1afa5": {
+  "q": "What does the code below print, which converts strings to `int` with `cast`, some of them being invalid?\n```python\nfrom pyspark.sql import functions as F\ndf = spark.createDataFrame([(\"12\",), (\"x1\",), (\"7\",)], [\"s\"])\nr = df.select(F.col(\"s\").cast(\"int\").alias(\"n\"))\nprint([x[\"n\"] for x in r.collect()], r.agg(F.sum(\"n\")).collect()[0][0])\n```",
+  "o": [
+   {
+    "t": "[12, None, 7] 19"
+   },
+   {
+    "t": "[12, 0, 7] 19",
+    "w": "An invalid `cast` gives `null`, not 0."
+   },
+   {
+    "t": "[12, None, 7] None",
+    "w": "`sum` ignores `null` values."
+   },
+   {
+    "t": "[12, 1, 7] 20",
+    "w": "`x1` does not convert to 1."
+   }
+  ],
+  "e": "With ANSI disabled, a `cast` of `\"x1\"` to `int` gives `null` without an error, and `sum` ignores `null`: 12 + 7 = 19."
+ },
  "t166-sparkcert-e6d11c97cc": {
   "q": "A notebook rerun several times fails with an error at `df.createTempView(\"rez\")`, because the view already exists. What do you change to allow rerunning?",
   "o": [
@@ -53484,6 +54198,132 @@
    }
   ],
   "e": "`createTempView` throws an exception if the name exists, whereas `createOrReplaceTempView` replaces it. It is the idiomatic variant for notebooks run repeatedly."
+ },
+ "t166-sparkcert-ec7576a5fe": {
+  "q": "What does the code below print, which aggregates with `groupBy` and `sum`?\n```python\nfrom pyspark.sql import functions as F\ndf = spark.createDataFrame([(\"a\", 1), (\"a\", 2), (\"b\", 5)], [\"k\", \"v\"])\nr = df.groupBy(\"k\").agg(F.sum(\"v\").alias(\"s\")).orderBy(\"k\")\nprint([tuple(x) for x in r.collect()])\n```",
+  "o": [
+   {
+    "t": "[('a', 3), ('b', 5)]"
+   },
+   {
+    "t": "[('a', 2), ('b', 5)]",
+    "w": "It would be `max`, not `sum`."
+   },
+   {
+    "t": "[('a', 1), ('b', 1)]",
+    "w": "It would be `count`."
+   },
+   {
+    "t": "[('a', 3.0), ('b', 5.0)]",
+    "w": "The sum of `bigint` values stays an integer."
+   }
+  ],
+  "e": "`sum` adds up the values in each group: a = 1 + 2 = 3, and b = 5."
+ },
+ "t166-sparkcert-f49c745d54": {
+  "q": "What does the code below print, which calls `value_counts` on a `ps.Series`?\n```python\nimport pyspark.pandas as ps\ns = ps.Series([\"x\", \"y\", \"x\", \"x\"])\nprint(s.value_counts().to_dict(), type(s.value_counts()).__name__)\n```",
+  "o": [
+   {
+    "t": "{'x': 3, 'y': 1} Series"
+   },
+   {
+    "t": "{'x': 1, 'y': 3} Series",
+    "w": "The value `x` appears three times."
+   },
+   {
+    "t": "{'x': 3, 'y': 1} DataFrame",
+    "w": "`value_counts` returns a `Series`."
+   },
+   {
+    "t": "{'x': 3, 'y': 1} ndarray",
+    "w": "The result stays within pandas API on Spark."
+   }
+  ],
+  "e": "`value_counts` counts occurrences: `x` three times and `y` once, and the result is again a `Series` from pandas API on Spark."
+ },
+ "t166-sparkcert-f94aa4b207": {
+  "q": "What does the code below print, which applies `pivot` on column `c` after `groupBy`?\n```python\ndf = spark.createDataFrame([(\"a\", \"x\", 1), (\"a\", \"y\", 2), (\"b\", \"x\", 3)], [\"k\", \"c\", \"v\"])\nr = df.groupBy(\"k\").pivot(\"c\").sum(\"v\").orderBy(\"k\")\nprint(r.columns, [tuple(x) for x in r.collect()])\n```",
+  "o": [
+   {
+    "t": "['k', 'x', 'y'] [('a', 1, 2), ('b', 3, None)]"
+   },
+   {
+    "t": "['k', 'x', 'y'] [('a', 1, 2), ('b', 3, 0)]",
+    "w": "Missing combinations stay `null`, not 0."
+   },
+   {
+    "t": "['k', 'a', 'b'] [('x', 1, 3), ('y', 2, None)]",
+    "w": "The values of `c` become columns, not those of `k`."
+   },
+   {
+    "t": "['k', 'x', 'y'] [('a', 1, 2), ('b', 3)]",
+    "w": "Each row has one value for every pivoted column."
+   }
+  ],
+  "e": "`pivot(\"c\")` turns the distinct values `x` and `y` into columns; `y` is missing for `b`, so `None` appears."
+ },
+ "t166-sparkcert-fb60b51c2d": {
+  "q": "What does the code below print, which keeps the row with `row_number` 1 from a window?\n```python\nfrom pyspark.sql import functions as F\nfrom pyspark.sql.window import Window\ndf = spark.createDataFrame([(\"a\", 3), (\"a\", 1), (\"b\", 2), (\"a\", 2)], [\"k\", \"v\"])\nw = Window.partitionBy(\"k\").orderBy(F.col(\"v\").desc())\nr = df.withColumn(\"rn\", F.row_number().over(w)).filter(\"rn = 1\").orderBy(\"k\")\nprint([tuple(x) for x in r.select(\"k\", \"v\").collect()])\n```",
+  "o": [
+   {
+    "t": "[('a', 3), ('b', 2)]"
+   },
+   {
+    "t": "[('a', 1), ('b', 2)]",
+    "w": "The window is sorted in descending order, so the smallest value is not returned."
+   },
+   {
+    "t": "[('a', 3), ('a', 2), ('b', 2)]",
+    "w": "The filter `rn = 1` leaves a single row per group."
+   },
+   {
+    "t": "[('a', 2), ('b', 2)]",
+    "w": "The value 2 for `a` would be from the second position."
+   }
+  ],
+  "e": "With descending ordering, the row with `rn = 1` holds the highest value in each group: 3 for `a` and 2 for `b`."
+ },
+ "t166-sparkcert-fcd62d1d0d": {
+  "q": "What does the code below print, which compares `dropDuplicates` on one column with `distinct`?\n```python\ndf = spark.createDataFrame([(\"a\", 1), (\"a\", 2), (\"b\", 5), (\"b\", 5)], [\"k\", \"v\"])\nprint(df.dropDuplicates([\"k\"]).count(), df.distinct().count())\n```",
+  "o": [
+   {
+    "t": "2 3"
+   },
+   {
+    "t": "3 3",
+    "w": "`dropDuplicates([\"k\"])` keeps a single row per `k`."
+   },
+   {
+    "t": "2 4",
+    "w": "`distinct` removes the fully duplicated row."
+   },
+   {
+    "t": "4 3",
+    "w": "`dropDuplicates` removes rows; it does not keep all of them."
+   }
+  ],
+  "e": "`dropDuplicates([\"k\"])` leaves one row for each `k` (2), whereas `distinct` removes only rows that are identical across all columns (3)."
+ },
+ "t166-sparkcert-fcec3a5e60": {
+  "q": "What does the code below print, which defines an aggregation with `withWatermark` and stops it with `stop`?\n```python\nfrom pyspark.sql import functions as F\ndf = spark.readStream.format(\"rate\").load().withWatermark(\"timestamp\", \"1 minute\")\nagg = df.groupBy(F.window(\"timestamp\", \"10 seconds\")).count()\nq = agg.writeStream.outputMode(\"append\").format(\"memory\").queryName(\"w\").start()\nq.stop()\nprint(agg.isStreaming, q.isActive)\n```",
+  "o": [
+   {
+    "t": "True False"
+   },
+   {
+    "t": "False False",
+    "w": "The aggregation starts from a streaming DataFrame."
+   },
+   {
+    "t": "True True",
+    "w": "After `stop()`, the query is no longer active."
+   },
+   {
+    "t": "False True",
+    "w": "Both values are swapped."
+   }
+  ],
+  "e": "`agg` remains a streaming DataFrame (`True`), and after `q.stop()` the query is no longer active (`False`)."
  },
  "t700-01": {
   "q": "A report promoted to production still reads the development source. The item type and connection used support the relevant deployment rules. What do you configure and verify after promotion?",
