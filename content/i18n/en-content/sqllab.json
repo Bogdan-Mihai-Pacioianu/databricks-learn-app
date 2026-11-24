@@ -1,4 +1,319 @@
 {
+ "dataset": {
+  "desc": "Four small tables, with exactly the kind of dirt found in real life.",
+  "note": [
+   "Elena Radu has no orders.",
+   "Dan Marin has no city filled in.",
+   "Order 103 is cancelled.",
+   "In `linii`, the row (101, 2) appears twice — an exact duplicate.",
+   "The price paid may differ from the list price.",
+   "`livrari` has 200 deliveries; one references courier 9, who does not exist.",
+   "`curieri_dubli` has a duplicate key: courier 2 appears twice.",
+   "`clienti_adrese` has intervals `[valid_from, valid_to)`: start included, end excluded.",
+   "Customer 4 has a broken history: two intervals overlap.",
+   "de128_sales: qty and price are relative units, not commercial rates. The lab uses SQLite, not SQL Server."
+  ]
+ },
+ "lab-01": {
+  "titlu": "What does the filter return?",
+  "task": "Look at the query and choose the correct result.\n\n```sql\nSELECT nume, oras FROM clienti WHERE oras = 'Cluj' ORDER BY nume;\n```",
+  "explain": "The filter keeps only the rows where the condition is **true**. Dan Marin has `oras` NULL, so he appears neither under `= 'Cluj'` nor under `<> 'Cluj'`."
+ },
+ "lab-02": {
+  "titlu": "Customers in a city",
+  "task": "Write a query that returns the **name** and the **registration date** of the customers from Cluj, ordered alphabetically by name.",
+  "explain": "The order of the clauses is fixed: `SELECT` → `FROM` → `WHERE` → `ORDER BY`."
+ },
+ "lab-03": {
+  "titlu": "Calculated column",
+  "task": "For each product, return the **name**, the **list price** and the **price with VAT**, using the fixed teaching rate of 19%, rounded to 2 decimals. Only products over 500 lei, most expensive first.",
+  "explain": "Column names do not matter for the check, only the values. But in a real pipeline, a clear alias (`pret_tva`) is half the documentation."
+ },
+ "lab-04": {
+  "titlu": "Where did a row disappear?",
+  "task": "The query should return **all customers who are not from Cluj**. It returns only 2 rows, but it should return 3. Fix it.\n\nStarting hint: look at who is missing from the result.",
+  "explain": "Three-valued logic: any comparison with NULL gives UNKNOWN. That is why \"everyone who is not X\" must be written explicitly, if missing values have a business meaning."
+ },
+ "lab-05": {
+  "titlu": "How many orders per status",
+  "task": "Count the orders for each `status`, from most to fewest. In case of a tie, order alphabetically by status.",
+  "explain": "Breaking ties is not cosmetic: without it, two runs can give different orders, and the tests become unstable."
+ },
+ "lab-06": {
+  "titlu": "The value of each order",
+  "task": "Calculate the value of each order: the sum of `cantitate × pret_unitar` from `linii`. Return `comanda_id` and the value, ordered by value descending, then by `comanda_id`.",
+  "explain": "Note: the result also includes the duplicate from `linii`, so order 101 is **inflated**. We fix it in the deduplication exercise."
+ },
+ "lab-07": {
+  "titlu": "WHERE or HAVING?",
+  "task": "We want the customers with **at least 2 completed orders**. The query gives an error. Fix it.",
+  "explain": "The logical order: `FROM` → `WHERE` → `GROUP BY` → `HAVING` → `SELECT` → `ORDER BY`. `WHERE` cannot see the result of an aggregation that has not yet been produced."
+ },
+ "lab-08": {
+  "titlu": "Top 3 products by quantity",
+  "task": "Arrange the fragments to get the top 3 products by quantity from the raw rows of linii, with the product name.",
+  "explain": "`LIMIT` is applied at the end, after ordering. If you put it without `ORDER BY`, you get three random rows — a bug that goes unnoticed for months."
+ },
+ "lab-09": {
+  "titlu": "INNER or LEFT?",
+  "task": "We want **all** customers, with their number of orders. Which of the results is the correct one?\n\n```sql\nSELECT c.nume, COUNT(o.comanda_id) AS n\nFROM clienti AS c\n???? JOIN comenzi AS o ON o.client_id = c.client_id\nGROUP BY c.client_id, c.nume ORDER BY c.nume, c.client_id;\n```",
+  "explain": "`LEFT JOIN` keeps the customers without orders. But watch out when counting: `COUNT(*)` counts **rows**, so it gives 1 for Elena, who has no orders. `COUNT(o.comanda_id)` ignores the NULLs and correctly gives 0."
+ },
+ "lab-10": {
+  "titlu": "Customers without orders",
+  "task": "Return the names of the customers who **have no orders**, ordered alphabetically.",
+  "explain": "The alternative, often more readable and just as fast: `WHERE NOT EXISTS (SELECT 1 FROM comenzi o WHERE o.client_id = c.client_id)`."
+ },
+ "lab-11": {
+  "titlu": "Where does the extra money come from?",
+  "task": "The revenue-per-customer report shows too much for Ana Pop. Find the cause and fix the query, without modifying the data. The population includes all statuses; the lines on the same key are identical retransmissions in this fixture.",
+  "explain": "Duplicates in a detail table **multiply** through a join and inflate the aggregates. The typical symptom: the totals do not match the source, but the number of customers is correct. A uniqueness check at ingestion would have caught this before the report."
+ },
+ "lab-12": {
+  "titlu": "Revenue per city, including unknown",
+  "task": "Calculate revenue per city, only for **completed** orders. Customers without a city must appear grouped under `necunoscut`. Order by revenue descending, then by city.",
+  "explain": "Grouping on a missing value is a business decision: \"unknown\" is a visible category, whereas a silent NULL disappears from reports."
+ },
+ "lab-13": {
+  "titlu": "Each customer's latest order",
+  "task": "Arrange the fragments to get, for each customer, the **latest** order. For the same date, keep the maximum comanda_id.",
+  "explain": "`ROW_NUMBER() ... WHERE rn = 1` selects one version per key. In this exercise, the date is the primary criterion and the maximum comanda_id breaks ties on the same date."
+ },
+ "lab-14": {
+  "titlu": "Deduplication by key",
+  "task": "Return the table `linii` **without duplicates**, keeping a single row for each combination (`comanda_id`, `produs_id`). In this fixture, the retransmissions are identical. Columns: comanda_id, produs_id, cantitate, pret_unitar. Order by comanda_id, then produs_id.",
+  "explain": "When the duplicates are not identical, `DISTINCT` does not help: you must **choose** which row wins. That is why the `ORDER BY` inside the window is the important part — it decides, and it must be deterministic."
+ },
+ "lab-15": {
+  "titlu": "Daily running revenue",
+  "task": "For completed orders, calculate the revenue per day and the **cumulative revenue** from the start up to that day. Columns: data_comanda, venit_zi, cumulat. Order chronologically.",
+  "explain": "Write the `ROWS` frame explicitly. Without it, with `ORDER BY` present, `RANGE` is used by default, which treats equal values as a block — on duplicate days you would get different figures."
+ },
+ "lab-16": {
+  "titlu": "A report that does not double",
+  "task": "Build the final report: revenue per day, from completed orders, **immune to the duplicates in `linii`**. Columns: zi, venit. Order chronologically.\n\nThis is the exercise that ties everything together: deduplication, filtering, aggregation.",
+  "explain": "This is, in miniature, a bronze → silver → gold pipeline: the raw data stays untouched, cleaning is an explicit, repeatable step, and the report is built only from the clean layer. Run twice, it gives the same result."
+ },
+ "lab-17": {
+  "titlu": "How many rows come out of the join?",
+  "task": "You have **200 distinct deliveries** and the couriers table. Write a query that returns the number of rows resulting from a `LEFT JOIN` between `livrari` and `curieri`, as a single column named `randuri`.\n\nBefore calculating any indicator, this is the figure you check: if it is no longer 200, the join has changed the granularity.",
+  "explain": "With a unique key on the right, a `LEFT JOIN` cannot change the number of rows on the left: each delivery finds at most one courier. The result is 200, exactly as many deliveries as you have. Count the rows before and after each join; it is the cheapest check in this trade."
+ },
+ "lab-18": {
+  "titlu": "The join that multiplies the deliveries",
+  "task": "`curieri_dubli` is the same table, but with the duplicate key. Write the same query as before, but on `curieri_dubli`: the number of rows, as `randuri`.\n\nIf you get 230 instead of 200, you have the answer to the question of **why sales rose by 15% overnight**.",
+  "explain": "The result is **230**: the 30 deliveries of courier 2 each match two rows. A join never doubles for nothing — it doubles because the key on the right is not unique. If you calculated a sum over these 230 rows, the value of the 30 deliveries would enter twice, and the report would be wrong with no error displayed."
+ },
+ "lab-19": {
+  "titlu": "Find the key that is not unique",
+  "task": "Before joining, check the key's uniqueness. Write a query that returns from `curieri_dubli` only the keys that appear more than once, with the number of occurrences. Columns: `curier_id`, `apariti`. Order by `curier_id`.",
+  "explain": "This is the check you run on any dimension table before using it in a join. Five seconds now, instead of a day spent searching for why the figures do not match. The same query, with the appropriate key, checks the uniqueness of any dimension."
+ },
+ "lab-20": {
+  "titlu": "Deliveries without a known courier",
+  "task": "Report the deliveries that reference a non-existent courier. Columns: `livrare_id`, `curier_id`. Order by `livrare_id`.\n\nDo not discard them silently: an orphan key means that either the dimension is incomplete or the source sends data you do not know about.",
+  "explain": "A `LEFT JOIN` plus `IS NULL` is the standard way to find what does **not** match. If you had used `INNER JOIN`, this delivery would have vanished from the report without a trace, and the total would have been 199 out of 200 — a loss that nobody notices until reconciliation."
+ },
+ "lab-21": {
+  "titlu": "Address valid at the time of the order",
+  "task": "`clienti_adrese` keeps the address history in intervals `[valid_from, valid_to)`: the start is **included**, the end is **excluded**. Associate each order from `comenzi_client` with the city valid on the day it was placed. Columns: `comanda_id`, `oras`. Order by `comanda_id`.\n\nAll 6 orders must receive exactly one address.",
+  "explain": "This is an **as-of join**: you do not associate with the current state, but with the state valid at the time of the fact. Order 1 comes out with Cluj, even though customer 1 now lives in Brasov — and that is as it should be: the delivery address of an order already placed does not change retroactively.\n\nIf you had joined with the current address, you would have rewritten history every time a customer moved, and last month's reports would have changed from one run to the next."
+ },
+ "lab-22": {
+  "titlu": "Order exactly on the day of the change",
+  "task": "Customer 1 moves from Cluj to Brasov with `valid_from = '2026-03-01'`, and order 6 is placed exactly on `2026-03-01`. With intervals `[valid_from, valid_to)`, which city does order 6 get?\n\n```sql\nSELECT o.comanda_id, a.oras\nFROM comenzi_client o\nJOIN clienti_adrese a\n  ON a.client_id = o.client_id\n AND o.plasata >= a.valid_from\n AND o.plasata <  a.valid_to\nWHERE o.comanda_id = 6;\n```",
+  "explain": "The included start and excluded end give **exactly one** version for each moment: order 6 comes out with Brasov, only once.\n\nThe variant with both ends included would have given **two** rows for order 6 — the day of the change belongs to both the old and the new interval — and an order counted twice doubles its value in the report. The closed-open convention is not a matter of style: it is what guarantees that the intervals do not overlap."
+ },
+ "lab-23": {
+  "titlu": "Intervals must not overlap",
+  "task": "Check the history: write a query that returns the pairs of **overlapping** intervals for the same customer. Columns: `client_id`, `a_from`, `b_from`. Order by `client_id`, then `a_from`, then `b_from`. Also include identical starts. In the SQLite fixture, rowid identifies the distinct history entries.\n\nOne of the customers has a broken history. The check must find him and only him.",
+  "explain": "Customer 4 comes out with the interval that starts on `2026-01-01` and ends on `2026-04-01`, overlapping the one that starts on `2026-03-01`. An order placed in March would receive **two** versions of the customer, so its value would enter the report twice.\n\nPut the check in the pipeline after building the history and stop publication if it returns rows. On a healthy history, the result is empty — and a check that finds nothing is a check that passed.\n\nThis is the same idea as checking key uniqueness, moved from space into time."
+ },
+ "lab119-01": {
+  "titlu": "Physical and logical population",
+  "task": "Return the columns `raw_rows`, `events`: the number of physical rows and of distinct event identifiers.\n\nLocal engine: **SQLite**. The amounts are integer amounts of money. Use the `de119_*` tables from the displayed schema.",
+  "explain": "An event can have retransmissions and versions. The eight rows represent six identifiers."
+ },
+ "lab119-02": {
+  "titlu": "Retransmissions of the same version",
+  "task": "Return `event_id,version,n` for the pairs that appear more than once, ordered by identifier and version.\n\nLocal engine: **SQLite**. The amounts are integer amounts of money. Use the `de119_*` tables from the displayed schema.",
+  "explain": "The version key is the pair event_id and version; the number of versions of the same entity is not the number of retransmissions."
+ },
+ "lab119-03": {
+  "titlu": "Deterministic latest version",
+  "task": "Return the latest version per event: `event_id,version,amount_bani,state`, in event_id order. On a version tie, the higher seq wins.\n\nLocal engine: **SQLite**. The amounts are integer amounts of money. Use the `de119_*` tables from the displayed schema.",
+  "explain": "ROW_NUMBER has a complete ordering: version descending, then sequence descending."
+ },
+ "lab119-04": {
+  "titlu": "The valid active state",
+  "task": "From the latest version, keep state ok and a non-negative, non-zero amount. Return `event_id,amount_bani`, ordered by event_id.\n\nLocal engine: **SQLite**. The amounts are integer amounts of money. Use the `de119_*` tables from the displayed schema.",
+  "explain": "NULL does not pass the numeric comparison. A deleted state is not an active event."
+ },
+ "lab119-05": {
+  "titlu": "Entities without a dimension",
+  "task": "Return the distinct customer identifiers from events that do not exist in de119_customers, ordered.\n\nLocal engine: **SQLite**. The amounts are integer amounts of money. Use the `de119_*` tables from the displayed schema.",
+  "explain": "NOT EXISTS expresses the absence of a match directly, without the trap of a NOT IN with NULL values."
+ },
+ "lab119-06": {
+  "titlu": "Customers without events",
+  "task": "Return `customer` from the dimension without any event, ordered.\n\nLocal engine: **SQLite**. The amounts are integer amounts of money. Use the `de119_*` tables from the displayed schema.",
+  "explain": "You start from the population of customers, so that you can also find the customers who do not appear at all in the event source."
+ },
+ "lab119-07": {
+  "titlu": "Events delivered on another day",
+  "task": "Return `seq,event_id` for the rows whose ingestion day is later than the event day, ordered by seq.\n\nLocal engine: **SQLite**. The amounts are integer amounts of money. Use the `de119_*` tables from the displayed schema.",
+  "explain": "Ingestion time must not be confused with the time the event was produced."
+ },
+ "lab119-08": {
+  "titlu": "Boundaries without overlap",
+  "task": "Return `seq` for the events in [2026-11-01,2026-11-02), ordered.\n\nLocal engine: **SQLite**. The amounts are integer amounts of money. Use the `de119_*` tables from the displayed schema.",
+  "explain": "The half-open interval assigns the row exactly on the boundary to a single window."
+ },
+ "lab119-09": {
+  "titlu": "Days with logical volume",
+  "task": "Return `day,n` for the number of distinct events per event day, ordered by day.\n\nLocal engine: **SQLite**. The amounts are integer amounts of money. Use the `de119_*` tables from the displayed schema.",
+  "explain": "COUNT DISTINCT separates the logical volume from retransmissions and versions of the same identifier."
+ },
+ "lab119-10": {
+  "titlu": "Manifest reconciliation",
+  "task": "Return `day,expected_n,actual_n` for each day in de119_expected, including zero, ordered by day.\n\nLocal engine: **SQLite**. The amounts are integer amounts of money. Use the `de119_*` tables from the displayed schema.",
+  "explain": "The manifest defines the population of days. The LEFT JOIN also keeps the day without events."
+ },
+ "lab119-11": {
+  "titlu": "Rows with a missing amount",
+  "task": "Return `seq,event_id` with amount_bani NULL, ordered by seq.\n\nLocal engine: **SQLite**. The amounts are integer amounts of money. Use the `de119_*` tables from the displayed schema.",
+  "explain": "For a missing value you use IS NULL; comparison with equals NULL is not true."
+ },
+ "lab119-12": {
+  "titlu": "Zero is not missing",
+  "task": "Return the columns `zeros,missing`: the number of amounts equal to zero and the number of NULL amounts.\n\nLocal engine: **SQLite**. The amounts are integer amounts of money. Use the `de119_*` tables from the displayed schema.",
+  "explain": "Zero and NULL describe different situations. Do not merge them with COALESCE before profiling."
+ },
+ "lab119-13": {
+  "titlu": "Percentage of gaps",
+  "task": "Return the column `missing_pct`: the percentage of physical rows with a NULL amount, rounded to two decimals.\n\nLocal engine: **SQLite**. The amounts are integer amounts of money. Use the `de119_*` tables from the displayed schema.",
+  "explain": "100.0 ensures decimal numeric calculation; the denominator is the requested physical population."
+ },
+ "lab119-14": {
+  "titlu": "Total per region without retransmissions",
+  "task": "From the latest valid and active versions with a non-negative amount, return `region,total_bani` only for known customers, ordered by region.\n\nLocal engine: **SQLite**. The amounts are integer amounts of money. Use the `de119_*` tables from the displayed schema.",
+  "explain": "The logical order is choosing the version, validating, joining and aggregating. Otherwise retransmissions can inflate the total."
+ },
+ "lab119-15": {
+  "titlu": "Unbalanced transactions",
+  "task": "Return `tx,balance_bani` for transactions whose lines sum to a non-zero value, ordered by tx.\n\nLocal engine: **SQLite**. The amounts are integer amounts of money. Use the `de119_*` tables from the displayed schema.",
+  "explain": "In this dataset the sign encodes the two sides of the transaction. You check the balance at transaction level, not just the global total."
+ },
+ "lab119-16": {
+  "titlu": "Balance per account",
+  "task": "Return `account,balance_bani` from all the ledger lines, ordered by account.\n\nLocal engine: **SQLite**. The amounts are integer amounts of money. Use the `de119_*` tables from the displayed schema.",
+  "explain": "You do not remove the sign of the amounts: it is part of the ledger's explicit convention."
+ },
+ "lab119-17": {
+  "titlu": "Transactions with zero movement",
+  "task": "Return `tx` for transactions whose lines are all zero, ordered.\n\nLocal engine: **SQLite**. The amounts are integer amounts of money. Use the `de119_*` tables from the displayed schema.",
+  "explain": "A zero sum does not prove the absence of movement: 100 and -100 cancel out, but they are not zero lines."
+ },
+ "lab119-18": {
+  "titlu": "The correct global average",
+  "task": "From de119_daily return `mean_bani`: the total amount_bani divided by the total n, with two decimals.\n\nLocal engine: **SQLite**. The amounts are integer amounts of money. Use the `de119_*` tables from the displayed schema.",
+  "explain": "You rebuild the average from the groups' numerators and denominators. A day with zero observations does not receive an artificial weight."
+ },
+ "lab119-19": {
+  "titlu": "Daily running total",
+  "task": "Return `day,running_bani` from de119_daily, ordered by day.\n\nLocal engine: **SQLite**. The amounts are integer amounts of money. Use the `de119_*` tables from the displayed schema.",
+  "explain": "You declare the ordering and the cumulative frame. The granularity of the result remains one day."
+ },
+ "lab119-20": {
+  "titlu": "Difference from the previous row",
+  "task": "Return `day,delta_bani`: the day's sum minus the previous row's sum, with NULL for the first day, ordered.\n\nLocal engine: **SQLite**. The amounts are integer amounts of money. Use the `de119_*` tables from the displayed schema.",
+  "explain": "LAG uses the existing previous row; do not assume that every calendar day exists in the data."
+ },
+ "lab119-21": {
+  "titlu": "Missing days from the calendar",
+  "task": "Use a recursive CTE for 2026-11-01 through 2026-11-05 inclusive. Return the `day` absent from de119_daily, ordered.\n\nLocal engine: **SQLite**. The amounts are integer amounts of money. Use the `de119_*` tables from the displayed schema.",
+  "explain": "You build the expected population of days, then look for the absences; a missing day is not automatically a day with zero sales."
+ },
+ "lab119-22": {
+  "titlu": "Completing the calendar",
+  "task": "For all five days 2026-11-01 through 2026-11-05 return `day,amount_bani`, using zero for an absent day, ordered.\n\nLocal engine: **SQLite**. The amounts are integer amounts of money. Use the `de119_*` tables from the displayed schema.",
+  "explain": "Here the requirement explicitly authorises zero for the absent day. In a real system, zero must be separated from undelivered data."
+ },
+ "lab119-23": {
+  "titlu": "SCD2 overlaps",
+  "task": "Return `customer,start_a,start_b` for the intervals of the same key that overlap, a single pair, with the smaller start_a, ordered by customer.\n\nLocal engine: **SQLite**. The amounts are integer amounts of money. Use the `de119_*` tables from the displayed schema.",
+  "explain": "Two half-open intervals overlap when each start is before the other's end."
+ },
+ "lab119-24": {
+  "titlu": "Temporal lookup at the boundary",
+  "task": "For customer A and time 10 return `region` from the interval [start_at,end_at).\n\nLocal engine: **SQLite**. The amounts are integer amounts of money. Use the `de119_*` tables from the displayed schema.",
+  "explain": "Exactly time 10 belongs to the interval that starts at 10, not the one that ends at 10."
+ },
+ "lab119-25": {
+  "titlu": "Keys with several valid versions",
+  "task": "At time 12, return `customer,n` when several SCD intervals are valid, ordered by customer.\n\nLocal engine: **SQLite**. The amounts are integer amounts of money. Use the `de119_*` tables from the displayed schema.",
+  "explain": "A temporal lookup must detect ambiguity, not arbitrarily choose the first row."
+ },
+ "lab119-26": {
+  "titlu": "Missing exchange rates",
+  "task": "For each de119_daily day without a USD rate return `day`, ordered.\n\nLocal engine: **SQLite**. The amounts are integer amounts of money. Use the `de119_*` tables from the displayed schema.",
+  "explain": "A missing rate is not automatically replaced with zero or with the rate of another currency."
+ },
+ "lab119-27": {
+  "titlu": "Conversion with explicit units",
+  "task": "For days with EUR available return `day,converted_bani`: amount_bani × rate_micros / 1000000.0, with two decimals, ordered.\n\nLocal engine: **SQLite**. The amounts are integer amounts of money. Use the `de119_*` tables from the displayed schema.",
+  "explain": "The scaling factor is part of the contract. Do not confuse the micro-units of the rate with the unit of the amount."
+ },
+ "lab119-28": {
+  "titlu": "Quality classification",
+  "task": "Return `seq,reason` with priority: missing if the amount is NULL, negative if it is below zero, otherwise ok; ordered by seq.\n\nLocal engine: **SQLite**. The amounts are integer amounts of money. Use the `de119_*` tables from the displayed schema.",
+  "explain": "The order of the rules sets the single reason assigned to each row."
+ },
+ "lab119-29": {
+  "titlu": "Distribution of current states",
+  "task": "From the latest version per event return `state,n`, ordered by state.\n\nLocal engine: **SQLite**. The amounts are integer amounts of money. Use the `de119_*` tables from the displayed schema.",
+  "explain": "The frequency of the current state is calculated after choosing the version, not on the raw history."
+ },
+ "lab119-30": {
+  "titlu": "Two events per customer",
+  "task": "From the latest versions return the first two identifiers in the order event_at,event_id per customer: `customer,event_id,rn`, ordered by customer,rn.\n\nLocal engine: **SQLite**. The amounts are integer amounts of money. Use the `de119_*` tables from the displayed schema.",
+  "explain": "You have two distinct windows: choosing the version per event, and then ordering the customer's events."
+ },
+ "lab119-31": {
+  "titlu": "The filter after the LEFT JOIN",
+  "task": "Return `customer,raw_n` for all customers, including those without events, ordered by customer.\n\nLocal engine: **SQLite**. The amounts are integer amounts of money. Use the `de119_*` tables from the displayed schema.",
+  "explain": "COUNT(e.seq) does not count the artificial NULL row of the customer with no match; COUNT(*) would count it."
+ },
+ "lab119-32": {
+  "titlu": "Reconciliation through EXCEPT",
+  "task": "Return `customer` present in events but absent from the dimension, using EXCEPT and ordering.\n\nLocal engine: **SQLite**. The amounts are integer amounts of money. Use the `de119_*` tables from the displayed schema.",
+  "explain": "EXCEPT expresses set difference and removes duplicates. It is not a frequency comparison."
+ },
+ "lab119-33": {
+  "titlu": "Physical volume per customer",
+  "task": "Return `customer,raw_n` from events with raw_n at least two, ordered by raw_n descending then customer.\n\nLocal engine: **SQLite**. The amounts are integer amounts of money. Use the `de119_*` tables from the displayed schema.",
+  "explain": "HAVING filters the groups after aggregation. WHERE cannot replace this condition on COUNT."
+ },
+ "lab119-34": {
+  "titlu": "Retransmission report",
+  "task": "Return `excess_rows`: the number of rows beyond the distinct event_id,version pairs.\n\nLocal engine: **SQLite**. The amounts are integer amounts of money. Use the `de119_*` tables from the displayed schema.",
+  "explain": "The number of distinct identifiers would confuse legitimate updates with retransmissions of the same version."
+ },
+ "lab119-35": {
+  "titlu": "Latest observed ingestion",
+  "task": "Return `event_id,last_ingested` through MAX(ingested_at), ordered by event_id.\n\nLocal engine: **SQLite**. The amounts are integer amounts of money. Use the `de119_*` tables from the displayed schema.",
+  "explain": "MAX on comparable canonical temporal strings works in this dataset. Do not generalise to mixed formats and time zones."
+ },
+ "lab119-36": {
+  "titlu": "Delay interval in minutes",
+  "task": "For seq 3 return `delay_minutes`, rounded to the minute, from the difference ingestion minus event.\n\nLocal engine: **SQLite**. The amounts are integer amounts of money. Use the `de119_*` tables from the displayed schema.",
+  "explain": "julianday produces days; you multiply by 1440 for minutes. The dataset uses the same temporal convention for both columns."
+ },
+ "lab119-37": {
+  "titlu": "Global and local balance check",
+  "task": "Return `bad_transactions`: the number of transactions with a non-zero sum.\n\nLocal engine: **SQLite**. The amounts are integer amounts of money. Use the `de119_*` tables from the displayed schema.",
+  "explain": "The per-transaction check does not allow two opposite imbalances to hide in a global total of zero."
+ },
  "lab121-cost": {
   "titlu": "Net consumption after corrections",
   "task": "Return job_id and units for each job, ordered by job_id. The qty quantities are signed; include cancellations and replacements. Local table: de121_usage.\n\nLocal engine: SQLite. Simplified analysis datasets, with no connection to Databricks.",
@@ -8,6 +323,26 @@
   "titlu": "A single price at the boundary between intervals",
   "task": "Return id and rate for each event in de121_events, ordered by id. The prices in de121_prices have an inclusive start and an exclusive end. Each point event must have a single price.\n\nLocal engine: SQLite. Simplified analysis datasets, with no connection to Databricks.",
   "explain": "The events have the prices 2, 3, 3. The event exactly at 10 falls only in the second period. BETWEEN would duplicate the boundary."
+ },
+ "lab123-duplicate": {
+  "titlu": "The dimension that multiplies the measures",
+  "task": "Return customer_id,n for the keys that have more than one active row in de123_dimension.\n\nLocal SQLite fixture, with no connection to Fabric.",
+  "explain": "Key 10 has 2 active rows. You fix the relationship before aggregation; DISTINCT on the sum is not a general remedy."
+ },
+ "lab123-known": {
+  "titlu": "Rows and known values",
+  "task": "Return rows_total and amounts_known from de123_orders. Do not turn NULL into zero.\n\nLocal SQLite fixture, with no connection to Fabric.",
+  "explain": "3 rows and 2 known values. COUNT(amount) ignores NULL, without interpreting it as zero."
+ },
+ "lab123-latest": {
+  "titlu": "Version with stable tie-breaking",
+  "task": "From de123_versions return id,value for the latest version by changed_at, then seq, both descending. Order the result by id.\n\nLocal SQLite fixture, with no connection to Fabric.",
+  "explain": "A=v2 and B=b1. The equal timestamp is resolved by the contractual sequence."
+ },
+ "lab123-left": {
+  "titlu": "All orders, only active customers",
+  "task": "Return the order's id and the active customer's name, if one exists; keep all orders. Order by id.\n\nLocal SQLite fixture, with no connection to Fabric.",
+  "explain": "(1,Ana),(2,NULL),(3,NULL). The customer condition in ON keeps the orders with no active match."
  },
  "lab123-time": {
   "titlu": "Day with an excluded boundary",
