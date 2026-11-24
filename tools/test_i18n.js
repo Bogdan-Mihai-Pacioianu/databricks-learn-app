@@ -31,6 +31,14 @@ const path = require("path"), device = require("./device.js");
     return { ro, text: [x.titlu, x.s, x.q, x.o[0].t, x.e, x.v ? x.v.q : "", c.titlu, c.context, (c.sarcini || [])[0] || "", m.nume].join(" | ") }; });
   console.log("scenarii și studii de caz:", sc.ro, "netraduse ·", sc.text.slice(0, 160));
   if (sc.ro || /[ăâîșț]/.test(sc.text.replace(/```[\s\S]*?```/g, ""))) fail("scenariile sau studiile de caz nu apar în engleză");
+  // 2.7.0: exercițiile, laboratoarele și părțile lecțiilor apar în engleză; codul laboratoarelor rămâne neschimbat
+  const lb = await p.evaluate(() => { const S = window.SEED, e = S.exercitii[0], q = S.lab.exercises[0], y = S.pylab.exercises[0], l = S.lectii[0];
+    const ro = [S.exercitii, S.lab.exercises, S.pylab.exercises].reduce((n, a) => n + a.filter(x => x.ro167).length, 0);
+    return { ro, sol: y.solution, sql: q.solution, text: [e.titlu, e.context, (e.sarcini || [])[0], q.titlu, q.task, q.explain, y.titlu, y.task, (y.hints || [])[0], y.teste[0].nume,
+      l.exemplu.enunt, (l.greseli || [])[0], l.autoevaluare[0].q].join(" | ") }; });
+  console.log("exerciții și laboratoare:", lb.ro, "netraduse ·", lb.text.slice(0, 160));
+  if (lb.ro || /[ăâîșț]/.test(lb.text.replace(/```[\s\S]*?```/g, "").replace(/`[^`]*`/g, ""))) fail("exercițiile, laboratoarele sau părțile lecțiilor nu apar în engleză");
+  if (!/def |import |=/.test(lb.sol) || !/SELECT/i.test(lb.sql)) fail("codul laboratoarelor nu trebuie tradus");
   // Pe fiecare ecran: niciun text de interfață netradus (un text egal cu o cheie românească a dicționarului) și nicio depășire orizontală.
   const report = {};
   for (const screen of ["home", "learn", "browse", "stats", "settings"]) {

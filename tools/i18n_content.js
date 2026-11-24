@@ -2,7 +2,7 @@
 //   node tools/i18n_content.js export <tip> <dir> [mărime]   → <dir>/<tip>_in_<n>.json (doar ce nu e tradus încă)
 //   node tools/i18n_content.js check <tip> <in.json> <out.json> → validează un lot tradus
 //   node tools/i18n_content.js build app/assets               → app/assets/i18n-en-content167.js + raport de acoperire
-// Tipuri: questions (băncile de examen + SEED.questions), terms, cards, lessons; din 2.6.0 și scen, scenmods, cases.
+// Tipuri: questions (băncile de examen + SEED.questions), terms, cards, lessons; din 2.6.0 și scen, scenmods, cases; din 2.7.0 și exercises, sqllab, pylab, lessonobj.
 // Traducerile stau în content/i18n/en-content/<tip>.json, ca { id: { câmp: text } }; la întrebări, id-ul canonic
 // (fără sufixul examenului) acoperă toate copiile aceleiași întrebări.
 "use strict";
@@ -15,7 +15,10 @@ const suffix = new RegExp("-(" + Object.keys(S.teste || {}).join("|") + ")$");
 const canon = id => String(id).replace(suffix, "");
 
 const CASE_FIELDS = ["titlu", "context", "mediu", "presupuneri", "date", "sarcini", "rezultat", "criterii", "indicii", "solutie", "verificat"];
-const TYPES = ["questions", "terms", "cards", "lessons", "scen", "scenmods", "cases"];
+const TYPES = ["questions", "terms", "cards", "lessons", "scen", "scenmods", "cases", "exercises", "sqllab", "pylab", "lessonobj"];
+// câmpurile-text (șiruri nevide sau liste de șiruri) ale unui obiect, în ordinea dată
+function pickFields(o, fields) { const y = {}; fields.forEach(k => { const v = o[k];
+  if (typeof v === "string" && v) y[k] = v; else if (Array.isArray(v) && v.length && v.every(z => typeof z === "string")) y[k] = v.slice(); }); return y; }
 function sources(type) {
   const out = {};
   if (type === "questions") {
@@ -38,8 +41,33 @@ function sources(type) {
     ((S.scen && S.scen.modules) || []).forEach(m => { const y = {}; ["nume", "scurt", "final"].forEach(k => { if (typeof m[k] === "string" && m[k]) y[k] = m[k]; }); out[m.id] = y; });
   } else if (type === "cases") {
     (S.caseStudies || []).forEach(c => { const y = {};
-      CASE_FIELDS.forEach(k => { if (typeof c[k] === "string" && c[k]) y[k] = c[k]; else if (Array.isArray(c[k]) && c[k].length && c[k].every(v => typeof v === "string")) y[k] = c[k].slice(); });
-      out[c.id] = y; });
+      Object.assign(y, pickFields(c, CASE_FIELDS)); out[c.id] = y; });
+  } else if (type === "exercises") {
+    // 2.7.0: exercițiile (aceleași câmpuri ca studiile de caz)
+    (S.exercitii || []).forEach(c => { out[c.id] = pickFields(c, CASE_FIELDS); });
+  } else if (type === "sqllab") {
+    // 2.7.0: laboratoarele SQL — doar textul; solution, distractors și SQL-ul setului de date rămân neschimbate
+    const L = S.lab || {};
+    if (L.dataset) out["dataset"] = pickFields(L.dataset, ["desc", "note"]);
+    (L.exercises || []).forEach(x => { out[x.id] = pickFields(x, ["titlu", "task", "explain"]); });
+  } else if (type === "pylab") {
+    // 2.7.0: laboratoarele Python — doar textul; starter, solution, date și expresiile testelor rămân neschimbate
+    ((S.pylab && S.pylab.exercises) || []).forEach(x => {
+      const y = pickFields(x, ["titlu", "concepte", "task", "hints", "explain"]);
+      if (x.teste && x.teste.length) y.teste = x.teste.map(t => ({ nume: t.nume }));
+      if (x.decizie) { y.decizie = pickFields(x.decizie, ["intrebare", "explicatie"]); y.decizie.optiuni = (x.decizie.optiuni || []).map(o => ({ t: o.t })); }
+      if (x.variatie) { y.variatie = pickFields(x.variatie, ["enunt", "hints", "explain"]); if (x.variatie.teste && x.variatie.teste.length) y.variatie.teste = x.variatie.teste.map(t => ({ nume: t.nume })); }
+      if (x.diagnostic && x.diagnostic.length) y.diagnostic = x.diagnostic.map(d => ({ mesaj: d.mesaj }));
+      out[x.id] = y;
+    });
+  } else if (type === "lessonobj") {
+    // 2.7.0: câmpurile-obiect din lecții: exemplul rezolvat, greșelile, autoevaluarea, textul suplimentului
+    (S.lectii || []).forEach(l => { const y = {};
+      if (l.exemplu) { const e = pickFields(l.exemplu, ["enunt", "rezolvare"]); if (Object.keys(e).length) y.exemplu = e; }
+      if (Array.isArray(l.greseli) && l.greseli.length && l.greseli.every(v => typeof v === "string")) y.greseli = l.greseli.slice();
+      if (Array.isArray(l.autoevaluare) && l.autoevaluare.length) y.autoevaluare = l.autoevaluare.map(a => ({ q: a.q, a: a.a }));
+      if (l.supplement140 && typeof l.supplement140.text === "string" && l.supplement140.text) y.supplement140 = { text: l.supplement140.text };
+      if (Object.keys(y).length) out[l.id] = y; });
   } else throw new Error("tip necunoscut: " + type);
   return out;
 }
