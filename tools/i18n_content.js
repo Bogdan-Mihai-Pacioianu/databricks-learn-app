@@ -2,7 +2,7 @@
 //   node tools/i18n_content.js export <tip> <dir> [mărime]   → <dir>/<tip>_in_<n>.json (doar ce nu e tradus încă)
 //   node tools/i18n_content.js check <tip> <in.json> <out.json> → validează un lot tradus
 //   node tools/i18n_content.js build app/assets               → app/assets/i18n-en-content167.js + raport de acoperire
-// Tipuri: questions (băncile de examen + SEED.questions), terms, cards, lessons.
+// Tipuri: questions (băncile de examen + SEED.questions), terms, cards, lessons; din 2.6.0 și scen, scenmods, cases.
 // Traducerile stau în content/i18n/en-content/<tip>.json, ca { id: { câmp: text } }; la întrebări, id-ul canonic
 // (fără sufixul examenului) acoperă toate copiile aceleiași întrebări.
 "use strict";
@@ -14,6 +14,8 @@ const S = window.SEED;
 const suffix = new RegExp("-(" + Object.keys(S.teste || {}).join("|") + ")$");
 const canon = id => String(id).replace(suffix, "");
 
+const CASE_FIELDS = ["titlu", "context", "mediu", "presupuneri", "date", "sarcini", "rezultat", "criterii", "indicii", "solutie", "verificat"];
+const TYPES = ["questions", "terms", "cards", "lessons", "scen", "scenmods", "cases"];
 function sources(type) {
   const out = {};
   if (type === "questions") {
@@ -27,6 +29,17 @@ function sources(type) {
     S.cards.forEach(c => { out[c.id] = { q: c.q, a: c.a }; });
   } else if (type === "lessons") {
     (S.lectii || []).forEach(l => { const x = {}; ["titlu", "obiectiv", "explicatie", "exemplu", "rezumat", "capcana"].forEach(k => { if (typeof l[k] === "string" && l[k]) x[k] = l[k]; }); out[l.id] = x; });
+  } else if (type === "scen") {
+    // 2.6.0: scenariile (enunț, întrebare, variante cu explicația greșelii, explicație, varianta „ce-ar fi dacă”)
+    const opts = o => (o || []).map(x => (typeof x.w === "string" && x.w ? { t: x.t, w: x.w } : { t: x.t }));
+    const part = x => { const y = {}; ["s", "q"].forEach(k => { if (typeof x[k] === "string" && x[k]) y[k] = x[k]; }); y.o = opts(x.o); if (typeof x.e === "string" && x.e) y.e = x.e; return y; };
+    ((S.scen && S.scen.scenarios) || []).forEach(x => { const y = Object.assign({ titlu: x.titlu }, part(x)); if (x.v && x.v.q) y.v = part(x.v); out[x.id] = y; });
+  } else if (type === "scenmods") {
+    ((S.scen && S.scen.modules) || []).forEach(m => { const y = {}; ["nume", "scurt", "final"].forEach(k => { if (typeof m[k] === "string" && m[k]) y[k] = m[k]; }); out[m.id] = y; });
+  } else if (type === "cases") {
+    (S.caseStudies || []).forEach(c => { const y = {};
+      CASE_FIELDS.forEach(k => { if (typeof c[k] === "string" && c[k]) y[k] = c[k]; else if (Array.isArray(c[k]) && c[k].length && c[k].every(v => typeof v === "string")) y[k] = c[k].slice(); });
+      out[c.id] = y; });
   } else throw new Error("tip necunoscut: " + type);
   return out;
 }
@@ -84,7 +97,7 @@ if (mode === "export") {
   console.log(a1 + ": +" + n + " (respinse " + bad + ") · total " + Object.keys(sorted).length);
 } else if (mode === "build") {
   const all = {}, cov = [];
-  for (const type of ["questions", "terms", "cards", "lessons"]) {
+  for (const type of TYPES) {
     const src = sources(type), have = done(type), ok = {};
     Object.keys(have).forEach(k => { if (src[k] && !check({ [k]: src[k] }, { [k]: have[k] }).length) ok[k] = have[k]; });
     all[type] = ok;
