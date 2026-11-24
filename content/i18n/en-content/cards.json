@@ -3167,6 +3167,22 @@
   "q": "What does ML point-in-time dataset mean?",
   "a": "A training set that uses only the information available at the time of prediction.\n\nYou would introduce information from the future and overestimate the model's performance."
  },
+ "skill119-16600d61a176-apply": {
+  "q": "Spark reproducible benchmark: how do you apply the idea?",
+  "a": "Two variants are compared on different volumes and caches.\n\nYou fix the data, the configuration and the result, and repeat a representative measurement. You report the distribution of durations and the cost together with correctness."
+ },
+ "skill119-16600d61a176-debug": {
+  "q": "Spark reproducible benchmark: why is the proposal wrong?",
+  "a": "Two variants are compared on different volumes and caches.\n\nProposal: You pick the shortest duration from a single favourable run.\n\nNoise and differences in conditions can dominate the comparison. You report the distribution of durations and the cost together with correctness."
+ },
+ "skill119-16600d61a176-design": {
+  "q": "Spark reproducible benchmark: how do you design and validate the solution?",
+  "a": "Two variants are compared on different volumes and caches.\n\nYou fix the data, the configuration and the result, and repeat a representative measurement. You report the distribution of durations and the cost together with correctness.\n\n**Rejected alternative:** You skip verifying the result of the fast variant. Speed does not make up for an incorrect or incomplete result."
+ },
+ "skill119-16600d61a176-understand": {
+  "q": "What does Spark reproducible benchmark mean?",
+  "a": "A performance comparison under controlled results and execution conditions.\n\nNoise and differences in conditions can dominate the comparison."
+ },
  "skill119-186a9f0564c5-apply": {
   "q": "Spark broadcast feasibility: how do you apply the idea?",
   "a": "A table looks small on disk, but its in-memory representation is much larger.\n\nYou measure the size and evaluate the strategy in the plan and on the executors. You check memory, timeouts and the result for the real dataset."
@@ -3231,6 +3247,38 @@
   "q": "What does Snowflake COPY INTO mean?",
   "a": "Loading data from files into tables, with options and load records.\n\nTolerance options can allow loads that need reconciliation."
  },
+ "skill119-1ce967b06bf7-apply": {
+  "q": "Pandas API on Spark: how do you apply the idea?",
+  "a": "A pandas transformation is ported to a dataset too large for local memory.\n\nYou check the supported operations, the index and the distributed plan. You measure the shuffle and compare the results against a reference set."
+ },
+ "skill119-1ce967b06bf7-debug": {
+  "q": "Pandas API on Spark: why is the proposal wrong?",
+  "a": "A pandas transformation is ported to a dataset too large for local memory.\n\nProposal: You assume every statement costs the same as in local pandas.\n\nDistributed execution can introduce shuffles and coordination. You measure the shuffle and compare the results against a reference set."
+ },
+ "skill119-1ce967b06bf7-design": {
+  "q": "Pandas API on Spark: how do you design and validate the solution?",
+  "a": "A pandas transformation is ported to a dataset too large for local memory.\n\nYou check the supported operations, the index and the distributed plan. You measure the shuffle and compare the results against a reference set.\n\n**Rejected alternative:** You convert the whole dataset to pandas for every step. You would bring the volume back to the memory limit of a single process."
+ },
+ "skill119-1ce967b06bf7-understand": {
+  "q": "What does Pandas API on Spark mean?",
+  "a": "A pandas-style API on top of distributed Spark execution, with behavioural differences.\n\nDistributed execution can introduce shuffles and coordination."
+ },
+ "skill119-245315424711-apply": {
+  "q": "Atomic file publication: how do you apply the idea?",
+  "a": "The consumer sees the file while the producer is still writing it.\n\nYou write to a temporary location and publish through the supported atomic mechanism on the same boundary. You test a crash before publication and a concurrent read."
+ },
+ "skill119-245315424711-debug": {
+  "q": "Atomic file publication: why is the proposal wrong?",
+  "a": "The consumer sees the file while the producer is still writing it.\n\nProposal: You write directly to the final name without a protocol.\n\nConsumers may read an intermediate state. You test a crash before publication and a concurrent read."
+ },
+ "skill119-245315424711-design": {
+  "q": "Atomic file publication: how do you design and validate the solution?",
+  "a": "The consumer sees the file while the producer is still writing it.\n\nYou write to a temporary location and publish through the supported atomic mechanism on the same boundary. You test a crash before publication and a concurrent read.\n\n**Rejected alternative:** You assume rename is atomic between any two file systems. The guarantee depends on the operation and the boundary; crossing file systems may involve a copy."
+ },
+ "skill119-245315424711-understand": {
+  "q": "What does Atomic file publication mean?",
+  "a": "Publishing a complete result through an atomic operation available on the system used.\n\nConsumers may read an intermediate state."
+ },
  "skill119-24ab4157c40e-apply": {
   "q": "Beam runner: how do you apply the idea?",
   "a": "The team wants the same pipeline model on different execution engines.\n\nYou separate the Beam model from the capabilities of the chosen runner and connectors. You check operation support and the guarantees at the source and destination."
@@ -3294,6 +3342,22 @@
  "skill119-2b5f441ca959-understand": {
   "q": "What does Delta Sharing recipient mean?",
   "a": "An authorised consumer of the data published through the sharing mechanism.\n\nYou would bypass the data boundary approved for the partner."
+ },
+ "skill119-2cf8e7868d80-apply": {
+  "q": "Cassandra partition design: how do you apply the idea?",
+  "a": "All the events of a very large customer land in a single unbounded partition.\n\nYou introduce a suitable grouping boundary, for example a measured time bucket. You test the partition size and the number of reads the query requires."
+ },
+ "skill119-2cf8e7868d80-debug": {
+  "q": "Cassandra partition design: why is the proposal wrong?",
+  "a": "All the events of a very large customer land in a single unbounded partition.\n\nProposal: You keep the unbounded partition because there are several nodes.\n\nA dominant key does not become well distributed merely because a cluster exists. You test the partition size and the number of reads the query requires."
+ },
+ "skill119-2cf8e7868d80-design": {
+  "q": "Cassandra partition design: how do you design and validate the solution?",
+  "a": "All the events of a very large customer land in a single unbounded partition.\n\nYou introduce a suitable grouping boundary, for example a measured time bucket. You test the partition size and the number of reads the query requires.\n\n**Rejected alternative:** You apply a random salt without a read plan. Distributing writes can make the required query hard to run."
+ },
+ "skill119-2cf8e7868d80-understand": {
+  "q": "What does Cassandra partition design mean?",
+  "a": "Designing the partition key and the ordering according to the queries and the data distribution.\n\nA dominant key does not become well distributed merely because a cluster exists."
  },
  "skill119-304058f809c2-apply": {
   "q": "SCD2 interval consistency: how do you apply the idea?",
@@ -3375,6 +3439,38 @@
   "q": "What does Spark schema validation mean?",
   "a": "Explicit checking of the types and structure of the data against the contract.\n\nTypes alone do not describe the limits and meaning of the values."
  },
+ "skill119-39f0d6dad374-apply": {
+  "q": "Fabric Lakehouse SQL endpoint: how do you apply the idea?",
+  "a": "The team tries to update Lakehouse tables through the analytical SQL endpoint.\n\nYou choose a supported modification path, for example Spark for that table. You check the endpoint's capabilities and the result of the write to the table."
+ },
+ "skill119-39f0d6dad374-debug": {
+  "q": "Fabric Lakehouse SQL endpoint: why is the proposal wrong?",
+  "a": "The team tries to update Lakehouse tables through the analytical SQL endpoint.\n\nProposal: You assume that any SQL endpoint supports the same DML as a Warehouse.\n\nThe SQL interfaces of services do not necessarily have the same capabilities. You check the endpoint's capabilities and the result of the write to the table."
+ },
+ "skill119-39f0d6dad374-design": {
+  "q": "Fabric Lakehouse SQL endpoint: how do you design and validate the solution?",
+  "a": "The team tries to update Lakehouse tables through the analytical SQL endpoint.\n\nYou choose a supported modification path, for example Spark for that table. You check the endpoint's capabilities and the result of the write to the table.\n\n**Rejected alternative:** You change only the connection name for the same UPDATE. A name does not add a capability that the service lacks."
+ },
+ "skill119-39f0d6dad374-understand": {
+  "q": "What does Fabric Lakehouse SQL endpoint mean?",
+  "a": "A SQL interface for analysing Lakehouse data, with the documented capabilities.\n\nThe SQL interfaces of services do not necessarily have the same capabilities."
+ },
+ "skill119-4213adb3417f-apply": {
+  "q": "Fabric replay validation: how do you apply the idea?",
+  "a": "The reprocessing of history runs in parallel with current ingestion.\n\nYou isolate the result and control concurrency and the publication boundary. You reconcile keys, totals and overlaps before replacing."
+ },
+ "skill119-4213adb3417f-debug": {
+  "q": "Fabric replay validation: why is the proposal wrong?",
+  "a": "The reprocessing of history runs in parallel with current ingestion.\n\nProposal: You write directly over the live data without validation.\n\nAn incomplete result can become visible to consumers. You reconcile keys, totals and overlaps before replacing."
+ },
+ "skill119-4213adb3417f-design": {
+  "q": "Fabric replay validation: how do you design and validate the solution?",
+  "a": "The reprocessing of history runs in parallel with current ingestion.\n\nYou isolate the result and control concurrency and the publication boundary. You reconcile keys, totals and overlaps before replacing.\n\n**Rejected alternative:** You run all the historical intervals with no concurrency limit. You could saturate the source and capacity used by current production."
+ },
+ "skill119-4213adb3417f-understand": {
+  "q": "What does Fabric replay validation mean?",
+  "a": "Verifying a backfill before publishing to consumers.\n\nAn incomplete result can become visible to consumers."
+ },
  "skill119-48cd2910677c-apply": {
   "q": "Kinesis partition key: how do you apply the idea?",
   "a": "A single key generates most of the events and overloads a shard.\n\nYou redesign the key according to the distribution and the per-entity ordering requirement. You measure throughput per shard and the effect on the required ordering."
@@ -3407,6 +3503,22 @@
   "q": "What does BigQuery clustering mean?",
   "a": "Organising data into blocks by columns chosen for filtering.\n\nClustering uses block organisation, not the same structure as a B-tree index."
  },
+ "skill119-4ae94ae14d13-apply": {
+  "q": "Spark timestamp semantics: how do you apply the idea?",
+  "a": "The same local time occurs twice at the seasonal time zone change.\n\nYou keep the information needed for disambiguation and the temporal contract. You test DST transitions and conversions on representative data."
+ },
+ "skill119-4ae94ae14d13-debug": {
+  "q": "Spark timestamp semantics: why is the proposal wrong?",
+  "a": "The same local time occurs twice at the seasonal time zone change.\n\nProposal: You treat a local time without a time zone as a unique instant.\n\nSome local times are ambiguous or non-existent during seasonal transitions. You test DST transitions and conversions on representative data."
+ },
+ "skill119-4ae94ae14d13-design": {
+  "q": "Spark timestamp semantics: how do you design and validate the solution?",
+  "a": "The same local time occurs twice at the seasonal time zone change.\n\nYou keep the information needed for disambiguation and the temporal contract. You test DST transitions and conversions on representative data.\n\n**Rejected alternative:** You always add a fixed offset. The offset of a regional time zone can vary during the year."
+ },
+ "skill119-4ae94ae14d13-understand": {
+  "q": "What does Spark timestamp semantics mean?",
+  "a": "Interpreting time according to the temporal type, the time zone and the operations used.\n\nSome local times are ambiguous or non-existent during seasonal transitions."
+ },
  "skill119-4c334955467d-apply": {
   "q": "BigQuery sharing: how do you apply the idea?",
   "a": "Two organisations want the same data definition without uncontrolled daily extracts.\n\nYou evaluate the sharing mechanism and the access, region and consumption conditions. You test the identities and track schema changes and costs."
@@ -3422,6 +3534,70 @@
  "skill119-4c334955467d-understand": {
   "q": "What does BigQuery sharing mean?",
   "a": "Controlled publication of datasets to authorised consumers.\n\nAuthorised collaboration does not require exposing the data to any user."
+ },
+ "skill119-534513833ad3-apply": {
+  "q": "Fabric workspace roles: how do you apply the idea?",
+  "a": "A report consumer must not be able to modify pipelines.\n\nYou assign roles and item permissions according to the required activity. You test the effective access with the consumer's identity."
+ },
+ "skill119-534513833ad3-debug": {
+  "q": "Fabric workspace roles: why is the proposal wrong?",
+  "a": "A report consumer must not be able to modify pipelines.\n\nProposal: You grant Admin for any access problem.\n\nYou would exceed the consumption requirement and allow platform changes. You test the effective access with the consumer's identity."
+ },
+ "skill119-534513833ad3-design": {
+  "q": "Fabric workspace roles: how do you design and validate the solution?",
+  "a": "A report consumer must not be able to modify pipelines.\n\nYou assign roles and item permissions according to the required activity. You test the effective access with the consumer's identity.\n\n**Rejected alternative:** You assume that access to an item grants any access to sources. Sources and data paths may require additional authorisation."
+ },
+ "skill119-534513833ad3-understand": {
+  "q": "What does Fabric workspace roles mean?",
+  "a": "Roles for collaboration and for administering the items of a workspace.\n\nYou would exceed the consumption requirement and allow platform changes."
+ },
+ "skill119-54067422f4f1-apply": {
+  "q": "Direct Lake mode distinction: how do you apply the idea?",
+  "a": "The team says every Direct Lake always falls back to DirectQuery.\n\nYou identify the variant, the source and the documented fallback conditions. You check the actual execution mode and the model's access policies."
+ },
+ "skill119-54067422f4f1-debug": {
+  "q": "Direct Lake mode distinction: why is the proposal wrong?",
+  "a": "The team says every Direct Lake always falls back to DirectQuery.\n\nProposal: You generalise the behaviour of one variant to all modes.\n\nCapabilities and fallback may depend on the Direct Lake variant used. You check the actual execution mode and the model's access policies."
+ },
+ "skill119-54067422f4f1-design": {
+  "q": "Direct Lake mode distinction: how do you design and validate the solution?",
+  "a": "The team says every Direct Lake always falls back to DirectQuery.\n\nYou identify the variant, the source and the documented fallback conditions. You check the actual execution mode and the model's access policies.\n\n**Rejected alternative:** You assume performance alone shows which mode is in use. The mode must be observed, not inferred only from the duration of a query."
+ },
+ "skill119-54067422f4f1-understand": {
+  "q": "What does Direct Lake mode distinction mean?",
+  "a": "Distinguishing the Direct Lake variants and their access and fallback rules.\n\nCapabilities and fallback may depend on the Direct Lake variant used."
+ },
+ "skill119-5853d6255d2f-apply": {
+  "q": "Shell pipeline exit status: how do you apply the idea?",
+  "a": "In Bash, the extraction fails, but the last command in the pipeline succeeds.\n\nYou configure error handling for the pipeline and check the relevant stages. You test the failure of the upstream command and the final code observed."
+ },
+ "skill119-5853d6255d2f-debug": {
+  "q": "Shell pipeline exit status: why is the proposal wrong?",
+  "a": "In Bash, the extraction fails, but the last command in the pipeline succeeds.\n\nProposal: You treat the success of the last command as proof of all the stages.\n\nWithout the right policy, an upstream error can be hidden. You test the failure of the upstream command and the final code observed."
+ },
+ "skill119-5853d6255d2f-design": {
+  "q": "Shell pipeline exit status: how do you design and validate the solution?",
+  "a": "In Bash, the extraction fails, but the last command in the pipeline succeeds.\n\nYou configure error handling for the pipeline and check the relevant stages. You test the failure of the upstream command and the final code observed.\n\n**Rejected alternative:** You publish the resulting file even though the extraction failed. You would make an empty or incomplete result visible as a valid batch."
+ },
+ "skill119-5853d6255d2f-understand": {
+  "q": "What does Shell pipeline exit status mean?",
+  "a": "An exit code describing the success or failure of a process or pipeline according to the shell's rules.\n\nWithout the right policy, an upstream error can be hidden."
+ },
+ "skill119-585e3e987bfa-apply": {
+  "q": "HDFS block replication: how do you apply the idea?",
+  "a": "A worker that held a block fails during a Hadoop computation.\n\nYou let the client use the available replicas and check re-replication. You monitor under-replicated blocks and the state of the nodes."
+ },
+ "skill119-585e3e987bfa-debug": {
+  "q": "HDFS block replication: why is the proposal wrong?",
+  "a": "A worker that held a block fails during a Hadoop computation.\n\nProposal: You assume the file disappears when any worker is lost.\n\nThe existing replicas may allow access to continue. You monitor under-replicated blocks and the state of the nodes."
+ },
+ "skill119-585e3e987bfa-design": {
+  "q": "HDFS block replication: how do you design and validate the solution?",
+  "a": "A worker that held a block fails during a Hadoop computation.\n\nYou let the client use the available replicas and check re-replication. You monitor under-replicated blocks and the state of the nodes.\n\n**Rejected alternative:** You regard replication as a history of mistaken deletions. A logical delete can propagate; replication does not replace a backup."
+ },
+ "skill119-585e3e987bfa-understand": {
+  "q": "What does HDFS block replication mean?",
+  "a": "Keeping a file's blocks on several DataNodes according to the HDFS policy.\n\nThe existing replicas may allow access to continue."
  },
  "skill119-58e70cac0429-apply": {
   "q": "Firestore document model: how do you apply the idea?",
@@ -3551,6 +3727,22 @@
   "q": "What does Spark driver collection mean?",
   "a": "Moving results to the driver through operations such as collect.\n\nThe result is all concentrated in a single driver."
  },
+ "skill119-60fb9fac87fe-apply": {
+  "q": "Fabric capacity smoothing: how do you apply the idea?",
+  "a": "A large operation has finished, but the capacity signals remain affected.\n\nYou interpret consumption according to the smoothing rules and the operation history. You compare periods and workload types in the metrics app."
+ },
+ "skill119-60fb9fac87fe-debug": {
+  "q": "Fabric capacity smoothing: why is the proposal wrong?",
+  "a": "A large operation has finished, but the capacity signals remain affected.\n\nProposal: You assume the effect disappears exactly when the notebook is closed.\n\nAccounting and the observed pressure must not be reduced to the current process. You compare periods and workload types in the metrics app."
+ },
+ "skill119-60fb9fac87fe-design": {
+  "q": "Fabric capacity smoothing: how do you design and validate the solution?",
+  "a": "A large operation has finished, but the capacity signals remain affected.\n\nYou interpret consumption according to the smoothing rules and the operation history. You compare periods and workload types in the metrics app.\n\n**Rejected alternative:** You use the sum of rows as the only measure of consumption. Operations have different costs and behaviours for the same number of rows."
+ },
+ "skill119-60fb9fac87fe-understand": {
+  "q": "What does Fabric capacity smoothing mean?",
+  "a": "Spreading the accounting of consumption over time according to the operation type and the capacity rules.\n\nAccounting and the observed pressure must not be reduced to the current process."
+ },
  "skill119-651fb05084a2-apply": {
   "q": "Kinesis enhanced fan-out: how do you apply the idea?",
   "a": "Several independent consumers compete to read the same stream.\n\nYou evaluate enhanced fan-out to isolate read throughput. You compare delays, requirements and cost for each consumer."
@@ -3583,6 +3775,22 @@
   "q": "What does Spark window frame mean?",
   "a": "The set of rows over which a window function is computed.\n\nRANGE can include peers with equal values differently from a position-based frame."
  },
+ "skill119-67ebdeaf9349-apply": {
+  "q": "Unix file descriptor: how do you apply the idea?",
+  "a": "A long export gets too many open files.\n\nYou check the descriptors and close resources after use. You measure the number open over time and the process limits."
+ },
+ "skill119-67ebdeaf9349-debug": {
+  "q": "Unix file descriptor: why is the proposal wrong?",
+  "a": "A long export gets too many open files.\n\nProposal: You increase memory without analysing the open files.\n\nThe error points to a resource limit that is different from free memory. You measure the number open over time and the process limits."
+ },
+ "skill119-67ebdeaf9349-design": {
+  "q": "Unix file descriptor: how do you design and validate the solution?",
+  "a": "A long export gets too many open files.\n\nYou check the descriptors and close resources after use. You measure the number open over time and the process limits.\n\n**Rejected alternative:** You raise the limit to unlimited and ignore the leak. You postpone exhaustion without fixing the resources left open."
+ },
+ "skill119-67ebdeaf9349-understand": {
+  "q": "What does Unix file descriptor mean?",
+  "a": "A process's reference to an open file, socket or other input/output stream.\n\nThe error points to a resource limit that is different from free memory."
+ },
  "skill119-6d0156591336-apply": {
   "q": "Declarative expectations policy: how do you apply the idea?",
   "a": "The source sometimes sends invalid rows, but they must be kept for remediation.\n\nYou define rules and a quarantine path with verifiable evidence. You reconcile the accepted and rejected rows with the input population."
@@ -3599,6 +3807,22 @@
   "q": "What does Declarative expectations policy mean?",
   "a": "Choosing the consequence of a quality rule in a declarative pipeline.\n\nYou would lose both completeness and the information needed to correct the source."
  },
+ "skill119-6ff30b99b158-apply": {
+  "q": "Quorum intersection: how do you apply the idea?",
+  "a": "The team uses the formula R plus W greater than N as a universal consistency promise.\n\nYou check the model, the versions, the conflicts and the behaviour under network partitions. You test concurrent requests and which values can actually be observed."
+ },
+ "skill119-6ff30b99b158-debug": {
+  "q": "Quorum intersection: why is the proposal wrong?",
+  "a": "The team uses the formula R plus W greater than N as a universal consistency promise.\n\nProposal: You declare any system with that formula automatically linearisable.\n\nThe formula alone does not establish all the guarantees of the protocol and of conflicts. You test concurrent requests and which values can actually be observed."
+ },
+ "skill119-6ff30b99b158-design": {
+  "q": "Quorum intersection: how do you design and validate the solution?",
+  "a": "The team uses the formula R plus W greater than N as a universal consistency promise.\n\nYou check the model, the versions, the conflicts and the behaviour under network partitions. You test concurrent requests and which values can actually be observed.\n\n**Rejected alternative:** You ignore that reads may require reconciling versions. A lagging replica may need divergent states to be resolved."
+ },
+ "skill119-6ff30b99b158-understand": {
+  "q": "What does Quorum intersection mean?",
+  "a": "The overlap of the sets of replicas consulted for reads and writes under a replication model.\n\nThe formula alone does not establish all the guarantees of the protocol and of conflicts."
+ },
  "skill119-73e7390af588-apply": {
   "q": "Redshift COPY: how do you apply the idea?",
   "a": "A large import sends one INSERT for each row from S3.\n\nYou prepare the files and use COPY with the right identity and format. You reconcile the loaded rows and inspect the conversion errors."
@@ -3614,6 +3838,38 @@
  "skill119-73e7390af588-understand": {
   "q": "What does Redshift COPY mean?",
   "a": "A command for parallel loading of data from supported sources into Redshift.\n\nA completed import can have an incomplete population if errors are tolerated."
+ },
+ "skill119-744118c2e2ca-apply": {
+  "q": "KQL summarize grain: how do you apply the idea?",
+  "a": "The report asks for one total per service and per five-minute interval.\n\nYou group by service and the appropriate time bin. You check the boundaries and the number of groups on a small example."
+ },
+ "skill119-744118c2e2ca-debug": {
+  "q": "KQL summarize grain: why is the proposal wrong?",
+  "a": "The report asks for one total per service and per five-minute interval.\n\nProposal: You group only by service.\n\nYou would drop the time dimension the report requires. You check the boundaries and the number of groups on a small example."
+ },
+ "skill119-744118c2e2ca-design": {
+  "q": "KQL summarize grain: how do you design and validate the solution?",
+  "a": "The report asks for one total per service and per five-minute interval.\n\nYou group by service and the appropriate time bin. You check the boundaries and the number of groups on a small example.\n\n**Rejected alternative:** You sum again values that were already cumulative totals. You could double the measures by ignoring their meaning."
+ },
+ "skill119-744118c2e2ca-understand": {
+  "q": "What does KQL summarize grain mean?",
+  "a": "The granularity of the result, set by the keys of a summarize aggregation.\n\nYou would drop the time dimension the report requires."
+ },
+ "skill119-7446792d772b-apply": {
+  "q": "Fabric Warehouse workload: how do you apply the idea?",
+  "a": "The team has mostly relational transformations and administration through T-SQL.\n\nYou compare Warehouse with Lakehouse by language and operating model. You check the required operations and the integration with consumers."
+ },
+ "skill119-7446792d772b-debug": {
+  "q": "Fabric Warehouse workload: why is the proposal wrong?",
+  "a": "The team has mostly relational transformations and administration through T-SQL.\n\nProposal: You choose based only on the extension of the source file.\n\nThe input format does not describe the whole transformation and consumption workload. You check the required operations and the integration with consumers."
+ },
+ "skill119-7446792d772b-design": {
+  "q": "Fabric Warehouse workload: how do you design and validate the solution?",
+  "a": "The team has mostly relational transformations and administration through T-SQL.\n\nYou compare Warehouse with Lakehouse by language and operating model. You check the required operations and the integration with consumers.\n\n**Rejected alternative:** You assume complete parity with on-premises SQL Server. Capabilities must be verified for the specific service."
+ },
+ "skill119-7446792d772b-understand": {
+  "q": "What does Fabric Warehouse workload mean?",
+  "a": "A data warehouse geared towards modelling and analysis through the supported T-SQL experience.\n\nThe input format does not describe the whole transformation and consumption workload."
  },
  "skill119-74622f39d2e2-apply": {
   "q": "Snowflake VARIANT: how do you apply the idea?",
@@ -3647,6 +3903,22 @@
   "q": "What does Snowflake Time Travel mean?",
   "a": "Access to historical versions within the available retention period.\n\nThe available retention limits the recovery window."
  },
+ "skill119-7aa4cb95cd3d-apply": {
+  "q": "Fabric incremental watermark: how do you apply the idea?",
+  "a": "A pipeline advances the watermark before the write is confirmed.\n\nYou publish progress only after validating the effect at the destination. You test failure between extraction, writing and advancing the boundary."
+ },
+ "skill119-7aa4cb95cd3d-debug": {
+  "q": "Fabric incremental watermark: why is the proposal wrong?",
+  "a": "A pipeline advances the watermark before the write is confirmed.\n\nProposal: You advance it immediately after reading the source.\n\nA write failure can leave uncopied data outside the next window. You test failure between extraction, writing and advancing the boundary."
+ },
+ "skill119-7aa4cb95cd3d-design": {
+  "q": "Fabric incremental watermark: how do you design and validate the solution?",
+  "a": "A pipeline advances the watermark before the write is confirmed.\n\nYou publish progress only after validating the effect at the destination. You test failure between extraction, writing and advancing the boundary.\n\n**Rejected alternative:** You confuse the ingestion watermark with streaming latency. The mechanisms have different roles and are not interchangeable."
+ },
+ "skill119-7aa4cb95cd3d-understand": {
+  "q": "What does Fabric incremental watermark mean?",
+  "a": "A progress boundary for incremental loading, according to the source's contract.\n\nA write failure can leave uncopied data outside the next window."
+ },
  "skill119-7c014ea70f18-apply": {
   "q": "Bigtable row key: how do you apply the idea?",
   "a": "Writes use an increasing timestamp at the start of the key and hotspots appear.\n\nYou redesign the key for distribution and for the required queries. You measure traffic distribution and the cost of range reads."
@@ -3662,6 +3934,22 @@
  "skill119-7c014ea70f18-understand": {
   "q": "What does Bigtable row key mean?",
   "a": "A key that influences the ordering and the distribution of access in Bigtable.\n\nYou can still concentrate recent writes in the same area."
+ },
+ "skill119-82c6700220c3-apply": {
+  "q": "Fabric Git integration boundary: how do you apply the idea?",
+  "a": "The project is synchronised in Git, but the new environment lacks the required connections.\n\nYou configure the environment items separately and check support for the artefact types. You test promotion to a clean workspace."
+ },
+ "skill119-82c6700220c3-debug": {
+  "q": "Fabric Git integration boundary: why is the proposal wrong?",
+  "a": "The project is synchronised in Git, but the new environment lacks the required connections.\n\nProposal: You assume a commit contains all the credentials and data.\n\nVersioning definitions is not equivalent to fully replicating the environment. You test promotion to a clean workspace."
+ },
+ "skill119-82c6700220c3-design": {
+  "q": "Fabric Git integration boundary: how do you design and validate the solution?",
+  "a": "The project is synchronised in Git, but the new environment lacks the required connections.\n\nYou configure the environment items separately and check support for the artefact types. You test promotion to a clean workspace.\n\n**Rejected alternative:** You put secrets in the repository to fill the gaps. You would turn reproducibility into a credential leak."
+ },
+ "skill119-82c6700220c3-understand": {
+  "q": "What does Fabric Git integration boundary mean?",
+  "a": "Versioning of supported items, distinct from automatically copying all data and secrets.\n\nVersioning definitions is not equivalent to fully replicating the environment."
  },
  "skill119-84e76e38736f-apply": {
   "q": "Spark deterministic dedup: how do you apply the idea?",
@@ -3743,6 +4031,22 @@
   "q": "What does Snowflake stage mean?",
   "a": "A reference and configuration for files used in loading or unloading.\n\nThe secret spreads through history and artefacts instead of being managed separately."
  },
+ "skill119-8eff8587863e-apply": {
+  "q": "Fabric deployment binding: how do you apply the idea?",
+  "a": "The pipeline promoted to prod still reads the development catalogue.\n\nYou check the environment's rules and configurations and the effective bindings. You run a controlled check on the production sources and destinations."
+ },
+ "skill119-8eff8587863e-debug": {
+  "q": "Fabric deployment binding: why is the proposal wrong?",
+  "a": "The pipeline promoted to prod still reads the development catalogue.\n\nProposal: You treat a successful deployment as proof that all connections are correct.\n\nTransferring artefacts does not confirm the semantics of the bindings used. You run a controlled check on the production sources and destinations."
+ },
+ "skill119-8eff8587863e-design": {
+  "q": "Fabric deployment binding: how do you design and validate the solution?",
+  "a": "The pipeline promoted to prod still reads the development catalogue.\n\nYou check the environment's rules and configurations and the effective bindings. You run a controlled check on the production sources and destinations.\n\n**Rejected alternative:** You only change the workspace title. The visible name does not automatically remap dependencies."
+ },
+ "skill119-8eff8587863e-understand": {
+  "q": "What does Fabric deployment binding mean?",
+  "a": "Associating the promoted items with the resources and connections of the target environment.\n\nTransferring artefacts does not confirm the semantics of the bindings used."
+ },
  "skill119-9000adf48a9f-apply": {
   "q": "Snowflake dynamic table: how do you apply the idea?",
   "a": "A derived model must be updated with a declared target freshness.\n\nYou evaluate dynamic tables and the query's support for the desired refresh. You monitor the real lag, the errors and the refresh cost."
@@ -3790,6 +4094,22 @@
  "skill119-93bf715de9e9-understand": {
   "q": "What does Cloud Storage generation mean?",
   "a": "An identifier of an object version, usable in preconditions.\n\nYou could lose a concurrently published result without detecting it."
+ },
+ "skill119-93e51befae12-apply": {
+  "q": "MongoDB embedding boundary: how do you apply the idea?",
+  "a": "A customer document accumulates all of its events without limit.\n\nYou separate the unbounded history and keep the structure suited to the real access pattern. You test the size, the updates and the queries on a very active customer."
+ },
+ "skill119-93e51befae12-debug": {
+  "q": "MongoDB embedding boundary: why is the proposal wrong?",
+  "a": "A customer document accumulates all of its events without limit.\n\nProposal: You always embed all relationships.\n\nDocument growth and the way of updating can exceed the model's limits. You test the size, the updates and the queries on a very active customer."
+ },
+ "skill119-93e51befae12-design": {
+  "q": "MongoDB embedding boundary: how do you design and validate the solution?",
+  "a": "A customer document accumulates all of its events without limit.\n\nYou separate the unbounded history and keep the structure suited to the real access pattern. You test the size, the updates and the queries on a very active customer.\n\n**Rejected alternative:** You mechanically normalise every field into a separate collection. You could multiply reads with no benefit for the real requests."
+ },
+ "skill119-93e51befae12-understand": {
+  "q": "What does MongoDB embedding boundary mean?",
+  "a": "Choosing between embedded documents and references based on access, growth and consistency.\n\nDocument growth and the way of updating can exceed the model's limits."
  },
  "skill119-9c137bfe7d61-apply": {
   "q": "Dataplex governance: how do you apply the idea?",
@@ -3855,6 +4175,22 @@
   "q": "What does Unity Catalog object hierarchy mean?",
   "a": "The organisation of governed objects by catalog, schema and object.\n\nYou would widen access far beyond the specific missing privilege."
  },
+ "skill119-a29cdc481d68-apply": {
+  "q": "Unix signal termination: how do you apply the idea?",
+  "a": "The job in the container is forcibly terminated before it finishes its write.\n\nYou propagate the signal and define a graceful shutdown with a time limit. You test SIGTERM and check whether the result is published or cancelled."
+ },
+ "skill119-a29cdc481d68-debug": {
+  "q": "Unix signal termination: why is the proposal wrong?",
+  "a": "The job in the container is forcibly terminated before it finishes its write.\n\nProposal: You assume that any child process automatically receives any signal.\n\nThe process tree and the main process influence propagation. You test SIGTERM and check whether the result is published or cancelled."
+ },
+ "skill119-a29cdc481d68-design": {
+  "q": "Unix signal termination: how do you design and validate the solution?",
+  "a": "The job in the container is forcibly terminated before it finishes its write.\n\nYou propagate the signal and define a graceful shutdown with a time limit. You test SIGTERM and check whether the result is published or cancelled.\n\n**Rejected alternative:** You only increase the wait time without a handler or propagation. Extra time does not activate a mechanism that is absent."
+ },
+ "skill119-a29cdc481d68-understand": {
+  "q": "What does Unix signal termination mean?",
+  "a": "A notification sent to a process for control purposes, such as stopping it.\n\nThe process tree and the main process influence propagation."
+ },
  "skill119-a2c8e287f612-apply": {
   "q": "Step Functions orchestration: how do you apply the idea?",
   "a": "An AWS flow has dependent steps, temporary failures and compensations.\n\nYou model the dependencies, the timeouts, the bounded retries and the error handling. You test the rerun without duplicating external effects."
@@ -3887,6 +4223,22 @@
   "q": "What does Glue job bookmark mean?",
   "a": "A record of the progress of a Glue job for supported sources and transformations.\n\nSource tracking is not a universal transaction with the destination system."
  },
+ "skill119-a6d3381cfae2-apply": {
+  "q": "Shell quoting: how do you apply the idea?",
+  "a": "The name of an input file contains spaces and a literal asterisk.\n\nYou pass the path as a quoted argument and avoid building an executable string. You test names with spaces, quotes and wildcard characters."
+ },
+ "skill119-a6d3381cfae2-debug": {
+  "q": "Shell quoting: why is the proposal wrong?",
+  "a": "The name of an input file contains spaces and a literal asterisk.\n\nProposal: You paste the unprotected path into a command.\n\nThe shell may split the argument or expand the wildcard into other paths. You test names with spaces, quotes and wildcard characters."
+ },
+ "skill119-a6d3381cfae2-design": {
+  "q": "Shell quoting: how do you design and validate the solution?",
+  "a": "The name of an input file contains spaces and a literal asterisk.\n\nYou pass the path as a quoted argument and avoid building an executable string. You test names with spaces, quotes and wildcard characters.\n\n**Rejected alternative:** You use eval for any file name. Data may end up interpreted as shell code."
+ },
+ "skill119-a6d3381cfae2-understand": {
+  "q": "What does Shell quoting mean?",
+  "a": "Protecting the interpretation of arguments that contain spaces and special characters.\n\nThe shell may split the argument or expand the wildcard into other paths."
+ },
  "skill119-a949c06cf17a-apply": {
   "q": "Pub/Sub acknowledgement: how do you apply the idea?",
   "a": "The consumer writes to the destination, then dies before acknowledging the message.\n\nYou tolerate redelivery through an idempotent write or durable deduplication. You test the window between the external effect and the acknowledgement."
@@ -3902,6 +4254,38 @@
  "skill119-a949c06cf17a-understand": {
   "q": "What does Pub/Sub acknowledgement mean?",
   "a": "Confirmation by the consumer that a message has been processed.\n\nA failure between the acknowledgement and the write can lose the effect."
+ },
+ "skill119-a97b7dc6797a-apply": {
+  "q": "Dataflow Gen2 destination: how do you apply the idea?",
+  "a": "The transformation previews correctly, but the expected table is not updated.\n\nYou check the destination, the mapping and the update policy for the result. You test a full refresh and the reconciliation of the written data."
+ },
+ "skill119-a97b7dc6797a-debug": {
+  "q": "Dataflow Gen2 destination: why is the proposal wrong?",
+  "a": "The transformation previews correctly, but the expected table is not updated.\n\nProposal: You treat the preview as proof of publication to the destination.\n\nPreviewing and materialising the result are distinct stages. You test a full refresh and the reconciliation of the written data."
+ },
+ "skill119-a97b7dc6797a-design": {
+  "q": "Dataflow Gen2 destination: how do you design and validate the solution?",
+  "a": "The transformation previews correctly, but the expected table is not updated.\n\nYou check the destination, the mapping and the update policy for the result. You test a full refresh and the reconciliation of the written data.\n\n**Rejected alternative:** You only rename the steps in the editor. Names do not correct the write configuration."
+ },
+ "skill119-a97b7dc6797a-understand": {
+  "q": "What does Dataflow Gen2 destination mean?",
+  "a": "A destination configured for the output of Dataflow Gen2 transformations.\n\nPreviewing and materialising the result are distinct stages."
+ },
+ "skill119-acd41d456831-apply": {
+  "q": "Fabric environment publication: how do you apply the idea?",
+  "a": "The notebook works with a manually installed library, but the schedule fails.\n\nYou publish the environment with the dependencies and attach it to the workload. You test a clean session and the scheduled run."
+ },
+ "skill119-acd41d456831-debug": {
+  "q": "Fabric environment publication: why is the proposal wrong?",
+  "a": "The notebook works with a manually installed library, but the schedule fails.\n\nProposal: You assume that a personal installation defines all future runs.\n\nThe interactive environment is not automatically the configuration of the scheduled run. You test a clean session and the scheduled run."
+ },
+ "skill119-acd41d456831-design": {
+  "q": "Fabric environment publication: how do you design and validate the solution?",
+  "a": "The notebook works with a manually installed library, but the schedule fails.\n\nYou publish the environment with the dependencies and attach it to the workload. You test a clean session and the scheduled run.\n\n**Rejected alternative:** You retry without changing the missing dependency. Rerunning the same configuration does not install the library by itself."
+ },
+ "skill119-acd41d456831-understand": {
+  "q": "What does Fabric environment publication mean?",
+  "a": "Publishing a Spark environment with libraries and configurations for reproducible use.\n\nThe interactive environment is not automatically the configuration of the scheduled run."
  },
  "skill119-adb0a68e0e68-apply": {
   "q": "Delta incremental delete boundary: how do you apply the idea?",
@@ -4015,6 +4399,22 @@
   "q": "What does Lakehouse federation availability mean?",
   "a": "The dependence of a federated query on the external source it accesses.\n\nThe query may depend directly on the unavailable external service."
  },
+ "skill119-be25dada7dc1-apply": {
+  "q": "Fabric capacity throttling: how do you apply the idea?",
+  "a": "Several items show concurrent delays during periods of high consumption.\n\nYou correlate capacity signals with workloads and concurrency. You check the wait time and the evolution of consumption before resizing."
+ },
+ "skill119-be25dada7dc1-debug": {
+  "q": "Fabric capacity throttling: why is the proposal wrong?",
+  "a": "Several items show concurrent delays during periods of high consumption.\n\nProposal: You modify each query without examining the shared capacity.\n\nYou may miss a common cause of simultaneous delays. You check the wait time and the evolution of consumption before resizing."
+ },
+ "skill119-be25dada7dc1-design": {
+  "q": "Fabric capacity throttling: how do you design and validate the solution?",
+  "a": "Several items show concurrent delays during periods of high consumption.\n\nYou correlate capacity signals with workloads and concurrency. You check the wait time and the evolution of consumption before resizing.\n\n**Rejected alternative:** You promise that an immediate retry resolves any throttling. Uncontrolled retries can amplify the pressure."
+ },
+ "skill119-be25dada7dc1-understand": {
+  "q": "What does Fabric capacity throttling mean?",
+  "a": "Limiting workloads in response to pressure on the capacity.\n\nYou may miss a common cause of simultaneous delays."
+ },
  "skill119-bfa63a822db3-apply": {
   "q": "Spark outer join filter: how do you apply the idea?",
   "a": "After a LEFT JOIN, a WHERE on the right-hand column removes customers without orders.\n\nYou place the condition according to the required meaning and explicitly keep the rows without a match. You check the customers without orders and the cardinality of the result."
@@ -4047,6 +4447,22 @@
   "q": "What does Snowflake virtual warehouse mean?",
   "a": "A compute resource for running workloads, separate from data storage.\n\nSeparating compute does not automatically require an independent copy of the same data."
  },
+ "skill119-c0fae815a476-apply": {
+  "q": "Spark adaptive execution timing: how do you apply the idea?",
+  "a": "The final plan uses a different join strategy from the initial plan.\n\nYou inspect the final adaptive plan and the statistics of the executed stage. You compare the sizes and the effect of the adjustments on the workload."
+ },
+ "skill119-c0fae815a476-debug": {
+  "q": "Spark adaptive execution timing: why is the proposal wrong?",
+  "a": "The final plan uses a different join strategy from the initial plan.\n\nProposal: You claim that AQE changes any business rule.\n\nPhysical adaptation must not be confused with changing the requested result. You compare the sizes and the effect of the adjustments on the workload."
+ },
+ "skill119-c0fae815a476-design": {
+  "q": "Spark adaptive execution timing: how do you design and validate the solution?",
+  "a": "The final plan uses a different join strategy from the initial plan.\n\nYou inspect the final adaptive plan and the statistics of the executed stage. You compare the sizes and the effect of the adjustments on the workload.\n\n**Rejected alternative:** You disable AQE only because the plan changed. The change may be justified by the real information obtained at run time."
+ },
+ "skill119-c0fae815a476-understand": {
+  "q": "What does Spark adaptive execution timing mean?",
+  "a": "Adapting some plan choices based on statistics available at run time.\n\nPhysical adaptation must not be confused with changing the requested result."
+ },
  "skill119-c12805c147ed-apply": {
   "q": "GCP service account: how do you apply the idea?",
   "a": "A pipeline runs on a schedule and must access only two datasets.\n\nYou use the workload identity with least privilege on the required resources. You test execution under the effective identity and inspect the audit."
@@ -4062,6 +4478,38 @@
  "skill119-c12805c147ed-understand": {
   "q": "What does GCP service account mean?",
   "a": "An identity for workloads, distinct from human users.\n\nYou would mix human identity with automated execution and increase risk."
+ },
+ "skill119-c17954f3bf6a-apply": {
+  "q": "Fabric operational monitoring: how do you apply the idea?",
+  "a": "The notebook appears successful, but the report does not receive the day's data.\n\nYou correlate the execution history with freshness and the totals at the destination. You test a source with no data and a controlled delay."
+ },
+ "skill119-c17954f3bf6a-debug": {
+  "q": "Fabric operational monitoring: why is the proposal wrong?",
+  "a": "The notebook appears successful, but the report does not receive the day's data.\n\nProposal: You rely only on the notebook's green status.\n\nThe status of the process does not confirm the completeness and publication of the result. You test a source with no data and a controlled delay."
+ },
+ "skill119-c17954f3bf6a-design": {
+  "q": "Fabric operational monitoring: how do you design and validate the solution?",
+  "a": "The notebook appears successful, but the report does not receive the day's data.\n\nYou correlate the execution history with freshness and the totals at the destination. You test a source with no data and a controlled delay.\n\n**Rejected alternative:** You refresh the report repeatedly without tracking the missing dependency. You would be measuring the consumer without checking upstream delivery."
+ },
+ "skill119-c17954f3bf6a-understand": {
+  "q": "What does Fabric operational monitoring mean?",
+  "a": "Monitoring the execution and the data outcome for the platform's items.\n\nThe status of the process does not confirm the completeness and publication of the result."
+ },
+ "skill119-c2d53979035d-apply": {
+  "q": "Fabric pipeline parameter: how do you apply the idea?",
+  "a": "A historical day must be reprocessed without changing the code.\n\nYou parameterise the start and end of the window and its propagation to the activities. You test the boundaries and the rerun of the same window."
+ },
+ "skill119-c2d53979035d-debug": {
+  "q": "Fabric pipeline parameter: why is the proposal wrong?",
+  "a": "A historical day must be reprocessed without changing the code.\n\nProposal: You always use the current date.\n\nThe backfill would process a different period from the one requested. You test the boundaries and the rerun of the same window."
+ },
+ "skill119-c2d53979035d-design": {
+  "q": "Fabric pipeline parameter: how do you design and validate the solution?",
+  "a": "A historical day must be reprocessed without changing the code.\n\nYou parameterise the start and end of the window and its propagation to the activities. You test the boundaries and the rerun of the same window.\n\n**Rejected alternative:** You manually modify all the activities for each day. You increase the risk of inconsistency and lose the reproducibility of the run."
+ },
+ "skill119-c2d53979035d-understand": {
+  "q": "What does Fabric pipeline parameter mean?",
+  "a": "An input value that describes the execution of a pipeline.\n\nThe backfill would process a different period from the one requested."
  },
  "skill119-c3ff3ea17b42-apply": {
   "q": "Cloud Composer DAG: how do you apply the idea?",
@@ -4159,6 +4607,30 @@
   "q": "What does Streaming checkpoint compatibility mean?",
   "a": "The compatibility of a query change with the saved state of the stream.\n\nThe old state may not match the new structure of the query."
  },
+ "skill119-ceb1f12184d7-apply": {
+  "q": "HDFS NameNode metadata: how do you apply the idea?",
+  "a": "Millions of small files put pressure on HDFS metadata management.\n\nYou reduce the number of files and design sizes suited to reading. You measure the metadata objects and the NameNode's memory."
+ },
+ "skill119-ceb1f12184d7-understand": {
+  "q": "What does HDFS NameNode metadata mean?",
+  "a": "File system metadata managed by the NameNode, distinct from the data blocks.\n\nBlock capacity does not automatically relieve the pressure on metadata."
+ },
+ "skill119-cf1443e80e9a-apply": {
+  "q": "Fabric eventstream routing: how do you apply the idea?",
+  "a": "The same events must be retained and analysed operationally.\n\nYou define the routes and transformations according to the required destinations and contracts. You check the schema, the latency and the population delivered on each route."
+ },
+ "skill119-cf1443e80e9a-debug": {
+  "q": "Fabric eventstream routing: why is the proposal wrong?",
+  "a": "The same events must be retained and analysed operationally.\n\nProposal: You treat the existence of a route as proof that all events are delivered.\n\nThe configuration must be validated through data and by observing errors. You check the schema, the latency and the population delivered on each route."
+ },
+ "skill119-cf1443e80e9a-design": {
+  "q": "Fabric eventstream routing: how do you design and validate the solution?",
+  "a": "The same events must be retained and analysed operationally.\n\nYou define the routes and transformations according to the required destinations and contracts. You check the schema, the latency and the population delivered on each route.\n\n**Rejected alternative:** You discard invalid events without a record. You lose the ability to reconcile and remediate them."
+ },
+ "skill119-cf1443e80e9a-understand": {
+  "q": "What does Fabric eventstream routing mean?",
+  "a": "Transforming and routing events to supported destinations.\n\nThe configuration must be validated through data and by observing errors."
+ },
  "skill119-d03115fd11a4-apply": {
   "q": "EMR transient cluster: how do you apply the idea?",
   "a": "The daily Hadoop processing takes an hour, and the cluster stays running permanently.\n\nYou compare a temporary cluster and the managed alternatives for the given task. You include start-up, durable storage, dependencies and total cost."
@@ -4206,6 +4678,22 @@
  "skill119-d43b0e727c33-understand": {
   "q": "What does Snowflake secure sharing mean?",
   "a": "Controlled sharing of data using the platform's supported mechanisms.\n\nYou would widen access and create uncontrolled copies."
+ },
+ "skill119-d474f0a88df0-apply": {
+  "q": "Disk inode exhaustion: how do you apply the idea?",
+  "a": "The job can no longer create files even though the disk shows free space.\n\nYou check inodes and the number of small files, not only the capacity in bytes. You compare space and inode usage and apply safe retention."
+ },
+ "skill119-d474f0a88df0-debug": {
+  "q": "Disk inode exhaustion: why is the proposal wrong?",
+  "a": "The job can no longer create files even though the disk shows free space.\n\nProposal: You look exclusively for a large file to delete.\n\nThe problem may be the number of objects, not their total volume. You compare space and inode usage and apply safe retention."
+ },
+ "skill119-d474f0a88df0-design": {
+  "q": "Disk inode exhaustion: how do you design and validate the solution?",
+  "a": "The job can no longer create files even though the disk shows free space.\n\nYou check inodes and the number of small files, not only the capacity in bytes. You compare space and inode usage and apply safe retention.\n\n**Rejected alternative:** You delete active files without identifying the owner. You could interrupt processes that still depend on those objects."
+ },
+ "skill119-d474f0a88df0-understand": {
+  "q": "What does Disk inode exhaustion mean?",
+  "a": "Running out of the file system entries needed for objects, even with free bytes available.\n\nThe problem may be the number of objects, not their total volume."
  },
  "skill119-d78294c63e4c-apply": {
   "q": "GCP migration cutover: how do you apply the idea?",
@@ -4255,6 +4743,38 @@
   "q": "What does Lake Formation permissions mean?",
   "a": "Governance of access to the lake's data and metadata in supported integrations.\n\nEffective access can involve several authorisation boundaries."
  },
+ "skill119-dd1050caea5e-apply": {
+  "q": "Spark Connect boundary: how do you apply the idea?",
+  "a": "A local client sends DataFrame operations to a Spark server.\n\nYou check the supported APIs and the dependencies on the side where the code runs. You test connectivity, compatibility and the required operations."
+ },
+ "skill119-dd1050caea5e-debug": {
+  "q": "Spark Connect boundary: why is the proposal wrong?",
+  "a": "A local client sends DataFrame operations to a Spark server.\n\nProposal: You assume direct access to any internal JVM object of the driver.\n\nThe client-server model does not automatically give the same internal linkage as a classic session. You test connectivity, compatibility and the required operations."
+ },
+ "skill119-dd1050caea5e-design": {
+  "q": "Spark Connect boundary: how do you design and validate the solution?",
+  "a": "A local client sends DataFrame operations to a Spark server.\n\nYou check the supported APIs and the dependencies on the side where the code runs. You test connectivity, compatibility and the required operations.\n\n**Rejected alternative:** You install a library only on the client for execution on the server. The place of installation must match the place where the library is actually used."
+ },
+ "skill119-dd1050caea5e-understand": {
+  "q": "What does Spark Connect boundary mean?",
+  "a": "Separating the client from the Spark server through the Spark Connect protocol.\n\nThe client-server model does not automatically give the same internal linkage as a classic session."
+ },
+ "skill119-df4ed5dec3f3-apply": {
+  "q": "Fabric mirroring: how do you apply the idea?",
+  "a": "The live source must be reflected in the platform with continuous changes.\n\nYou check source support and configure mirroring with latency monitoring. You reconcile keys, types and changes, including deletes."
+ },
+ "skill119-df4ed5dec3f3-debug": {
+  "q": "Fabric mirroring: why is the proposal wrong?",
+  "a": "The live source must be reflected in the platform with continuous changes.\n\nProposal: You regard it as merely an alias to the same files.\n\nReplication changes the delivery model compared with simple referencing. You reconcile keys, types and changes, including deletes."
+ },
+ "skill119-df4ed5dec3f3-design": {
+  "q": "Fabric mirroring: how do you design and validate the solution?",
+  "a": "The live source must be reflected in the platform with continuous changes.\n\nYou check source support and configure mirroring with latency monitoring. You reconcile keys, types and changes, including deletes.\n\n**Rejected alternative:** You promise instant synchronisation without measuring. Latency and replication errors must be actually observed."
+ },
+ "skill119-df4ed5dec3f3-understand": {
+  "q": "What does Fabric mirroring mean?",
+  "a": "Managed replication of data from supported sources for analysis.\n\nReplication changes the delivery model compared with simple referencing."
+ },
  "skill119-e06e38804400-apply": {
   "q": "Unity Catalog policy test: how do you apply the idea?",
   "a": "A regional filter is verified only by the table owner.\n\nYou test identities with different access and the relevant consumption paths. You compare the visible rows and the audit with the declared policy."
@@ -4286,6 +4806,22 @@
  "skill119-e116dbc18ef8-understand": {
   "q": "What does Lakeflow Jobs dependency mean?",
   "a": "An explicit precedence relationship between the tasks of a job.\n\nA shared start time does not guarantee the order of completion."
+ },
+ "skill119-e200965052e2-apply": {
+  "q": "Fabric Eventhouse selection: how do you apply the idea?",
+  "a": "Operators investigate large volumes of recent events through KQL.\n\nYou evaluate Eventhouse by data type and operational queries. You test latency, retention and cost for real access."
+ },
+ "skill119-e200965052e2-debug": {
+  "q": "Fabric Eventhouse selection: why is the proposal wrong?",
+  "a": "Operators investigate large volumes of recent events through KQL.\n\nProposal: You automatically choose the same destination for any relational financial model.\n\nAn event workload does not describe every modelling and transactional need. You test latency, retention and cost for real access."
+ },
+ "skill119-e200965052e2-design": {
+  "q": "Fabric Eventhouse selection: how do you design and validate the solution?",
+  "a": "Operators investigate large volumes of recent events through KQL.\n\nYou evaluate Eventhouse by data type and operational queries. You test latency, retention and cost for real access.\n\n**Rejected alternative:** You ignore retention because queries are fast. Current speed does not guarantee the history needed for the investigation."
+ },
+ "skill119-e200965052e2-understand": {
+  "q": "What does Fabric Eventhouse selection mean?",
+  "a": "Choosing an analytics environment for time-oriented events and logs.\n\nAn event workload does not describe every modelling and transactional need."
  },
  "skill119-e330de50adc7-apply": {
   "q": "KMS envelope encryption: how do you apply the idea?",
@@ -4335,6 +4871,22 @@
   "q": "What does Snowflake auto-suspend mean?",
   "a": "Automatic shutdown of a warehouse after the configured inactivity.\n\nThe absence of queries does not prove that the compute resource is not consuming."
  },
+ "skill119-e90a3ec255bb-apply": {
+  "q": "Fabric table maintenance: how do you apply the idea?",
+  "a": "A Lakehouse contains a very large number of small files and queries are degrading.\n\nYou evaluate compaction and the supported organisation options for the table. You measure files, scanning and time, while keeping result verification."
+ },
+ "skill119-e90a3ec255bb-debug": {
+  "q": "Fabric table maintenance: why is the proposal wrong?",
+  "a": "A Lakehouse contains a very large number of small files and queries are degrading.\n\nProposal: You apply aggressive cleanup without analysing lagging readers.\n\nYou could affect history and consumers' ability to resume. You measure files, scanning and time, while keeping result verification."
+ },
+ "skill119-e90a3ec255bb-design": {
+  "q": "Fabric table maintenance: how do you design and validate the solution?",
+  "a": "A Lakehouse contains a very large number of small files and queries are degrading.\n\nYou evaluate compaction and the supported organisation options for the table. You measure files, scanning and time, while keeping result verification.\n\n**Rejected alternative:** You assume every table benefits equally from every optimisation. Usefulness depends on the engine, the data and the queries."
+ },
+ "skill119-e90a3ec255bb-understand": {
+  "q": "What does Fabric table maintenance mean?",
+  "a": "Maintaining the physical organisation and retention of tables according to the workload.\n\nYou could affect history and consumers' ability to resume."
+ },
  "skill119-e914741e4ec5-apply": {
   "q": "S3 versioning: how do you apply the idea?",
   "a": "An input file is accidentally overwritten; the bucket had versioning enabled.\n\nYou recover the good version and validate the file before reprocessing. You compare the version, the checksum and the totals with the batch manifest."
@@ -4366,6 +4918,22 @@
  "skill119-ed22c8ec3d30-understand": {
   "q": "What does Spanner consistency mean?",
   "a": "Distributed transactions with documented consistency guarantees for the chosen modes.\n\nThe access model alone does not describe the transactional requirement."
+ },
+ "skill119-f06e62136bf6-apply": {
+  "q": "Unix permissions: how do you apply the idea?",
+  "a": "The file is readable, but the service cannot traverse the parent directory.\n\nYou check the identity and the rights along the whole path. You test access as the service's real user."
+ },
+ "skill119-f06e62136bf6-debug": {
+  "q": "Unix permissions: why is the proposal wrong?",
+  "a": "The file is readable, but the service cannot traverse the parent directory.\n\nProposal: You apply chmod 777 to all directories.\n\nYou would grant excessive access instead of fixing the necessary boundary. You test access as the service's real user."
+ },
+ "skill119-f06e62136bf6-design": {
+  "q": "Unix permissions: how do you design and validate the solution?",
+  "a": "The file is readable, but the service cannot traverse the parent directory.\n\nYou check the identity and the rights along the whole path. You test access as the service's real user.\n\n**Rejected alternative:** You test only as root. Root privileges do not prove access for the restricted process."
+ },
+ "skill119-f06e62136bf6-understand": {
+  "q": "What does Unix permissions mean?",
+  "a": "Read, write and execute rights interpreted for an identity and an object.\n\nYou would grant excessive access instead of fixing the necessary boundary."
  },
  "skill119-f1a844c269d5-apply": {
   "q": "Snowflake FLATTEN: how do you apply the idea?",
@@ -4495,6 +5063,22 @@
   "q": "What does Athena partition pruning mean?",
   "a": "Eliminating unrequested partitions before scanning a query's files.\n\nLimiting the results does not guarantee that the scan is reduced to the desired partition."
  },
+ "skill119-fb5f890936e8-apply": {
+  "q": "OneLake shortcut access: how do you apply the idea?",
+  "a": "A shortcut exists, but the job cannot read the target data.\n\nYou check the configuration and the identities that apply on the access path. You test the actual read and the unavailability of the target."
+ },
+ "skill119-fb5f890936e8-debug": {
+  "q": "OneLake shortcut access: why is the proposal wrong?",
+  "a": "A shortcut exists, but the job cannot read the target data.\n\nProposal: You treat the existence of the shortcut as proof of the right to read.\n\nA valid reference does not automatically prove access to the target data. You test the actual read and the unavailability of the target."
+ },
+ "skill119-fb5f890936e8-design": {
+  "q": "OneLake shortcut access: how do you design and validate the solution?",
+  "a": "A shortcut exists, but the job cannot read the target data.\n\nYou check the configuration and the identities that apply on the access path. You test the actual read and the unavailability of the target.\n\n**Rejected alternative:** You treat the shortcut as an independent backup. Access may depend on the availability and retention of the target."
+ },
+ "skill119-fb5f890936e8-understand": {
+  "q": "What does OneLake shortcut access mean?",
+  "a": "A reference to data through a shortcut, with the authorisation required by its type and target.\n\nA valid reference does not automatically prove access to the target data."
+ },
  "skill119-fb84d9507808-apply": {
   "q": "IAM policy evaluation: how do you apply the idea?",
   "a": "A job has an Allow rule, but the request is refused by an explicit Deny.\n\nYou identify the applicable policy and fix the restriction according to the access needed. You check the identity and resource policies and the relevant organisational boundaries."
@@ -4526,6 +5110,22 @@
  "skill119-fbc0fef01185-understand": {
   "q": "What does Databricks compute selection mean?",
   "a": "Choosing the execution resource by workload, dependencies, latency and cost.\n\nCost depends on rates, configuration and the actual time of the task."
+ },
+ "skill119-fd0b2fe9c44a-apply": {
+  "q": "Redis eviction versus durability: how do you apply the idea?",
+  "a": "Redis is used as the only record of confirmed financial operations.\n\nYou define the durability requirement and configure the appropriate architecture and persistence. You test a restart, the loss of a node and the eviction policy."
+ },
+ "skill119-fd0b2fe9c44a-debug": {
+  "q": "Redis eviction versus durability: why is the proposal wrong?",
+  "a": "Redis is used as the only record of confirmed financial operations.\n\nProposal: You assume a cache keeps all the confirmations indefinitely.\n\nEviction and the persistence configuration can affect whether the record is retained. You test a restart, the loss of a node and the eviction policy."
+ },
+ "skill119-fd0b2fe9c44a-design": {
+  "q": "Redis eviction versus durability: how do you design and validate the solution?",
+  "a": "Redis is used as the only record of confirmed financial operations.\n\nYou define the durability requirement and configure the appropriate architecture and persistence. You test a restart, the loss of a node and the eviction policy.\n\n**Rejected alternative:** You confuse TTL expiry with a backup. Expiry removes data; it does not create a recoverable copy."
+ },
+ "skill119-fd0b2fe9c44a-understand": {
+  "q": "What does Redis eviction versus durability mean?",
+  "a": "The distinction between removing keys under memory pressure and keeping data durably.\n\nEviction and the persistence configuration can affect whether the record is retained."
  },
  "spark-001": {
   "q": "RDD vs DataFrame: what is the practical difference?",
