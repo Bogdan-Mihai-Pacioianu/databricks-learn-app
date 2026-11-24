@@ -8440,6 +8440,19 @@
       };
       tSel.onchange = saveTarget; tDate.onchange = saveTarget; tMin.onchange = saveTarget;
     }
+    // A7: memento zilnic, doar în shell-ul Android nou (Android.setReminder); în rest rândul rămâne ascuns.
+    var remRow = document.getElementById("set-reminder-row171"), remOn = document.getElementById("set-reminder171"), remAt = document.getElementById("set-reminder-time171");
+    if (remRow && Bridge && Bridge.setReminder) {
+      remRow.hidden = false;
+      var cur = -1; try { cur = parseInt(Bridge.reminderInfo(), 10); } catch (e) { cur = -1; }
+      remOn.checked = cur >= 0; remAt.value = cur >= 0 ? String(Math.floor(cur / 60)).padStart(2, "0") + ":" + String(cur % 60).padStart(2, "0") : "19:00"; remAt.disabled = cur < 0;
+      var applyRem = function () {
+        var parts = (remAt.value || "19:00").split(":"), m = Number(parts[0]) * 60 + Number(parts[1] || 0);
+        remAt.disabled = !remOn.checked;
+        try { Bridge.setReminder(remOn.checked ? m : -1); toast(remOn.checked ? __t("Memento zilnic la ") + remAt.value + "." : __t("Memento oprit.")); } catch (e) { toast(__t("Memento-ul nu a putut fi setat.")); }
+      };
+      remOn.onchange = applyRem; remAt.onchange = applyRem;
+    }
     var confSel = document.getElementById("set-conf170");
     if (confSel) { confSel.checked = !!state.settings.confidence170; confSel.onchange = function () { state.settings.confidence170 = this.checked; save(true); }; }
     var wrapSel = document.getElementById("set-wrap170");

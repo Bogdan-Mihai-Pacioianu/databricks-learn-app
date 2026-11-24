@@ -41,7 +41,8 @@ jobs:
           python3 content/fixes164.py app/assets > /dev/null
           python3 tools/build_i18n.py app/assets
           node tools/build_atlas.js app/assets
-          git diff --stat --exit-code app/assets/cards.js app/assets/seed-lazy162.js app/assets/balance161.js app/assets/fixes164.js app/assets/i18n-en164.js app/assets/atlas163.js docs/atlas-acoperire.md
+          node tools/i18n_content.js build app/assets
+          git diff --stat --exit-code app/assets/cards.js app/assets/seed-lazy162.js app/assets/balance161.js app/assets/fixes164.js app/assets/i18n-en164.js app/assets/atlas163.js docs/atlas-acoperire.md app/assets/i18n-en-content167.js
       - name: Rulează toate verificările
         run: bash tools/run_all_tests.sh app/assets qa-reports
       - name: Publică rapoartele
@@ -55,9 +56,34 @@ jobs:
         run: |
           for f in qa-reports/*.md; do [ -f "$f" ] && sed -n '1,40p' "$f" >> "$GITHUB_STEP_SUMMARY"; echo >> "$GITHUB_STEP_SUMMARY"; done
 
+  android:
+    # A7: proiectul Android Studio (android/) se construiește cu Gradle la fiecare push; APK-ul nesemnat
+    # e păstrat ca artefact și semnat abia în jobul de release.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Construiește APK-ul (Gradle)
+        run: |
+          set -euo pipefail
+          v=$(python3 tools/apk_version.py app/AndroidManifest.xml)
+          c=$(python3 tools/apk_version.py app/AndroidManifest.xml code)
+          cd android
+          chmod +x gradlew
+          ./gradlew --no-daemon assembleRelease -PappVersionName="$v" -PappVersionCode="$c"
+          ls -la app/build/outputs/apk/release/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: apk-unsigned
+          path: android/app/build/outputs/apk/release/app-release-unsigned.apk
+
   release:
-    # Construiește, semnează și publică APK-ul doar după ce suita a trecut, doar la push pe ramura de lucru.
-    needs: qa
+    # Construiește, semnează și publică APK-ul doar după ce suita și construirea Android au trecut, doar la push pe ramura de lucru.
+    needs: [qa, android]
     if: github.event_name == 'push' && github.ref == 'refs/heads/claude/etapa-d-private-repo-fo4avo'
     runs-on: ubuntu-latest
     permissions:
@@ -79,7 +105,14 @@ jobs:
             echo "exists=false" >> "$GITHUB_OUTPUT"
           fi
 
-      - name: Construiește și semnează APK-ul
+      - name: APK-ul construit de Gradle
+        if: steps.meta.outputs.exists == 'false'
+        uses: actions/download-artifact@v4
+        with:
+          name: apk-unsigned
+          path: ${{ runner.temp }}/unsigned
+
+      - name: Semnează APK-ul
         if: steps.meta.outputs.exists == 'false'
         env:
           APK_SIGNING_KEY: ${{ secrets.APK_SIGNING_KEY }}
@@ -88,17 +121,17 @@ jobs:
           set -euo pipefail
           out="$RUNNER_TEMP/out/DataEng-Learn-$V.apk"
           mkdir -p "$RUNNER_TEMP/out"
-          if [ -n "$APK_SIGNING_KEY" ]; then
-            pip install --quiet cryptography
-            k="$RUNNER_TEMP/signing"
-            (umask 077 && mkdir -p "$k" && printf '%s\n' "$APK_SIGNING_KEY" > "$k/key.pem")
-            cp app/signing-cert.pem "$k/cert.pem"
-            APK_REQUIRE_KEY=1 python3 tools/build_apk.py app/base/shell.apk app/assets "$out" "$k"
-            rm -rf "$k"
-          else
+          if [ -z "$APK_SIGNING_KEY" ]; then
             echo "::error::Secretul APK_SIGNING_KEY nu e setat (Settings → Secrets and variables → Actions)."
             exit 1
           fi
+          tools_dir=$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -n1)
+          k="$RUNNER_TEMP/signing"
+          (umask 077 && mkdir -p "$k" && printf '%s\n' "$APK_SIGNING_KEY" > "$k/key.pem")
+          openssl pkcs8 -topk8 -nocrypt -in "$k/key.pem" -outform DER -out "$k/key.pk8"
+          "${tools_dir}zipalign" -p -f 4 "$RUNNER_TEMP/unsigned/app-release-unsigned.apk" "$RUNNER_TEMP/aligned.apk"
+          "${tools_dir}apksigner" sign --key "$k/key.pk8" --cert app/signing-cert.pem --out "$out" "$RUNNER_TEMP/aligned.apk"
+          rm -rf "$k"
           # Verificare independentă cu apksigner din Android SDK: semnătura e validă
           # și certificatul e cel din app/signing-cert.pem (altfel actualizarea nu s-ar instala).
           tools_dir=$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -n1)

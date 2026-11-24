@@ -14,6 +14,10 @@ const path = require("path"), device = require("./device.js");
   console.log("prima pornire:", JSON.stringify(first));
   if (first.lang !== "en") fail("pe un telefon în engleză aplicația ar trebui să pornească în engleză");
   await p.evaluate(() => { const D = window.DECARDS; D.state.settings.setup = true; const su = document.getElementById("setup"); if (su) su.hidden = true; D.save(true); });
+  // Conținutul (D3): o întrebare de examen apare în engleză, fără eticheta „RO”.
+  const q = await p.evaluate(() => { const x = window.SEED.teste.dp750[0]; return { q: x.q, ro: !!x.ro167, opt: x.o[0].t }; });
+  console.log("întrebare în engleză:", q.q.slice(0, 80));
+  if (q.ro || /[ăâîșț]/.test(q.q.replace(/```[\s\S]*?```/g, "") + q.opt)) fail("întrebările de examen ar trebui să apară în engleză");
   // Pe fiecare ecran: niciun text de interfață netradus (un text egal cu o cheie românească a dicționarului) și nicio depășire orizontală.
   const report = {};
   for (const screen of ["home", "learn", "browse", "stats", "settings"]) {

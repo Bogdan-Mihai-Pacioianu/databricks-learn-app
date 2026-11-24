@@ -8,3 +8,11 @@ shot_*.png
 !app/**/*.png
 !app/signing-cert.pem
 dist/
+
+# proiectul Android Studio (A7)
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+android/.idea/
+*.iml

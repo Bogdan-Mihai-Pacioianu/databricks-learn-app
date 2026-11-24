@@ -1652,5 +1652,12 @@
  "Întreabă cât de sigur sunt": "Ask how sure I am",
  "Înainte de verificare alegi „Sigur” sau „Nesigur”. Răspunsurile nimerite fără să fii sigur revin la recapitulare.": "Before checking, you choose “Sure” or “Unsure”. Answers you got right without being sure come back for review.",
  "Uriaș": "Huge",
- "Maxim": "Maximum"
+ "Maxim": "Maximum",
+ "Memento zilnic la ": "Daily reminder at ",
+ "Memento oprit.": "Reminder off.",
+ "Memento-ul nu a putut fi setat.": "The reminder couldn't be set.",
+ "Memento zilnic": "Daily reminder",
+ "Ora": "Time",
+ "Ora memento-ului": "Reminder time",
+ "O notificare pe telefon, în fiecare zi la ora aleasă.": "A phone notification every day at the chosen time."
 }
