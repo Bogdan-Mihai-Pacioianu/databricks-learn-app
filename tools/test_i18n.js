@@ -14,6 +14,13 @@ const path = require("path"), device = require("./device.js");
   console.log("prima pornire:", JSON.stringify(first));
   if (first.lang !== "en") fail("pe un telefon în engleză aplicația ar trebui să pornească în engleză");
   await p.evaluate(() => { const D = window.DECARDS; D.state.settings.setup = true; const su = document.getElementById("setup"); if (su) su.hidden = true; D.save(true); });
+  // 2.4.0 (E5): pornirea în engleză (cu conținutul tradus) nu e mult mai lentă decât în română.
+  const timeStart = async loc => { const c = await b.newContext(Object.assign({}, device.check, { locale: loc })), pg = await c.newPage();
+    const t0 = Date.now(); await pg.goto(url); await pg.waitForFunction(() => window.DECARDS && window.DECARDS.state, null, { timeout: 90000 });
+    const ms = Date.now() - t0; await c.close(); return ms; };
+  const tRo = Math.min(await timeStart("ro-RO"), await timeStart("ro-RO")), tEn = Math.min(await timeStart("en-GB"), await timeStart("en-GB"));
+  console.log("pornire: ro", tRo, "ms · en", tEn, "ms");
+  if (tEn > tRo * 1.6 + 200) fail("pornirea în engleză e prea lentă față de română");
   // Conținutul (D3): o întrebare de examen apare în engleză, fără eticheta „RO”.
   const q = await p.evaluate(() => { const x = window.SEED.teste.dp750[0]; return { q: x.q, ro: !!x.ro167, opt: x.o[0].t }; });
   console.log("întrebare în engleză:", q.q.slice(0, 80));

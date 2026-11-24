@@ -47,7 +47,7 @@ import java.util.Locale
  * - memento zilnic cu WorkManager (setReminder / reminderInfo).
  */
 class MainActivity : ComponentActivity() {
-    private lateinit var web: WebView
+    internal lateinit var web: WebView
     private lateinit var prefs: SharedPreferences
     private var pageReady = false
     private var lastInsets: String? = null
@@ -241,6 +241,9 @@ class MainActivity : ComponentActivity() {
         }
 
         @JavascriptInterface fun reminderInfo(): String = ReminderWorker.info(this@MainActivity)
+
+        /** Câte lucruri sunt scadente azi (calculat de pagină la afișarea ecranului Azi). */
+        @JavascriptInterface fun setDue(n: Int) = ReminderWorker.setDue(this@MainActivity, n)
 
         @JavascriptInterface fun shellVersion(): String = "2"
     }

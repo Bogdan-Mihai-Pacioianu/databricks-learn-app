@@ -22,7 +22,10 @@ import java.util.concurrent.TimeUnit
 /** Memento zilnic (A7): o notificare la ora aleasă, care deschide aplicația pe ecranul Azi. */
 class ReminderWorker(ctx: Context, params: WorkerParameters) : Worker(ctx, params) {
     override fun doWork(): Result {
-        show(applicationContext)
+        // 2.4.0: dacă azi aplicația a raportat 0 lucruri scadente, nu mai deranjăm.
+        val (n, day) = due(applicationContext)
+        if (day == today() && n == 0) return Result.success()
+        show(applicationContext, if (day == today()) n else -1)
         return Result.success()
     }
 
@@ -30,6 +33,19 @@ class ReminderWorker(ctx: Context, params: WorkerParameters) : Worker(ctx, param
         private const val CHANNEL = "daily"
         private const val WORK = "daily-reminder"
         private const val PREF = "reminderMinutes"
+        private const val DUE = "dueCount"
+        private const val DUE_DAY = "dueDay"
+
+        fun today(): String = java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US).format(java.util.Date())
+
+        fun setDue(ctx: Context, n: Int) {
+            ctx.getSharedPreferences("decards", Context.MODE_PRIVATE).edit().putInt(DUE, n).putString(DUE_DAY, today()).apply()
+        }
+
+        fun due(ctx: Context): Pair<Int, String?> {
+            val p = ctx.getSharedPreferences("decards", Context.MODE_PRIVATE)
+            return Pair(p.getInt(DUE, -1), p.getString(DUE_DAY, null))
+        }
 
         fun ensureChannel(ctx: Context) {
             if (Build.VERSION.SDK_INT >= 26) {
@@ -61,7 +77,8 @@ class ReminderWorker(ctx: Context, params: WorkerParameters) : Worker(ctx, param
 
         fun info(ctx: Context): String = ctx.getSharedPreferences("decards", Context.MODE_PRIVATE).getInt(PREF, -1).toString()
 
-        fun show(ctx: Context) {
+        /** due ≥ 0: câte lucruri au rămas azi; -1: necunoscut (aplicația n-a fost deschisă azi). */
+        fun show(ctx: Context, due: Int = -1) {
             ensureChannel(ctx)
             if (Build.VERSION.SDK_INT >= 33 &&
                 ContextCompat.checkSelfPermission(ctx, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) return
@@ -72,7 +89,10 @@ class ReminderWorker(ctx: Context, params: WorkerParameters) : Worker(ctx, param
             val n = NotificationCompat.Builder(ctx, CHANNEL)
                 .setSmallIcon(R.mipmap.ic_launcher)
                 .setContentTitle("DataEng Learn")
-                .setContentText("E timpul pentru sesiunea de azi · Time for today's session")
+                .setContentText(
+                    if (due > 0) "Mai ai $due de repetat azi · $due to review today"
+                    else "E timpul pentru sesiunea de azi · Time for today's session"
+                )
                 .setContentIntent(open)
                 .setAutoCancel(true)
                 .build()

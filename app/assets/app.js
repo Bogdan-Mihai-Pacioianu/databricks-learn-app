@@ -1625,6 +1625,7 @@
     session.appendChild(row);
 
     var rez = rezumatZi(), plan166 = state.resume ? null : planToday166(false);
+    reportDue171();
     var newUser166 = !!root.querySelector("#today-first-course147") && !(Number(state.learn.xp) > 0);
     var btn = el("button", "btn big " + (newUser166 ? "secondary" : "primary"), plan166 && plan166.items.length ? __t("Sesiunea de azi · ~{m} min", { m: plan166.minutes }) : pct >= 100 ? __t("Continuă antrenamentul") : __t("Începe sesiunea de azi"));
     btn.id = "btn-daily";
@@ -8356,6 +8357,20 @@
     var s = cal.sure.n ? cal.sure.ok / cal.sure.n : 0;
     box.appendChild(el("p", "muted", s >= 0.85 ? __t("Bine calibrat: când spui „sigur”, chiar știi.") : __t("Ești prea sigur uneori: verifică întrebările la care ai greșit deși erai sigur.")));
     root.appendChild(box);
+  }
+
+  // ---------------------------------------------------------------- memento inteligent (2.4.0, E6)
+  // La fiecare afișare a ecranului Azi, shell-ul Android primește câte lucruri sunt scadente azi.
+  // ReminderWorker sare peste notificare dacă azi n-a rămas nimic și spune câte mai sunt dacă a rămas ceva.
+  var lastDue171 = -1;
+  function reportDue171() {
+    if (!Bridge || !Bridge.setDue) return;
+    var now = Date.now();
+    var n = qReviewDue162().length + dueTerms().length + fxRepairQueue159().length +
+      buildQueue(null).filter(function (c) { var s = sched(c.id); return s.st !== "new" && s.due <= now; }).length;
+    if (n === lastDue171) return;
+    lastDue171 = n;
+    try { Bridge.setDue(n); } catch (e) { /* shell vechi */ }
   }
 
   // ---------------------------------------------------------------- accesibilitate (A4, 1.61)

@@ -15,6 +15,7 @@ android {
         targetSdk = 36
         versionCode = (project.findProperty("appVersionCode") as String).toInt()
         versionName = project.findProperty("appVersionName") as String
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
     sourceSets["main"].assets.srcDirs("../../app/assets")
@@ -41,4 +42,11 @@ dependencies {
     implementation("androidx.activity:activity-ktx:1.10.1")
     implementation("androidx.webkit:webkit:1.14.0")
     implementation("androidx.work:work-runtime-ktx:2.10.2")
+
+    // 2.4.0 (E1): teste instrumentate pe emulator, rulate în CI (jobul android-test)
+    androidTestImplementation("androidx.test.ext:junit:1.2.1")
+    androidTestImplementation("androidx.test:runner:1.6.2")
+    androidTestImplementation("androidx.test:rules:1.6.1")
+    androidTestImplementation("androidx.test:core-ktx:1.6.1")
+    androidTestImplementation("androidx.work:work-testing:2.10.2")
 }
