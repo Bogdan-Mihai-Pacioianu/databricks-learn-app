@@ -7715,17 +7715,69 @@
   "q": "What does Flink event-time timer mean?",
   "a": "Firing based on event-time progress observed through watermarks.\n\nYou would change the temporal semantics of the result."
  },
+ "skill128-algo-01-apply": {
+  "q": "The task asks only whether each key has been seen before, without counting occurrences. What do you choose in order to honour the explicit contract?",
+  "a": "You use a membership structure with key equality defined. There is no need to inflate the state with other measures if the result requires only existence."
+ },
+ "skill128-algo-01-debug": {
+  "q": "The task asks only whether each key has been seen before, without counting occurrences. The team proposes: “Deduplicate the input and claim that you can recover all the frequencies afterwards.” What do you correct, and why?",
+  "a": "You use a membership structure with key equality defined. Removing occurrences without counters destroys the very information needed for later counting. There is no need to inflate the state with other measures if the result requires only existence."
+ },
+ "skill128-algo-01-design": {
+  "q": "The task now requires the exact frequency of each key in the input. How do you design acceptance of the result under the new conditions?",
+  "a": "You keep a counter per key and validate the sum of the frequencies against the population read. A simple set has lost the multiplicity information and cannot satisfy the new requirement."
+ },
  "skill128-algo-01-extra-086-debug": {
   "q": "A key set makes the query faster, but the report requires the count of each occurrence. What result can no longer be recovered?",
   "a": "The multiplicity lost when the set was built; the counters or entries needed for the exact result must be kept."
+ },
+ "skill128-algo-01-understand": {
+  "q": "What frequency information do you lose when you replace a per-key counter with a simple set?",
+  "a": "A set preserves the existence of keys, whereas a counter also preserves the number of occurrences of each key. There is no need to inflate the state with other measures if the result requires only existence."
+ },
+ "skill128-algo-02-apply": {
+  "q": "The maximum of a list must be found; ordering the other elements is not required. What do you choose in order to honour the explicit contract?",
+  "a": "You traverse the list and keep the maximum, without sorting the whole result. A single extreme value does not require producing a total ordering of all the elements."
+ },
+ "skill128-algo-02-debug": {
+  "q": "The maximum of a list must be found; ordering the other elements is not required. The team proposes: “Declare the algorithm optimal just because it was fast on five elements.” What do you correct, and why?",
+  "a": "You traverse the list and keep the maximum, without sorting the whole result. A small sample does not demonstrate behaviour at large volumes or the cost of the dominant operations. A single extreme value does not require producing a total ordering of all the elements."
+ },
+ "skill128-algo-02-design": {
+  "q": "The requirement becomes displaying all the elements in ascending order. How do you design acceptance of the result under the new conditions?",
+  "a": "You use a sorting strategy suited to the input and verify the whole ordering and the multiplicities. The new output requires more information than a maximum; the algorithm must be chosen for the requested result."
  },
  "skill128-algo-02-extra-087-debug": {
   "q": "The algorithm is declared linear, but at each step it scans the whole list to find a key. What cost must be counted?",
   "a": "The cost of the operation inside the loop; a visible loop does not prove linear work when each step has a volume-dependent cost."
  },
+ "skill128-algo-02-understand": {
+  "q": "Why must a complexity estimate be tied to the size and distribution of the inputs?",
+  "a": "Complexity describes how the amount of work grows with the input, without replacing measurement of the real implementation. A single extreme value does not require producing a total ordering of all the elements."
+ },
+ "skill128-algo-03-apply": {
+  "q": "The financial report requires the exact number of unique customers to reconcile a batch. What do you choose in order to honour the explicit contract?",
+  "a": "You use an exact method and verify the contractual identity and deduplication. An exact contract is not satisfied merely by a convenient estimate with an unspecified error."
+ },
+ "skill128-algo-03-debug": {
+  "q": "The financial report requires the exact number of unique customers to reconcile a batch. The team proposes: “Label any approximate result as an exact count to simplify the interface.” What do you correct, and why?",
+  "a": "You use an exact method and verify the contractual identity and deduplication. You would hide the uncertainty and could lead the consumer to make a decision that assumes precision that does not exist. An exact contract is not satisfied merely by a convenient estimate with an unspecified error."
+ },
+ "skill128-algo-03-design": {
+  "q": "The exploratory report explicitly allows a stated statistical error and requires low memory consumption. How do you design acceptance of the result under the new conditions?",
+  "a": "You can evaluate an estimate within the accepted error, keeping the method and the uncertainty on record. The new requirement allows a controlled trade-off; the approximation must still be validated within the promised scope."
+ },
  "skill128-algo-03-extra-089-design": {
   "q": "One product requires an estimate with tolerated error, while another requires exact reconciliation over the same inputs. How do you avoid misuse of the result?",
   "a": "You separate the interfaces and the precision metadata, keeping an exact path for the contract that does not accept approximation."
+ },
+ "skill128-algo-03-understand": {
+  "q": "How do you tell an approximate summary that is useful for exploration apart from the exact proof needed for reconciliation?",
+  "a": "An approximate algorithm must be evaluated against the error the contract allows and the consequence of the decision. An exact contract is not satisfied merely by a convenient estimate with an unspecified error."
+ },
+ "skill128-algo-04-apply": {
+  "q": "The test uses the first 100 rows ordered by age and declares the quality of all months. What do you choose in order to honour the explicit contract?",
+  "a": "You flag the biased selection and design a sample that is relevant to the target periods. The first rows can systematically exclude new data and do not justify a conclusion about the whole history."
  },
  "skill128-algo-04-debug": {
   "q": "The test uses the first 100 rows ordered by age and declares the quality of all months. The team proposes: “Increase the first sample to 200 without analysing the selection mechanism.” What do you correct, and why?",
@@ -7738,6 +7790,10 @@
  "skill128-algo-04-extra-090-design": {
   "q": "You want to monitor distribution drift without ignoring rare groups. How do you design the selection for analysis?",
   "a": "You define the populations and the selection mechanism, include the risk groups and keep the weights needed to interpret each sample."
+ },
+ "skill128-algo-04-understand": {
+  "q": "Why can a large sample remain unrepresentative of the population about which you draw a conclusion?",
+  "a": "Representativeness depends on the selection mechanism and on the population for which the conclusion is drawn. The first rows can systematically exclude new data and do not justify a conclusion about the whole history."
  },
  "skill128-algo-05-apply": {
   "q": "The input is larger than memory, and the contract requires a total order over all rows. What do you choose in order to honour the explicit contract?",
@@ -7895,6 +7951,98 @@
   "q": "What must stay identical in the result when the file organisation is changed for reading?",
   "a": "Maintenance of the file organisation targets the cost of reading without changing the population and the semantics of the result. A physical change is useful only together with preservation of the result and of the benchmark conditions."
  },
+ "skill128-distributed-01-apply": {
+  "q": "The client does not receive the response to the debit, but the server may already have committed the operation; there is no deduplication. What do you choose in order to honour the explicit contract?",
+  "a": "You mark the outcome as unknown and verify the effect before any uncontrolled repetition. A missing acknowledgement is not proof that the effect did not happen; repeating the request can cause an additional debit."
+ },
+ "skill128-distributed-01-debug": {
+  "q": "The client does not receive the response to the debit, but the server may already have committed the operation; there is no deduplication. The team proposes: “Generate a new identity for each retry and call it deduplication.” What do you correct, and why?",
+  "a": "You mark the outcome as unknown and verify the effect before any uncontrolled repetition. The server sees distinct operations and no longer has evidence that the requests represent the same logical effect. A missing acknowledgement is not proof that the effect did not happen; repeating the request can cause an additional debit."
+ },
+ "skill128-distributed-01-design": {
+  "q": "The server recognises the same operation key and returns the earlier result on redelivery in the stated tests. How do you design acceptance of the result under the new conditions?",
+  "a": "You retry with the same key and reconcile the confirmation of the effect. A stable identity changes the retry condition; a retry no longer logically requests a new operation."
+ },
+ "skill128-distributed-01-understand": {
+  "q": "Why does a lost acknowledgement not tell you whether the distributed operation has already been applied at the destination?",
+  "a": "A client-side timeout does not show whether or not the server applied the effect of the request. A missing acknowledgement is not proof that the effect did not happen; repeating the request can cause an additional debit."
+ },
+ "skill128-distributed-02-apply": {
+  "q": "Event K1 is in partition A and K2 in B; the contract guarantees only the order within each partition. What do you choose in order to honour the explicit contract?",
+  "a": "You do not infer the global order between K1 and K2 from their local positions. Positions in independent logs have no declared global comparison; each describes its own sequence."
+ },
+ "skill128-distributed-02-debug": {
+  "q": "Event K1 is in partition A and K2 in B; the contract guarantees only the order within each partition. The team proposes: “Sort by the local offsets and declare a definitive global timeline.” What do you correct, and why?",
+  "a": "You do not infer the global order between K1 and K2 from their local positions. The same local number can belong to different moments in time and does not define a relationship between logs. Positions in independent logs have no declared global comparison; each describes its own sequence."
+ },
+ "skill128-distributed-02-design": {
+  "q": "The system now provides a validated global sequence that orders both populations. How do you design acceptance of the result under the new conditions?",
+  "a": "You use that sequence for the global rule and keep track of the source of the ordering. The new guarantee must be verified and kept distinct from the assumption based on the earlier partitions."
+ },
+ "skill128-distributed-02-understand": {
+  "q": "Why does the guaranteed order within each partition not automatically establish a global order across partitions?",
+  "a": "The order guaranteed within a partition does not automatically establish an order between independent partitions. Positions in independent logs have no declared global comparison; each describes its own sequence."
+ },
+ "skill128-distributed-03-apply": {
+  "q": "The write of version 12 is confirmed on the primary; the available replica is still at version 10. What do you choose in order to honour the explicit contract?",
+  "a": "You do not use the replica as proof that version 12 is missing from the system. The reader observes an older boundary; local absence does not automatically invalidate the confirmed commit."
+ },
+ "skill128-distributed-03-debug": {
+  "q": "The write of version 12 is confirmed on the primary; the available replica is still at version 10. The team proposes: “Declare any available replica equivalent to the primary at any moment.” What do you correct, and why?",
+  "a": "You do not use the replica as proof that version 12 is missing from the system. A working connection does not prove that all confirmed changes have reached the reader. The reader observes an older boundary; local absence does not automatically invalidate the confirmed commit."
+ },
+ "skill128-distributed-03-design": {
+  "q": "The consumer's contract allows up to 5 minutes of lag, and the replica is verified to be within that limit. How do you design acceptance of the result under the new conditions?",
+  "a": "You can use the replica for that contract, displaying and monitoring the applicable boundary. Eligibility depends on the freshness requirement, not on the idea that every read must be the most recent."
+ },
+ "skill128-distributed-03-understand": {
+  "q": "What distinction do you make between the availability of a replica and the freshness of the data it returns?",
+  "a": "The availability of a replica and the freshness of the data read from it are different properties. The reader observes an older boundary; local absence does not automatically invalidate the confirmed commit."
+ },
+ "skill128-distributed-04-apply": {
+  "q": "The model has 5 members and requires at least 3 for a decision; 2 members are unavailable. What do you choose in order to honour the explicit contract?",
+  "a": "The decision can reach the numerical quorum of 3 if the remaining members meet the other conditions of the protocol. The calculation checks only the stated numerical condition, not all the consistency guarantees of a real system."
+ },
+ "skill128-distributed-04-debug": {
+  "q": "The model has 5 members and requires at least 3 for a decision; 2 members are unavailable. The team proposes: “Keep confirming decisions and claim that the 3-member rule is still being met.” What do you correct, and why?",
+  "a": "The decision can reach the numerical quorum of 3 if the remaining members meet the other conditions of the protocol. A decision with two participants does not meet the stated threshold, no matter how long the client waits. The calculation checks only the stated numerical condition, not all the consistency guarantees of a real system."
+ },
+ "skill128-distributed-04-design": {
+  "q": "Now 3 members are unavailable in the same model. How do you design acceptance of the result under the new conditions?",
+  "a": "You do not claim that a new decision meets the majority rule with only 2 members. The new situation no longer satisfies the numerical condition; maintaining availability would require a different explicit contract."
+ },
+ "skill128-distributed-04-understand": {
+  "q": "How is the number of members needed for progress derived from the majority rule declared by the protocol?",
+  "a": "A protocol that requires a majority must be evaluated according to the number of members and the declared participation rule. The calculation checks only the stated numerical condition, not all the consistency guarantees of a real system."
+ },
+ "skill128-distributed-05-apply": {
+  "q": "Service B's clock is 4 minutes behind; its response appears in the log before the request received from A. What do you choose in order to honour the explicit contract?",
+  "a": "You correlate the identifiers and dependencies and account for the clock drift before drawing any temporal conclusion. The displayed order can result from clock differences, without proving that a response was produced before the request."
+ },
+ "skill128-distributed-05-debug": {
+  "q": "Service B's clock is 4 minutes behind; its response appears in the log before the request received from A. The team proposes: “Delete the log that looks older in order to get a tidy ordering.” What do you correct, and why?",
+  "a": "You correlate the identifiers and dependencies and account for the clock drift before drawing any temporal conclusion. You would remove a piece of evidence and hide the measurement problem instead of explaining the real sequence of operations. The displayed order can result from clock differences, without proving that a response was produced before the request."
+ },
+ "skill128-distributed-05-design": {
+  "q": "Both events now have a verified protocol sequence that expresses request before response. How do you design acceptance of the result under the new conditions?",
+  "a": "You use the causal sequence for the ordering relationship and the clock for measurements within its limits. Protocol evidence plays a different role from wall-clock time and can establish the stated relationship."
+ },
+ "skill128-distributed-05-understand": {
+  "q": "Why do timestamps from independent clocks not, on their own, prove the causal relationship between events?",
+  "a": "Timestamps from independent clocks do not, on their own, prove the causal order of events. The displayed order can result from clock differences, without proving that a response was produced before the request."
+ },
+ "skill128-finante-01-apply": {
+  "q": "The transaction is 80 EUR, under a policy of using the historical rate of 5 lei/EUR; today's rate is 6. What do you choose in order to honour the explicit contract?",
+  "a": "You report 400 lei for the historical value and keep the rate and date used. The historical policy fixes the applicable rate; the current rate does not automatically change that report."
+ },
+ "skill128-finante-01-debug": {
+  "q": "The transaction is 80 EUR, under a policy of using the historical rate of 5 lei/EUR; today's rate is 6. The team proposes: “Overwrite 400 with 480 without a version, reason or policy.” What do you correct, and why?",
+  "a": "You report 400 lei for the historical value and keep the rate and date used. You would lose the reconciliation between the original report and the revaluation, and hide the cause of the difference. The historical policy fixes the applicable rate; the current rate does not automatically change that report."
+ },
+ "skill128-finante-01-design": {
+  "q": "The new report requires an explicit revaluation at the current rate of 6 lei/EUR. How do you design acceptance of the result under the new conditions?",
+  "a": "You report 480 lei as a separate revaluation and explain the difference of 80 lei. The new measure is legitimate under its own contract, without erasing the explanation of the historical value."
+ },
  "skill128-finante-01-extra-074-debug": {
   "q": "The historical rate is multiplied by a value already converted into lei, because the currency was not kept. What is missing from the model?",
   "a": "The unit and the conversion state on each measure; without them you can convert the same contribution twice and can no longer explain the total."
@@ -7902,6 +8050,22 @@
  "skill128-finante-01-extra-081-design": {
   "q": "A report combines transactions in three currencies and two exchange-rate policies. Which keys and attributes are needed for reconciliation?",
   "a": "The original currency, the amount, the policy, the rate and its date, the conversion result and the report boundary, separately for each contribution."
+ },
+ "skill128-finante-01-understand": {
+  "q": "What information about the rate, the point in time and the policy is needed to explain a historical currency conversion?",
+  "a": "A currency conversion must retain the currency, date, rate and valuation policy that define the result. The historical policy fixes the applicable rate; the current rate does not automatically change that report."
+ },
+ "skill128-finante-02-apply": {
+  "q": "Two lines each have 0.005; the stated policy is half-up rounding to two decimal places per line. What do you choose in order to honour the explicit contract?",
+  "a": "You get 0.01 plus 0.01, i.e. a total of 0.02. The policy applies rounding to each contribution before summing; the level at which rounding happens is part of the result."
+ },
+ "skill128-finante-02-debug": {
+  "q": "Two lines each have 0.005; the stated policy is half-up rounding to two decimal places per line. The team proposes: “Choose the policy that brings the total closest to the figure the team expects.” What do you correct, and why?",
+  "a": "You get 0.01 plus 0.01, i.e. a total of 0.02. A convenient target does not define the rule; the policy and the level of rounding must be fixed before the calculation. The policy applies rounding to each contribution before summing; the level at which rounding happens is part of the result."
+ },
+ "skill128-finante-02-design": {
+  "q": "The policy changes to half-up rounding of the gross total of 0.010 to two decimal places. How do you design acceptance of the result under the new conditions?",
+  "a": "You get 0.01 as the total rounded after aggregation. The same input can produce a different result when the order of operations changes, without either order being universally correct."
  },
  "skill128-finante-02-extra-075-debug": {
   "q": "Two engines use the same display precision, but round at different points in the calculation. What evidence do you compare?",
@@ -7915,6 +8079,22 @@
   "q": "Consumers request both the rounded sum per invoice and per line. How do you keep both without hiding the differences?",
   "a": "You publish the distinct measures and their derivations, with the rounding rule and the reconciliation difference explained at the relevant grain."
  },
+ "skill128-finante-02-understand": {
+  "q": "How can rounding each contribution before aggregation change the accounting total?",
+  "a": "Rounding per line and rounding after aggregation can produce different results and require an explicit policy. The policy applies rounding to each contribution before summing; the level at which rounding happens is part of the result."
+ },
+ "skill128-finante-03-apply": {
+  "q": "The journal expects pairs A and B; the extract contains only A, with a debit of 100 and a credit of 100. What do you choose in order to honour the explicit contract?",
+  "a": "You flag the absence of B even though the available extract is balanced. The balance invariant can hold on a subset; the manifest of identities verifies the completeness of the population."
+ },
+ "skill128-finante-03-debug": {
+  "q": "The journal expects pairs A and B; the extract contains only A, with a debit of 100 and a credit of 100. The team proposes: “Declare the batch valid as soon as one of the checks passes.” What do you correct, and why?",
+  "a": "You flag the absence of B even though the available extract is balanced. Completeness and balance do not imply each other; each can hide a different error. The balance invariant can hold on a subset; the manifest of identities verifies the completeness of the population."
+ },
+ "skill128-finante-03-design": {
+  "q": "The manifest now confirms A and B, but one of the pairs has a debit of 100 and a credit of 90. How do you design acceptance of the result under the new conditions?",
+  "a": "You flag the imbalance and keep the evidence of completeness separate. The two checks detect different defects and both must be satisfied for acceptance."
+ },
  "skill128-finante-03-extra-077-debug": {
   "q": "Debit and credit are equal, but the same journal pair has been loaded twice. What control would reject the batch?",
   "a": "Uniqueness of the operation's identity and reconciliation of the expected population; balance alone does not detect the duplication of a complete pair."
@@ -7927,6 +8107,22 @@
   "q": "A journal can receive retransmissions and legitimate corrections for the same operation. How do you distinguish them in the target?",
   "a": "Through the operation's identity and the version/correction identity, with a conflict and reconciliation rule; deduplicating by amount is not sufficient."
  },
+ "skill128-finante-03-understand": {
+  "q": "Why does equality between debits and credits not prove that the accounting population is complete?",
+  "a": "Equality of debits and credits does not prove that all the required entries are present. The balance invariant can hold on a subset; the manifest of identities verifies the completeness of the population."
+ },
+ "skill128-finante-04-apply": {
+  "q": "The period is open, and the validated correction of 20 lei can legitimately change the total of the original period. What do you choose in order to honour the explicit contract?",
+  "a": "You apply the correction with a version and an audit trail in the permitted period. An open policy allows correction, but does not remove the need to explain the change to the published value."
+ },
+ "skill128-finante-04-debug": {
+  "q": "The period is open, and the validated correction of 20 lei can legitimately change the total of the original period. The team proposes: “Drop the correction because you can no longer modify the old period.” What do you correct, and why?",
+  "a": "You apply the correction with a version and an audit trail in the permitted period. Closing does not make the transaction invalid; the policy requires a different reporting mechanism, not the loss of the contribution. An open policy allows correction, but does not remove the need to explain the change to the published value."
+ },
+ "skill128-finante-04-design": {
+  "q": "The period is closed and the policy requires an adjustment in the current period, linked to the original event. How do you design acceptance of the result under the new conditions?",
+  "a": "You record the adjustment in the current period and keep the link and the value of the closed period. The new rule protects the reported boundary and makes the difference explainable without unauthorised rewriting."
+ },
  "skill128-finante-04-extra-079-debug": {
   "q": "The correction is applied to the current period, but the old report is rewritten at the same time with no log. What inconsistency appears?",
   "a": "The same correction may affect two perspectives without an explained rule; the closing policy, the versions and the link to the adjustment must be kept."
@@ -7935,9 +8131,29 @@
   "q": "A request is made to rebuild the report exactly as it was published, and then a restated variant. What do you keep for both?",
   "a": "The input boundary, the rules version and the original policies, plus the corrections and their links, without overwriting the only historical evidence."
  },
+ "skill128-finante-04-understand": {
+  "q": "How does a correction recorded afterwards differ from silently rewriting a closed period?",
+  "a": "How a correction is treated depends on the closing policy and the report's audit requirement. An open policy allows correction, but does not remove the need to explain the change to the published value."
+ },
+ "skill128-finante-05-apply": {
+  "q": "The mandatory interest file has not arrived; the report cannot determine the day's amount. What do you choose in order to honour the explicit contract?",
+  "a": "You mark the amount as unknown and the batch as incomplete, not as zero. A missing input does not prove that there is no interest and does not justify an invented financial value."
+ },
+ "skill128-finante-05-debug": {
+  "q": "The mandatory interest file has not arrived; the report cannot determine the day's amount. The team proposes: “Replace every missing value with zero to simplify aggregation.” What do you correct, and why?",
+  "a": "You mark the amount as unknown and the batch as incomplete, not as zero. You would make it impossible to tell missing data apart from a valid financial result whose value is zero. A missing input does not prove that there is no interest and does not justify an invented financial value."
+ },
+ "skill128-finante-05-design": {
+  "q": "The file has arrived, is reconciled and explicitly declares zero interest for the complete population. How do you design acceptance of the result under the new conditions?",
+  "a": "You report zero, together with the evidence of completeness and of the calculation. The new evidence distinguishes a determined value from missing information, even if both might look blank in a user interface."
+ },
  "skill128-finante-05-extra-080-debug": {
   "q": "A missing file is replaced with zero and the product passes the non-null test. Why is this an unsupported financial result?",
   "a": "Artificial non-nullness proves neither the population nor the sum; the unknown has been turned into a value with no evidence."
+ },
+ "skill128-finante-05-understand": {
+  "q": "What distinction must be preserved between an explicitly zero financial value and an amount that is still unknown?",
+  "a": "A zero amount and the absence of a financial value have different meanings and must not be normalised without a rule. A missing input does not prove that there is no interest and does not justify an invented financial value."
  },
  "skill128-iceberg-01-apply": {
   "q": "Snapshot S is still being used by a reader and references file F, even though F is old. What do you choose in order to honour the explicit contract?",
@@ -8191,6 +8407,98 @@
   "q": "How do you distinguish a dimension that is still unknown from attributes invented in order to publish a fact?",
   "a": "A fact with no dimension available needs an explicit policy, without inventing the entity's attributes. Loss of information would prevent reconciliation; the unknown state must be distinguished from an invented attribute."
  },
+ "skill128-net-01-apply": {
+  "q": "The process does not obtain an address for the hostname; the connection has not even started. What do you choose in order to honour the explicit contract?",
+  "a": "You check name resolution and the DNS configuration used by that process. Without a destination address, tuning an SQL query or the certificate does not locate the observed error."
+ },
+ "skill128-net-01-debug": {
+  "q": "The process does not obtain an address for the hostname; the connection has not even started. The team proposes: “Permanently disable verification of the destination's identity to turn the request green.” What do you correct, and why?",
+  "a": "You check name resolution and the DNS configuration used by that process. A connection obtained this way does not prove trust in the contractual destination and removes an important control. Without a destination address, tuning an SQL query or the certificate does not locate the observed error."
+ },
+ "skill128-net-01-design": {
+  "q": "The name resolves and the transport succeeds, but verification of the certificate name fails. How do you design acceptance of the result under the new conditions?",
+  "a": "You verify the endpoint's identity and the certificate for the name used. The new evidence moves the failure boundary to after DNS and transport; it is no longer the same resolution problem."
+ },
+ "skill128-net-01-understand": {
+  "q": "Which part of access to a service is verified by DNS resolution, and what remains unproven?",
+  "a": "DNS, the transport connection and TLS validation are separate boundaries in accessing a service. Without a destination address, tuning an SQL query or the certificate does not locate the observed error."
+ },
+ "skill128-net-02-apply": {
+  "q": "The API responds with 429 and a stated back-off policy; the operation is idempotent and attempts are limited. What do you choose in order to honour the explicit contract?",
+  "a": "You follow the timing policy and the retry budget for the same operation. In this contract the response signals rate pressure, not a need for a new business identity."
+ },
+ "skill128-net-02-debug": {
+  "q": "The API responds with 429 and a stated back-off policy; the operation is idempotent and attempts are limited. The team proposes: “Retry every error code without limit and without reading the contract.” What do you correct, and why?",
+  "a": "You follow the timing policy and the retry budget for the same operation. Repetition can amplify the incident, consume resources and hide a permanent access problem. In this contract the response signals rate pressure, not a need for a new business identity."
+ },
+ "skill128-net-02-design": {
+  "q": "The response becomes 403 for the service identity lacking the required permission. How do you design acceptance of the result under the new conditions?",
+  "a": "You investigate authorisation instead of repeating the same denied request indefinitely. The new category of error is not fixed by waiting alone; the identity and the operation must be checked."
+ },
+ "skill128-net-02-understand": {
+  "q": "Why do the HTTP response code and the operation's contract matter together when deciding whether to retry?",
+  "a": "The response code and the operation's contract guide the diagnosis and whether a safe retry is possible. In this contract the response signals rate pressure, not a need for a new business identity."
+ },
+ "skill128-net-03-apply": {
+  "q": "The name resolves to the correct private address, but the process has no route to that network. What do you choose in order to honour the explicit contract?",
+  "a": "You check the route and network rules in the environment of the process making the request. Name resolution and reachability of the destination are separate conditions for a connection."
+ },
+ "skill128-net-03-debug": {
+  "q": "The name resolves to the correct private address, but the process has no route to that network. The team proposes: “Change all addresses to public ones and declare the network problem safely resolved.” What do you correct, and why?",
+  "a": "You check the route and network rules in the environment of the process making the request. You would change the exposure model without proving that the new path complies with the security policy. Name resolution and reachability of the destination are separate conditions for a connection."
+ },
+ "skill128-net-03-design": {
+  "q": "The route and transport are verified, but the application uses a different endpoint name from the authorised one. How do you design acceptance of the result under the new conditions?",
+  "a": "You check the endpoint configuration and the policies associated with the name actually used. After the route is fixed, the diagnosis must follow the real request, not a test against a different destination."
+ },
+ "skill128-net-03-understand": {
+  "q": "What remains unproven when DNS resolves the service name to a private address but the process cannot connect?",
+  "a": "A name that resolves to a private address does not prove that a route exists from the process's network. Name resolution and reachability of the destination are separate conditions for a connection."
+ },
+ "skill128-net-04-apply": {
+  "q": "The contract has a 30-second deadline; three attempts of 20 seconds each, plus pauses, are configured automatically. What do you choose in order to honour the explicit contract?",
+  "a": "You recalculate the total budget and limit the attempts to the operation's deadline. The timeout of one attempt is not the timeout of the whole operation; the proposed policy can exceed the deadline."
+ },
+ "skill128-net-04-debug": {
+  "q": "The contract has a 30-second deadline; three attempts of 20 seconds each, plus pauses, are configured automatically. The team proposes: “Raise the timeout without limit so that there are no more visible failures.” What do you correct, and why?",
+  "a": "You recalculate the total budget and limit the attempts to the operation's deadline. Unlimited waiting does not demonstrate progress and can consume connections and capacity without control. The timeout of one attempt is not the timeout of the whole operation; the proposed policy can exceed the deadline."
+ },
+ "skill128-net-04-design": {
+  "q": "The new contract allows asynchronous processing with an identifier, a status and a result that can be retrieved later. How do you design acceptance of the result under the new conditions?",
+  "a": "You separate acceptance of the request from completion, and define status checking and expiry. The new interface can have a different budget, but it must preserve the identity and the boundary of the final result."
+ },
+ "skill128-net-04-understand": {
+  "q": "How should an operation's time budget be divided between connecting, queueing, reading and retries?",
+  "a": "Total latency can include connecting, queueing, reading and retries, not just the time of a single attempt. The timeout of one attempt is not the timeout of the whole operation; the proposed policy can exceed the deadline."
+ },
+ "skill128-net-05-apply": {
+  "q": "The endpoint sends a certificate that is valid in time, but the requested name is not the one the certificate covers. What do you choose in order to honour the explicit contract?",
+  "a": "You reject the identity check and correct the name or the certificate in line with the authorised configuration. Being within its validity period does not prove that the certificate identifies the host the client intends to contact."
+ },
+ "skill128-net-05-debug": {
+  "q": "The endpoint sends a certificate that is valid in time, but the requested name is not the one the certificate covers. The team proposes: “Accept any certificate that allows the connection to be encrypted.” What do you correct, and why?",
+  "a": "You reject the identity check and correct the name or the certificate in line with the authorised configuration. Encryption without verifying the destination does not prove that the data reaches the legitimate service requested. Being within its validity period does not prove that the certificate identifies the host the client intends to contact."
+ },
+ "skill128-net-05-design": {
+  "q": "The name is correct, but the client's clock is wrong and rejects the validity period. How do you design acceptance of the result under the new conditions?",
+  "a": "You fix the time source and repeat the check instead of permanently removing validation. The new evidence points to a problem with the verification environment; it does not remove the need to verify the certificate."
+ },
+ "skill128-net-05-understand": {
+  "q": "Why does the mere existence of a certificate not prove the endpoint's identity and the trust required for TLS?",
+  "a": "A certificate must be evaluated for the endpoint's identity and the trust rules, not just for its existence. Being within its validity period does not prove that the certificate identifies the host the client intends to contact."
+ },
+ "skill128-orchestrare-01-apply": {
+  "q": "The run for 2 November fails and is retried on 5 November; the contract requires the 2 November interval to be rebuilt. What do you choose in order to honour the explicit contract?",
+  "a": "You pass the missing interval explicitly, along with the same operation key. The execution date does not change the contractual population; parameterisation makes the rerun explainable and repeatable."
+ },
+ "skill128-orchestrare-01-debug": {
+  "q": "The run for 2 November fails and is retried on 5 November; the contract requires the 2 November interval to be rebuilt. The team proposes: “Replace every parameter with the current date on retry.” What do you correct, and why?",
+  "a": "You pass the missing interval explicitly, along with the same operation key. You would process a different population and could declare success without repairing the original missing interval. The execution date does not change the contractual population; parameterisation makes the rerun explainable and repeatable."
+ },
+ "skill128-orchestrare-01-design": {
+  "q": "The new request is a backfill for the interval 1–3 November, with three distinct populations. How do you design acceptance of the result under the new conditions?",
+  "a": "You schedule each interval with its own identity and reconciliation, while controlling shared resources. Explicit boundaries allow each period to be verified without confusing the backfill with a single current day."
+ },
  "skill128-orchestrare-01-extra-067-debug": {
   "q": "A retry keeps the period but changes the operation key and adds another copy to the target. What replay invariant is missing?",
   "a": "The effect's identity must be stable for the same population and intent; the period parameter alone does not guarantee idempotence."
@@ -8198,6 +8506,22 @@
  "skill128-orchestrare-01-extra-072-design": {
   "q": "The backfill and the daily run can touch the same period simultaneously. What mechanism do you define for publication?",
   "a": "Exclusivity or versioned reconciliation per interval and operation key, with clear criteria for which boundary becomes visible."
+ },
+ "skill128-orchestrare-01-understand": {
+  "q": "Why must the identity of the data interval be preserved when a task is rerun on a different day?",
+  "a": "A rerun must identify the same population of data, independently of when the process executes. The execution date does not change the contractual population; parameterisation makes the rerun explainable and repeatable."
+ },
+ "skill128-orchestrare-02-apply": {
+  "q": "The upstream task is green, but the manifest says that one of three mandatory files is missing. What do you choose in order to honour the explicit contract?",
+  "a": "You block full consumption until the manifest contract is satisfied or an explicit waiver is granted. The technical status does not prove the complete population needed by the dependent task."
+ },
+ "skill128-orchestrare-02-debug": {
+  "q": "The upstream task is green, but the manifest says that one of three mandatory files is missing. The team proposes: “Rerun the write of the entire upstream without checking the effect already published.” What do you correct, and why?",
+  "a": "You block full consumption until the manifest contract is satisfied or an explicit waiver is granted. An uncontrolled rerun can double the effect or overwrite valid data when the problem was only the signal. The technical status does not prove the complete population needed by the dependent task."
+ },
+ "skill128-orchestrare-02-design": {
+  "q": "The manifest is complete and reconciled, but the upstream success notification was lost. How do you design acceptance of the result under the new conditions?",
+  "a": "You verify the published boundary and recover the signal, without blindly recreating the confirmed effect. The data can be valid even when the control confirmation is missing; the two boundaries must be reconciled."
  },
  "skill128-orchestrare-02-extra-068-debug": {
   "q": "The sensor sees the file, but it is still being written and has no final manifest. What condition has not been demonstrated?",
@@ -8207,33 +8531,165 @@
   "q": "The product depends on two projects with different calendars and owners. How do you express availability to the consumer?",
   "a": "Through boundary and completeness contracts of the products, with a timeout, an owner and a policy for missing data; not through assumptions about job timings."
  },
+ "skill128-orchestrare-02-understand": {
+  "q": "What evidence about the upstream product is needed in addition to the success status of the task that created it?",
+  "a": "The success of an upstream task and the completeness of its product are separate pieces of evidence for the consumer. The technical status does not prove the complete population needed by the dependent task."
+ },
+ "skill128-orchestrare-03-apply": {
+  "q": "The source responds as temporarily unavailable; the operation can be safely retried idempotently, with a stated attempt budget. What do you choose in order to honour the explicit contract?",
+  "a": "You apply a limited retry with delay according to the policy, keeping the same identity. The premises allow recovery from a transient incident without creating a new logical effect on each attempt."
+ },
+ "skill128-orchestrare-03-debug": {
+  "q": "The source responds as temporarily unavailable; the operation can be safely retried idempotently, with a stated attempt budget. The team proposes: “Retry every error without limit so that no data is lost.” What do you correct, and why?",
+  "a": "You apply a limited retry with delay according to the policy, keeping the same identity. Unlimited attempts consume resources and hide persistent failure; preserving data does not require blind repetition. The premises allow recovery from a transient incident without creating a new logical effect on each attempt."
+ },
+ "skill128-orchestrare-03-design": {
+  "q": "The source responds with an incompatible schema, and the same invalid payload is kept for every attempt. How do you design acceptance of the result under the new conditions?",
+  "a": "You stop the automatic retry, keep the evidence and ask for the contract to be remedied. Repeating the same input does not fix the incompatibility and can delay diagnosis for no benefit."
+ },
  "skill128-orchestrare-03-extra-069-debug": {
   "q": "The automatic retry rewrites the data after a failed validation, although the cause is a violated business rule. What do you stop?",
   "a": "You stop the unjustified repetition and keep the batch and the diagnosis; changing the resources does not repair the same invalid input."
+ },
+ "skill128-orchestrare-03-understand": {
+  "q": "Why is the same retry policy not suitable for both a transient outage and an invalid contract?",
+  "a": "A retry policy must distinguish a transient failure from an input that cannot become valid through repetition. The premises allow recovery from a transient incident without creating a new logical effect on each attempt."
+ },
+ "skill128-orchestrare-04-apply": {
+  "q": "The backfill starts 50 tasks, and the source safely accepts at most 5 concurrent requests under the contract. What do you choose in order to honour the explicit contract?",
+  "a": "You limit concurrency to the source's budget and observe the duration and the errors. The number of available tasks does not increase the safe capacity of the external system that serves them."
+ },
+ "skill128-orchestrare-04-debug": {
+  "q": "The backfill starts 50 tasks, and the source safely accepts at most 5 concurrent requests under the contract. The team proposes: “Increase parallelism until errors appear, and treat them as evidence of progress.” What do you correct, and why?",
+  "a": "You limit concurrency to the source's budget and observe the duration and the errors. Unnecessary pressure can affect production; errors are not a sizing mechanism that replaces known limits. The number of available tasks does not increase the safe capacity of the external system that serves them."
+ },
+ "skill128-orchestrare-04-design": {
+  "q": "The source now allows 20 requests, but the destination has a verified limit of 3 concurrent writes. How do you design acceptance of the result under the new conditions?",
+  "a": "You apply the destination's limit for that stage and separate the budgets per resource. The dominant boundary is now a different one; a single global threshold does not reflect all of the flow's dependencies."
  },
  "skill128-orchestrare-04-extra-070-debug": {
   "q": "The backfill respects the task limit, but each task opens ten connections and the source is saturated. Which unit did you limit wrongly?",
   "a": "Tasks are not equivalent to concurrent requests; the budget must be expressed in terms of the resource each operation actually consumes."
  },
+ "skill128-orchestrare-04-understand": {
+  "q": "How does the source's shared budget limit the concurrency of several independently orchestrated flows?",
+  "a": "Parallelism is limited in line with the capacity of the shared sources and destinations, not just by the number of tasks. The number of available tasks does not increase the safe capacity of the external system that serves them."
+ },
+ "skill128-orchestrare-05-apply": {
+  "q": "Reporting must start only when the transformation has succeeded and the data check has confirmed completeness. What do you choose in order to honour the explicit contract?",
+  "a": "You require both conditions and keep the evidence of publication before reporting. A single success state does not mean that all business conditions have been met."
+ },
+ "skill128-orchestrare-05-debug": {
+  "q": "Reporting must start only when the transformation has succeeded and the data check has confirmed completeness. The team proposes: “Use the same success condition for reporting and for any cleanup operation.” What do you correct, and why?",
+  "a": "You require both conditions and keep the evidence of publication before reporting. This can leave resources behind after an incident, or can mix an operational effect with the acceptance of the data. A single success state does not mean that all business conditions have been met."
+ },
+ "skill128-orchestrare-05-design": {
+  "q": "The new task is cleaning up temporary resources, which is also needed after the transformation fails. How do you design acceptance of the result under the new conditions?",
+  "a": "You separate cleanup from publication and choose the condition that runs it after the relevant completion, including on failure. The cleanup policy has a different purpose; it must not declare data as published merely because the resources were released."
+ },
  "skill128-orchestrare-05-extra-071-debug": {
   "q": "The cleanup succeeds after the transformation fails, and the wrapper reports the whole flow as a success. What status contract has been violated?",
   "a": "The operational state of the cleanup must not replace the product's state; the aggregate result must preserve the transformation's failure."
+ },
+ "skill128-orchestrare-05-understand": {
+  "q": "How should the downstream condition be formulated so that it expresses the required effect given the upstream states?",
+  "a": "A run condition must express exactly the relationship between the upstream state and the required downstream effect. A single success state does not mean that all business conditions have been met."
+ },
+ "skill128-perf-01-apply": {
+  "q": "A writes 500000 rows in 9 minutes; B writes the first 500 in 1 minute and is declared an optimisation. What do you choose in order to honour the explicit contract?",
+  "a": "You reject the conclusion until B produces the same population and the same result. The timings measure different volumes; omitting the result does not demonstrate the efficiency of the requested operation."
+ },
+ "skill128-perf-01-debug": {
+  "q": "A writes 500000 rows in 9 minutes; B writes the first 500 in 1 minute and is declared an optimisation. The team proposes: “Compare only the time of a count action with the time of a full write.” What do you correct, and why?",
+  "a": "You reject the conclusion until B produces the same population and the same result. The final operations can run different plans and materialisations; they do not share the same work contract. The timings measure different volumes; omitting the result does not demonstrate the efficiency of the requested operation."
+ },
+ "skill128-perf-01-design": {
+  "q": "B now produces the same keys, values and multiplicities in 6 minutes, with identical resources and cache conditions. How do you design acceptance of the result under the new conditions?",
+  "a": "You accept the evidence as limited to that benchmark and measure the other relevant workloads separately. Comparable conditions support the local conclusion, without guaranteeing a speed-up for all future operations."
  },
  "skill128-perf-01-extra-063-debug": {
   "q": "The new variant uses a warm result, while the old one reads cold; both return the same rows. What conclusion do you postpone?",
   "a": "Attributing the gain to the code alone; you control result reuse and cache conditions before the causal comparison."
  },
+ "skill128-perf-01-understand": {
+  "q": "What makes two duration measurements comparable when you verify a pipeline optimisation?",
+  "a": "A performance comparison requires the same operation and the same result under documented conditions. The timings measure different volumes; omitting the result does not demonstrate the efficiency of the requested operation."
+ },
+ "skill128-perf-02-apply": {
+  "q": "A costs 40 and takes 11 minutes; B costs 60 and takes 7; the deadline is 8 minutes and the results are equivalent. What do you choose in order to honour the explicit contract?",
+  "a": "You choose B of these two options, as it is the only eligible one. A lower cost does not make up for breaching the stated deadline for the requested operation."
+ },
+ "skill128-perf-02-debug": {
+  "q": "A costs 40 and takes 11 minutes; B costs 60 and takes 7; the deadline is 8 minutes and the results are equivalent. The team proposes: “Always choose the fastest option, ignoring the stated objective.” What do you correct, and why?",
+  "a": "You choose B of these two options, as it is the only eligible one. Speed is a constraint or a criterion only according to the contract; it does not automatically replace the required minimum cost. A lower cost does not make up for breaching the stated deadline for the requested operation."
+ },
+ "skill128-perf-02-design": {
+  "q": "The deadline becomes 12 minutes, with no other change in data, result or cost. How do you design acceptance of the result under the new conditions?",
+  "a": "You choose A for its lower total cost among the options that are now eligible. The new limit changes the feasible set; the cost criterion applies only within that set."
+ },
  "skill128-perf-02-extra-065-design": {
   "q": "A benchmark excludes start-up and transfer, but the decision requires the full cost of a rare run. What do you extend in the model?",
   "a": "The relevant start-up, execution, transfer, retention and idle components, with the same units and conditions for each candidate."
+ },
+ "skill128-perf-02-understand": {
+  "q": "In what order do you apply the latency limit and the cost criterion when comparing processing configurations?",
+  "a": "You optimise a criterion only after eliminating the options that violate the mandatory limits. A lower cost does not make up for breaching the stated deadline for the requested operation."
+ },
+ "skill128-perf-03-apply": {
+  "q": "One task processes 90% of the rows, and the total number of rows in the result is as expected. What do you choose in order to honour the explicit contract?",
+  "a": "You investigate the key distribution and how the dominant workload is split. A disproportionate task points to a distribution problem, without on its own proving a population error."
+ },
+ "skill128-perf-03-debug": {
+  "q": "One task processes 90% of the rows, and the total number of rows in the result is as expected. The team proposes: “Increase the resources without checking whether the volume produced is legitimate.” What do you correct, and why?",
+  "a": "You investigate the key distribution and how the dominant workload is split. You could run an incorrect join faster and inflate the cost without fixing the model. A disproportionate task points to a distribution problem, without on its own proving a population error."
+ },
+ "skill128-perf-03-design": {
+  "q": "The tasks are balanced, but the join produces 50 times more rows than the contract allows. How do you design acceptance of the result under the new conditions?",
+  "a": "You verify key uniqueness and the cardinality of the relationship before scaling up resources. The new evidence points to multiplication in the relationship; an even distribution does not make the result correct."
  },
  "skill128-perf-03-extra-064-debug": {
   "q": "All tasks are slow and use the same saturated external source, with no skew between keys. What remedy is not yet justified?",
   "a": "You do not attribute the cause to a single hot key; you check the shared limit and the wait time before repartitioning or scaling."
  },
+ "skill128-perf-03-understand": {
+  "q": "How do you tell an oversized (skewed) key apart from legitimate or accidental row multiplication in a join?",
+  "a": "A slow stage can stem from the distribution of keys or from the cardinality of the relationship, and each needs different evidence. A disproportionate task points to a distribution problem, without on its own proving a population error."
+ },
+ "skill128-perf-04-apply": {
+  "q": "The same volume is split into hundreds of thousands of small files; the profile shows listing and opening time dominating. What do you choose in order to honour the explicit contract?",
+  "a": "You test controlled compaction and verify that the result is preserved. The profile locates a cost component that can be reduced by reorganising the files."
+ },
+ "skill128-perf-04-debug": {
+  "q": "The same volume is split into hundreds of thousands of small files; the profile shows listing and opening time dominating. The team proposes: “Claim that a single huge file is optimal for every engine.” What do you correct, and why?",
+  "a": "You test controlled compaction and verify that the result is preserved. The optimal granularity depends on parallelism and access; removing all boundaries can limit processing. The profile locates a cost component that can be reduced by reorganising the files."
+ },
+ "skill128-perf-04-design": {
+  "q": "After compaction there are few files, but the reader consumes unnecessary columns that dominate the volume scanned. How do you design acceptance of the result under the new conditions?",
+  "a": "You investigate the column projection and the read plan for the same query. The new evidence shifts the dominant cost; repeating compaction does not automatically eliminate data that is read needlessly."
+ },
+ "skill128-perf-04-understand": {
+  "q": "Why can two tables with the same total volume have different read costs because of their files?",
+  "a": "Read cost also depends on the number and size of the files, not only on the total number of bytes. The profile locates a cost component that can be reduced by reorganising the files."
+ },
+ "skill128-perf-05-apply": {
+  "q": "The expensive transformation is used by four actions, on the same stable population, and the available memory has been checked. What do you choose in order to honour the explicit contract?",
+  "a": "You test materialisation and reuse, comparing the whole flow and the results. Reuse can avoid recomputation, but the gain must be measured together with the resource usage."
+ },
+ "skill128-perf-05-debug": {
+  "q": "The expensive transformation is used by four actions, on the same stable population, and the available memory has been checked. The team proposes: “Mark every intermediate result for caching and assume it is already materialised.” What do you correct, and why?",
+  "a": "You test materialisation and reuse, comparing the whole flow and the results. Requesting caching does not prove materialisation, reuse, or that memory is sufficient for the whole flow. Reuse can avoid recomputation, but the gain must be measured together with the resource usage."
+ },
+ "skill128-perf-05-design": {
+  "q": "The transformation is used only once, and the source changes before the next run. How do you design acceptance of the result under the new conditions?",
+  "a": "You avoid unjustified caching, or invalidate the cache according to the boundary and the freshness requirement. The new condition no longer offers the same reuse; a stale result is no substitute for current data."
+ },
  "skill128-perf-05-extra-066-design": {
   "q": "The cache helps one job, but may evict from memory data reused by another product with a strict deadline. How do you assess promotion?",
   "a": "You measure concurrency and the effect on the whole shared budget, not only the isolated gain of the new job."
+ },
+ "skill128-perf-05-understand": {
+  "q": "When does reusing a result justify the memory it occupies when cached?",
+  "a": "Keeping an intermediate result makes sense when reuse and the cost of recomputation justify the resources it occupies. Reuse can avoid recomputation, but the gain must be measured together with the resource usage."
  },
  "skill128-python-01-apply": {
   "q": "The contract accepts integer quantities but excludes booleans. The values are 3, True and '3'. What do you accept before the declared conversions?",
@@ -8707,9 +9163,89 @@
   "q": "Why does keeping a column's name and type not guarantee compatibility of the data contract?",
   "a": "A data contract includes the meaning and unit of the values, not just the names and types of the columns. The same numeric value describes a different quantity; type validation does not protect the meaning of the measure."
  },
+ "skill128-relational-01-apply": {
+  "q": "Order C has lines 1 and 2 for product P; the contractual key is order plus line. What do you choose in order to honour the explicit contract?",
+  "a": "You require uniqueness on the order and line pair and allow the repeated product. The two lines are distinct, legitimate events; the product is not the key of that population."
+ },
+ "skill128-relational-01-debug": {
+  "q": "Order C has lines 1 and 2 for product P; the contractual key is order plus line. The team proposes: “Choose the key with the fewest observed duplicates, without a contract.” What do you correct, and why?",
+  "a": "You require uniqueness on the order and line pair and allow the repeated product. A clean sample does not establish the business identity and can reject legitimate rows when the population changes. The two lines are distinct, legitimate events; the product is not the key of that population."
+ },
+ "skill128-relational-01-design": {
+  "q": "The new model declares a single aggregated row per order and product. How do you design acceptance of the result under the new conditions?",
+  "a": "You require uniqueness on order and product, and aggregate the line contributions before publication. The new granularity changes the identity, but does not authorise losing contributions during aggregation."
+ },
+ "skill128-relational-01-understand": {
+  "q": "What identity does a uniqueness constraint protect, and why must it not be chosen on the basis of merely similar values?",
+  "a": "A uniqueness constraint protects a declared identity, not any similarity between values. The two lines are distinct, legitimate events; the product is not the key of that population."
+ },
+ "skill128-relational-02-apply": {
+  "q": "The transfer deducts 40 from A, but the increase of B fails; the two effects are in the same atomic transaction. What do you choose in order to honour the explicit contract?",
+  "a": "You roll back both changes and report the transfer as uncommitted. Atomicity requires that the transfer is not left with only one half applied after a failure."
+ },
+ "skill128-relational-02-debug": {
+  "q": "The transfer deducts 40 from A, but the increase of B fails; the two effects are in the same atomic transaction. The team proposes: “Declare that any rollback call also undoes external effects that have already been committed.” What do you correct, and why?",
+  "a": "You roll back both changes and report the transfer as uncommitted. A local rollback does not prove that a commit in another system, or an irreversible operation, has been undone. Atomicity requires that the transfer is not left with only one half applied after a failure."
+ },
+ "skill128-relational-02-design": {
+  "q": "The two effects are in different systems with no shared transaction, and the first has already been committed. How do you design acceptance of the result under the new conditions?",
+  "a": "You use reconciliation and a compensation or retry protocol, without promising a shared rollback that does not exist. The new boundary includes effects that are already durable in another system; recovery requires an explicit protocol."
+ },
+ "skill128-relational-02-understand": {
+  "q": "Why must the debit and the credit of a transfer share the same commit or rollback boundary?",
+  "a": "Operations that together preserve an invariant must be treated as one unit of commit or rollback. Atomicity requires that the transfer is not left with only one half applied after a failure."
+ },
+ "skill128-relational-03-apply": {
+  "q": "Two requests read the last free seat and both write the reservation, with no shared control at write time. What do you choose in order to honour the explicit contract?",
+  "a": "You introduce an atomic check-and-update of availability, with conflict handling. The same stale observation cannot authorise two effects when the invariant allows only one."
+ },
+ "skill128-relational-03-debug": {
+  "q": "Two requests read the last free seat and both write the reservation, with no shared control at write time. The team proposes: “Confirm both customers on the basis of the initial read.” What do you correct, and why?",
+  "a": "You introduce an atomic check-and-update of availability, with conflict handling. The read result predates the write contention and does not prove that each reservation has become valid. The same stale observation cannot authorise two effects when the invariant allows only one."
+ },
+ "skill128-relational-03-design": {
+  "q": "The verified atomic control allows a single winner and returns a conflict for the second request. How do you design acceptance of the result under the new conditions?",
+  "a": "You treat the conflict as a business outcome and do not confirm the second reservation. The guarantee protects the state only if the application correctly interprets the request that did not succeed."
+ },
+ "skill128-relational-03-understand": {
+  "q": "How do you prevent two concurrent reservations from consuming the same availability that was read before the update?",
+  "a": "Reading availability and making the reservation must be coordinated so as not to violate a shared limit. The same stale observation cannot authorise two effects when the invariant allows only one."
+ },
+ "skill128-relational-04-apply": {
+  "q": "The exclusion list contains NULL, and the NOT IN query does not keep the expected keys. What do you choose in order to honour the explicit contract?",
+  "a": "You check the logic of the unknown value and use a formulation with the intended semantics made explicit. A comparison with an unknown value is not automatically false; the effect on filtering differs from binary intuition."
+ },
+ "skill128-relational-04-debug": {
+  "q": "The exclusion list contains NULL, and the NOT IN query does not keep the expected keys. The team proposes: “Convert all NULL values to empty text without analysis.” What do you correct, and why?",
+  "a": "You check the logic of the unknown value and use a formulation with the intended semantics made explicit. The empty string can be a different, legitimate value; normalising would merge states that the contract distinguishes. A comparison with an unknown value is not automatically false; the effect on filtering differs from binary intuition."
+ },
+ "skill128-relational-04-design": {
+  "q": "The contract declares that NULL is an explicit category, equal only to NULL for reconciliation. How do you design acceptance of the result under the new conditions?",
+  "a": "You implement null-safe comparison appropriate to the SQL dialect and test both NULL boundaries. The contract's equality rule must be expressed explicitly; it does not follow from the ordinary equality operator."
+ },
  "skill128-relational-04-extra-085-debug": {
   "q": "The test uses only non-null values and concludes that NOT IN and NOT EXISTS are always equivalent. What counterexample do you build?",
   "a": "An exclusion set containing NULL and a key with no match; you then compare the populations according to the dialect's rule for unknown values."
+ },
+ "skill128-relational-04-understand": {
+  "q": "How does the unknown value NULL affect comparison and the choice of rows kept by an SQL filter?",
+  "a": "An unknown value requires an explicit rule for comparison and filtering in SQL. A comparison with an unknown value is not automatically false; the effect on filtering differs from binary intuition."
+ },
+ "skill128-relational-05-apply": {
+  "q": "A repeated selective query dominates the workload; the index test reduces reading without unacceptably affecting writes. What do you choose in order to honour the explicit contract?",
+  "a": "You keep the index on the basis of the verified result for that workload profile. The measured benefit depends on selectivity and on the full cost of the required operations."
+ },
+ "skill128-relational-05-debug": {
+  "q": "A repeated selective query dominates the workload; the index test reduces reading without unacceptably affecting writes. The team proposes: “Add an index on every column to guarantee performance.” What do you correct, and why?",
+  "a": "You keep the index on the basis of the verified result for that workload profile. Indexes have maintenance and space costs; their number does not prove efficiency across the whole profile. The measured benefit depends on selectivity and on the full cost of the required operations."
+ },
+ "skill128-relational-05-design": {
+  "q": "The profile becomes bulk loading, and unused indexes dominate update time. How do you design acceptance of the result under the new conditions?",
+  "a": "You re-evaluate the indexes against the new profile and verify the effect of any removal on readers. A past benefit does not guarantee usefulness when the mix of operations and the cost of maintenance change."
+ },
+ "skill128-relational-05-understand": {
+  "q": "What profile of reads and writes must be measured before declaring that an index is beneficial?",
+  "a": "An index is evaluated by the cost of the relevant reads and writes, not merely by its existence. The measured benefit depends on selectivity and on the full cost of the required operations."
  },
  "skill128-secur-01-apply": {
   "q": "The analyst sees the phone number masked in a view, but the same identity can read the raw table. What do you choose to respect the explicit contract?",
@@ -8735,6 +9271,18 @@
   "q": "Why does protecting the report not demonstrate that the data is also protected against direct file access?",
   "a": "A policy is effective only if it protects all the relevant paths used by the consumer's identity. The mask on one representation does not protect a copy that is accessible through another permission."
  },
+ "skill128-secur-02-apply": {
+  "q": "The notebook works for its author, but the job runs as a service identity and is denied access at the source. What do you choose in order to honour the explicit contract?",
+  "a": "You check the effective identity and the required privileges along the same path as the job. The author's permissions do not prove access for the scheduled process; the test must be repeated in the real context."
+ },
+ "skill128-secur-02-debug": {
+  "q": "The notebook works for its author, but the job runs as a service identity and is denied access at the source. The team proposes: “Put the secret in the code and distribute it to all operators.” What do you correct, and why?",
+  "a": "You check the effective identity and the required privileges along the same path as the job. The code and logs become copies of the secret; distributing it does not solve the control of identity and rotation. The author's permissions do not prove access for the scheduled process; the test must be repeated in the real context."
+ },
+ "skill128-secur-02-design": {
+  "q": "The correct identity has access, but an old token remains cached after the secret is rotated. How do you design acceptance of the result under the new conditions?",
+  "a": "You test reconnection with the new credential and retire the old path in line with the policy. The new cause is how the credential is actually used, not a failure to grant the same privilege again."
+ },
  "skill128-secur-02-extra-056-debug": {
   "q": "The secret rotation has gone through in the storage service, but the scheduled process uses an old persistent connection. What evidence do you repeat?",
   "a": "The reconnection and the operation with the new credential from the process's effective identity, not just checking the secret value in the vault."
@@ -8743,13 +9291,61 @@
   "q": "Three independent jobs use the same identity with broad permissions. How do you reduce the impact of an error without blocking their work?",
   "a": "You separate the identities and privileges by the operations required, checking each path and the rotation, so that no job inherits foreign permissions."
  },
+ "skill128-secur-02-understand": {
+  "q": "Whose permissions must be checked when a job runs the operation under its own technical identity?",
+  "a": "The relevant permissions are those of the identity under which the process runs the operation, not those of the person who configured it. The author's permissions do not prove access for the scheduled process; the test must be repeated in the real context."
+ },
+ "skill128-secur-03-apply": {
+  "q": "The connection to the endpoint succeeds, but the request from identity X is denied for lack of the stated privilege. What do you choose in order to honour the explicit contract?",
+  "a": "You investigate X's authorisation on the requested resource and operation. An available channel does not imply permission to read or modify the data it carries."
+ },
+ "skill128-secur-03-debug": {
+  "q": "The connection to the endpoint succeeds, but the request from identity X is denied for lack of the stated privilege. The team proposes: “Grant the highest role for any connection error.” What do you correct, and why?",
+  "a": "You investigate X's authorisation on the requested resource and operation. This does not fix the route and widens permissions without establishing the cause of the denial. An available channel does not imply permission to read or modify the data it carries."
+ },
+ "skill128-secur-03-design": {
+  "q": "Identity X has the verified privilege, but the connection cannot reach the endpoint over the required route either. How do you design acceptance of the result under the new conditions?",
+  "a": "You investigate the route, name resolution and network rules before making any further privilege changes. The evidence locates a failure that occurs before authorisation; an extra privilege does not create a network route."
+ },
  "skill128-secur-03-extra-057-debug": {
   "q": "A firewall allows the test connection from a laptop, but the job runs in a different network. Why does the test not locate the incident?",
   "a": "The tested path is not the process's path; name resolution, routing and policies must be observed from the affected execution environment."
  },
+ "skill128-secur-03-understand": {
+  "q": "How do you distinguish network access to an endpoint from permission to read the data it serves?",
+  "a": "Connectivity to a service and the right to use its data are separate checks. An available channel does not imply permission to read or modify the data it carries."
+ },
+ "skill128-secur-04-apply": {
+  "q": "Person K is removed from the main table, but their data still appears in the analyst's export and in the search index. What do you choose in order to honour the explicit contract?",
+  "a": "You inventory and handle the copies in line with the policy, also checking the search results. Removal in a single place does not prove that the data has disappeared from every consumption path."
+ },
+ "skill128-secur-04-debug": {
+  "q": "Person K is removed from the main table, but their data still appears in the analyst's export and in the search index. The team proposes: “Hide K in the interface without checking the exports and restores.” What do you correct, and why?",
+  "a": "You inventory and handle the copies in line with the policy, also checking the search results. Hiding a view does not change access to the other copies and does not control later reappearance. Removal in a single place does not prove that the data has disappeared from every consumption path."
+ },
+ "skill128-secur-04-design": {
+  "q": "The policy allows an isolated audit backup to be kept, inaccessible to current consumption, with a defined retention period. How do you design acceptance of the result under the new conditions?",
+  "a": "You verify the backup's isolation and expiry, and prevent the data from being reintroduced through an uncontrolled restore. Retention for audit has its own conditions and does not authorise reappearance in consumer-facing products."
+ },
  "skill128-secur-04-extra-061-design": {
   "q": "Restoring a backup can bring back people who were removed from the current product. What check is needed in the recovery plan?",
   "a": "Re-applying the relevant removal policies and log before republishing, with an inventory of copies and negative tests after the restore."
+ },
+ "skill128-secur-04-understand": {
+  "q": "Which derived representations and operational copies must be inventoried when you protect sensitive data?",
+  "a": "Protection and retention must cover the relevant derived representations and operational copies. Removal in a single place does not prove that the data has disappeared from every consumption path."
+ },
+ "skill128-secur-05-apply": {
+  "q": "The test shows that the authorised user can read the data; there is not yet any test for the unauthorised user. What do you choose in order to honour the explicit contract?",
+  "a": "You add a denial test for the disallowed identity and operation. A positive result does not prove that the policy rejects requests outside the permitted scope."
+ },
+ "skill128-secur-05-debug": {
+  "q": "The test shows that the authorised user can read the data; there is not yet any test for the unauthorised user. The team proposes: “Treat the logs as automatically public because they are only used for debugging.” What do you correct, and why?",
+  "a": "You add a denial test for the disallowed identity and operation. An operational purpose does not remove the sensitive nature of the values, nor the need for a separate access control. A positive result does not prove that the policy rejects requests outside the permitted scope."
+ },
+ "skill128-secur-05-design": {
+  "q": "The negative test passes, but the audit log contains the full sensitive values of the request. How do you design acceptance of the result under the new conditions?",
+  "a": "You treat the log as a sensitive destination and verify its masking, access and retention. The read control can be correct and yet exposure can still occur through diagnostic artefacts."
  },
  "skill128-secur-05-extra-058-debug": {
   "q": "The read denial is correct, but the error message returns the sensitive content that was requested. What has remained exposed?",
@@ -8758,6 +9354,10 @@
  "skill128-secur-05-extra-062-design": {
   "q": "You want useful audit evidence without copying sensitive payloads into the log. What information do you keep?",
   "a": "Technical identities, operations, resources, boundaries and control results sufficient for an investigation, with minimisation and controlled access to any sensitive details."
+ },
+ "skill128-secur-05-understand": {
+  "q": "Why does a successful access test for the permitted user not validate the authorisation control on its own?",
+  "a": "An authorisation control must be tested both for permitted identities and for identities that must be denied. A positive result does not prove that the policy rejects requests outside the permitted scope."
  },
  "skill128-sql-01-apply": {
   "q": "You have A with values 10 and 20, B with 5. WHERE keeps values >=10, and HAVING requires SUM>=25. Which group remains?",

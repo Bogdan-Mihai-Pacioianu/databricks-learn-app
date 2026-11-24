@@ -4,6 +4,61 @@
   "obiectiv": "Be able to predict, from the configuration, what runs and what does not when a task fails.",
   "explicatie": "A job with several tasks has a question that many leave at the default: what happens to the rest when one fails. The answer is configurable, and the default — \"all dependencies succeeded\" — is suitable only for the main flow.\n\n**Six run conditions.** Three relax the success requirement: at least one succeeded, none failed, all finished. Two invert it: at least one failed, all failed. Plus the default.\n\nThe conditions answer different requirements; only All done ignores the outcome of the dependencies. None failed also requires at least one dependency to have run. The last two are for remediation: they run **only** when something has gone wrong.\n\n**Two states that look the same and are not.** Two common situations in which a task did not run are `Excluded` and `Upstream failed`; they do not exhaust all the possible states. For example, a disabled task has the termination code `Disabled`, and cancelling a dependency can produce `Upstream canceled`. `Excluded` means that the task's own condition was not met — the incident branch when there was no incident. `Upstream failed` means that the dependencies did not satisfy the success requirement.\n\nThe difference propagates: the documentation says that upstream tasks in the `Excluded` state are treated as successful when downstream conditions are evaluated, while those in `Upstream failed` are treated as failures.\n\n**Exclusion propagates along the chain.** If all of a task's dependencies are excluded, it becomes excluded. A conditional branch therefore disappears entirely — which is correct, but has a design consequence: a task that must run regardless cannot depend only on the conditional branch.\n\n**Rerunning.** When a job fails at the tenth task out of twelve, a repair run reruns the failed tasks and the eligible dependent ones; the successful ones are not automatically redone, within the same run in the history. The condition for this to be safe is the idempotency of the rerun tasks.\n\n**Run state.** Also check the terminal tasks and the published data; Succeeded with failures does not mean that every step succeeded.\n\nDistinguish Excluded from an explicitly disabled task: they have different documented rules for subsequent dependencies. Also check Upstream canceled where it is displayed. Repairing a run can use the job's current configuration for the rerun tasks; keep the code version, parameters and targets so as not to combine, uncontrolled, results produced by different configurations."
  },
+ "l-dbra-m1-01": {
+  "titlu": "Source, population and execution environment",
+  "obiectiv": "You choose ingestion according to the source's real contract.",
+  "explicatie": "Start from the required population and from the operations the source exposes. A snapshot, a row cursor and a CDC log do not convey the same information about deletions. Select a compatible connector and compute, then check the source limits and authentication. Separate read semantics from parallelism: JDBC bounds split the work, but the predicate defines the population. The effect must be proven with keys and boundaries, not only by extraction time.\n\n### Transfer lab\n\nWrite the query that defines the population and the parallelism options separately. The numeric calculation compares two logical operations; it does not simulate the JDBC algorithm."
+ },
+ "l-dbra-m1-02": {
+  "titlu": "A received file is not yet a confirmed effect",
+  "obiectiv": "You design repeatable ingestion with progress and evidence.",
+  "explicatie": "Keep the identity of the file or page, the data version and the confirmed progress. File tracking does not automatically deduplicate invoices sent in different files. Rescued data protects some raw values, but does not prove they were accepted into silver. Each workload has its own progress and a restart rule that accounts for effects already written. A periodic launch can preserve progress without being a permanent query.\n\n### Transfer lab\n\nTest the number of discovered files and the number of business effects separately. A real write also requires atomicity control.\n\nThe fixture below assumes retransmissions with the same content for the same key and version. If the same key and version arrive with different values, you record a conflict and apply the source's rule or quarantine; simply ignoring the second row does not prove correctness. This is a finite calculation of business identity, not an atomic ingestion implementation."
+ },
+ "l-dbra-m2-01": {
+  "titlu": "Keys and cardinality before totals",
+  "obiectiv": "You demonstrate that identities are preserved across transformations.",
+  "explicatie": "Normalise the representation without inventing identities. Establish the full key and the population that must be preserved before the join. Two swapped numeric columns can produce a join that is valid by type but semantically wrong. Deduplication needs the contractual ordering of versions, and contradictory equality is an explicit conflict. Compare results by rows and identities, because a plausible-looking total can hide wrong matches.\n\n### Transfer lab\n\nPreserve all positions through a LEFT JOIN. In this contract, the absence of a correction means a zero delta. Remove order_id from the ON condition and predict how B changes incorrectly."
+ },
+ "l-dbra-m2-02": {
+  "titlu": "Gold metrics and objects with declared semantics",
+  "obiectiv": "You choose aggregation and refresh according to the consumer's contract.",
+  "explicatie": "Define the denominator, the population and the precision before aggregating. NULL and zero are different states, and approximation is acceptable only for a purpose that tolerates error. A running total over rows requires an explicit order and window frame. For gold, compare corrections and freshness with the semantics of the chosen object; an append flow does not implicitly recompute any history. Separate the retention policy for exceptions from acceptance of the published result.\n\n### Transfer lab\n\nCompare AVG(amount) with the average that uses all rows as the denominator, and explain the different meanings. For all-NULL values, AVG returns NULL, not zero.\n\nA monitoring expectation in Lakeflow means a per-row SQL condition with the warn/EXPECT action (dp.expect): non-conforming rows are kept and violations are measured. It differs from drop/EXPECT ... ON VIOLATION DROP ROW and from fail/EXPECT ... ON VIOLATION FAIL UPDATE. For example, for the rule amount >= 0 and the inputs 10 and -2, monitoring keeps both rows and records one violation, whereas drop keeps only 10. Choose the action according to the contract; do not assume that measuring automatically ensures accepted quality. The configuration is documentary and requires a compatible Lakeflow pipeline, not the local SQLite/Brython editor."
+ },
+ "l-dbra-m3-01": {
+  "titlu": "The execution graph and the business-condition graph",
+  "obiectiv": "You build branches and restarts that respect the data.",
+  "explicatie": "Model dependencies according to the evidence that publication requires. A successful task can have zero rows, and an Excluded branch has not automatically produced the mandatory file. Use explicit outputs for conditions and compact metadata for coordination. The trigger launches the work; the manifest confirms the batch. Retry and repair must account for effects already applied and for the logic version, not just the displayed status.\n\n### Transfer lab\n\nSeparate the technical state from manifest validation. The list of mandatory files defines the completeness contract."
+ },
+ "l-dbra-m3-02": {
+  "titlu": "The same artefact, different targets and evidence",
+  "obiectiv": "You link the reviewed version to the verified execution.",
+  "explicatie": "The commit preserves the code, and delivery must identify the artefact and the configuration that were executed. Use explicit targets and variables for environments, and verify the run-as identity. The name prod does not by itself define mode: production. Effective settings can override default behaviours, including schedules. Validate the configuration and test the logic, the integration and the consumer's result separately, without asking a local test to demonstrate cloud privileges that are not used.\n\n### Transfer lab\n\nBuild a delivery manifest and compare it with the resolved configuration. Validating the configuration schema does not prove access or the data population."
+ },
+ "l-dbra-m4-01": {
+  "titlu": "Measurement before optimisation and conversion",
+  "obiectiv": "You locate the boundary that can deliver the required gain.",
+  "explicatie": "Break the duration into queue, start-up and execution, and compare representative runs. The data, the plan and the task distribution must support the remediation hypothesis. Spill alone is not proof of failure, and collect can exhaust the driver even if the executors have memory. Check maintenance eligibility and reader compatibility before changing the layout or the table type. Measure the same result, without turning the reduction of one operator into a promise for the whole job.\n\n### Transfer lab\n\nMeasure queue, start-up and execution separately. Halving the execution time does not automatically halve the total duration.\n\nSET MANAGED does not mean compaction: it is the conversion of an external or foreign Delta table into a table managed by Unity Catalog. First determine the source type with DESCRIBE EXTENDED and consult the conversion procedure. For an external Delta table, the reference checked on 16 November 2026 requires Databricks Runtime 17.3 LTS+ or serverless and OWNER/MANAGE; reader compatibility, privileges and options must also be checked. The documented SQL form for an eligible external table is ALTER TABLE catalog.schema.t SET MANAGED, without MOVE/COPY. For foreign tables, the syntax and prerequisites differ, including the choice of MOVE/COPY; do not transfer the same command automatically. Prepare the verification of rows and readers, and the rollback plan, before the conversion. This material did not execute a cloud conversion."
+ },
+ "l-dbra-m4-02": {
+  "titlu": "Effective permissions, copies and recovery",
+  "obiectiv": "You prove access and rebuilding against verifiable contracts.",
+  "explicatie": "Test permitted and non-permitted identities on the real read paths. Removing a direct grant does not automatically revoke a grant through a group, and a tag does not create a policy on its own. Distinguish legacy DENY from current ABAC policies, and keep the source and date of the claim. Lineage helps analysis, but an inventory of external copies and retention remain necessary. A rebuild needs the inputs that are still available, not just code and a checkpoint.\n\n### Transfer lab\n\nThe model illustrates two grant paths and a history gap. It does not replace the full Unity Catalog model. Check whether the view reads the same protected table or an unprotected copy."
+ },
+ "l-dbrp-m1-01": {
+  "titlu": "Reproducible artefact, testable transformation",
+  "obiectiv": "You test a pure DataFrame → DataFrame transformation.",
+  "explicatie": "The function receives the data and returns a DataFrame, with no implicit reading from the catalog. assertDataFrameEqual checks the rows and the schema under the chosen parameters. Separately compare the wheel artefact installed in the job; a test of the function does not prove which version production imports.\n\n**The empty-test limit:** count()==0 does not check the schema. In a separate test, compare the empty result with an empty DataFrame that has the contractual schema, including the required types and nullability."
+ },
+ "l-dbrp-m1-02": {
+  "titlu": "Streaming state and repeated effects",
+  "obiectiv": "You separate the replay of a MERGE from Delta write deduplication.",
+  "explicatie": "foreachBatch receives batch_df and batch_id, but by default provides at-least-once delivery of effects. The MERGE must be designed to be idempotent. txnAppId and txnVersion are options of the Delta writer, not magic parameters of any MERGE; a new checkpoint requires a new application identity for that deduplication scheme.\n\n**Minimum contract:** the key and the sequence are non-null, and the source has at most one version per key in the micro-batch. Reject violations before the MERGE. A NULL id does not match under SQL equality with NULL and can produce repeated inserts on replay. The same version with contradictory values requires an additional conflict rule."
+ },
+ "l-dbrp-m1-03": {
+  "titlu": "Ingestion, sharing and source contracts",
+  "obiectiv": "You choose the ingestion mechanism according to the source's contract.",
+  "explicatie": "Auto Loader tracks files and ingestion progress; Delta Sharing (a term found in materials and exams; the current Databricks documentation presents it as OpenSharing) provides access to shared data; federation queries the external source through a connection and a catalog. These are not three names for the same copying of data. The decision table is local, with no access to services."
+ },
  "l-dp700-m1-01": {
   "titlu": "Permissions, definitions and data: three different contracts",
   "obiectiv": "Demonstrate access and recovery through specific tests.",
@@ -28,6 +83,11 @@
   "titlu": "Investigation from symptom to first evidence",
   "obiectiv": "Separate the connection, the transformation and the consumer in diagnosis.",
   "explicatie": "Record the run identity and the first relevant error before making changes. Access denied, the conversion of a field and driver memory have different mechanisms. For stale data, separate the source, ingestion, processing and the consumer. A successful execution at one step does not prove all the later dependencies. A performance hypothesis must be supported by distributions and plans, not just a report of durations."
+ },
+ "l-dp700-m3-02": {
+  "titlu": "Performance, capacity and recovery",
+  "obiectiv": "You optimise under a contract covering outcome, cost and freshness.",
+  "explicatie": "Preserve the correct result and measure a representative workload, including concurrency and queueing. Statistics, predicates and compaction have different effects; check the plan and the readers. For capacity, keep the units and the consumption history, and do not mistake a teaching average for a service policy. Recovery identifies the batch and the effects already committed; a migration is also validated per segment, where errors can cancel out globally."
  },
  "l-dp750-m1-01": {
   "titlu": "How to choose compute, in four questions",
