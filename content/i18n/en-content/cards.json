@@ -135,6 +135,206 @@
   "q": "What do you check before saying that a retrieval system \"works\"?",
   "a": "Two separate things, measured separately:\n\n1. **retrieval** — is the correct fragment among the top k? That is your responsibility.\n2. **the answer** — did the model use the correct fragment or did it make something up?\n\nConfusing the two costs months: the prompt gets tuned when, in fact, the search was not bringing back the right document. The evaluation set is built once and reused on every change."
  },
+ "alg-001": {
+  "q": "The three join algorithms and when the engine chooses them",
+  "a": "- **Broadcast hash join** — the small side is sent everywhere, a hash table is built, zero shuffle. Fastest, if the small side fits.\n- **Shuffle hash join** — both sides are redistributed by key, then a local hash. Good when one side is moderate.\n- **Sort-merge join** — both are sorted by key and traversed in parallel. Most robust at large volumes, most expensive.\n\nThe engine chooses based on size estimates. When the estimates are wrong (stale statistics, opaque filters), it chooses badly — which is where most slow joins come from."
+ },
+ "alg-002": {
+  "q": "Why does sort-merge join handle volumes at which hash join falls over?",
+  "a": "Because sorting can use disk: it sorts chunks that fit in memory and then merges them. The hash table, on the other hand, must fit entirely.\n\nThe practical consequence: hash join is faster up to a point, after which it hits OOM or massive spill, while sort-merge slows down smoothly.\n\nThat is why engines fall back to sort-merge at large volumes, even if hash would have been faster on paper."
+ },
+ "alg-003": {
+  "q": "What does hash partitioning do, mathematically?",
+  "a": "It applies a hash function to the key and takes the remainder of the division by the number of partitions:\n\n```\npartitia = hash(cheie) mod N\n```\n\nTwo properties follow. The first, deterministic: the same key always goes to the same partition, so all rows with that key end up together — exactly what a join or a grouping needs.\n\nThe second, unpleasant: if one key has 30% of the rows, 30% of the data ends up in a single partition, however much you increase N. That is skew, and it is not solved with parallelism."
+ },
+ "alg-004": {
+  "q": "Why does `mod N` break things when you change N?",
+  "a": "Because almost every key changes its partition: going from 100 to 101 partitions, practically all the data moves.\n\nIn a distributed system with state (cache, sharding, keyed Kafka), this means a total redistribution at every resize.\n\nThe solution is **consistent hashing**: keys and nodes are placed on a circle, and adding a node moves only a fraction of the keys. It is the reason why systems that resize often do not use `mod N` directly."
+ },
+ "alg-005": {
+  "q": "What is a Bloom filter and what do you use it for?",
+  "a": "A compact structure that answers \"have I seen this value?\" with two possible results: **definitely not** or **maybe**.\n\nIt never gives a false negative, but gives false positives at a rate you choose, paying for it in memory.\n\nUsed heavily in data engines: before reading a file, you check its filter; if it says \"definitely not\", you skip the whole file. The same idea in joins: you filter the large side with a Bloom filter built from the keys of the small side."
+ },
+ "alg-006": {
+  "q": "Why can a Bloom filter not delete elements?",
+  "a": "Because each element sets several bits, and the bits overlap between elements. Clearing the bits of one element could, without your knowing, erase the membership of another.\n\nThe variants that allow deletion (counting Bloom, cuckoo filter) keep counters instead of bits and pay for it in memory.\n\nFor data, the limitation rarely matters: filters are rebuilt when the file is rewritten."
+ },
+ "alg-007": {
+  "q": "What is HyperLogLog and why does everyone accept it?",
+  "a": "A sketch that estimates the number of **distinct** values using a few kilobytes, whether you have a million or a billion values.\n\nThe typical error is under 2%, and sketches can be **merged**: you count distinct values for each day, then combine them for the month, without rereading anything.\n\nThat is why `approx_count_distinct` is almost always the right choice for dashboards. An exact `COUNT(DISTINCT)` over billions of rows needs a full shuffle and memory that you rarely have."
+ },
+ "alg-008": {
+  "q": "When do you need an exact `COUNT(DISTINCT)`?",
+  "a": "When the figure goes into a report that is reconciled or audited: number of customers invoiced, number of unique transactions reported.\n\nElsewhere — trends, dashboards, volume alerts — the approximation is sufficient and tens of times cheaper.\n\nThe simple rule: if someone will compare the figure with another system, it must be exact. If someone is looking at the shape, the approximation is the right choice."
+ },
+ "alg-009": {
+  "q": "What is a quantile sketch and why can you not just sort?",
+  "a": "Sorting for the median needs all the data in one place, hence a full shuffle and memory to match.\n\nA sketch (t-digest, KLL) keeps a summary from which it estimates any quantile with controlled error, taking kilobytes, and it can be merged across partitions.\n\nThat is why `approx_percentile` scales, while the exact median on a table of billions of rows is an operation you do once, not in a dashboard."
+ },
+ "alg-010": {
+  "q": "What is the top-k problem and why is it hard in a distributed setting?",
+  "a": "\"The 10 most frequent values\" cannot be computed by taking the top 10 from each partition and combining: a value in 11th place everywhere may nevertheless be first globally.\n\nThe correct variants: a full aggregation by key, followed by a sort (expensive, but exact), or a frequency sketch (Count-Min, Space-Saving) that guarantees that the truly frequent items are not missed.\n\nThe trap is that the wrong variant gives plausible results, so nobody checks it."
+ },
+ "alg-011": {
+  "q": "What does Count-Min Sketch guarantee and what does it not?",
+  "a": "It estimates the frequency of a value in fixed space. It never underestimates, but may overestimate because of collisions.\n\nUseful for: detecting heavy keys before a join, per-user rate limiting, alerts on values that explode.\n\nYou do not use it for reported figures: an overestimated frequency in a financial report is an error, not an acceptable approximation."
+ },
+ "alg-012": {
+  "q": "What is reservoir sampling and when do you use it?",
+  "a": "An algorithm that picks k elements uniformly from a stream of unknown length, in a single pass and with fixed memory.\n\nEach new element has a `k/n` chance of replacing an existing one. At the end, every element of the stream had the same probability of being chosen.\n\nUseful when you want a representative sample from a stream you cannot store, to inspect data or run tests on realistic volumes."
+ },
+ "alg-013": {
+  "q": "Why is `LIMIT 1000` not a sample?",
+  "a": "Because it gives you the first rows in whatever order they happen to be stored — usually the oldest ones, from a single file, from a single partition.\n\nIf you look at them to understand the data, you will draw conclusions about January 2019 and apply them to the whole table.\n\nA true sample needs `TABLESAMPLE` or a filter on a hash function of the key, so that it covers all partitions."
+ },
+ "alg-014": {
+  "q": "How do you draw a stable sample that does not change between runs?",
+  "a": "By hashing the key, not by randomness:\n\n```sql\nWHERE abs(hash(client_id)) % 100 < 5   -- 5% stabil\n```\n\nThe same customer is always in the sample or always outside it. This lets you compare two runs or two versions of a pipeline on exactly the same customers.\n\nWith `rand()`, each run gives a different set, and any comparison becomes noise on top of noise."
+ },
+ "alg-015": {
+  "q": "Why do columns compress better than rows?",
+  "a": "Because in a column the values are of the same type and often close together: a date column from a single month, a country code with five distinct values.\n\nThis enables techniques that would have nothing to latch onto in rows: dictionary, run-length, delta encoding against a base value.\n\nThe compression factor on real data is typically 3–10x, and the effect is seen directly in the amount of data read from disk."
+ },
+ "alg-016": {
+  "q": "Dictionary, RLE and delta: what does each catch?",
+  "a": "- **Dictionary** — few distinct values, repeated often: currency code, status, branch.\n- **RLE** (run-length) — the same value over many consecutive rows. Depends on sorting: data sorted on that column compresses dramatically better.\n- **Delta** — increasing, close values: sequential identifiers, timestamps.\n\nFrom this comes a practical tip: sorting data before writing is not only for selective reads, but also for file size."
+ },
+ "alg-017": {
+  "q": "Why do some aggregations scale while others do not?",
+  "a": "Because some can be computed **partially**, on each partition, and then combined; others cannot.\n\n- `SUM`, `COUNT`, `MIN`, `MAX` — aggregated locally, a single number per partition is sent, then combined. Tiny shuffle.\n- `AVG` — possible, if you carry the pair (sum, count), not the average.\n- `COUNT(DISTINCT)`, median — need all the values in one place to decide, hence a full shuffle.\n\nHence the solutions too: for those in the third category, you use a sketch that **can be merged**, and recover scalability at the price of a small error."
+ },
+ "alg-018": {
+  "q": "Why does it matter that a format is \"splittable\"?",
+  "a": "Because a file that cannot be split must be read by a single task, however many nodes you have.\n\nA 10 GB CSV compressed with Gzip is exactly this case: one worker reads, the rest wait. The same file as Parquet with Snappy is split into dozens of pieces read in parallel.\n\nThe rule: modern columnar formats are splittable by construction; combinations of text and old-style compression often are not."
+ },
+ "alg-019": {
+  "q": "What is complexity and why does `O(n²)` appear unexpectedly in pipelines?",
+  "a": "It describes how cost grows with volume. `O(n)` is one pass, `O(n log n)` is a sort, `O(n²)` means that doubling the data quadruples the time.\n\nIn pipelines it appears mainly from joins with a condition that is not equality (interval, `LIKE`, distance): the engine cannot use hash or sorting and compares each row with every other.\n\nThe symptom: the job runs perfectly on the sample and never finishes on production."
+ },
+ "alg-020": {
+  "q": "How do you handle a range join without it blowing up?",
+  "a": "The problem: `ON t.data BETWEEN d.start AND d.end` has no equality key, so it becomes a filtered Cartesian product.\n\nThe usual trick is to add a **coarse key** on which equality can be done — usually the month or the day — and keep the range condition as an additional filter:\n\n```sql\nON t.luna = d.luna AND t.data BETWEEN d.start AND d.end\n```\n\nThe engine then does a hash join on the month and checks the range only inside each group."
+ },
+ "alg-021": {
+  "q": "Why does the order of joins matter, even if the result is the same?",
+  "a": "Because each intermediate join produces a result that feeds into the next. If the first join inflates the volume, all the operations after it pay.\n\nThe golden rule: filter early, join small to large, leave the multiplying joins for last.\n\nThe optimiser reorders on its own when it has good statistics. When it does not — tables without `ANALYZE`, external sources, complex views — the order you write becomes the order it executes."
+ },
+ "alg-022": {
+  "q": "What is a multiplying join and how do you recognise it beforehand?",
+  "a": "When the key is not unique on the \"lookup\" side, each row on the left matches several on the right, and the result grows.\n\nYou recognise it beforehand, in ten seconds:\n\n```sql\nSELECT COUNT(*), COUNT(DISTINCT cheie) FROM dimensiune;\n```\n\nIf the two differ, the join will multiply. On financial facts, this means inflated sums — and it is one of the most frequent causes of wrong figures that pass all the execution tests."
+ },
+ "alg-023": {
+  "q": "What is a surrogate key and why an integer, not a string?",
+  "a": "An artificial identifier, with no business meaning, assigned to each dimension row.\n\nAn integer because: it takes 4–8 bytes instead of dozens, it is compared in a single instruction, it compresses via delta, and joins on it are noticeably faster at volume.\n\nThe natural key stays in the table, so you can reconcile with the source — but it is not the one the facts link on."
+ },
+ "alg-024": {
+  "q": "How do you build a key from several columns, correctly?",
+  "a": "Not by simple concatenation: `'AB' + '12'` and `'A' + 'B12'` give the same string.\n\nYou use a separator that does not appear in the data and normalise each component (spaces, case, NULLs explicitly converted to a marker):\n\n```sql\nsha2(concat_ws('|', upper(trim(sursa)), coalesce(doc, '~')), 256)\n```\n\nWithout this, two different rows get the same key, and deduplication deletes real data."
+ },
+ "alg-025": {
+  "q": "Why is sorting the most expensive operation in a plan?",
+  "a": "Because it requires all the data with the same key to end up together: a full shuffle across the network, then a local sort, with writes to disk if it does not fit.\n\nThat is why `ORDER BY` on a large result is rarely a good idea, while `ORDER BY` combined with `LIMIT` is specially optimised: the engine keeps only the first k, with no global sort.\n\nThe sort worth paying for is the one at **write** time, once, so that all subsequent reads benefit."
+ },
+ "alg-026": {
+  "q": "What is a window function, from a cost point of view?",
+  "a": "A partitioning plus a sort inside each partition, followed by a pass.\n\nThe cost comes from the first two: `PARTITION BY` triggers a shuffle on that column, and the inner `ORDER BY` sorts each group.\n\nPractical consequences: a window without `PARTITION BY` gathers everything into a single partition — the fastest way to turn an entire cluster into a single node. And several windows with the same partitioning are computed in a single shuffle, so they are worth grouping."
+ },
+ "api-001": {
+  "q": "What do you ask about an API before writing the first line?",
+  "a": "Six things that decide the whole ingestion architecture:\n\n1. how it authenticates and how long the token lives;\n2. how it paginates and whether the order is stable;\n3. what rate limits it has and how it communicates them;\n4. can you request a **time window**, or only \"everything\"?\n5. is the data modified retroactively?\n6. what happens on a retry — is it idempotent?\n\nThe answers to 4 and 5 decide whether you can do incremental loading or are condemned to full reloads."
+ },
+ "api-002": {
+  "q": "Which HTTP codes do you handle differently, and how?",
+  "a": "- **2xx** — succeeded; still check the body, as some APIs return errors with 200.\n- **401** — expired token: renew and retry once.\n- **403** — insufficient permissions: do not retry, it is a configuration problem.\n- **404** — may be legitimate (the resource does not exist) or a wrong path; do not retry.\n- **429** — rate limit: wait as long as `Retry-After` says.\n- **5xx** — a problem on their side: retry with backoff.\n\nTreating them all the same — either blind retry or immediate failure — is the most frequent mistake in ingestions."
+ },
+ "api-003": {
+  "q": "What does a correct exponential backoff look like?",
+  "a": "Waiting times that increase, with a random element, and an upper limit:\n\n```python\npauza = min(plafon, baza * 2 ** incercare) * (0.5 + random.random())\n```\n\nThe random part (*jitter*) is essential: without it, all the processes that failed simultaneously retry simultaneously, and hit the source in waves exactly when it is recovering.\n\nPlus a maximum number of attempts and a clear exit to the error queue, not an infinite loop."
+ },
+ "api-004": {
+  "q": "What service protocol allows a safe replay after a lost response to a write operation?",
+  "a": "An operation key is useful only if the service defines and enforces its semantics, duration and scope. Repeating may duplicate the effect, but it is not required to; verification of the result and the endpoint's contract decide.\n\nThe service created the order, the response was lost and the provider guarantees to recognise the same operation key. How do you resume?\nYou keep the operation key and follow the replay or result-verification contract. You do not generate a new logical order for the same intent.\n\nEach retry uses a different key and two orders appear. What identity error explains the defect?\nThe application confused the identity of the attempt with the identity of the effect. Reconciliation and tests must cover the effect applied before the response was lost.\n\nThe new endpoint offers no idempotency key, but allows the order to be checked by business reference. What limit do you communicate?\nYou design the verification and reconciliation by reference and explain the remaining concurrency windows. You do not promise a guarantee that is absent merely by configuring a backoff."
+ },
+ "api-005": {
+  "q": "Pagination: why does a cursor beat an offset?",
+  "a": "With `offset`, page 5 is computed by skipping the first 400 rows. If rows were inserted in the meantime, some repeat and others are lost — silently.\n\nWith a **cursor** (a marker of the last item seen), the next page continues exactly where you left off, whatever has changed.\n\nIn addition, a large `offset` is slow: the server still has to walk through the skipped rows. A cursor is constant."
+ },
+ "api-006": {
+  "q": "How do you verify the continuity and completeness of an extraction's pages, beyond a received total?",
+  "a": "You follow the continuation protocol and handle errors explicitly, within the limits of the API contract. The total or the number of pages can be an auxiliary check; without a stable population and verification of identities, it does not by itself prove the absence of gaps.\n\nPagination uses offset, and an insertion at the start shifts the rows between two requests. What do you check before declaring the extraction complete?\nYou verify the snapshot or ordering contract and the continuity of identities. You detect gaps and repeats; the last page received does not by itself prove that the population was preserved.\n\nThe team removes duplicates from the pages, but one key was skipped. Why does the fix not repair completeness?\nDeduplication can remove repeats, but it does not recreate the missing key. You need a stable source or a reconciliation that identifies and recovers the gaps.\n\nThe API offers a cursor that expires, and the run may last longer than its lifetime. What do you design for the resumption?\nYou document the cursor's lifetime and scope, keep the progress and identities, and define reinitialisation or reconciliation. You do not assume that any cursor stays valid indefinitely."
+ },
+ "api-007": {
+  "q": "What is OAuth client credentials, in brief?",
+  "a": "The flow for system-to-system communication, with no human in the process: you send an identifier and a secret, receive a token with limited lifetime, and use it until it expires.\n\nWhat you need to do correctly:\n- **cache the token**, not a new request on every call;\n- renew **before** expiry, not after you have received a 401;\n- a single process that renews, if you run in parallel, otherwise you flood the authorisation server."
+ },
+ "api-008": {
+  "q": "Why does an expired token show up as an intermittent error?",
+  "a": "Because not everything fails, only the requests after the minute it expired. The job runs for ten minutes and fails at the end, apparently for no reason.\n\nThe diagnosis is simple if you log the moment the token was obtained and its declared lifetime. Without that, it looks like a network problem.\n\nThe remedy: proactive renewal, with a margin — for example when less than 20% of the lifetime remains."
+ },
+ "api-009": {
+  "q": "What do you do when the API has no date filtering?",
+  "a": "The options, in order of preference:\n\n1. check whether there is nevertheless an undocumented modification parameter (`updated_since`) — surprisingly often there is;\n2. download everything and compare with what you have, using a per-row fingerprint (hash) to detect what changed;\n3. if the volume does not allow it, negotiate a periodic export with the provider.\n\nOption 2 is expensive but correct; the \"download everything and rewrite everything\" option is expensive and dangerous, because it loses the history of changes."
+ },
+ "api-010": {
+  "q": "What is CDC and what are the three kinds?",
+  "a": "Capturing changes from a source, instead of rereading the whole table.\n\n- **by timestamp column** (`updated_at`) — simple, but misses deletes and depends on the discipline of the application;\n- **by triggers** — reliable, but adds load on the source and requires access to it;\n- **from the transaction log** — the most complete and least invasive, also catches deletes, but needs dedicated tools and special permissions.\n\nThe deciding question is always the same: how do you find out that a row was **deleted**?"
+ },
+ "api-011": {
+  "q": "What contract do you verify about updated_at and deletes before using it as the change-capture boundary?",
+  "a": "You verify who maintains the timestamp, its ordering, precision, ties and the representation of deletes. A direct modification may update the column through the database's mechanisms; you assume neither that it does nor that it does not. Gaps and corrections require an explicit policy.\n\nCustomer K is physically deleted from the source. The extraction reads only existing rows modified after the watermark, and K stays in the target. What is missing?\nThe representation of the deletion, or a full reconciliation of existence, is missing. A filter over the remaining rows cannot by itself produce the absent event.\n\nA deletion log is added, but it expired during a long outage. Why is an old watermark not sufficient for the replay?\nThe boundary indicates where reading should start, it does not retain the removed events. You must identify the gap and rebuild the state from a verified source.\n\nThe source offers a consistent snapshot and a log with a common boundary, including tombstones. What evidence is required to accept the initialisation?\nYou demonstrate that the snapshot and the log leave no gaps, handle the overlap and the ordering of versions, and verify the creation, update and deletion of the same key."
+ },
+ "api-012": {
+  "q": "What is a soft delete and why do you prefer it at ingestion?",
+  "a": "Instead of deleting the row, you mark it as deleted, with the moment it happened.\n\nYou prefer it because it preserves the fact that something existed and then disappeared — information that a physical deletion destroys. For financial data, this is often mandatory.\n\nDownstream, consumers filter on the marker. The cost is that you must remember to filter; a report that forgets the marker also counts the cancelled rows."
+ },
+ "api-013": {
+  "q": "How do you handle a webhook so as not to lose events?",
+  "a": "A webhook is an HTTP request that arrives at you, with no guarantee that it will be repeated.\n\nMinimum rules:\n1. **acknowledge quickly** (2xx) and process asynchronously — if you process synchronously and it takes long, the sender declares a timeout and resends;\n2. handle **duplicates**, because resending is normal: an idempotency key from the message body;\n3. **verify the signature**, otherwise anyone can send you data;\n4. keep the raw message before any processing, so you can reprocess."
+ },
+ "api-014": {
+  "q": "Webhook or periodic polling: how do you choose?",
+  "a": "**Webhook** — low latency, minimal traffic, but you depend on your own availability and can lose events if you are down.\n\n**Periodic polling** — robust, recoverable, but introduces latency and constant pressure on the source.\n\nA mature architecture combines them: a webhook for fast reaction, plus a periodic reconciliation that catches what was lost. Webhook alone, with no safety net, means that an hour of downtime becomes a permanent hole in the data."
+ },
+ "api-015": {
+  "q": "What must the provider's protocol demonstrate before the SFTP file is treated as complete?",
+  "a": "Copying may be paused or resumed. The publication boundary must be defined by contract, with a manifest, a signal or another demonstrable protocol of the provider.\n\nThe file is visible and its size has not changed for a minute, but the contract requires the manifest with a fingerprint, which is not yet present. Can you publish its data?\nYou do not declare it complete. You wait for and validate the contractual boundary, the identity and the fingerprint before publishing the consumable product.\n\nThe signal file exists, but describes a different version and the fingerprint does not match. Why is the mere presence of the signal not sufficient?\nThe signal does not confirm that content. You verify the link between name, version, size and fingerprint according to the contract and isolate the unconfirmed batch.\n\nThe same confirmed file may be retransmitted under a different name. What identity do you use to avoid applying the effect twice?\nYou define the identity of the batch and of the content in the ingestion contract, keep the manifest and the result of the application, and verify retransmission without assuming uniqueness by name."
+ },
+ "api-016": {
+  "q": "What is the landing zone and why do you not write directly to bronze?",
+  "a": "A place where the raw file is kept untouched, exactly as it arrived, with the time of receipt.\n\nYou do not write straight onwards because: if the parsing was wrong, you want to be able to replay from the original; and if the provider disputes the content, you have the evidence.\n\nThe cost is cheap storage. The benefit is that no interpretation error becomes irreversible."
+ },
+ "api-017": {
+  "q": "How do you handle a file that arrived twice?",
+  "a": "By fingerprint, not by name: you compute a hash of the content and keep a registry of processed files.\n\nThree cases:\n- **same name, same content** — you ignore it, it is a resend;\n- **same name, different content** — it is a correction: you handle it explicitly, with versioning;\n- **different name, same content** — usually a resend with a different timestamp; you ignore it.\n\nWithout a registry, the second case duplicates the data, and the third duplicates it even more discreetly."
+ },
+ "api-018": {
+  "q": "What rejection threshold stops publication?",
+  "a": "Quarantine solves where the bad rows go. The threshold solves the harder question: when it means something has broken, rather than the source having a few dirty rows as usual.\n\nUseful thresholds, used together:\n- **absolute rate** — over 1% rejected, stop;\n- **deviation from normal** — ten times the average rate of the last seven days, even if it is under 1%;\n- **value**, not count — on financial data, a single large rejected transaction matters more than a thousand small ones.\n\nA threshold set once and never reviewed becomes either noise or silence. You recalibrate it when the source changes."
+ },
+ "api-019": {
+  "q": "Why do you keep the API's raw response?",
+  "a": "Because the schema you assume today will prove incomplete.\n\nA field that is always present today will be missing in three months, one that is a number will arrive as a string, and a nested structure will gain a new level. If you kept only what you parsed, you cannot rebuild the history.\n\nYou store the raw JSON plus the time and parameters of the request. It costs little and spares you impossible reloads."
+ },
+ "api-020": {
+  "q": "How do you handle nested JSON without drowning?",
+  "a": "In two stages, not one.\n\nFirst you land it as is, with the inferred schema or as a string. Then, in a separate step, you explicitly extract the fields you need, with declared types.\n\nThe advantage of the separation: changes in the source structure break only step two, which you repair without reloading, and you see exactly what changed by comparing the inferred schemas between days."
+ },
+ "api-021": {
+  "q": "What is rate limiting and how do you respect it without slowing down needlessly?",
+  "a": "The source allows you a number of requests per interval. Responses usually tell you how much you have left, in headers like `X-RateLimit-Remaining`.\n\nThe right approach: read the headers and adjust your pace **before** hitting the limit, instead of waiting for a 429.\n\nIf you run several processes in parallel, the limit is shared: each process thinks it has the whole budget and together they exceed it. You need coordinated limiting or a single consumer."
+ },
+ "api-022": {
+  "q": "How do you test an ingestion without hitting the real source?",
+  "a": "With recorded responses: you save real responses once, keep them as test files and run the pipeline over them.\n\nYou explicitly cover the unpleasant cases: empty page, missing field, token expiring halfway, 429, a body that is not valid JSON.\n\nThe advantage over a hand-written mock is that recorded responses contain exactly the real quirks of the source, which you would not have invented."
+ },
+ "api-023": {
+  "q": "What do you document about a source, so that you are not the only one who can touch it?",
+  "a": "On a page, not in a notebook:\n\n- how it authenticates and where the secret is kept;\n- what data window a run covers and how much the overlap is;\n- what the ambiguous fields mean, in the provider's words;\n- what is known to be broken on their side and how you work around it;\n- whom you call when it is down.\n\nThe last point is the one that is always missing and the one that matters at 07:00, when the report is late."
+ },
+ "api-024": {
+  "q": "How do you negotiate a contract with a data provider?",
+  "a": "You ask for verifiable things, not promises:\n\n- **when** the data arrives and what counts as late;\n- **how** they announce a schema change and how far in advance;\n- whether the data can be **modified retroactively** and how you find out;\n- a **checksum** or a declared row count, so you can verify completeness yourself.\n\nThe last point costs the provider almost nothing and solves half your future incidents."
+ },
  "azure-001": {
   "q": "What is the medallion architecture and what does each layer contain?",
   "a": "**Bronze** — raw data, as-is, from the source. Append-only, with ingestion metadata (source file, timestamp). You throw nothing away.\n**Silver** — cleaned, deduplicated, correct types, business keys, conformed across sources.\n**Gold** — modelled for consumption: aggregates, star schema, tables for reports.\n\nThe main purpose: you can rebuild silver and gold from bronze without re-querying the source."
@@ -338,6 +538,94 @@
  "azure-053": {
   "q": "What is a git folder and what does it not solve?",
   "a": "A workspace directory linked to a branch in a repository: you edit notebooks, commit, switch branches, open a pull request.\n\nWhat it does **not** solve: it does not describe jobs, pipelines or clusters. The code is versioned, the configuration is not.\n\nThat is why the usual pairing is git folder for development and Asset Bundles for delivery — one without the other leaves half the system non-reproducible."
+ },
+ "bi-001": {
+  "q": "Import, DirectQuery or Direct Lake: how do you choose?",
+  "a": "- **Import** — the data is copied into the model, compressed. Fastest to query, but refreshing is a separate process and memory is a limit.\n- **DirectQuery** — each visual sends a query to the source. Data is always fresh, but speed depends on the source and on concurrency.\n- **Direct Lake** (Fabric) — reads the Delta files directly from OneLake, with no copy and no per-visual query.\n\nThe practical rule: Import until it no longer fits or freshness is no longer enough; Direct Lake if you are on Fabric and the tables are clean Delta."
+ },
+ "bi-002": {
+  "q": "Why is DirectQuery often disappointing?",
+  "a": "Because it moves the performance problem to the source, at a concurrency the source is not prepared for.\n\nA report with ten visuals generates ten queries on every filter change, from every user. What worked well for one analyst becomes a serious workload for two hundred.\n\nIn addition, some DAX functions cannot be translated to SQL and are evaluated inefficiently or not at all."
+ },
+ "bi-003": {
+  "q": "What is a semantic model and why does it matter who owns it?",
+  "a": "The layer between data and reports: tables, relationships, hierarchies, measures and access rules, defined once and reused.\n\nIt matters because this is where **what** \"net revenue\" means is decided for the whole organisation. If each report calculates its own version, you will have three figures and no source of truth.\n\nOwned by the data team, versioned, reviewed — not built ad hoc in every file."
+ },
+ "bi-004": {
+  "q": "Why does a star schema beat a flat table in Power BI?",
+  "a": "Because the engine (VertiPaq) is optimised for relationships between a fact table and small dimensions.\n\nA flat table repeats attributes on every row, which bloats the model, hurts compression and makes cross-filtering impossible without duplicates.\n\nThe rule: long, narrow facts; short, wide dimensions; one-to-many relationships with a single direction."
+ },
+ "bi-005": {
+  "q": "What is the cardinality of a column and why does it affect size?",
+  "a": "The number of distinct values. VertiPaq compresses using a dictionary: few distinct values mean excellent compression.\n\nThat is why a `timestamp` column with seconds is a disaster — almost every row is unique. Split into `data` plus `ora`, it takes a fraction of the space.\n\nThe first optimisation of an oversized model is always: remove the high-cardinality columns that nobody uses."
+ },
+ "bi-006": {
+  "q": "What is a date table and why do you need a marked one?",
+  "a": "A dimension with one row per day, continuous, with no gaps, explicitly marked as a date table in the model.\n\nWithout it, time-intelligence functions — year-over-year comparisons, year-to-date totals — either do not work or silently give wrong results for periods where data is missing.\n\nYou generate it once, with fiscal year, quarter, working day and accounting period, and reuse it in all models."
+ },
+ "bi-007": {
+  "q": "Calculated column or measure: how do you decide?",
+  "a": "**Calculated column** — evaluated at refresh, stored per row, increases the model size. Suitable when you need a value for filtering or grouping.\n\n**Measure** — evaluated at query time, in the context of the visual, takes up no space. Suitable for any aggregation.\n\nThe common mistake is a calculated column that computes a sum: it takes up memory and gives a wrong result when the context changes. If the result depends on which filters are active, it is a measure."
+ },
+ "bi-008": {
+  "q": "What is filter context in DAX, in plain words?",
+  "a": "The set of filters active when a measure is evaluated: what you selected in the slicer, which row of the table you are on, which columns are on the axis.\n\nThe same measure gives different figures in different places in the report, and that is correct — it is exactly the point.\n\nMost DAX confusion comes from believing a measure has a fixed value. It does not; it has a value per context."
+ },
+ "bi-009": {
+  "q": "What does `CALCULATE` do and why is it the central function?",
+  "a": "It evaluates an expression while **modifying** the filter context.\n\n```dax\nVanzari 2025 = CALCULATE([Vanzari], Calendar[An] = 2025)\n```\n\nIt is central because almost any business question sounds like \"the same measure, but for something else\": last year, without the region filter, only for new customers.\n\nThe trap: `CALCULATE` replaces the filter on that column, it does not add to it. To add, you use `KEEPFILTERS`."
+ },
+ "bi-010": {
+  "q": "Why does a total evaluated in a different context require checking the measure before choosing a DAX iterator?",
+  "a": "The denominators of the groups may differ. The overall rate is rebuilt from the numerator and denominator contributions for the population of the total.\n\nGroup A has one error in two cases, B has zero in 98. The report asks for the overall rate. Which total do you check?\nThe rate is 1 in 100, that is 1%. The 25% average of the rates 50% and 0% would answer a different question about groups with equal weights.\n\nThe report rows are correct, but the total is 25%. Why is SUMX or the average of the rows not automatically the fix?\nThe definition of the total measure must be respected: you sum the errors and the cases and recompute the ratio. The choice of iterator does not replace this semantic rule.\n\nThe new consumer explicitly asks for the unweighted average of the rates of the two groups. How do you keep the two products distinct?\nYou define and label separately the per-group average of 25% and the overall rate of 1%, with the denominator and population of each. You do not silently change the existing measure."
+ },
+ "bi-011": {
+  "q": "What is incremental refresh and what does it require from your table?",
+  "a": "Refreshing only a recent window, instead of reloading the whole history.\n\nIt requires three things: a reliable date column, the parameters `RangeStart` and `RangeEnd` used in the source filter, and an archive and refresh policy defined on the table.\n\nThe benefit is twofold: a refresh of minutes instead of hours and much less pressure on the source. The trap: if old data changes (restatements), the window must cover them, otherwise the corrections never reach the report."
+ },
+ "bi-012": {
+  "q": "What is query folding and why does it matter?",
+  "a": "The ability of Power Query to translate your steps into a single query executed **in the source**, instead of fetching everything and filtering locally.\n\nIt matters enormously: without folding, a filter on the last month downloads ten years of data and throws away 99% of it.\n\nIt usually breaks at: steps written in custom M, columns added with untranslatable functions, or the combination of two different sources. You check with \"View Native Query\": if it is greyed out, folding stopped at that step."
+ },
+ "bi-013": {
+  "q": "Where do you do transformations: Power Query or upstream?",
+  "a": "Upstream, almost always. Power Query is suitable for final adjustments, not for business logic.\n\nReasons: upstream transformations are versioned, tested, reusable by other consumers and run on an engine built for volume. The same logic in M is invisible to the rest of the platform and is duplicated in every model.\n\nThe rule: if a transformation would be useful to anyone other than this report, it does not belong in Power Query."
+ },
+ "bi-014": {
+  "q": "How do you verify the effective role and the access path when testing RLS filtering of a Power BI model?",
+  "a": "In the Power BI service, RLS restricts Viewer users, including when they have Build permission; the workspace roles Admin, Member and Contributor are not subject to the same RLS restriction. Build alone does not mean bypassing RLS. You verify the effective identity, the relationships and the concrete consumption path.\n\nThe report filters the tenant correctly, but the raw export is available to other users. What do you block before approving access?\nYou restrict the export path and verify the identities and the population displayed. A working on-screen filter is not evidence for the separately consumed file.\n\nThe export is fixed, but a results cache is shared among users with different permissions. Which negative test is missing?\nYou test that the denied user cannot receive another user's result through the cache. You verify the isolation and the identity applicable to the derived result.\n\nA technical consumer is added without the roles of the users in the report. How do you extend the access design?\nYou define its identity, purpose and permitted paths, then test access and denial on the source and on derived results. You do not implicitly carry over the roles from the interface."
+ },
+ "bi-015": {
+  "q": "What is a dataflow and when is it worth it?",
+  "a": "Power Query transformations saved centrally, run once and reused by several models.\n\nWorth it when the same cleaning is repeated in five reports: you solve it in one place and all of them inherit it.\n\nNot worth it as a replacement for a proper data layer. A dataflow that does heavy joins over millions of rows is a pipeline in disguise, with no testing and no lineage."
+ },
+ "bi-016": {
+  "q": "Why do you not publish reports directly on top of the bronze tables?",
+  "a": "Because bronze is a raw copy of the source: columns with technical names, duplicates, inconsistent types, no business rules applied.\n\nA report built there encodes the cleaning logic in DAX, where nobody sees it and nobody tests it. When the source changes, the report breaks or, worse, stays silent and shows different figures.\n\nReports are built on gold: modelled tables, with stable meaning and a contract."
+ },
+ "bi-017": {
+  "q": "What do you do when the model no longer fits in the capacity?",
+  "a": "In order of gain:\n\n1. remove unused columns — the high-cardinality ones are the first suspects;\n2. reduce the granularity if nobody drills below it (daily, not per second);\n3. trim the history to what is actually reported on; the rest stays in the lakehouse;\n4. split into several models by area;\n5. only then move to DirectQuery or Direct Lake.\n\nIncreasing the capacity is step six, not step one."
+ },
+ "bi-018": {
+  "q": "How do you test that a measure gives the correct figure?",
+  "a": "With a reference value calculated independently, in SQL, on a small, well-defined case.\n\n```sql\nSELECT SUM(suma) FROM fapte\nWHERE an = 2025 AND sucursala = 'B12';\n```\n\nThen you compare it with the report filtered identically. If they differ, the problem is in one of three places: the relationship in the model, the context of the measure, or the implicit filter of the visual.\n\nWithout a reference figure, \"looks fine\" is all you can say."
+ },
+ "bi-019": {
+  "q": "What is a paginated report and when do you prefer it?",
+  "a": "A fixed-format report, designed for printing and exact export: statements, confirmations, filings that must look identical on paper.\n\nYou prefer it when the requirement is \"exactly these columns, on A4, with subtotals on every page\", not interactive exploration.\n\nFor a data engineer, the practical difference is that its source is usually a parameterised query, not a semantic model, so performance depends directly on your SQL."
+ },
+ "bi-020": {
+  "q": "What does \"a single source of truth\" mean when applied to BI?",
+  "a": "That a business concept has a single technical definition, in a single place, used by all reports.\n\nIn practice: measures live in the semantic model, not in each report; definitions are documented next to them; and a change is made once and propagates.\n\nThe sign that you do not have it: two reports with the same title give different figures, and the discussion ends at \"it depends how you calculate\"."
+ },
+ "bi-021": {
+  "q": "Why does a silently failing refresh matter?",
+  "a": "Because the report keeps showing the old data, with no visible sign. Nobody sees an error screen; everyone sees figures, just from three days ago.\n\nThe minimum needed: an alert on failure, plus a visual in the report showing the **time of the last successful refresh**, taken from the data, not from metadata.\n\nOn a financial report, showing freshness is not a whim, it is a control."
+ },
+ "bi-022": {
+  "q": "How do you prepare a lakehouse table to work well in BI?",
+  "a": "Five things decided upstream:\n\n1. clean types, with no strings where there are numbers or dates;\n2. integer surrogate keys for relationships, not long strings;\n3. declared and stable granularity;\n4. no technical pipeline columns in the published table;\n5. compacted files, if it is read through Direct Lake.\n\nA slow BI model usually has an upstream cause, not one in DAX."
  },
  "cap-001": {
   "q": "`timestamp` with or without a time zone: what is the difference?",
@@ -875,6 +1163,106 @@
   "q": "Spark Developer: how do you prepare effectively?",
   "a": "The exam tests **recognising correct code**, so preparation is done by writing, not reading.\n\nA programme that works: take ten common transformations, write them in the DataFrame API, then in Spark SQL, then compare the plans with `explain()`.\n\nAnd explicitly cover the three small areas, Structured Streaming, Spark Connect and the Pandas API, which together make up 20%, i.e. nine questions out of 45. They are the cheapest marks to pick up, precisely because the other candidates skip them."
  },
+ "d750-001": {
+  "q": "For tabular data, how do you compare job compute, serverless and SQL warehouse by language, latency and dependencies?",
+  "a": "Compare job compute, compatible serverless, SQL warehouse and interactive compute by language, dependencies, latency, governance and administration.\n\nStartup and price must be measured for the real configuration. Serverless reduces infrastructure administration, but does not promise instant startup or minimum cost in every situation. A warehouse serves supported SQL and BI workloads; it is not a universal executor of arbitrary code."
+ },
+ "d750-002": {
+  "q": "A pipeline runs automatically at 02:00 every night and takes 40 minutes. The requirement is minimum cost. Which compute do you choose and why?",
+  "a": "You compare job compute and compatible serverless using the measured total cost for the same workload.\n\nScheduling and duration do not by themselves determine the cheapest service. You check compatibility, applicable rates, startup and idle time. Job compute can eliminate paying for an interactive cluster left running, but there is no universal ranking for all configurations."
+ },
+ "d750-003": {
+  "q": "Five analysts send ad-hoc SQL queries, irregularly, between 09:00 and 18:00. Up to 20 minutes can pass between queries. What do you choose?",
+  "a": "A serverless SQL warehouse is a suitable option to evaluate for variable SQL requests.\n\nYou compare latency, autoscaling, regional availability, network requirements and measured cost against the compatible alternatives. Fast startup does not mean a guaranteed startup time or billing strictly for the duration of the SQL statements. Also check the auto-stop settings and the service limits."
+ },
+ "d750-004": {
+  "q": "What isolation and reproducibility can you justify when you configure the compute of a job?",
+  "a": "You verify the compute lifecycle and shared state; a job definition does not by itself prove that the result can be reproduced.\n\nA job can use serverless or classic compute, according to the task. Several tasks can use the same job compute in the same run, and some driver state persists between them. Do not equate each task with a new, independent environment.\n\nFor reproduction you keep the code and artefacts, the dependencies, the configuration, the parameters and the data boundary. You also verify permissions, external sources and the availability of history. A versioned definition helps the investigation, but does not guarantee that the December result can be rebuilt in March if the inputs have expired."
+ },
+ "d750-005": {
+  "q": "In a pipeline that combines SQL operations with a Python UDF, what difference is there between the portions accelerated by Photon?",
+  "a": "Photon accelerates supported operations through native vectorised execution. Python UDF code does not automatically receive the same acceleration.\n\nOther portions of the pipeline may still benefit. The overall gain and cost-effectiveness are verified on the duration and cost of the same workload, without assuming that a single UDF cancels the whole benefit."
+ },
+ "d750-006": {
+  "q": "On the same resources, a job runs 22 minutes without Photon and 9 with Photon, at a relative hourly rate that is double. Explicitly ignoring other components, how do you compare the modelled cost?",
+  "a": "In the stated model, the compared component falls from 22 to 18 relative units.\n\nThe assumptions are the same resources and a relative hourly rate twice as high, over the whole measured duration. The calculation 9×2=18 versus 22×1=22 checks only the stated component. Startup, storage, transfer and other differences must be analysed separately when relevant.\n\nThe duration gain is 13 minutes. The threshold of 11 minutes follows only from the assumption of the double rate and the other conditions being equal."
+ },
+ "d750-007": {
+  "q": "Many short jobs lose time at startup; how can an instance pool help, and what cost of idle nodes do you check?",
+  "a": "A pool can reduce the waiting time for classic compute, by using ready instances.\n\nCapacity kept idle has a cloud cost. Measure the startups saved and configure the minimum number of idle instances, the capacity and their termination. A pool can improve the total cost in some cases, but does not promise financial savings at every frequency."
+ },
+ "d750-008": {
+  "q": "In a cluster with a driver and workers, where do you use spot nodes and where not?",
+  "a": "**Workers yes, driver no.** A lost worker means tasks are rerun; a lost driver means the job is lost.\n\nSpot nodes are unused cloud capacity, much cheaper, which the provider can reclaim at short notice. Spark tolerates the loss of an executor: its tasks are rescheduled. The driver, on the other hand, holds the plan, the session state and the coordination — without it everything stops. A healthy configuration also adds an on-demand fallback, so the job is not stuck when no spot capacity is available."
+ },
+ "d750-009": {
+  "q": "The chart of the number of workers oscillates continuously, and the job takes longer than with a fixed number of nodes. What is happening?",
+  "a": "Scaling removes nodes that still hold shuffle data, which forces recomputation, which asks for nodes again. The job enters a cycle.\n\nAutoscaling adds nodes when there are pending tasks and removes them when they are idle. The problem arises with jobs with large shuffles: an apparently idle node may hold intermediate results that other tasks need. For jobs with a known shape, a narrow min–max range or a fixed number of nodes is more predictable. Autoscaling remains useful for interactive workloads, where demand really does vary unpredictably."
+ },
+ "d750-010": {
+  "q": "What auto-termination window do you choose for an interactive cluster used by a team during the day?",
+  "a": "One shorter than the typical gap between sessions, usually 10–30 minutes — long enough not to restart between two cells, short enough not to pay for a free afternoon.\n\nA window that is too long means a cluster running all day for a few hours of work. Too short means frequent restarts, each with its minutes of waiting and with the session state lost. On production compute, auto-termination is enforced through a cluster policy, not left to each person's choice."
+ },
+ "d750-011": {
+  "q": "A team creates clusters that are too large and forgets auto-termination; what rules can you enforce through a compute policy?",
+  "a": "It limits what a user can choose when creating a cluster: machine types, maximum number of nodes, mandatory auto-termination, enforced tags, runtime version.\n\nIts role is to make the maximum cost per cluster predictable and to enforce conventions that otherwise only those who remember them follow. Enforced tags are the most often underestimated part: without them, the bill cannot be broken down by team or project, and the answer to \"who spent this amount\" becomes a manual investigation."
+ },
+ "d750-012": {
+  "q": "In the definition below, which settings directly influence cost and what would you change for a scheduled job?",
+  "a": "`autotermination_minutes`, `num_workers` (or the autoscaling range) and the node type. For a scheduled job, the cluster should be defined as a job cluster, not all-purpose, and with a fixed number of workers.\n\nFor a job with a known shape, autoscaling adds variability with no gain: you size it once, based on measurement, and fix it. Auto-termination is not even relevant for a job cluster, which dies at the end anyway — it is an interactive cluster setting.\n\n```json\n{\n  \"cluster_name\": \"etl-nightly\",\n  \"spark_version\": \"15.4.x-scala2.12\",\n  \"node_type_id\": \"Standard_DS4_v2\",\n  \"autotermination_minutes\": 120,\n  \"autoscale\": { \"min_workers\": 2, \"max_workers\": 20 }\n}\n```"
+ },
+ "d750-013": {
+  "q": "What do you start from when sizing a cluster for a Spark job?",
+  "a": "From the **parallelism the job can actually use**: the number of working partitions, not the total data volume.\n\nA job that produces 16 partitions cannot use 200 cores, however much you enlarge the cluster. A reasonable starting point is 4–8 cores per executor, and the number of shuffle partitions a multiple of the total number of cores. If doubling the nodes does not shorten the duration, the problem is not the size but skew or a serial step — and hardware does not help there."
+ },
+ "d750-014": {
+  "q": "You doubled the number of workers, and the job duration fell by 5%. What do you check?",
+  "a": "The distribution of tasks in the dominant stage: if the median is small and the maximum huge, it is skew, and then the new nodes sit idle.\n\nScaling helps only when the work can be divided. The usual causes of non-scaling are: a key with a very large number of rows, which keeps a single partition busy; too few partitions for the number of cores; or a serial step, such as writing to a single file. All three are visible in the Spark UI before you spend on hardware."
+ },
+ "d750-015": {
+  "q": "For the same total number of cores, what is the difference between large executors and small executors?",
+  "a": "Large executors share memory and reduce the copies of broadcast data, but suffer from garbage collection contention. Small ones isolate better, but multiply the memory consumed by what is broadcast.\n\nAn executor with 32 cores holds a single copy of a broadcast table, which saves memory compared with eight executors of 4 cores. On the other hand, garbage collection pauses on a very large heap affect all 32 tasks simultaneously. The range of 4–8 cores per executor is a compromise that works for most workloads."
+ },
+ "d750-016": {
+  "q": "What do you choose when you select a Databricks Runtime and why does the version matter?",
+  "a": "You choose a complete package — Spark version, Python version, preinstalled libraries and proprietary optimisations — not just a Spark version.\n\nTwo clusters with the same Spark but a different runtime can have different versions of pandas or the JDBC driver, so code that works on one can fail on the other. LTS versions receive longer support and are the choice for production. Changing the runtime is a change that must be tested, not a routine update."
+ },
+ "d750-017": {
+  "q": "You need a Python library in a scheduled job. What is the reproducible option?",
+  "a": "You pin the dependency version and the installation mechanism in a versioned artefact, then validate the import in a fresh run.\n\nA dependency declared for the task/job or in the delivered configuration makes the environment reviewable and reproducible. For notebook tasks, a notebook-scoped installation with `%pip`, with a controlled version or dependency file, can also be used in scheduled runs. Compatibility and precedence depend on the runtime and compute. Install at the start and, when necessary, restart the Python process before the rest of the code; the restart loses the Python state. An interactive installation not reproduced in the new run is not a delivery configuration.\n\nDatabricks magic cell, not standalone CPython syntax:\n```text\n%pip install pandas==2.2.2\n```\nThe version is illustrative: check runtime compatibility and pin the tested environment. In a later Python cell, when the runtime requires a restart after installation:\n```python\ndbutils.library.restartPython()\n```\nDatabricks documentation example; not executed by the offline lab."
+ },
+ "d750-018": {
+  "q": "You need an internal certificate and two Python libraries on a cluster. What do you put in the init script and what not?",
+  "a": "The certificate yes, the Python libraries no. They are declared as job dependencies, with a pinned version.\n\nThe criterion is whether the thing can be declared some other way. Python libraries have their own mechanism, versioned and reviewable in a pull request; moved into an init script, they become invisible to whoever reads the job definition and are reinstalled on every node startup, slowing down scaling. The certificate has no such mechanism, so it stays there. Also remember that serverless does not support init scripts — if you need one, that type of compute is ruled out."
+ },
+ "d750-019": {
+  "q": "Why can a misconfigured cluster not access Unity Catalog tables?",
+  "a": "Because not all access modes pass on the user's identity. Without it, the permissions granted to the person cannot be evaluated.\n\nUnity Catalog decides access based on the identity of whoever is querying. A cluster running without that identity cannot be granted access to governed objects, however many `GRANT`s exist. The symptom is confusing: the same permissions work from a SQL warehouse and do not work from a notebook, which sends the search in the wrong direction."
+ },
+ "d750-020": {
+  "q": "An analyst must run notebooks on an existing cluster, but not modify or restart it. What do you grant?",
+  "a": "The **attach** permission on the cluster, not restart and not manage.\n\nCluster permissions come in levels: attach, restart, manage. The restart permission seems harmless, but a restart interrupts the work of everyone attached. Manage allows changing the configuration, and therefore the cost. The rule is the same as everywhere: exactly as much as the task needs."
+ },
+ "d750-021": {
+  "q": "What compatibilities and controls do you check when comparing serverless with classic compute?",
+  "a": "You compare the APIs, dependencies, environment and connectivity the workload needs with the options supported by each service.\n\nServerless manages the infrastructure and the runtime updates, and the available configuration differs from that of a classic cluster. Task types and supported features have their own limits; you check the requirements in the current documentation, including environments and libraries.\n\nA classic configuration does not transfer mechanically to serverless. If an essential requirement is not supported, you look for a compatible mechanism or other compute. For eligible options you measure the result, duration and cost; the label managed does not automatically demonstrate compatibility or savings."
+ },
+ "d750-022": {
+  "q": "A job on a workspace with no public addresses fails with errors installing PyPI packages. What do you check?",
+  "a": "The network egress path: without public addresses, nodes go out through a NAT or firewall that you control, and traffic to PyPI must be explicitly allowed.\n\nThe symptom looks like a library problem — package not found, download timeout — and sends the search towards the package name or version. The cause is the network. The usual solutions are a controlled opening of the path or an internal package repository, mirrored in your network."
+ },
+ "d750-023": {
+  "q": "How do you choose and verify the development environment and the production compute for the same pipeline?",
+  "a": "You choose resources compatible with each context and verify the promotion of code, dependencies and configuration into the production run.\n\nDevelopment can use interactive notebooks on compatible compute. For production you choose compute supported by the task type: for example serverless jobs or classic jobs; SQL and pipelines have their own options. The choice is based on requirements, limits and measurements.\n\nYou version the artefacts and configuration, pin the dependencies where the mechanism allows, and test on representative data with the production identity. Not all services expose the same control over the runtime. A runtime with the same name does not guarantee the same libraries, data or permissions; intentional differences between environments require explicit verification."
+ },
+ "d750-024": {
+  "q": "Why are tags enforced on clusters through policy, not goodwill?",
+  "a": "Because without tags the bill cannot be broken down, and an untagged resource can no longer be attributed retroactively.\n\nTags placed on the cluster reach the Azure bill and the system usage tables. The minimum useful set is team, project and environment. Enforced through policy, they cannot be omitted; left to each person's discretion, half the resources stay untagged, exactly those created in a hurry.\n\n```sql\n-- consumul pe echipă, din tabelele de sistem\nSELECT custom_tags.echipa AS echipa, SUM(usage_quantity) AS dbu\nFROM system.billing.usage\nWHERE usage_date >= '2026-10-01'\nGROUP BY custom_tags.echipa\nORDER BY dbu DESC;\n```"
+ },
+ "d750-025": {
+  "q": "You are asked to reduce the cost of an Azure Databricks workspace. In what order do you attack it?",
+  "a": "First what is running for nothing, then the type of compute, then the size, and only at the end fine-grained code optimisations.\n\nThe order matters because the first measures are cheap and reversible: enforced auto-termination, moving scheduled jobs from all-purpose to job compute, policies that limit the maximum size. Only after resources are no longer sitting running for nothing does it make sense to size them, and code optimisation — which needs the most engineering time — comes last. Tags go first, otherwise you cannot measure the effect of any change."
+ },
  "d750-026": {
   "q": "A team must create managed tables in `fin.lucru`. What do you grant?",
   "a": "For a grant limited to fin.lucru, you grant USE CATALOG on fin, and USE SCHEMA and CREATE TABLE on the schema fin.lucru. CREATE TABLE can also be granted on the catalog in the current Unity Catalog model, in which case it is inherited by existing and future schemas; this is a broader scope, not an invalid grant. USE CATALOG and USE SCHEMA remain necessary. You choose the minimum level needed, also checking other effective grants.\n```sql\nGRANT USE CATALOG ON CATALOG fin TO `fin-ingineri`;\nGRANT USE SCHEMA, CREATE TABLE ON SCHEMA fin.lucru TO `fin-ingineri`;\n```\nThe creator usually becomes the owner of the created object. SELECT on other people's objects requires an applicable grant; ownership and inherited grants must be examined separately."
@@ -1178,6 +1566,74 @@
  "d750-101": {
   "q": "On which tables do you no longer need to schedule `OPTIMIZE` and `VACUUM`?",
   "a": "On managed Delta tables in Unity Catalog, where predictive optimisation decides on its own what to run and when, including statistics collection.\n\nThe useful distinction is between managed and external: for external tables, maintenance remains yours. Hence a practical argument for managed tables, beyond governance: a whole category of night-time jobs that must be monitored disappears. What does not disappear are migration operations, such as `OPTIMIZE FULL` after a change of keys: those remain explicit decisions."
+ },
+ "d750-102": {
+  "q": "In a Lakeflow Job with dependencies between tasks, what decision does Run if make based on the results of the upstream tasks?",
+  "a": "It decides whether a downstream task starts, based on the state of the tasks it depends on.\n\nRun if controls the flow of a job according to the result of upstream tasks. You can require, for example, that all succeed, at least one succeeds, there are no failures, all finish or at least one fails. This way you separate the success branch from cleanup or error notification.\n\nA notification task can run with \"at least one failed\", while publishing the report runs only with \"all succeeded\"."
+ },
+ "d750-103": {
+  "q": "What is the practical difference between \"All done\" and \"None failed\" in Run if?",
+  "a": "All done allows continuing after the dependencies finish, including with failure; None failed excludes failure and requires at least one dependency to have been executed.\n\nIf all dependencies are Excluded, the task is Excluded regardless of Run if. For mandatory cleanup, you build a dependency that really does execute and test cancel, disabled and excluded separately. Neither condition validates the content of the data."
+ },
+ "d750-104": {
+  "q": "In a declarative pipeline, what does AUTO CDC INTO automate compared with applying changes manually through MERGE?",
+  "a": "It applies a stream of changes to a target, using keys, ordering and declared SCD rules.\n\nAUTO CDC takes in change data capture and applies the changes to a target managed by the pipeline. You declare the source, the logical key and the sequencing column, then choose the history semantics, such as SCD Type 1 or Type 2. The API is called AUTO CDC INTO in SQL and create_auto_cdc_flow in Python.\n\nA source system emits inserts, updates and deletes; the pipeline applies them to the current table or keeps the history of versions."
+ },
+ "d750-105": {
+  "q": "Two CDC events for the same key arrive in reverse order; what role does sequence_by play in establishing the current state?",
+  "a": "It establishes the logical order of changes for the same key, even if they arrive in a different order.\n\nThe order of arrival in the pipeline is not necessarily the order in which the changes were produced in the source. AUTO CDC uses sequence_by to decide which version is newer for a key. If the timestamp is not unique, a compound sequence can add a stable tie-breaking criterion.\n\nTwo events for the same order arrive reversed; the source sequence, not the ingestion time, identifies the update that must win."
+ },
+ "d750-106": {
+  "q": "What does the choice between SCD Type 1 and SCD Type 2 change in AUTO CDC?",
+  "a": "Type 1 keeps the current state; Type 2 also keeps the historical versions of the entity.\n\nSCD Type 1 applies the update over the existing value and is suitable when history is not needed. SCD Type 2 adds a new version and closes the period of the old one, allowing \"what did we know on date X\" queries. The choice affects the target model and the volumes, not just the syntax.\n\nThe current address of a profile can be Type 1; the address history used in reports at past dates requires Type 2."
+ },
+ "d750-107": {
+  "q": "What edition condition must be checked before you use AUTO CDC?",
+  "a": "The pipeline must be configured with the Lakeflow pipelines Pro or Advanced edition.\n\nThe Databricks documentation states that the AUTO CDC APIs require the Pro or Advanced edition for Lakeflow pipelines. Before you debug the syntax or the code, check the pipeline's configured edition. AUTO CDC is not a generic feature available in any runtime or Apache Spark implementation.\n\nA development deployment on an edition that does not include the feature will fail even if the SQL definition is correct."
+ },
+ "d750-108": {
+  "q": "What does deployment mode development change compared with production in a Declarative Automation Bundle?",
+  "a": "They are optional sets of default behaviours for pre-production work and controlled delivery.\n\nDeployment modes group useful conventions, but they are optional: the bundle can also be deployed without a mode. Development supports iteration and the isolation of the developer's resources; production applies stricter rules for shared deliverables. Read the effects of each mode in the current configuration; do not assume that the name by itself changes the logic of the tasks.\n\nA dev target can be used for individual validation, and the production target for the resources operated by the team."
+ },
+ "d750-109": {
+  "q": "Why does Lakeflow Jobs not guarantee that retrying a task is idempotent?",
+  "a": "The orchestrator reruns the task, but the write logic may repeat effects already produced.\n\nRetries help with transient errors, but do not automatically make a repeated write safe. If the task partially published data before failing, the retry can duplicate the result. Design tasks to be idempotent, use deduplication keys or atomic writes, and check the commit point before you enable retries indiscriminately.\n\nA merge on a stable key can be safe on retry; a blind append on every attempt can double the rows."
+ },
+ "d750-127": {
+  "q": "A job finished ten minutes ago but does not appear in the system.billing.usage report; why can you not conclude that it was free?",
+  "a": "You check the availability of the records, the interval and the report's filters.\n\nMonitoring data may arrive with a delay. The absence of a recent record does not prove the absence of consumption. You compare the completion of the run with the moment the telemetry was ingested and recheck the same window after it updates.\n\nThe history confirms the run; the usage report is still incomplete for that hour."
+ },
+ "d750-128": {
+  "q": "The local fixture contains ORIGINAL 10, RETRACTION -10 and RESTATEMENT 8 for the same job; which aggregation keeps the correct consumption?",
+  "a": "The sum of the signed quantities gives 8, not 18 or 28.\n\nCorrections must be interpreted according to the semantics of the records, without automatically removing negative values. The fixture deliberately uses signed quantities and does not represent a real invoice or a complete copy of the billing system.\n\n```sql\nSELECT job_id, SUM(qty) AS units\nFROM de121_usage GROUP BY job_id ORDER BY job_id;\n```"
+ },
+ "d750-129": {
+  "q": "The report multiplies DBUs by a list price and differs from the organisation's invoice; what do you compare before declaring an error?",
+  "a": "You compare the period, the SKU, the currency, the contract and the components included.\n\nA list-price evaluation is not automatically the final invoiced sum. Contracts, price validity intervals and cloud components can change the total. You document what each report measures before reconciling.\n\nTwo reports use the same quantity, but one excludes storage and applies a list price."
+ },
+ "d750-130": {
+  "q": "After associating consumption with the job timeline, the total grows by exactly three times; which property of the join do you check first?",
+  "a": "You check the granularity and the number of matches for each consumption row.\n\nA run can have several intervals or tasks. A join only on the identifier can repeat the same quantity. You compare the row counts before and after the join and choose the aggregation or the temporal allocation before summing the cost.\n\nOne consumption row meets three timeline segments and contributes three times to the SUM."
+ },
+ "d750-131": {
+  "q": "The cost query per job does not include runs on all-purpose compute; why can you not consider them as having no consumption?",
+  "a": "You check the coverage of the attribution method and report the excluded resources separately.\n\nSome attribution queries are built for job compute and serverless. The lack of a direct association does not remove the cost of another type of compute. You identify the shared resource and define a justified method of allocation.\n\nAn interactive cluster is used by several activities; per-job attribution is not complete."
+ },
+ "d750-132": {
+  "q": "In the local fixture, two price intervals meet at 10:00; what condition assigns an event at exactly 10:00 to a single period?",
+  "a": "You use an inclusive start and an exclusive end for non-overlapping periods.\n\nBETWEEN includes both ends and can produce two matches at the boundary. The half-open convention avoids this duplication. If a quantity spans a price change, it must be split across intervals, not assigned entirely to a single moment.\n\n```sql\nSELECT e.id,p.rate FROM de121_events e JOIN de121_prices p\n ON e.at_hour>=p.start_hour AND e.at_hour<p.end_hour\nORDER BY e.id;\n```"
+ },
+ "d750-133": {
+  "q": "An analyst can read the silver table, but gets ACCESS_DENIED on the system tables; what separation of permissions do you check?",
+  "a": "Access to business data does not automatically grant access to account monitoring.\n\nYou identify the object, the schema and the identity used by the report. The necessary permissions are granted on the correct resources and with the appropriate scope. Do not promote the user to administrator merely to avoid diagnosing privileges.\n\nThe report reads a system schema for which the group does not have the necessary permissions."
+ },
+ "d750-134": {
+  "q": "A task fails, retries and then succeeds; you want an alert for every intermediate failure. Is job-level notification sufficient?",
+  "a": "You check the task's notifications; the final result of the job does not describe every attempt.\n\nYou configure the notification at the level of the event being tracked. A job recovered through retry can have a successful final result. You separate the operational alert about attempts from the notification about the result of the whole run, and reduce duplicate alarms.\n\nThe team tracks the instability of the source even when the retry recovers the run."
+ },
+ "d750-135": {
+  "q": "The history shows Succeeded with failures, and the notification is configured only on Failure; why might the expected alert be missing?",
+  "a": "That state is treated as success for the job's notification; you also check the tasks.\n\nThe job's result is based on the terminal tasks and does not claim that every step succeeded. You choose the notified events according to the requirement and verify the quality of the business result separately from the notification state.\n\nAn intermediate task fails, but the terminal error-handling branch succeeds."
  },
  "d750-136": {
   "q": "A job with variable volume is still useful after 20 minutes, but the team must be notified at 15; do you choose a warning or a timeout?",
@@ -1959,6 +2415,94 @@
   "q": "What do you report when the figures have changed since yesterday?",
   "a": "Not \"it was reloaded\", but an explanation with three components:\n\n- **how much** it changed, in absolute value and relative to the threshold;\n- **where** — on which accounts, periods and entities;\n- **why** — late-arriving entries, a correction in the source, a restatement, or a bug.\n\nA reconciliation table between two versions of the same report, generated automatically, turns an hour-long discussion into a five-minute one."
  },
+ "iac-001": {
+  "q": "What problem does infrastructure as code solve?",
+  "a": "The fact that your environment is the result of two years of clicks that nobody remembers any more.\n\nWith IaC, the infrastructure is a versioned file: you see the differences, review them, recreate them identically in another environment and know who changed what and when.\n\nThe test: if you lose your entire Azure subscription tomorrow, how long does it take to rebuild the platform? With clicks, weeks. With IaC, as long as it takes to apply."
+ },
+ "iac-002": {
+  "q": "Declarative vs imperative: why does it matter?",
+  "a": "An imperative script states the **steps**: create, then modify, then delete. Run twice, it does different things or crashes.\n\nTerraform and Bicep are declarative: you describe the **desired state**, and the tool works out what needs to change. Run ten times, the result is the same.\n\nThat is where all the value comes from: you can apply the same definition at any time, without wondering what has already been applied."
+ },
+ "iac-003": {
+  "q": "Why must the Terraform state registry and its artefacts be protected and recovered in a controlled way?",
+  "a": "The state links configuration addresses to real objects and may hold sensitive data. Losing it requires recovery or a verified import; it does not mean every provider will successfully recreate all the resources. The backend is chosen according to permissions, retention and recovery.\n\nA secret does not appear in the rendered console, but the plan artefact includes it and is public in CI. What remediation is needed?\nYou restrict the artefact and its copies, treat the exposed credential according to the rotation protocol and verify the retention. Masking the console does not fix the public copy.\n\nThe repository no longer contains the current file, but Git history keeps the old state. Which limit of deletion must be acknowledged?\nDeleting the current state does not revoke access to the historical copy. You inventory the affected copies and credentials and apply remediation of the exposure, not just a directory clean-up.\n\nThe backend offers encryption, but all users can download any state. Which component of the protection must be designed separately?\nYou define authorisation, technical identities, auditing and separation of states. Encryption does not replace the rule that allows the decrypted data to be read through the service."
+ },
+ "iac-004": {
+  "q": "Which participants and operations are coordinated by the lock on a Terraform state when the backend supports it?",
+  "a": "Compatible backends can lock the state for operations that might write it, not only for the duration of an apply. The lock on one state does not automatically block another state or a manual change to the resource.\n\nA plan is waiting on a lock, and the state of the owning execution is unknown. What do you check before force-unlocking?\nYou identify the owner, the execution and the backend, and confirm that no legitimate writer is still active. A forced release must not create two concurrent changes.\n\nTwo workflows do not block each other, even though they declare the same cloud resource in different states. Why does the local lock not resolve the conflict?\nThey do not take part in the same ownership registry. You establish a single owner and reconcile the references before a new change.\n\nEmergency access is requested outside the normal workflow. How do you design the return to control without pretending that the lock prevents all drift?\nYou keep the intervention log, the owner and the reconciliation of the state with the real resource. You re-evaluate the plan after the intervention and test the change permissions."
+ },
+ "iac-005": {
+  "q": "How do you separate the evaluation of a Terraform plan from the application and validation of the actual change to the resources?",
+  "a": "A plan can read resources and evaluate differences without executing the proposed changes. Approval of the artefact must be tied to the relevant inputs and state; verifying the effect and the data remains necessary after applying.\n\nThe plan was approved yesterday, but the environment and the relevant variables have changed. What do you do before executing the change?\nYou check the conditions of the plan, and regenerate and review it when the premises no longer hold. You keep the link between the approved artefact and the change applied.\n\nAn operator generates the reviewed plan, then applies a different configuration directly, without that artefact. What evidence was lost?\nThe identity of the approved change was lost. You compare the inputs and the artefact actually used, without assuming that any apply reproduces the plan read earlier.\n\nThe team asks for separate approval for destructive changes. What do you check in the promotion protocol?\nYou keep the plan and the controlled inputs, classify the operations with impact and invalidate the approval on relevant changes. You also test the rejection of a mismatched artefact."
+ },
+ "iac-006": {
+  "q": "Why can a name change destroy a resource?",
+  "a": "Because many attributes are **immutable**: they cannot be modified in place, so the tool deletes and recreates.\n\nTypical examples: the name of a storage account, the region, sometimes the network a resource sits in.\n\nThe signal is `forces replacement` in the plan. If it appears on something that holds data, stop: you need a migration, not an `apply`."
+ },
+ "iac-007": {
+  "q": "What are modules and when do you extract them?",
+  "a": "Reusable groups of resources, with inputs and outputs — the equivalent of a function.\n\nYou extract them when the same set appears for the third time: a workspace with its network, storage and identity.\n\nThe trap is extracting too early: a module written after the first case ends up full of parameters trying to cover every future variant. Two copies are cheaper than the wrong abstraction."
+ },
+ "iac-008": {
+  "q": "How do you separate environments without duplicating code?",
+  "a": "The same definition, different variable files and **separate state** for each environment.\n\n```\nenvs/dev/terraform.tfvars\nenvs/prod/terraform.tfvars\n```\n\nSeparating the state is essential: otherwise a wrong apply in dev can touch production. Terraform workspaces work for simple cases, but distinct directories and backends are harder to mix up."
+ },
+ "iac-009": {
+  "q": "Why do you not keep secrets in `.tfvars` files?",
+  "a": "Because they end up in git and in its history, from where they cannot conveniently be removed.\n\nThe alternative: secrets live in Key Vault, and Terraform reads them at run time through a data source, or receives them from environment variables injected by the CI pipeline.\n\nAlso remember that the value ends up in the state file anyway, so the backend must be treated as a secret store, with restricted access."
+ },
+ "iac-010": {
+  "q": "What is configuration drift and how do you catch it?",
+  "a": "The difference that appears when someone modifies a resource directly from the portal, outside the code.\n\nYou catch it by running `plan` periodically, on a schedule: if it is not empty, someone intervened manually.\n\nWhat you do next is a team decision: either you bring the resource back to the code, or you update the code to reflect the change. What you do not do is ignore it, because at the next apply the change disappears without warning."
+ },
+ "iac-011": {
+  "q": "What is `import` and when do you use it?",
+  "a": "Bringing a manually created resource under Terraform management, without recreating it.\n\nYou use it when adopting IaC in an existing environment: you write the definition, import the resource, then run `plan` until it is empty.\n\nAn empty plan is the success criterion. If differences remain, your definition does not yet describe the real resource, and an apply would modify it."
+ },
+ "iac-012": {
+  "q": "Terraform or Bicep, on Azure?",
+  "a": "**Bicep** — Azure-native, no state to manage (the state is in Azure), new types and resources available immediately.\n**Terraform** — multi-cloud, a large ecosystem of providers, explicit state that you control.\n\nIf everything is in Azure and the team is small, Bicep is simpler. If you also have other platforms or SaaS to configure (Databricks, GitHub, Snowflake), Terraform wins on providers.\n\nThe poor choice is to have both, on the same resources."
+ },
+ "iac-013": {
+  "q": "What do you manage with the Databricks provider?",
+  "a": "Everything **inside** the workspace, not just the workspace itself: clusters and policies, jobs, secret scopes, Unity Catalog objects, permissions, groups, SQL warehouses.\n\nThis lets you version exactly the things that otherwise break silently: who has `SELECT` on which schema, what limits a cluster policy has.\n\nWatch the order of dependencies: metastore and catalog before schemas, groups before permissions."
+ },
+ "iac-014": {
+  "q": "Why do access permissions deserve to be in code?",
+  "a": "Because \"who has access to what\" is exactly the question of an audit, and the answer read from a portal is a snapshot, not a history.\n\nIn code, you have: differences reviewed in a PR, the reason for the change in the commit message, and the ability to answer \"since when has this group had write permission\".\n\nA practical bonus: revoking a permission becomes a PR, not a discussion about who dares to press the button."
+ },
+ "iac-015": {
+  "q": "What does a CI pipeline for infrastructure look like?",
+  "a": "Four stages:\n\n1. **format and validation** — `fmt -check`, `validate`, plus a linter;\n2. **security analysis** — rules that catch public storage and overly broad firewall rules;\n3. **plan** on every PR, attached as a comment, so the reviewer sees what changes;\n4. **apply** only from the main branch, with manual approval for production.\n\nWithout stage 3, code review of infrastructure is just reading intentions."
+ },
+ "iac-016": {
+  "q": "What does static security analysis check on IaC?",
+  "a": "Known patterns of risky configuration, before the resource exists:\n\n- storage with public access or without enforced TLS;\n- network rules that allow `0.0.0.0/0`;\n- secrets written in plain text in definitions;\n- missing logging or encryption where policy requires it.\n\nIt does not replace thinking, but it cheaply catches repeated mistakes. Run in CI, it costs seconds and stops the class of incidents \"we did not know it was public\"."
+ },
+ "iac-017": {
+  "q": "What do you do with resources that must never be destroyed?",
+  "a": "You mark them explicitly:\n\n```hcl\nlifecycle {\n  prevent_destroy = true\n}\n```\n\nApplicable to the storage account with the data, the metastore, the keys. An apply that would want to delete them fails instead of succeeding.\n\nIt is a safety net, not a strategy: its counterpart is that production should have backup and soft-delete enabled anyway."
+ },
+ "iac-018": {
+  "q": "Why do you pin versions of providers and modules?",
+  "a": "Because an apply that worked yesterday can fail today if the provider updated itself, with different behaviour.\n\n```hcl\nrequired_providers {\n  azurerm = { source = \"hashicorp/azurerm\", version = \"~> 3.100\" }\n}\n```\n\nPlus the lock file, committed to git. An update then becomes a deliberate, reviewed change, not a surprise on a Monday morning."
+ },
+ "iac-019": {
+  "q": "What is a \"landing zone\" and why is it your concern?",
+  "a": "The base structure of subscriptions, networks, identities and policies, prepared before anything is put in it.\n\nIt is your concern because it decides things that are hard to change afterwards: where the data lives, what goes out to the internet, who can create resources, how billing works.\n\nA Databricks workspace placed in a poorly designed network is hard to move. The questions of network and identity are asked before, not after, the first pipeline."
+ },
+ "iac-020": {
+  "q": "How do you manage dependencies between layers?",
+  "a": "You separate them into different states and connect them through explicit outputs, not direct references:\n\n- the **platform** layer — network, identity, storage;\n- the **data** layer — workspace, catalog, schemas;\n- the **application** layer — jobs, pipelines.\n\nThe lower layers change rarely and are risky; the upper ones change daily. In a single state, any job change recalculates the plan for the network, and a wrong `apply` becomes much more expensive."
+ },
+ "iac-021": {
+  "q": "Why are tags enforced through policy, not goodwill?",
+  "a": "Because without enforcement, half the resources stay untagged, and the cost report becomes useless exactly when it is needed.\n\nAzure Policy can refuse to create a resource without the mandatory tags, or add them automatically by inheriting them from the resource group.\n\nThe minimum set worth enforcing: owner, environment, cost centre. The rest can be negotiated."
+ },
+ "iac-022": {
+  "q": "What is the first realistic step when you inherit a platform without IaC?",
+  "a": "Not rewriting. Inventorying.\n\nThe order that works: export what exists, write definitions only for the bottom layer (network, storage, identities), import, and reach an empty `plan`. Only then do you move up.\n\nTrying to put everything into code in a single stage gets stuck at the first resource created in 2019 by someone who has left, and about which nobody knows whether it is still in use."
+ },
  "ice-001": {
   "q": "What does the metadata tree of an Iceberg table look like?",
   "a": "Four levels, from top to bottom:\n\n1. **metadata file** (`vN.metadata.json`): the schema, partitioning, list of snapshots\n2. **manifest list**: one file per snapshot, enumerating the manifests\n3. **manifest**: enumerates the data files, with per-column statistics\n4. **data files**: Parquet / ORC / Avro\n\nThe reader descends through the tree and eliminates files at each level based on the statistics, without listing directories on storage."
@@ -2506,6 +3050,62 @@
  "obs-010": {
   "q": "First steps in a data incident, in order",
   "a": "1. **Stop the spread** — suspend publication, do not let the wrong figures into reports.\n2. **Communicate** — a short message to consumers is worth more than an hour of silent investigation.\n3. **Establish the perimeter** — which tables, which period, which reports.\n4. **Only then** look for the cause.\n\nThe reverse order, that is, \"first I understand, then I announce\", is the most costly mistake in an incident."
+ },
+ "obs-011": {
+  "q": "What is a blameless postmortem and why does it work?",
+  "a": "A review that looks for what in the system allowed the mistake, not who made it.\n\nIt works because people report honestly what happened only when they risk nothing by doing so. In a culture of blame, incidents get hidden and the same cause returns.\n\nThe useful output is not the list of causes but the list of **actions with an owner and a deadline**. A postmortem without actions is just a story."
+ },
+ "obs-012": {
+  "q": "Why is \"human error\" not a root cause?",
+  "a": "Because it does not tell you what to change. People will make mistakes again tomorrow.\n\nThe right question is what allowed the mistake to reach production: was a validation missing, were the environments visually identical, did the destructive command not ask for confirmation, was code review not mandatory?\n\nEach of these can be fixed. \"Be more careful\" cannot."
+ },
+ "obs-013": {
+  "q": "What is a circuit breaker in a data pipeline?",
+  "a": "A control that stops publishing when the data looks wrong, instead of letting it through.\n\n```python\nif rows_noi < 0.5 * media_ultimelor_7_zile:\n    raise RuntimeError(\"volum sub jumătate din normal; nu public\")\n```\n\nThe trade-off is real: you stop a report that might have been fine. But in a financial context, a missing report is an inconvenience, while a wrong one is an incident."
+ },
+ "obs-014": {
+  "q": "How do you detect a schema change before it breaks something?",
+  "a": "By comparing the schema read on each run with a saved reference schema, and handling the differences by category:\n\n- **new column** — usually harmless, but you flag it;\n- **dropped column** or **changed type** — you stop;\n- **rename** — looks like a disappearance plus an appearance, so it needs a human decision.\n\nOn Delta, `schema evolution` accepts additions in a controlled way; everything else must be caught explicitly, otherwise you find out from the report."
+ },
+ "obs-015": {
+  "q": "What do you track to spot distribution drift?",
+  "a": "On the columns that matter, a few simple statistics, kept as history:\n\n- the percentage of NULLs;\n- the number of distinct values;\n- the mean and a few quantiles for numeric columns;\n- the appearance of new categories in encoded columns.\n\nAlert on the **deviation from its own history**, not on a fixed threshold: \"20% NULLs\" means nothing unless you know it was 2% yesterday."
+ },
+ "obs-016": {
+  "q": "How do you make a job debuggable by someone else?",
+  "a": "By writing three things to the logs, in structured form:\n\n1. The **run identifier** and the data window processed.\n2. The **row count at each step** — read, filtered, written, rejected.\n3. The **decision taken** when something was unusual, not just the fact that it happened.\n\nA \"processing finished\" log helps nobody. \"Read 1,204,882, rejected 31 (unknown currency), written 1,204,851\" answers half the questions before they are asked."
+ },
+ "obs-017": {
+  "q": "Why structured logs rather than free text?",
+  "a": "Because free text is searched by eye, while JSON can be queried.\n\n```python\nlog.info(\"scriere\", extra={\"tabel\": \"fapte\", \"randuri\": n, \"run_id\": rid})\n```\n\nWith fields, you can answer \"which runs wrote fewer than 1000 rows this month\" with a query. With free text, the answer is a grep and a guess.\n\nThe cost is zero; you only pay once, when you change the habit."
+ },
+ "obs-018": {
+  "q": "How do you verify the resumption of a pipeline after a crash between applying the effect and confirming progress?",
+  "a": "You need to know the identity of the operations, the confirmed boundary and the target's contract. A pinned input does not by itself make every write mode safe.\n\nThe loader appends and had confirmed half of the file before the crash. There is no deduplication. What do you check before a full replay?\nYou check the effects already published and define how they are repaired or recognised before reapplying. A blind replay could duplicate the confirmed part.\n\nThe remediation adds MERGE, but the source has two versions for the same key with no ordering rule. What problem is left unsolved?\nMatching on the key does not semantically choose the version. You fix the identity and the conflict rule, then test the effect of a crash at each relevant boundary.\n\nAn atomic replacement of a partition from a complete, pinned input is proposed, with no incompatible writers. What evidence supports the replay?\nYou verify the same population, the atomicity of publication, the write permission and the result after two applications. The guarantee is limited to these premises, not to any pipeline."
+ },
+ "obs-019": {
+  "q": "What is a backfill and what makes it dangerous?",
+  "a": "Reloading a past period, usually after a correction.\n\nDangerous because it runs on much larger volumes than a normal day, competes with the current pipeline for the same resources and may overwrite manual corrections made in the meantime.\n\nRules: run it on an explicit window, in batches, with limited parallelism and with the ability to stop it halfway without leaving the table in an inconsistent state."
+ },
+ "obs-020": {
+  "q": "How do you decide how quickly you need to learn about a problem?",
+  "a": "Start from who sees it first. If the user notices before you do, detection is too slow, whatever the numbers say.\n\nTwo metrics: **time to detect** and **time to remediate**. The first belongs to monitoring, the second to the runbook.\n\nFor a daily report due at 07:00, detection at 06:30 is useless if remediation takes two hours. The total window must fit before the deadline."
+ },
+ "obs-021": {
+  "q": "What goes on a dashboard for pipelines?",
+  "a": "Not CPU charts. Four things that someone outside the team can also read:\n\n1. which tables are **fresh** and which are late;\n2. which runs failed and since when;\n3. which quality checks are red, with the affected value;\n4. what is currently being reloaded.\n\nIf a new person cannot tell within ten seconds whether everything is fine, the dashboard is not doing its job."
+ },
+ "obs-022": {
+  "q": "What is a data contract and how does it help with incidents?",
+  "a": "An explicit agreement between producer and consumer: the schema, the meaning of the columns, the frequency, the guaranteed freshness and who notifies whom when something changes.\n\nIt helps because it moves the discussion from \"who broke it\" to \"which clause was violated\". Without a contract, every upstream change is a surprise, and the blame is negotiated from scratch each time.\n\nAutomatically verifiable: schema and freshness become tests that run on every load."
+ },
+ "obs-023": {
+  "q": "How do you announce a data incident properly?",
+  "a": "Briefly, in four lines, without jargon:\n\n- **what is affected** — which report or table, which period;\n- **since when** and whether it is ongoing;\n- **what the recipient should do** — do not use today's figures for X;\n- **when you will send the next message** — even if you have no news.\n\nThe last point is the one most often forgotten, and the one that stops the twenty questions that would follow."
+ },
+ "obs-024": {
+  "q": "What do you check before declaring an incident closed?",
+  "a": "Three things, in order:\n\n1. **the data is corrected**, not just the job succeeded — you run the reconciliation, you do not look at the run status;\n2. **the downstream consumers** have been refreshed: reports, extracts, caches;\n3. **those notified at the start** have received the closing message.\n\nAn incident that is technically closed but not communicated reopens itself two days later, in the form of an irritated question."
  },
  "orc-001": {
   "q": "DAG, task, operator: what is each one?",
