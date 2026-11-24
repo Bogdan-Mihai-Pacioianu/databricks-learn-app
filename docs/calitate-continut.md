@@ -16,7 +16,7 @@ Niciuna.
 ### raportul de lungime (3)
 
 - test dp700: corecta / media greșitelor = 1.21 (ținta 0,85–1,15)
-- test sparkcert: corecta / media greșitelor = 1.21 (ținta 0,85–1,15)
+- test sparkcert: corecta / media greșitelor = 1.18 (ținta 0,85–1,15)
 - test examen: corecta / media greșitelor = 1.24 (ținta 0,85–1,15)
 
 ### link nefuncțional (4)
@@ -35,7 +35,7 @@ Niciuna.
 - test dbra: corecta e cea mai lungă în 22% și cea mai scurtă în 15% din 378
 - test dp700: corecta e cea mai lungă în 32% și cea mai scurtă în 15% din 158
 - test dbrp: corecta e cea mai lungă în 22% și cea mai scurtă în 17% din 170
-- test sparkcert: corecta e cea mai lungă în 21% și cea mai scurtă în 19% din 205
+- test sparkcert: corecta e cea mai lungă în 18% și cea mai scurtă în 16% din 245
 - test examen: corecta e cea mai lungă în 24% și cea mai scurtă în 3% din 33
 - test awsdea: corecta e cea mai lungă în 22% și cea mai scurtă în 20% din 123
 - test gcppde: corecta e cea mai lungă în 24% și cea mai scurtă în 20% din 110
@@ -49,7 +49,7 @@ Niciuna.
 - test dbra: corecta / media greșitelor = 1.13
 - test dp700: corecta / media greșitelor = 1.21
 - test dbrp: corecta / media greșitelor = 1.02
-- test sparkcert: corecta / media greșitelor = 1.21
+- test sparkcert: corecta / media greșitelor = 1.18
 - test examen: corecta / media greșitelor = 1.24
 - test awsdea: corecta / media greșitelor = 0.99
 - test gcppde: corecta / media greșitelor = 1.10
@@ -80,8 +80,8 @@ Niciuna.
 - dbrp · Guvernanță: 7% (oficial 5%)
 - dbrp · Depanare și livrare: 7% (oficial 10%)
 - dbrp · Modelarea datelor: 9% (oficial 5%)
-- sparkcert · API-ul DataFrame: 34% (oficial 30%)
-- sparkcert · Arhitectura Spark: 18% (oficial 20%)
+- sparkcert · API-ul DataFrame: 38% (oficial 30%)
+- sparkcert · Arhitectura Spark: 15% (oficial 20%)
 - … și încă 19
 
 ### Atelier (1)
