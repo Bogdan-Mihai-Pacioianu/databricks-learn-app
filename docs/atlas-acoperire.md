@@ -10,13 +10,13 @@ Generat de `tools/build_atlas.js`. Ținta: ≥ 98% din întrebările din băncil
 | DP-700 | 3 | 10 | 186 | 186 (100%) | 59 | 0 | 0 |
 | Databricks DE Associate | 7 | 22 | 435 | 433 (99.5%) | 279 | 0 | 0 |
 | Databricks DE Professional | 9 | 27 | 180 | 178 (98.9%) | 64 | 0 | 0 |
-| Spark Developer Associate | 7 | 20 | 233 | 231 (99.1%) | 101 | 0 | 0 |
+| Spark Developer Associate | 7 | 20 | 273 | 271 (99.3%) | 141 | 0 | 0 |
 | Tehnica de examen | 4 | 4 | 49 | 49 (100%) | 49 | 0 | 4 |
 | DEA-C01 | 4 | 17 | 146 | 146 (100%) | 44 | 0 | 0 |
 | Google PDE | 5 | 19 | 135 | 134 (99.3%) | 38 | 0 | 0 |
 | COF-C03 | 5 | 7 | 222 | 220 (99.1%) | 145 | 0 | 0 |
 
-**Total:** 1965 din 1974 întrebări legate de un concept (99.5%).
+**Total:** 2005 din 2014 întrebări legate de un concept (99.6%).
 
 ## Arii tehnice
 

@@ -1,0 +1,882 @@
+[
+ {
+  "exam": "sparkcert",
+  "dom": "API-ul DataFrame",
+  "src": "https://spark.apache.org/docs/latest/api/python/reference/pyspark.sql/dataframe.html",
+  "q": "Ce afișează codul de mai jos, care agregă cu `groupBy` și `sum`?\n```python\nfrom pyspark.sql import functions as F\ndf = spark.createDataFrame([(\"a\", 1), (\"a\", 2), (\"b\", 5)], [\"k\", \"v\"])\nr = df.groupBy(\"k\").agg(F.sum(\"v\").alias(\"s\")).orderBy(\"k\")\nprint([tuple(x) for x in r.collect()])\n```",
+  "ok": "[('a', 3), ('b', 5)]",
+  "bad": [
+   [
+    "[('a', 2), ('b', 5)]",
+    "Ar fi `max`, nu `sum`."
+   ],
+   [
+    "[('a', 1), ('b', 1)]",
+    "Ar fi `count`."
+   ],
+   [
+    "[('a', 3.0), ('b', 5.0)]",
+    "Suma unor `bigint` rămâne număr întreg."
+   ]
+  ],
+  "e": "`sum` adună valorile din fiecare grup: a = 1 + 2 = 3, iar b = 5."
+ },
+ {
+  "exam": "sparkcert",
+  "dom": "API-ul DataFrame",
+  "src": "https://spark.apache.org/docs/latest/api/python/reference/pyspark.sql/dataframe.html",
+  "q": "Ce afișează codul de mai jos, care compară `dropDuplicates` pe o coloană cu `distinct`?\n```python\ndf = spark.createDataFrame([(\"a\", 1), (\"a\", 2), (\"b\", 5), (\"b\", 5)], [\"k\", \"v\"])\nprint(df.dropDuplicates([\"k\"]).count(), df.distinct().count())\n```",
+  "ok": "2 3",
+  "bad": [
+   [
+    "3 3",
+    "`dropDuplicates([\"k\"])` păstrează un singur rând per `k`."
+   ],
+   [
+    "2 4",
+    "`distinct` elimină rândul complet duplicat."
+   ],
+   [
+    "4 3",
+    "`dropDuplicates` elimină rânduri, nu le păstrează pe toate."
+   ]
+  ],
+  "e": "`dropDuplicates([\"k\"])` lasă un rând pentru fiecare `k` (2), iar `distinct` elimină doar rândurile identice pe toate coloanele (3)."
+ },
+ {
+  "exam": "sparkcert",
+  "dom": "API-ul DataFrame",
+  "src": "https://spark.apache.org/docs/latest/api/python/reference/pyspark.sql/dataframe.html",
+  "q": "Ce afișează codul de mai jos, care folosește `left_anti` și un `join` implicit `inner`?\n```python\na = spark.createDataFrame([(1,), (2,), (3,)], [\"id\"])\nb = spark.createDataFrame([(2,), (3,), (3,)], [\"id\"])\nprint(sorted(r[0] for r in a.join(b, \"id\", \"left_anti\").collect()), a.join(b, \"id\").count())\n```",
+  "ok": "[1] 3",
+  "bad": [
+   [
+    "[1] 2",
+    "Duplicatul `3` din `b` produce două rânduri la `inner`."
+   ],
+   [
+    "[2] 3",
+    "`left_anti` returnează rândurile fără corespondent, nu cele cu."
+   ],
+   [
+    "[1] 4",
+    "Numărul rândurilor din `inner` nu e 4."
+   ]
+  ],
+  "e": "`left_anti` returnează rândurile din `a` fără corespondent (doar 1). Join-ul `inner` dublează valoarea 3, deci rezultă 3 rânduri."
+ },
+ {
+  "exam": "sparkcert",
+  "dom": "API-ul DataFrame",
+  "src": "https://spark.apache.org/docs/latest/api/python/reference/pyspark.sql/dataframe.html",
+  "q": "Ce afișează codul de mai jos, cu `when` înlănțuit și `otherwise`, pe o coloană ce conține `None`?\n```python\nfrom pyspark.sql import functions as F\ndf = spark.createDataFrame([(5,), (15,), (None,)], [\"v\"])\nr = df.withColumn(\"c\", F.when(F.col(\"v\") > 10, \"high\").when(F.col(\"v\") > 1, \"low\").otherwise(\"none\"))\nprint([x[\"c\"] for x in r.collect()])\n```",
+  "ok": "['low', 'high', 'none']",
+  "bad": [
+   [
+    "['low', 'high', 'low']",
+    "Pentru `None` condițiile nu sunt adevărate, deci se aplică `otherwise`."
+   ],
+   [
+    "['low', 'high', None]",
+    "`otherwise` este definit, deci nu rămâne `None`."
+   ],
+   [
+    "['high', 'low', 'none']",
+    "Ordinea valorilor 5 și 15 e inversată."
+   ]
+  ],
+  "e": "5 satisface a doua condiție (`low`), 15 pe prima (`high`), iar `None` nu satisface nicio condiție, deci cade în `otherwise`."
+ },
+ {
+  "exam": "sparkcert",
+  "dom": "API-ul DataFrame",
+  "src": "https://spark.apache.org/docs/latest/api/python/reference/pyspark.sql/dataframe.html",
+  "q": "Ce afișează codul de mai jos, care numără rândurile după `explode` și `explode_outer`?\n```python\nfrom pyspark.sql import functions as F\ndf = spark.createDataFrame([(1, [10, 20]), (2, []), (3, None)], \"id int, xs array<int>\")\nprint(df.select(\"id\", F.explode(\"xs\")).count(), df.select(\"id\", F.explode_outer(\"xs\")).count())\n```",
+  "ok": "2 4",
+  "bad": [
+   [
+    "2 2",
+    "`explode_outer` păstrează și rândurile cu array gol sau `null`."
+   ],
+   [
+    "4 4",
+    "`explode` elimină rândurile cu array gol sau `null`."
+   ],
+   [
+    "2 3",
+    "Atât array-ul gol cât și `null` produc câte un rând la `explode_outer`."
+   ]
+  ],
+  "e": "`explode` produce doar 2 rânduri (din `[10, 20]`). `explode_outer` adaugă câte un rând cu `null` pentru array-ul gol și pentru `null`, deci 4."
+ },
+ {
+  "exam": "sparkcert",
+  "dom": "API-ul DataFrame",
+  "src": "https://spark.apache.org/docs/latest/api/python/reference/pyspark.sql/dataframe.html",
+  "q": "Ce afișează codul de mai jos, care înlocuiește valorile lipsă cu `na.fill` și apoi cu `na.drop`?\n```python\ndf = spark.createDataFrame([(1, None), (2, 7)], \"id int, v int\")\nprint([tuple(x) for x in df.na.fill({\"v\": 0}).collect()], df.na.drop().count())\n```",
+  "ok": "[(1, 0), (2, 7)] 1",
+  "bad": [
+   [
+    "[(1, 0), (2, 7)] 2",
+    "`na.drop()` pe df-ul original lasă un singur rând."
+   ],
+   [
+    "[(1, None), (2, 7)] 1",
+    "`na.fill` înlocuiește `None` cu 0."
+   ],
+   [
+    "[(1, 0), (2, 7)] 0",
+    "Rândul cu `v = 7` rămâne după `na.drop()`."
+   ]
+  ],
+  "e": "`na.fill({\"v\": 0})` înlocuiește `None` cu 0, iar `na.drop()` pe df-ul original elimină rândul cu `null`, rămânând 1."
+ },
+ {
+  "exam": "sparkcert",
+  "dom": "API-ul DataFrame",
+  "src": "https://spark.apache.org/docs/latest/api/python/reference/pyspark.sql/dataframe.html",
+  "q": "Ce afișează codul de mai jos, care sortează descrescător o coloană cu valori `null`?\n```python\nfrom pyspark.sql import functions as F\ndf = spark.createDataFrame([(1,), (None,), (3,)], \"v int\")\nprint([x[0] for x in df.orderBy(F.col(\"v\").desc()).collect()])\n```",
+  "ok": "[3, 1, None]",
+  "bad": [
+   [
+    "[None, 3, 1]",
+    "La `desc()` valorile `null` apar la sfârșit."
+   ],
+   [
+    "[1, 3, None]",
+    "Aceasta ar fi ordinea crescătoare cu `null` la final."
+   ],
+   [
+    "[3, 1, 0]",
+    "Sortarea nu înlocuiește `null` cu 0."
+   ]
+  ],
+  "e": "Implicit, `desc()` pune `null` la sfârșit (NULLS LAST), deci rezultatul este `[3, 1, None]`."
+ },
+ {
+  "exam": "sparkcert",
+  "dom": "API-ul DataFrame",
+  "src": "https://spark.apache.org/docs/latest/api/python/reference/pyspark.sql/dataframe.html",
+  "q": "Ce afișează codul de mai jos, care păstrează rândul cu `row_number` 1 dintr-o fereastră?\n```python\nfrom pyspark.sql import functions as F\nfrom pyspark.sql.window import Window\ndf = spark.createDataFrame([(\"a\", 3), (\"a\", 1), (\"b\", 2), (\"a\", 2)], [\"k\", \"v\"])\nw = Window.partitionBy(\"k\").orderBy(F.col(\"v\").desc())\nr = df.withColumn(\"rn\", F.row_number().over(w)).filter(\"rn = 1\").orderBy(\"k\")\nprint([tuple(x) for x in r.select(\"k\", \"v\").collect()])\n```",
+  "ok": "[('a', 3), ('b', 2)]",
+  "bad": [
+   [
+    "[('a', 1), ('b', 2)]",
+    "Fereastra e ordonată descrescător, deci nu iese cea mai mică valoare."
+   ],
+   [
+    "[('a', 3), ('a', 2), ('b', 2)]",
+    "Filtrul `rn = 1` lasă un singur rând per grup."
+   ],
+   [
+    "[('a', 2), ('b', 2)]",
+    "Valoarea 2 pentru `a` ar fi de pe poziția a doua."
+   ]
+  ],
+  "e": "Cu ordonare descrescătoare, rândul cu `rn = 1` poartă cea mai mare valoare din fiecare grup: 3 pentru `a` și 2 pentru `b`."
+ },
+ {
+  "exam": "sparkcert",
+  "dom": "API-ul DataFrame",
+  "src": "https://spark.apache.org/docs/latest/api/python/reference/pyspark.sql/dataframe.html",
+  "q": "Ce afișează codul de mai jos, care compară `union` cu `unionByName` pe DataFrame-uri cu coloane în altă ordine?\n```python\na = spark.createDataFrame([(1, \"x\")], [\"id\", \"n\"])\nb = spark.createDataFrame([(\"y\", 2)], [\"n\", \"id\"])\nprint(a.union(b).collect(), a.unionByName(b).collect())\n```",
+  "ok": "[Row(id='1', n='x'), Row(id='y', n='2')] [Row(id=1, n='x'), Row(id=2, n='y')]",
+  "bad": [
+   [
+    "[Row(id='1', n='x'), Row(id='y', n='2')] [Row(id='1', n='x'), Row(id='y', n='2')]",
+    "`unionByName` aliniază coloanele după nume."
+   ],
+   [
+    "[Row(id=1, n='x'), Row(id=2, n='y')] [Row(id='1', n='x'), Row(id='y', n='2')]",
+    "Rezultatele celor două metode sunt inversate."
+   ],
+   [
+    "[Row(id=1, n='x'), Row(id=2, n='y')] [Row(id=1, n='x'), Row(id=2, n='y')]",
+    "`union` aliniază coloanele după poziție, nu după nume."
+   ]
+  ],
+  "e": "`union` potrivește coloanele după poziție (amestecă `id` cu `n`, convertind totul la `string`), iar `unionByName` le potrivește după nume."
+ },
+ {
+  "exam": "sparkcert",
+  "dom": "API-ul DataFrame",
+  "src": "https://spark.apache.org/docs/latest/api/python/reference/pyspark.sql/dataframe.html",
+  "q": "Ce afișează codul de mai jos, care compară `count`, `countDistinct` și `distinct` pe o coloană cu `null`?\n```python\nfrom pyspark.sql import functions as F\ndf = spark.createDataFrame([(\"a\",), (\"a\",), (None,), (None,)], \"k string\")\nprint(df.select(F.count(\"k\"), F.countDistinct(\"k\")).collect()[0], df.distinct().count())\n```",
+  "ok": "Row(count(k)=2, count(DISTINCT k)=1) 2",
+  "bad": [
+   [
+    "Row(count(k)=4, count(DISTINCT k)=2) 3",
+    "`count(k)` ignoră valorile `null`."
+   ],
+   [
+    "Row(count(k)=2, count(DISTINCT k)=2) 2",
+    "Valoarea distinctă `a` apare o singură dată."
+   ],
+   [
+    "Row(count(k)=2, count(DISTINCT k)=1) 1",
+    "`distinct()` păstrează `null` ca valoare separată."
+   ]
+  ],
+  "e": "`count(k)` și `countDistinct` ignoră `null` (2 și 1), dar `distinct()` pe rânduri păstrează `a` și `null`, deci 2."
+ },
+ {
+  "exam": "sparkcert",
+  "dom": "API-ul DataFrame",
+  "src": "https://spark.apache.org/docs/latest/api/python/reference/pyspark.sql/dataframe.html",
+  "q": "Ce afișează codul de mai jos, care extrage luna dintr-un șir cu `split` și `getItem`?\n```python\nfrom pyspark.sql import functions as F\ndf = spark.createDataFrame([(\"2024-05-17\",)], [\"d\"])\nr = df.select(F.split(\"d\", \"-\").getItem(1).alias(\"m\"))\nprint(r.collect()[0][\"m\"], r.dtypes)\n```",
+  "ok": "05 [('m', 'string')]",
+  "bad": [
+   [
+    "5 [('m', 'string')]",
+    "Rezultatul rămâne `string`, deci păstrează zeroul din față."
+   ],
+   [
+    "05 [('m', 'int')]",
+    "`split` produce șiruri, nu numere."
+   ],
+   [
+    "2024 [('m', 'string')]",
+    "Indexul 1 este al doilea element, nu primul."
+   ]
+  ],
+  "e": "`split` returnează un array de șiruri; `getItem(1)` ia al doilea element, `\"05\"`, de tip `string`."
+ },
+ {
+  "exam": "sparkcert",
+  "dom": "API-ul DataFrame",
+  "src": "https://spark.apache.org/docs/latest/api/python/reference/pyspark.sql/dataframe.html",
+  "q": "Ce afișează codul de mai jos, care convertește șiruri la `int` cu `cast`, unele fiind invalide?\n```python\nfrom pyspark.sql import functions as F\ndf = spark.createDataFrame([(\"12\",), (\"x1\",), (\"7\",)], [\"s\"])\nr = df.select(F.col(\"s\").cast(\"int\").alias(\"n\"))\nprint([x[\"n\"] for x in r.collect()], r.agg(F.sum(\"n\")).collect()[0][0])\n```",
+  "ok": "[12, None, 7] 19",
+  "bad": [
+   [
+    "[12, 0, 7] 19",
+    "Un `cast` invalid dă `null`, nu 0."
+   ],
+   [
+    "[12, None, 7] None",
+    "`sum` ignoră valorile `null`."
+   ],
+   [
+    "[12, 1, 7] 20",
+    "`x1` nu se convertește în 1."
+   ]
+  ],
+  "e": "Cu ANSI dezactivat, `cast` din `\"x1\"` la `int` dă `null` fără eroare, iar `sum` ignoră `null`: 12 + 7 = 19."
+ },
+ {
+  "exam": "sparkcert",
+  "dom": "API-ul DataFrame",
+  "src": "https://spark.apache.org/docs/latest/api/python/reference/pyspark.sql/dataframe.html",
+  "q": "Ce afișează codul de mai jos, care calculează diferența față de rândul anterior cu `lag`?\n```python\nfrom pyspark.sql import functions as F\nfrom pyspark.sql.window import Window\ndf = spark.createDataFrame([(1, 10), (2, 15), (3, 12)], [\"t\", \"v\"])\nw = Window.orderBy(\"t\")\nr = df.withColumn(\"d\", F.col(\"v\") - F.lag(\"v\", 1).over(w))\nprint([x[\"d\"] for x in r.collect()])\n```",
+  "ok": "[None, 5, -3]",
+  "bad": [
+   [
+    "[None, 5, 3]",
+    "12 - 15 este negativ."
+   ],
+   [
+    "[5, -3, None]",
+    "Aceasta ar semăna cu `lead`, nu cu `lag`."
+   ],
+   [
+    "[10, 5, -3]",
+    "Primul rând nu are rând anterior, deci rezultă `null`."
+   ]
+  ],
+  "e": "`lag(\"v\", 1)` aduce valoarea rândului anterior; primul rând nu are predecesor (`None`), apoi 15 - 10 = 5 și 12 - 15 = -3."
+ },
+ {
+  "exam": "sparkcert",
+  "dom": "API-ul DataFrame",
+  "src": "https://spark.apache.org/docs/latest/api/python/reference/pyspark.sql/dataframe.html",
+  "q": "Ce afișează codul de mai jos, care face `pivot` pe coloana `c` după `groupBy`?\n```python\ndf = spark.createDataFrame([(\"a\", \"x\", 1), (\"a\", \"y\", 2), (\"b\", \"x\", 3)], [\"k\", \"c\", \"v\"])\nr = df.groupBy(\"k\").pivot(\"c\").sum(\"v\").orderBy(\"k\")\nprint(r.columns, [tuple(x) for x in r.collect()])\n```",
+  "ok": "['k', 'x', 'y'] [('a', 1, 2), ('b', 3, None)]",
+  "bad": [
+   [
+    "['k', 'x', 'y'] [('a', 1, 2), ('b', 3, 0)]",
+    "Combinațiile lipsă rămân `null`, nu 0."
+   ],
+   [
+    "['k', 'a', 'b'] [('x', 1, 3), ('y', 2, None)]",
+    "Valorile din `c` devin coloane, nu cele din `k`."
+   ],
+   [
+    "['k', 'x', 'y'] [('a', 1, 2), ('b', 3)]",
+    "Fiecare rând are câte o valoare pentru fiecare coloană pivotată."
+   ]
+  ],
+  "e": "`pivot(\"c\")` transformă valorile distincte `x` și `y` în coloane; pentru `b` lipsește `y`, deci apare `None`."
+ },
+ {
+  "exam": "sparkcert",
+  "dom": "API-ul DataFrame",
+  "src": "https://spark.apache.org/docs/latest/api/python/reference/pyspark.sql/dataframe.html",
+  "q": "Ce afișează codul de mai jos, care compară `crossJoin` cu un `join` pe coloana `id`?\n```python\na = spark.range(3)\nb = spark.range(4)\nprint(a.crossJoin(b).count(), a.join(b, \"id\").count())\n```",
+  "ok": "12 3",
+  "bad": [
+   [
+    "7 3",
+    "`crossJoin` înmulțește numărul rândurilor, nu îl adună."
+   ],
+   [
+    "12 4",
+    "Doar ID-urile 0, 1 și 2 există în ambele."
+   ],
+   [
+    "3 12",
+    "Valorile sunt inversate."
+   ]
+  ],
+  "e": "`crossJoin` produce produsul cartezian 3 × 4 = 12, iar join-ul pe `id` păstrează doar ID-urile comune 0, 1 și 2."
+ },
+ {
+  "exam": "sparkcert",
+  "dom": "API-ul DataFrame",
+  "src": "https://spark.apache.org/docs/latest/api/python/reference/pyspark.sql/dataframe.html",
+  "q": "Ce afișează codul de mai jos, care folosește `selectExpr` cu și fără alias?\n```python\ndf = spark.createDataFrame([(2, 3)], [\"a\", \"b\"])\nprint(df.selectExpr(\"a * b AS p\", \"a + b\").columns)\n```",
+  "ok": "['p', '(a + b)']",
+  "bad": [
+   [
+    "['a * b AS p', 'a + b']",
+    "Denumirile coloanelor nu repetă expresiile cu `AS`."
+   ],
+   [
+    "['p', 'a + b']",
+    "Expresia fără alias primește numele `(a + b)`."
+   ],
+   [
+    "['p', 'sum']",
+    "Spark nu generează numele `sum` pentru adunare."
+   ]
+  ],
+  "e": "Coloana cu alias se numește `p`, iar expresia fără alias primește numele generat `(a + b)`."
+ },
+ {
+  "exam": "sparkcert",
+  "dom": "API-ul DataFrame",
+  "src": "https://spark.apache.org/docs/latest/api/python/reference/pyspark.sql/dataframe.html",
+  "q": "Un DataFrame `df` are coloanele `k` și `v`. Care bloc de cod returnează cele mai mari două valori `v`, ordonate descrescător, adică `['a', 'c']` pentru `k`?\n```python\nfrom pyspark.sql import functions as F\ndf = spark.createDataFrame([(\"a\", 3), (\"b\", 1), (\"c\", 2)], [\"k\", \"v\"])\n```",
+  "ok": "`df.orderBy(F.col(\"v\").desc()).limit(2)`",
+  "bad": [
+   [
+    "`df.orderBy(\"v\").limit(2)`",
+    "Sortează crescător, deci ia cele mai mici valori."
+   ],
+   [
+    "`df.limit(2).orderBy(F.col(\"v\").desc())`",
+    "`limit` se aplică înainte de sortare."
+   ],
+   [
+    "`df.orderBy(F.col(\"v\").desc()).limit(1)`",
+    "Returnează doar un rând, nu două."
+   ]
+  ],
+  "e": "Sortarea descrescătoare urmată de `limit(2)` alege cele mai mari două valori. Cu `limit` înaintea sortării se iau rânduri arbitrare."
+ },
+ {
+  "exam": "sparkcert",
+  "dom": "API-ul DataFrame",
+  "src": "https://spark.apache.org/docs/latest/api/python/reference/pyspark.sql/dataframe.html",
+  "q": "Completează codul astfel încât să afișeze `[(10, 1), (10, 1), (7, 2)]`, adică ranguri fără goluri pentru valori egale:\n```python\nfrom pyspark.sql import functions as F\nfrom pyspark.sql.window import Window\ndf = spark.createDataFrame([(\"a\", 10), (\"a\", 10), (\"a\", 7)], [\"k\", \"v\"])\nw = Window.partitionBy(\"k\").orderBy(F.col(\"v\").desc())\nr = df.select(\"v\", F.___().over(w).alias(\"d\"))\nprint([tuple(x) for x in r.collect()])\n```",
+  "ok": "`dense_rank`",
+  "bad": [
+   [
+    "`rank`",
+    "Lasă goluri: ar da 1, 1, 3."
+   ],
+   [
+    "`row_number`",
+    "Numerotează unic: 1, 2, 3."
+   ],
+   [
+    "`percent_rank`",
+    "Returnează valori fracționare."
+   ]
+  ],
+  "e": "`dense_rank` dă același rang valorilor egale și nu lasă goluri, deci 1, 1, 2."
+ },
+ {
+  "exam": "sparkcert",
+  "dom": "API-ul DataFrame",
+  "src": "https://spark.apache.org/docs/latest/api/python/reference/pyspark.sql/dataframe.html",
+  "q": "Completează tipul de join astfel încât să afișeze `2`, adică rândurile din `a` care au corespondent în `b`, fără duplicate din `b` și fără coloanele lui `b`:\n```python\na = spark.createDataFrame([(1,), (2,), (3,)], [\"id\"])\nb = spark.createDataFrame([(2,), (2,), (3,)], [\"id\"])\nprint(a.join(b, \"id\", \"___\").count())\n```",
+  "ok": "`left_semi`",
+  "bad": [
+   [
+    "`inner`",
+    "Dublează rândul `2`, dând 3."
+   ],
+   [
+    "`left_anti`",
+    "Returnează rândurile fără corespondent."
+   ],
+   [
+    "`left_outer`",
+    "Păstrează toate rândurile din `a` și duplicatele."
+   ]
+  ],
+  "e": "`left_semi` filtrează `a` după existența unei potriviri în `b`, fără a multiplica rândurile: rămân 2 și 3."
+ },
+ {
+  "exam": "sparkcert",
+  "dom": "API-ul DataFrame",
+  "src": "https://spark.apache.org/docs/latest/api/python/reference/pyspark.sql/dataframe.html",
+  "q": "Un DataFrame `df` are coloanele `a`, `b` și `c`. Care bloc de cod produce un DataFrame cu coloanele `['a', 'z']`?\n```python\ndf = spark.createDataFrame([(1, 2, 3)], [\"a\", \"b\", \"c\"])\n```",
+  "ok": "`df.drop(\"b\").withColumnRenamed(\"c\", \"z\")`",
+  "bad": [
+   [
+    "`df.drop(\"b\").withColumnRenamed(\"z\", \"c\")`",
+    "Redenumește o coloană inexistentă și lasă `c`."
+   ],
+   [
+    "`df.withColumnRenamed(\"c\", \"z\")`",
+    "Păstrează și coloana `b`."
+   ],
+   [
+    "`df.drop(\"b\", \"c\").withColumnRenamed(\"a\", \"z\")`",
+    "Rămâne doar `z`, fără `a`."
+   ]
+  ],
+  "e": "`drop(\"b\")` elimină coloana `b`, iar `withColumnRenamed(\"c\", \"z\")` redenumește `c`. Redenumirea unei coloane inexistente nu face nimic."
+ },
+ {
+  "exam": "sparkcert",
+  "dom": "API-ul DataFrame",
+  "src": "https://spark.apache.org/docs/latest/api/python/reference/pyspark.sql/dataframe.html",
+  "q": "Care bloc de cod calculează numărul de rânduri pentru fiecare valoare `k`, adică `[('a', 2), ('b', 1)]`?\n```python\ndf = spark.createDataFrame([(\"a\", 1, 5), (\"a\", 2, 5), (\"b\", 3, 5)], [\"k\", \"v\", \"w\"])\n```",
+  "ok": "`df.groupBy(\"k\").count().orderBy(\"k\")`",
+  "bad": [
+   [
+    "`df.groupBy(\"k\").sum(\"w\").orderBy(\"k\")`",
+    "Adună `w`, deci 10 și 5."
+   ],
+   [
+    "`df.groupBy(\"k\").max(\"v\").orderBy(\"k\")`",
+    "Calculează maximul lui `v`."
+   ],
+   [
+    "`df.groupBy(\"v\").count().orderBy(\"v\")`",
+    "Grupează după `v`, nu după `k`."
+   ]
+  ],
+  "e": "`groupBy(\"k\").count()` numără rândurile din fiecare grup; celelalte variante agregă altă coloană sau grupează după altă cheie."
+ },
+ {
+  "exam": "sparkcert",
+  "dom": "API-ul DataFrame",
+  "src": "https://spark.apache.org/docs/latest/api/python/reference/pyspark.sql/dataframe.html",
+  "q": "Completează funcția astfel încât să fie afișat `4`, adică să se păstreze și rândurile cu array gol sau `null`:\n```python\nfrom pyspark.sql import functions as F\ndf = spark.createDataFrame([(1, [10, 20]), (2, []), (3, None)], \"id int, xs array<int>\")\nprint(df.select(\"id\", F.___(\"xs\")).count())\n```",
+  "ok": "`explode_outer`",
+  "bad": [
+   [
+    "`posexplode`",
+    "Se comportă ca `explode`: elimină array-urile goale, dând 2."
+   ],
+   [
+    "`inline_outer`",
+    "Cere array de structuri și dă eroare aici."
+   ],
+   [
+    "`array_distinct`",
+    "Nu desface array-ul în rânduri."
+   ]
+  ],
+  "e": "`explode_outer` generează câte un rând `null` pentru array-uri goale sau `null`, deci 2 + 1 + 1 = 4 rânduri."
+ },
+ {
+  "exam": "sparkcert",
+  "dom": "API-ul DataFrame",
+  "src": "https://spark.apache.org/docs/latest/api/python/reference/pyspark.sql/dataframe.html",
+  "q": "Completează funcția astfel încât să afișeze `['a', 'b', '?']`, adică prima valoare nenulă din fiecare rând:\n```python\nfrom pyspark.sql import functions as F\ndf = spark.createDataFrame([(\"a\", None), (None, \"b\"), (None, None)], \"x string, y string\")\nprint([r[0] for r in df.select(F.___(\"x\", \"y\", F.lit(\"?\"))).collect()])\n```",
+  "ok": "`coalesce`",
+  "bad": [
+   [
+    "`concat`",
+    "Dă `null` dacă o singură valoare e `null`."
+   ],
+   [
+    "`array_join`",
+    "Cere un array, nu coloane separate."
+   ],
+   [
+    "`concat_ws`",
+    "Folosește primul argument ca separator."
+   ]
+  ],
+  "e": "`coalesce` returnează primul argument care nu este `null`, deci `a`, `b` și respectiv literalul `?`."
+ },
+ {
+  "exam": "sparkcert",
+  "dom": "API-ul DataFrame",
+  "src": "https://spark.apache.org/docs/latest/api/python/reference/pyspark.sql/dataframe.html",
+  "q": "Care bloc de cod adaugă coloana `c` cu suma cumulată a lui `v` în ordinea lui `t`, adică `[10, 25, 37]`?\n```python\nfrom pyspark.sql import functions as F\nfrom pyspark.sql.window import Window\ndf = spark.createDataFrame([(1, 10), (2, 15), (3, 12)], [\"t\", \"v\"])\n```",
+  "ok": "`df.withColumn(\"c\", F.sum(\"v\").over(Window.orderBy(\"t\").rowsBetween(Window.unboundedPreceding, 0)))`",
+  "bad": [
+   [
+    "`df.withColumn(\"c\", F.sum(\"v\").over(Window.partitionBy(\"t\").orderBy(\"t\")))`",
+    "Fiecare `t` e propriul grup, deci suma nu se acumulează."
+   ],
+   [
+    "`df.withColumn(\"c\", F.sum(\"v\").over(Window.orderBy(\"t\").rowsBetween(-1, Window.currentRow)))`",
+    "Adună doar rândul curent și cel anterior."
+   ],
+   [
+    "`df.withColumn(\"c\", F.sum(\"v\").over(Window.orderBy(\"t\").rowsBetween(0, Window.unboundedFollowing)))`",
+    "Adună de la rândul curent până la final."
+   ]
+  ],
+  "e": "Un cadru de la `unboundedPreceding` până la rândul curent produce suma cumulată: 10, 25, 37."
+ },
+ {
+  "exam": "sparkcert",
+  "dom": "Spark SQL",
+  "src": "https://spark.apache.org/docs/latest/sql-ref.html",
+  "q": "Ce afișează codul de mai jos, care folosește `GROUP BY` cu `HAVING` pe un view temporar?\n```python\nspark.createDataFrame([(\"a\", 1), (\"a\", 2), (\"b\", 5), (\"c\", 1)], [\"k\", \"v\"]).createOrReplaceTempView(\"t\")\nr = spark.sql(\"SELECT k, SUM(v) s FROM t GROUP BY k HAVING SUM(v) > 2 ORDER BY k\")\nprint([tuple(x) for x in r.collect()])\n```",
+  "ok": "[('a', 3), ('b', 5)]",
+  "bad": [
+   [
+    "[('a', 3), ('b', 5), ('c', 1)]",
+    "`HAVING` elimină grupurile cu suma 2 sau mai mică."
+   ],
+   [
+    "[('b', 5)]",
+    "Grupul `a` are suma 3, deci trece de filtru."
+   ],
+   [
+    "[('a', 2), ('b', 5)]",
+    "Suma pentru `a` este 1 + 2 = 3."
+   ]
+  ],
+  "e": "`HAVING` filtrează grupurile după agregare: `c` are suma 1 și este eliminat, iar `a` (3) și `b` (5) rămân."
+ },
+ {
+  "exam": "sparkcert",
+  "dom": "Spark SQL",
+  "src": "https://spark.apache.org/docs/latest/sql-ref.html",
+  "q": "Ce afișează codul de mai jos, care compară `COUNT(*)`, `COUNT(v)` și comparația `v = NULL` în SQL?\n```python\nspark.createDataFrame([(1,), (None,)], \"v int\").createOrReplaceTempView(\"t\")\nprint(spark.sql(\"SELECT COUNT(*), COUNT(v), SUM(v) FROM t\").collect()[0], spark.sql(\"SELECT * FROM t WHERE v = NULL\").count())\n```",
+  "ok": "Row(count(1)=2, count(v)=1, sum(v)=1) 0",
+  "bad": [
+   [
+    "Row(count(1)=2, count(v)=2, sum(v)=1) 1",
+    "`COUNT(v)` nu numără valorile `null`."
+   ],
+   [
+    "Row(count(1)=1, count(v)=1, sum(v)=1) 0",
+    "`COUNT(*)` numără toate rândurile."
+   ],
+   [
+    "Row(count(1)=2, count(v)=1, sum(v)=1) 1",
+    "`v = NULL` nu este adevărat niciodată."
+   ]
+  ],
+  "e": "`COUNT(*)` numără 2 rânduri, `COUNT(v)` ignoră `null`, iar `v = NULL` este mereu necunoscut, deci niciun rând nu trece de `WHERE`."
+ },
+ {
+  "exam": "sparkcert",
+  "dom": "Spark SQL",
+  "src": "https://spark.apache.org/docs/latest/sql-ref.html",
+  "q": "Ce afișează codul de mai jos, care compară `UNION` și `UNION ALL` între două view-uri?\n```python\nspark.createDataFrame([(1,), (2,), (2,)], \"v int\").createOrReplaceTempView(\"a\")\nspark.createDataFrame([(2,), (3,)], \"v int\").createOrReplaceTempView(\"b\")\nprint(spark.sql(\"SELECT v FROM a UNION SELECT v FROM b\").count(), spark.sql(\"SELECT v FROM a UNION ALL SELECT v FROM b\").count())\n```",
+  "ok": "3 5",
+  "bad": [
+   [
+    "5 5",
+    "`UNION` elimină duplicatele."
+   ],
+   [
+    "3 3",
+    "`UNION ALL` păstrează toate rândurile."
+   ],
+   [
+    "5 3",
+    "Rezultatele sunt inversate."
+   ]
+  ],
+  "e": "`UNION` elimină duplicatele (valorile 1, 2, 3 → 3 rânduri), iar `UNION ALL` le păstrează pe toate (3 + 2 = 5)."
+ },
+ {
+  "exam": "sparkcert",
+  "dom": "Spark SQL",
+  "src": "https://spark.apache.org/docs/latest/sql-ref.html",
+  "q": "Ce afișează codul de mai jos, care calculează `RANK()` cu `PARTITION BY` în Spark SQL?\n```python\nspark.createDataFrame([(\"a\", 5), (\"a\", 9), (\"b\", 4)], [\"k\", \"v\"]).createOrReplaceTempView(\"t\")\nr = spark.sql(\"SELECT k, v, RANK() OVER (PARTITION BY k ORDER BY v DESC) r FROM t ORDER BY k, v\")\nprint([tuple(x) for x in r.collect()])\n```",
+  "ok": "[('a', 5, 2), ('a', 9, 1), ('b', 4, 1)]",
+  "bad": [
+   [
+    "[('a', 5, 1), ('a', 9, 2), ('b', 4, 1)]",
+    "Ordonarea `DESC` dă rangul 1 valorii celei mai mari."
+   ],
+   [
+    "[('a', 5, 2), ('a', 9, 1), ('b', 4, 2)]",
+    "Grupul `b` are un singur rând, deci rangul 1."
+   ],
+   [
+    "[('a', 5, 1), ('a', 9, 1), ('b', 4, 1)]",
+    "Valorile 5 și 9 nu sunt egale, deci rangurile diferă."
+   ]
+  ],
+  "e": "În partiția `a`, valoarea 9 e prima la sortare descrescătoare (rang 1), iar 5 a doua (rang 2); `b` are un singur rând."
+ },
+ {
+  "exam": "sparkcert",
+  "dom": "Spark SQL",
+  "src": "https://spark.apache.org/docs/latest/sql-ref.html",
+  "q": "Ce afișează codul de mai jos, care desface un array cu `LATERAL VIEW explode`?\n```python\nspark.createDataFrame([(1, [3, 4]), (2, [5])], \"id int, xs array<int>\").createOrReplaceTempView(\"t\")\nr = spark.sql(\"SELECT id, x FROM t LATERAL VIEW explode(xs) e AS x ORDER BY id, x\")\nprint([tuple(x) for x in r.collect()])\n```",
+  "ok": "[(1, 3), (1, 4), (2, 5)]",
+  "bad": [
+   [
+    "[(1, [3, 4]), (2, [5])]",
+    "`explode` produce un rând pentru fiecare element."
+   ],
+   [
+    "[(1, 3), (2, 5)]",
+    "Elementul 4 nu se pierde."
+   ],
+   [
+    "[(1, 4), (1, 3), (2, 5)]",
+    "`ORDER BY id, x` ordonează crescător după `x`."
+   ]
+  ],
+  "e": "`LATERAL VIEW explode(xs)` generează câte un rând pentru fiecare element al array-ului, iar `ORDER BY` fixează ordinea."
+ },
+ {
+  "exam": "sparkcert",
+  "dom": "Spark SQL",
+  "src": "https://spark.apache.org/docs/latest/sql-ref.html",
+  "q": "Ce afișează codul de mai jos, cu `CASE WHEN` fără ramură `ELSE` și o valoare `NULL`?\n```python\nspark.createDataFrame([(5,), (15,), (None,)], \"v int\").createOrReplaceTempView(\"t\")\nr = spark.sql(\"SELECT CASE WHEN v > 10 THEN 'H' WHEN v <= 10 THEN 'L' END c FROM t\")\nprint(sorted(str(x[\"c\"]) for x in r.collect()))\n```",
+  "ok": "['H', 'L', 'None']",
+  "bad": [
+   [
+    "['H', 'L', 'L']",
+    "Pentru `NULL` niciun `WHEN` nu este adevărat."
+   ],
+   [
+    "['H', 'H', 'None']",
+    "Valoarea 5 nu este mai mare decât 10."
+   ],
+   [
+    "['H', 'L', 'ELSE']",
+    "Fără `ELSE`, rezultatul este `NULL`."
+   ]
+  ],
+  "e": "Fără `ELSE`, un `CASE` fără potrivire returnează `NULL`; condițiile cu `NULL` nu sunt adevărate, deci rezultă `None`."
+ },
+ {
+  "exam": "sparkcert",
+  "dom": "Spark SQL",
+  "src": "https://spark.apache.org/docs/latest/sql-ref.html",
+  "q": "Ce afișează codul de mai jos, care creează un view temporar cu `CREATE OR REPLACE TEMP VIEW`?\n```python\nspark.createDataFrame([(\"a\", 1), (\"b\", 2)], [\"k\", \"v\"]).createOrReplaceTempView(\"t\")\nspark.sql(\"CREATE OR REPLACE TEMP VIEW t2 AS SELECT k, v * 10 AS v FROM t WHERE v > 1\")\nprint(spark.table(\"t2\").collect(), spark.catalog.tableExists(\"t2\"))\n```",
+  "ok": "[Row(k='b', v=20)] True",
+  "bad": [
+   [
+    "[Row(k='b', v=2)] True",
+    "Valoarea este înmulțită cu 10."
+   ],
+   [
+    "[Row(k='a', v=10)] True",
+    "`WHERE v > 1` elimină rândul `a`, nu `b`."
+   ],
+   [
+    "[Row(k='b', v=20)] False",
+    "View-ul temporar există în sesiune."
+   ]
+  ],
+  "e": "View-ul `t2` conține doar rândul filtrat cu `v > 1`, iar valoarea e înmulțită cu 10. `tableExists` confirmă existența view-ului."
+ },
+ {
+  "exam": "sparkcert",
+  "dom": "Spark SQL",
+  "src": "https://spark.apache.org/docs/latest/sql-ref.html",
+  "q": "Completează tipul de join astfel încât să fie afișat `[(1, None), (2, 'x'), (3, 'y')]`, adică toate rândurile din `a`:\n```python\nspark.createDataFrame([(1,), (2,), (3,)], \"id int\").createOrReplaceTempView(\"a\")\nspark.createDataFrame([(2, \"x\"), (3, \"y\")], \"id int, n string\").createOrReplaceTempView(\"b\")\nr = spark.sql(\"SELECT a.id, b.n FROM a ___ JOIN b ON a.id = b.id ORDER BY a.id\")\nprint([tuple(x) for x in r.collect()])\n```",
+  "ok": "`LEFT OUTER`",
+  "bad": [
+   [
+    "`LEFT ANTI`",
+    "Returnează rândurile fără corespondent și nu expune `b.n`."
+   ],
+   [
+    "`RIGHT OUTER`",
+    "Păstrează toate rândurile din `b`, nu din `a`."
+   ],
+   [
+    "`LEFT SEMI`",
+    "Nu permite selectarea coloanelor din `b`."
+   ]
+  ],
+  "e": "`LEFT JOIN` păstrează toate rândurile din `a`, completând cu `NULL` acolo unde `b` nu are potrivire (rândul 1)."
+ },
+ {
+  "exam": "sparkcert",
+  "dom": "Structured Streaming",
+  "src": "https://spark.apache.org/docs/latest/structured-streaming-programming-guide.html",
+  "q": "Ce afișează codul de mai jos, care citește fluxul `rate` și îi inspectează schema?\n```python\ndf = spark.readStream.format(\"rate\").option(\"rowsPerSecond\", 5).load()\nprint(df.isStreaming, df.columns, [f.dataType.simpleString() for f in df.schema])\n```",
+  "ok": "True ['timestamp', 'value'] ['timestamp', 'bigint']",
+  "bad": [
+   [
+    "False ['timestamp', 'value'] ['timestamp', 'bigint']",
+    "`readStream` produce un DataFrame de streaming."
+   ],
+   [
+    "True ['key', 'value'] ['binary', 'binary']",
+    "Aceasta e schema sursei Kafka."
+   ],
+   [
+    "True ['value', 'timestamp'] ['bigint', 'timestamp']",
+    "Ordinea coloanelor sursei `rate` este alta."
+   ]
+  ],
+  "e": "Sursa `rate` generează coloanele `timestamp` și `value` (`bigint`), iar `isStreaming` este `True` pentru orice DataFrame creat cu `readStream`."
+ },
+ {
+  "exam": "sparkcert",
+  "dom": "Structured Streaming",
+  "src": "https://spark.apache.org/docs/latest/structured-streaming-programming-guide.html",
+  "q": "Ce excepție apare în codul de mai jos, care pornește o agregare pe ferestre fără watermark în modul `append`?\n```python\nfrom pyspark.sql import functions as F\ndf = spark.readStream.format(\"rate\").load()\nagg = df.groupBy(F.window(\"timestamp\", \"10 seconds\")).count()\ntry:\n    agg.writeStream.outputMode(\"append\").format(\"memory\").queryName(\"q\").start()\nexcept Exception as e:\n    print(type(e).__name__)\n```",
+  "ok": "AnalysisException",
+  "bad": [
+   [
+    "ParseException",
+    "Apare la erori de sintaxă SQL, nu aici."
+   ],
+   [
+    "PythonException",
+    "Apare la erori în funcții Python din executori."
+   ],
+   [
+    "StreamingQueryException",
+    "Apare după pornire, nu la validarea planului."
+   ]
+  ],
+  "e": "Agregările pe streaming în modul `append` cer un watermark; planul este respins la `start()` cu `AnalysisException`."
+ },
+ {
+  "exam": "sparkcert",
+  "dom": "Structured Streaming",
+  "src": "https://spark.apache.org/docs/latest/structured-streaming-programming-guide.html",
+  "q": "Completează parametrul `trigger` astfel încât interogarea să proceseze datele disponibile și să se oprească singură, deci `q.isActive` este `False`:\n```python\nimport tempfile\ndf = spark.readStream.format(\"rate\").option(\"rowsPerSecond\", 10).load()\nq = (df.writeStream.format(\"memory\").queryName(\"m\")\n     .option(\"checkpointLocation\", tempfile.mkdtemp())\n     .trigger(___=True).start())\nq.awaitTermination(20)\nprint(q.isActive)\n```",
+  "ok": "`availableNow`",
+  "bad": [
+   [
+    "`processingTime`",
+    "Așteaptă un interval text, nu `True`."
+   ],
+   [
+    "`continuous`",
+    "Așteaptă un interval de checkpoint text."
+   ],
+   [
+    "`interval`",
+    "Nu este un parametru al metodei `trigger`."
+   ]
+  ],
+  "e": "`trigger(availableNow=True)` procesează tot ce e disponibil în mai multe loturi și apoi oprește interogarea."
+ },
+ {
+  "exam": "sparkcert",
+  "dom": "Structured Streaming",
+  "src": "https://spark.apache.org/docs/latest/structured-streaming-programming-guide.html",
+  "q": "Ce afișează codul de mai jos, care definește o agregare cu `withWatermark` și o oprește cu `stop`?\n```python\nfrom pyspark.sql import functions as F\ndf = spark.readStream.format(\"rate\").load().withWatermark(\"timestamp\", \"1 minute\")\nagg = df.groupBy(F.window(\"timestamp\", \"10 seconds\")).count()\nq = agg.writeStream.outputMode(\"append\").format(\"memory\").queryName(\"w\").start()\nq.stop()\nprint(agg.isStreaming, q.isActive)\n```",
+  "ok": "True False",
+  "bad": [
+   [
+    "False False",
+    "Agregarea pornește de la un DataFrame de streaming."
+   ],
+   [
+    "True True",
+    "După `stop()` interogarea nu mai este activă."
+   ],
+   [
+    "False True",
+    "Ambele valori sunt inversate."
+   ]
+  ],
+  "e": "`agg` rămâne un DataFrame de streaming (`True`), iar după `q.stop()` interogarea nu mai este activă (`False`)."
+ },
+ {
+  "exam": "sparkcert",
+  "dom": "Pandas API pe Spark",
+  "src": "https://spark.apache.org/docs/latest/api/python/user_guide/pandas_on_spark/index.html",
+  "q": "Ce afișează codul de mai jos, care grupează un `ps.DataFrame` și îl convertește cu `to_spark`?\n```python\nimport pyspark.pandas as ps\npsdf = ps.DataFrame({\"k\": [\"a\", \"a\", \"b\"], \"v\": [1, 2, 3]})\nprint(psdf.groupby(\"k\")[\"v\"].sum().to_dict(), type(psdf.to_spark()).__name__, psdf.to_spark().columns)\n```",
+  "ok": "{'a': 3, 'b': 3} DataFrame ['k', 'v']",
+  "bad": [
+   [
+    "{'a': 3, 'b': 3} DataFrame ['index', 'k', 'v']",
+    "Implicit, indexul nu devine coloană."
+   ],
+   [
+    "{'a': 3, 'b': 3} DataFrame ['k', 'sum(v)']",
+    "`to_spark` păstrează numele coloanelor originale."
+   ],
+   [
+    "{'a': 2, 'b': 3} DataFrame ['k', 'v']",
+    "Suma pentru `a` este 1 + 2 = 3."
+   ]
+  ],
+  "e": "`groupby(...).sum()` dă 3 pentru fiecare grup. Fără `index_col`, `to_spark()` nu include indexul și păstrează coloanele `k` și `v`."
+ },
+ {
+  "exam": "sparkcert",
+  "dom": "Pandas API pe Spark",
+  "src": "https://spark.apache.org/docs/latest/api/python/user_guide/pandas_on_spark/index.html",
+  "q": "Ce afișează codul de mai jos, care apelează `value_counts` pe un `ps.Series`?\n```python\nimport pyspark.pandas as ps\ns = ps.Series([\"x\", \"y\", \"x\", \"x\"])\nprint(s.value_counts().to_dict(), type(s.value_counts()).__name__)\n```",
+  "ok": "{'x': 3, 'y': 1} Series",
+  "bad": [
+   [
+    "{'x': 1, 'y': 3} Series",
+    "Valoarea `x` apare de trei ori."
+   ],
+   [
+    "{'x': 3, 'y': 1} DataFrame",
+    "`value_counts` returnează un `Series`."
+   ],
+   [
+    "{'x': 3, 'y': 1} ndarray",
+    "Rezultatul rămâne în pandas API on Spark."
+   ]
+  ],
+  "e": "`value_counts` numără aparițiile: `x` de 3 ori și `y` o dată, iar rezultatul este tot un `Series` din pandas API on Spark."
+ },
+ {
+  "exam": "sparkcert",
+  "dom": "Pandas API pe Spark",
+  "src": "https://spark.apache.org/docs/latest/api/python/user_guide/pandas_on_spark/index.html",
+  "q": "Ce afișează codul de mai jos, care convertește un DataFrame pandas cu index personalizat în pandas API pe Spark?\n```python\nimport pyspark.pandas as ps\nimport pandas as pd\npdf = pd.DataFrame({\"a\": [3, 1, 2]}, index=[10, 20, 30])\npsdf = ps.from_pandas(pdf)\nprint(psdf.sort_values(\"a\").index.to_list(), psdf.to_spark().columns, psdf.to_spark(index_col=\"i\").columns)\n```",
+  "ok": "[20, 30, 10] ['a'] ['i', 'a']",
+  "bad": [
+   [
+    "[10, 20, 30] ['a'] ['i', 'a']",
+    "`sort_values` ordonează după `a`, nu după index."
+   ],
+   [
+    "[20, 30, 10] ['index', 'a'] ['i', 'a']",
+    "Fără `index_col`, indexul nu apare în coloane."
+   ],
+   [
+    "[20, 30, 10] ['a'] ['a']",
+    "`index_col=\"i\"` adaugă o coloană pentru index."
+   ]
+  ],
+  "e": "După `sort_values(\"a\")` indexul devine `[20, 30, 10]`. `to_spark()` nu include indexul, dar `to_spark(index_col=\"i\")` îl adaugă ca `i`."
+ },
+ {
+  "exam": "sparkcert",
+  "dom": "Pandas API pe Spark",
+  "src": "https://spark.apache.org/docs/latest/api/python/user_guide/pandas_on_spark/index.html",
+  "q": "Ce afișează codul de mai jos, care transformă un `ps.DataFrame` în pandas și filtrează după o condiție?\n```python\nimport pyspark.pandas as ps\npsdf = ps.DataFrame({\"a\": [1, 2, 3, 4]})\nprint(type(psdf.to_pandas()).__name__, psdf[\"a\"].mean(), psdf[psdf[\"a\"] > 2].shape)\n```",
+  "ok": "DataFrame 2.5 (2, 1)",
+  "bad": [
+   [
+    "Series 2.5 (2, 1)",
+    "`to_pandas()` returnează un `DataFrame`."
+   ],
+   [
+    "DataFrame 2.0 (2, 1)",
+    "Media valorilor 1–4 este 2.5."
+   ],
+   [
+    "DataFrame 2.5 (1, 2)",
+    "Forma este (rânduri, coloane), deci (2, 1)."
+   ]
+  ],
+  "e": "`to_pandas()` dă un `pandas.DataFrame`, media lui `a` este 2.5, iar filtrul `a > 2` păstrează 2 rânduri și o coloană."
+ }
+]
