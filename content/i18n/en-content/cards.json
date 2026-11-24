@@ -7715,6 +7715,50 @@
   "q": "What does Flink event-time timer mean?",
   "a": "Firing based on event-time progress observed through watermarks.\n\nYou would change the temporal semantics of the result."
  },
+ "skill128-algo-01-extra-086-debug": {
+  "q": "A key set makes the query faster, but the report requires the count of each occurrence. What result can no longer be recovered?",
+  "a": "The multiplicity lost when the set was built; the counters or entries needed for the exact result must be kept."
+ },
+ "skill128-algo-02-extra-087-debug": {
+  "q": "The algorithm is declared linear, but at each step it scans the whole list to find a key. What cost must be counted?",
+  "a": "The cost of the operation inside the loop; a visible loop does not prove linear work when each step has a volume-dependent cost."
+ },
+ "skill128-algo-03-extra-089-design": {
+  "q": "One product requires an estimate with tolerated error, while another requires exact reconciliation over the same inputs. How do you avoid misuse of the result?",
+  "a": "You separate the interfaces and the precision metadata, keeping an exact path for the contract that does not accept approximation."
+ },
+ "skill128-algo-04-debug": {
+  "q": "The test uses the first 100 rows ordered by age and declares the quality of all months. The team proposes: “Increase the first sample to 200 without analysing the selection mechanism.” What do you correct, and why?",
+  "a": "You flag the selection bias and design a sample that is relevant to the target periods. A larger sample can retain the same bias and keep excluding the relevant population. The first rows can systematically exclude new data and do not justify a conclusion about the whole history."
+ },
+ "skill128-algo-04-design": {
+  "q": "The audit requires exact verification of all rows with critical financial risk, not a sample-based estimate. How do you design acceptance of the result under the new conditions?",
+  "a": "You apply full verification to that population and keep sampling only for exploratory analysis. The new condition does not allow omitting critical cases just because a sample looks clean."
+ },
+ "skill128-algo-04-extra-090-design": {
+  "q": "You want to monitor distribution drift without ignoring rare groups. How do you design the selection for analysis?",
+  "a": "You define the populations and the selection mechanism, include the risk groups and keep the weights needed to interpret each sample."
+ },
+ "skill128-algo-05-apply": {
+  "q": "The input is larger than memory, and the contract requires a total order over all rows. What do you choose in order to honour the explicit contract?",
+  "a": "You plan an external sort over batches and a merge that preserves the order and all occurrences. Splitting the work is compatible with limited memory if the recombination step respects the global result."
+ },
+ "skill128-algo-05-debug": {
+  "q": "The input is larger than memory, and the contract requires a total order over all rows. The team proposes: “Sort each batch and concatenate the batches as if that produced a global order.” What do you correct, and why?",
+  "a": "You plan an external sort over batches and a merge that preserves the order and all occurrences. Order within batches does not impose order between batches; recombination is part of the algorithm. Splitting the work is compatible with limited memory if the recombination step respects the global result."
+ },
+ "skill128-algo-05-design": {
+  "q": "The contract requires only the 10 largest elements, with a deterministic rule for ties. How do you design acceptance of the result under the new conditions?",
+  "a": "You evaluate a bounded structure for the top 10 and test the tie boundary. The new output can avoid keeping the whole ordering, but it does not remove the stated tie-breaking requirement."
+ },
+ "skill128-algo-05-extra-088-debug": {
+  "q": "Each batch is sorted, but concatenation produces the values 1, 9, 2, 8. What step is missing?",
+  "a": "An ordered merge between batches; local order does not impose the relationship between the last element of one batch and the first of the next."
+ },
+ "skill128-algo-05-understand": {
+  "q": "How can you correctly sort a dataset that does not fit entirely in the memory available for processing?",
+  "a": "An operation that exceeds memory requires a strategy of working in batches and recombining them correctly. Splitting the work is compatible with limited memory if the recombination step respects the global result."
+ },
  "skill128-delta-01-apply": {
   "q": "The report must be rebuilt at version 18; the inventory confirms the log and all the files needed for that version. What do you choose to respect the explicit contract?",
   "a": "You read version 18 explicitly and reconcile the result with the report's manifest. Verified availability allows the requested version to be read; the manifest is the evidence of the population and the result."
@@ -7726,6 +7770,22 @@
  "skill128-delta-01-design": {
   "q": "A file needed for version 18 has been removed, and the inventory does not identify another copy available. How do you design acceptance of the result under the new conditions?",
   "a": "You declare the limit of recovery and look for a verified independent copy before promising the rebuild. The version number alone does not reconstruct the missing files; recovery depends on the existence of the entries."
+ },
+ "skill128-delta-01-extra-001-debug": {
+  "q": "The backup contains the data for the requested version, but there is not yet any evidence that the backup manifest belongs to that boundary. Can you declare the recovery complete?",
+  "a": "No. You check the consistency between the metadata, the files and the manifest's boundary before accepting the restore result."
+ },
+ "skill128-delta-01-extra-002-debug": {
+  "q": "The policy allows seven days of history, but an audit job keeps an older read open. What conflict must be checked before cleanup?",
+  "a": "You check the reader's duration and the retention actually required; a generic policy does not prove that the read can survive maintenance."
+ },
+ "skill128-delta-01-extra-009-design": {
+  "q": "The product has a 30-day recovery requirement, while the source's retention is only 7 days. What is missing from the design?",
+  "a": "A verifiable copy and a retention policy that support the 30 days, plus restore evidence at the required boundary."
+ },
+ "skill128-delta-01-extra-014-design": {
+  "q": "The audit requires reproducing a report with the old transformation code, not just reading the old data. What must be kept?",
+  "a": "The input boundary, the code version, the configuration and the dependencies needed for the rebuild; the table version is only part of the evidence."
  },
  "skill128-delta-01-understand": {
   "q": "Why is a Delta version in the history not, on its own, proof that the old report can still be rebuilt?",
@@ -7743,6 +7803,18 @@
   "q": "The source delivers version 9 for K, validated and newer than the target. How do you design acceptance of the result under the new conditions?",
   "a": "You apply version 9 and keep the evidence of the version and the operation. The same rule allows progress when the new version passes the key's confirmed boundary."
  },
+ "skill128-delta-02-extra-003-debug": {
+  "q": "For the same key and the same version, two different values appear in the source; the rule accepts only strictly higher versions. How do you handle the batch?",
+  "a": "You flag the identity and version conflict. You do not arbitrarily pick one of the values, and you do not claim that ordering by arrival resolves the contract."
+ },
+ "skill128-delta-02-extra-004-debug": {
+  "q": "Replaying a batch preserves the source version but generates a new timestamp that is used as the version in the target. Why is this not proof of idempotence?",
+  "a": "The new timestamp can make the same input look like a new version; the version must express the contractual order, not the moment of the replay."
+ },
+ "skill128-delta-02-extra-010-design": {
+  "q": "Two sources have incomparable local versions for the same business key. How do you design the rule for choosing the state?",
+  "a": "You define the authority, the order and the conflict policy before applying changes; the maximum of versions from different spaces has no declared meaning."
+ },
  "skill128-delta-02-understand": {
   "q": "What versioning rule stops a late redelivery from bringing the Delta target back to an old state?",
   "a": "An update is accepted only if the source version respects the ordering rule defined for the same key. The strict rule prevents regression; redelivery does not turn an old version into a new update."
@@ -7758,6 +7830,18 @@
  "skill128-delta-03-design": {
   "q": "The source changes the total from lei to euros under the same name and the same numeric type. How do you design acceptance of the result under the new conditions?",
   "a": "You treat the change as semantically incompatible and coordinate the version and the migration of consumers. An unchanged physical schema does not prove the meaning of the values; the unit is part of the contract."
+ },
+ "skill128-delta-03-extra-005-debug": {
+  "q": "The optional column is accepted by the main reader, but an export runs a SELECT with a fixed list and omits the new field, which is mandatory for that product. What do you check?",
+  "a": "Compatibility must be proven for each relevant consumer; success on one path does not automatically validate another path's projection and contract."
+ },
+ "skill128-delta-03-extra-006-debug": {
+  "q": "The raw data now uses the same numeric column for two currencies, but the schema remains identical. What evidence is missing from the write test?",
+  "a": "What is missing is the identification of the unit on each value and the conversion rule; the numeric type alone does not allow the measure to be interpreted."
+ },
+ "skill128-delta-03-extra-011-design": {
+  "q": "You must rename a field used by consumers with different delivery cycles. How do you avoid a surprise migration?",
+  "a": "You version the contract and plan coexistence or a compatible transformation, with evidence and retirement boundaries for each reader."
  },
  "skill128-delta-03-understand": {
   "q": "How can a change accepted by the physical schema still break a consumer's interpretation?",
@@ -7775,6 +7859,14 @@
   "q": "The commit is confirmed, and the reader's reconciliation shows all the required keys and sums. How do you design acceptance of the result under the new conditions?",
   "a": "You confirm the publication of the batch and keep the identifier of the validated boundary. The new evidence demonstrates both the boundary and the contractual result visible to the consumer."
  },
+ "skill128-delta-04-extra-007-debug": {
+  "q": "The reader sees a new commit, but the report total is still old because it uses a cached result. Where do you locate the difference?",
+  "a": "You separate the table's boundary from the cached result's boundary and check the consumer's invalidation or refresh."
+ },
+ "skill128-delta-04-extra-012-design": {
+  "q": "A product uses two separately published tables, but the report requires the same batch boundary. How do you express acceptance?",
+  "a": "You introduce a shared product boundary and reconcile both publications before declaring the report complete."
+ },
  "skill128-delta-04-understand": {
   "q": "What is the difference between files uploaded to a directory and a batch published transactionally?",
   "a": "The visibility of a batch is confirmed by the table's transactional boundary, not by the mere presence of some files. Physical presence and logical visibility are different evidence; the consumer must be checked at the same boundary."
@@ -7791,9 +7883,181 @@
   "q": "The new query looks fast, but it has lost the rows with a NULL key compared with the accepted result. How do you design acceptance of the result under the new conditions?",
   "a": "You reject the comparison until the population is repaired and the equivalence check is repeated. Speed obtained by losing part of the result does not validate the maintenance or the rewrite."
  },
+ "skill128-delta-05-extra-008-debug": {
+  "q": "Compaction reduces the number of files, but the query is slower because resources and concurrency have changed. Can you attribute the regression to compaction alone?",
+  "a": "No. You reconstruct comparable conditions and profile the components before causally attributing the regression to the file organisation."
+ },
+ "skill128-delta-05-extra-013-design": {
+  "q": "It is proposed to enable a new table feature in order to reduce cost. What belongs in the promotion criteria?",
+  "a": "The result, the full cost and the compatibility of all relevant readers, with a rollback that covers the data and the protocol, not only the code."
+ },
  "skill128-delta-05-understand": {
   "q": "What must stay identical in the result when the file organisation is changed for reading?",
   "a": "Maintenance of the file organisation targets the cost of reading without changing the population and the semantics of the result. A physical change is useful only together with preservation of the result and of the benchmark conditions."
+ },
+ "skill128-finante-01-extra-074-debug": {
+  "q": "The historical rate is multiplied by a value already converted into lei, because the currency was not kept. What is missing from the model?",
+  "a": "The unit and the conversion state on each measure; without them you can convert the same contribution twice and can no longer explain the total."
+ },
+ "skill128-finante-01-extra-081-design": {
+  "q": "A report combines transactions in three currencies and two exchange-rate policies. Which keys and attributes are needed for reconciliation?",
+  "a": "The original currency, the amount, the policy, the rate and its date, the conversion result and the report boundary, separately for each contribution."
+ },
+ "skill128-finante-02-extra-075-debug": {
+  "q": "Two engines use the same display precision, but round at different points in the calculation. What evidence do you compare?",
+  "a": "The intermediate values and the rounding mode and level, not just the number of decimals displayed at the end."
+ },
+ "skill128-finante-02-extra-076-debug": {
+  "q": "The price 0.1 is accumulated in binary floating point and the small difference is removed with an arbitrary threshold. What do you check?",
+  "a": "The numeric type and the monetary policy; the representation precision and the tolerance must be defined, not tuned to hide a difference."
+ },
+ "skill128-finante-02-extra-082-design": {
+  "q": "Consumers request both the rounded sum per invoice and per line. How do you keep both without hiding the differences?",
+  "a": "You publish the distinct measures and their derivations, with the rounding rule and the reconciliation difference explained at the relevant grain."
+ },
+ "skill128-finante-03-extra-077-debug": {
+  "q": "Debit and credit are equal, but the same journal pair has been loaded twice. What control would reject the batch?",
+  "a": "Uniqueness of the operation's identity and reconciliation of the expected population; balance alone does not detect the duplication of a complete pair."
+ },
+ "skill128-finante-03-extra-078-debug": {
+  "q": "The report compares sums from the source and the target at different moments, and a legitimate correction appears between the extractions. What condition is missing?",
+  "a": "The same boundary, or a reconciliation of the changes between boundaries; a temporal difference is not automatically a migration defect."
+ },
+ "skill128-finante-03-extra-083-design": {
+  "q": "A journal can receive retransmissions and legitimate corrections for the same operation. How do you distinguish them in the target?",
+  "a": "Through the operation's identity and the version/correction identity, with a conflict and reconciliation rule; deduplicating by amount is not sufficient."
+ },
+ "skill128-finante-04-extra-079-debug": {
+  "q": "The correction is applied to the current period, but the old report is rewritten at the same time with no log. What inconsistency appears?",
+  "a": "The same correction may affect two perspectives without an explained rule; the closing policy, the versions and the link to the adjustment must be kept."
+ },
+ "skill128-finante-04-extra-084-design": {
+  "q": "A request is made to rebuild the report exactly as it was published, and then a restated variant. What do you keep for both?",
+  "a": "The input boundary, the rules version and the original policies, plus the corrections and their links, without overwriting the only historical evidence."
+ },
+ "skill128-finante-05-extra-080-debug": {
+  "q": "A missing file is replaced with zero and the product passes the non-null test. Why is this an unsupported financial result?",
+  "a": "Artificial non-nullness proves neither the population nor the sum; the unknown has been turned into a value with no evidence."
+ },
+ "skill128-iceberg-01-apply": {
+  "q": "Snapshot S is still being used by a reader and references file F, even though F is old. What do you choose in order to honour the explicit contract?",
+  "a": "You keep F and check all references before any maintenance that could remove data. Age does not prove that the file is unused; a reader needs the file referenced by its boundary."
+ },
+ "skill128-iceberg-01-debug": {
+  "q": "Snapshot S is still being used by a reader and references file F, even though F is old. The team proposes: “Directly delete all files older than an arbitrary date.” What do you correct, and why?",
+  "a": "You keep F and check all references before any maintenance that could remove data. Files may still be referenced by valid snapshots; physical removal that bypasses the metadata can break reads. Age does not prove that the file is unused; a reader needs the file referenced by its boundary."
+ },
+ "skill128-iceberg-01-design": {
+  "q": "The reader has finished, the references are inventoried and the policy allows boundary S to expire. How do you design acceptance of the result under the new conditions?",
+  "a": "You apply table maintenance according to the policy and check the remaining readers. The new evidence allows controlled release, without confusing an old file with an unused one."
+ },
+ "skill128-iceberg-01-extra-091-debug": {
+  "q": "A file does not appear in the current snapshot, but is still referenced by a branch kept for audit. What check would have stopped the deletion?",
+  "a": "An inventory of all relevant references and their retention policy, not just the list of files in the current main snapshot."
+ },
+ "skill128-iceberg-01-extra-096-design": {
+  "q": "The audit keeps snapshots for months, while the current product requires quick removal of retracted data. What conflict must be handled in the design?",
+  "a": "Reference retention and data policy must be reconciled explicitly, with documented access and boundaries, not left as two independent rules."
+ },
+ "skill128-iceberg-01-understand": {
+  "q": "Why is a file's age not, on its own, a sufficient reason to remove it from an Iceberg table?",
+  "a": "Removing a file must be assessed through the table's references and policy, not only through the file's date. Age does not prove that the file is unused; a reader needs the file referenced by its boundary."
+ },
+ "skill128-iceberg-02-apply": {
+  "q": "Operation A planned against snapshot S; B has meanwhile changed the data that A relied on, and A receives a conflict. What do you choose in order to honour the explicit contract?",
+  "a": "You revalidate the premises against the current boundary before retrying A. The conflict indicates a race condition; repeating the same assumptions does not guarantee that the effect is correct."
+ },
+ "skill128-iceberg-02-debug": {
+  "q": "Operation A planned against snapshot S; B has meanwhile changed the data that A relied on, and A receives a conflict. The team proposes: “Force publication of the old metadata to avoid the conflict.” What do you correct, and why?",
+  "a": "You revalidate the premises against the current boundary before retrying A. You could overwrite a concurrent change and remove the very protection that flagged the invalid premise. The conflict indicates a race condition; repeating the same assumptions does not guarantee that the effect is correct."
+ },
+ "skill128-iceberg-02-design": {
+  "q": "A is recomputed against the new boundary and the contract checks confirm the same valid intent. How do you design acceptance of the result under the new conditions?",
+  "a": "You resume publication with the updated boundary and evidence, preserving the operation's identity. The new evidence supports the retry without turning it into a publication based on stale state."
+ },
+ "skill128-iceberg-02-extra-092-debug": {
+  "q": "A commit retry keeps a file list computed before a concurrent change to the same population. What must be revalidated?",
+  "a": "The read and write conditions against the new boundary; repeating the call does not prove that the old set still expresses the correct intent."
+ },
+ "skill128-iceberg-02-extra-097-design": {
+  "q": "Several independent writers publish to the same table. What concurrency evidence do you include before production?",
+  "a": "Conflicts, revalidation, retry identity and reconciliation of concurrent effects, not just two writes that each succeeded separately."
+ },
+ "skill128-iceberg-02-understand": {
+  "q": "Which premises must be revalidated when a concurrent change to the table conflicts with the prepared operation?",
+  "a": "A concurrent change can invalidate an operation's premises before the table's new state is published. The conflict indicates a race condition; repeating the same assumptions does not guarantee that the effect is correct."
+ },
+ "skill128-iceberg-03-apply": {
+  "q": "The table has files written under two partition specifications; the table reader supports and interprets both. What do you choose in order to honour the explicit contract?",
+  "a": "You read the table through its metadata and check the population common to all specifications. The new organisation does not make the old files disappear and does not justify ignoring part of the history."
+ },
+ "skill128-iceberg-03-debug": {
+  "q": "The table has files written under two partition specifications; the table reader supports and interprets both. The team proposes: “Delete the old files because they do not follow the new organisation.” What do you correct, and why?",
+  "a": "You read the table through its metadata and check the population common to all specifications. Those files may contain rows that are still valid; a physical change does not authorise removing the population. The new organisation does not make the old files disappear and does not justify ignoring part of the history."
+ },
+ "skill128-iceberg-03-design": {
+  "q": "An external reader assumes a single directory convention and omits the files from the other specification. How do you design acceptance of the result under the new conditions?",
+  "a": "You block that consumption until there is a compatible read or a verified conversion. Reading by an assumed convention is not equivalent to interpreting the metadata of the evolved table."
+ },
+ "skill128-iceberg-03-extra-093-debug": {
+  "q": "A directory filter finds only the files of the new partitioning, and the old total drops with no business deletions. What boundary was bypassed?",
+  "a": "The metadata describing all the specifications and the files that are still valid; the directory convention is not the whole table."
+ },
+ "skill128-iceberg-03-extra-098-design": {
+  "q": "You want the organisation to evolve without immediately rewriting the whole history. What must readers be able to demonstrate?",
+  "a": "Simultaneous interpretation of all relevant specifications and the same logical population, with evidence on old and new data."
+ },
+ "skill128-iceberg-03-understand": {
+  "q": "How can a table's partitioning evolve without forcing the reader to assume a single physical layout?",
+  "a": "A change in physical organisation must be interpreted together with the metadata that describes the old and new files. The new organisation does not make the old files disappear and does not justify ignoring part of the history."
+ },
+ "skill128-iceberg-04-apply": {
+  "q": "The model states that a rename preserves the field's identity; the supported reader uses that identity. What do you choose in order to honour the explicit contract?",
+  "a": "You check that the values remain associated with the same field after the displayed rename. Preserving identity is the proof of continuity, not merely the column's position in the file."
+ },
+ "skill128-iceberg-04-debug": {
+  "q": "The model states that a rename preserves the field's identity; the supported reader uses that identity. The team proposes: “Reuse the old position as proof of identity in any schema.” What do you correct, and why?",
+  "a": "You check that the values remain associated with the same field after the displayed rename. Reordering can move a different attribute into that position, producing results that parse but are semantically wrong. Preserving identity is the proof of continuity, not merely the column's position in the file."
+ },
+ "skill128-iceberg-04-design": {
+  "q": "An external consumer binds values by position only, and the column order has changed. How do you design acceptance of the result under the new conditions?",
+  "a": "You reject the result until there is a compatible, reconciled explicit mapping. The reader makes different assumptions from the table model; the same position no longer identifies the same attribute."
+ },
+ "skill128-iceberg-04-extra-094-debug": {
+  "q": "Two columns have similar names after a migration, and the reader maps them automatically by order. What evidence is missing for the result?",
+  "a": "The explicit mapping of each field's identity and meaning, with verification of the values after the schema reorganisation."
+ },
+ "skill128-iceberg-04-extra-099-design": {
+  "q": "A column is retired, then another appears with the same name but a different meaning. What does the reader's contract protect?",
+  "a": "A distinct identity and semantic version, with explicit migration; reusing the label does not prove the attribute's continuity."
+ },
+ "skill128-iceberg-04-understand": {
+  "q": "What is the difference between renaming a column and changing the field's identity in the Iceberg schema?",
+  "a": "A column's display name and its identity in the table schema are different pieces of information for readers. Preserving identity is the proof of continuity, not merely the column's position in the file."
+ },
+ "skill128-iceberg-05-apply": {
+  "q": "The engine reads a standalone Parquet file, but it has not been verified against the table's metadata and features. What do you choose in order to honour the explicit contract?",
+  "a": "You do not declare full interoperability; you test snapshot reads and the relevant effects. The file alone does not contain all the rules that determine the logical population and the changes applicable to the table."
+ },
+ "skill128-iceberg-05-debug": {
+  "q": "The engine reads a standalone Parquet file, but it has not been verified against the table's metadata and features. The team proposes: “Promote any new feature without re-verifying the existing readers.” What do you correct, and why?",
+  "a": "You do not declare full interoperability; you test snapshot reads and the relevant effects. A change may exceed the capabilities of some engines even if the underlying files stay in the same format. The file alone does not contain all the rules that determine the logical population and the changes applicable to the table."
+ },
+ "skill128-iceberg-05-design": {
+  "q": "The compatibility matrix and the evidence confirm the boundary and the features the consumer actually uses. How do you design acceptance of the result under the new conditions?",
+  "a": "You allow that consumption within the verified scope and keep the documented versions and limits. Demonstrated compatibility is specific to certain conditions; it does not become a guarantee for any future feature."
+ },
+ "skill128-iceberg-05-extra-095-debug": {
+  "q": "An engine reads the correct number of files, but ignores a delete feature used by the table. What check can reject the result?",
+  "a": "Reconciliation of the logical population and the support matrix for the feature actually used; the file count does not prove they were fully interpreted."
+ },
+ "skill128-iceberg-05-extra-100-design": {
+  "q": "You are planning a migration between two engines that support different subsets of the table's features. How do you choose the promotion boundary?",
+  "a": "You define the verified common subset, evidence on the operations used and a rollback plan compatible with the published data and metadata."
+ },
+ "skill128-iceberg-05-understand": {
+  "q": "How do you distinguish a file's read support from an engine's compatibility with the table's features?",
+  "a": "The ability to read a data file does not demonstrate interpretation of the table's entire protocol. The file alone does not contain all the rules that determine the logical population and the changes applicable to the table."
  },
  "skill128-model-01-apply": {
   "q": "Order C has line items 1 and 2 for product P, with values 25 and 75; the contract requires one order line item. What do you choose to respect the explicit contract?",
@@ -7806,6 +8070,18 @@
  "skill128-model-01-design": {
   "q": "The contract now requires one row per order and product, summing the contributions of the line items. How do you design acceptance of the result under the new conditions?",
   "a": "You aggregate the two line items to the value 100 and document the new granularity. Aggregation changes the representation, but it must conserve the legitimate contributions at the new level required."
+ },
+ "skill128-model-01-extra-015-debug": {
+  "q": "Two systems use line_id=1 in different orders, and the model deduplicates only by line_id. What does a test with the two orders show?",
+  "a": "It shows the loss of a legitimate line; the identity must include the order's namespace, in line with the contractual grain."
+ },
+ "skill128-model-01-extra-016-debug": {
+  "q": "A join between lines and a list of promotions produces three rows for each line. Why is the total not fixed by DISTINCT alone?",
+  "a": "The multiplication reflects the relationship's cardinality; the allocation or reduction of promotions must be defined before aggregating the measure."
+ },
+ "skill128-model-01-extra-023-design": {
+  "q": "Two teams request different grains: order line and day-product. How do you preserve reconciliation between them?",
+  "a": "You keep the required level of detail and the derivation of the aggregate, with keys, boundaries and measures documented for both products."
  },
  "skill128-model-01-understand": {
   "q": "Why can two order line items with the same product both be legitimate in the sales model?",
@@ -7823,6 +8099,18 @@
   "q": "The new report explicitly requires the unweighted average of the two groups' rates. How do you design acceptance of the result under the new conditions?",
   "a": "You compute the average of 50% and 0%, that is 25%, labelled as an average across groups. The new requirement gives the groups equal weight; it no longer describes the probability of an error across all cases."
  },
+ "skill128-model-02-extra-017-debug": {
+  "q": "The report shows the average of the stores' average prices, although it requires the average price per unit sold. What denominator must be recovered?",
+  "a": "The number of units and the total value over the required population; an unweighted average does not preserve the stores' contributions."
+ },
+ "skill128-model-02-extra-018-debug": {
+  "q": "The conversion rate rises, but a channel with heavy traffic and low conversion has dropped out of the input. What conclusion do you postpone?",
+  "a": "You postpone the conclusion of improvement; you check the same population and separate the change in composition from the change in behaviour."
+ },
+ "skill128-model-02-extra-024-design": {
+  "q": "The finance report and the marketing report use different definitions of active customer. How do you avoid an apparently shared measure?",
+  "a": "You publish the distinct definitions and populations, with explicit names and criteria, instead of hiding the difference under the same label."
+ },
  "skill128-model-02-understand": {
   "q": "How do you distinguish the rate over all cases from the average of the rates of groups of different sizes?",
   "a": "A global rate uses the numerator and denominator of the population, not the unweighted average of the subgroups' rates. The groups' rates have different denominators; adding up the contributions preserves the required population."
@@ -7838,6 +8126,18 @@
  "skill128-model-03-design": {
   "q": "The data now contains [1,12) and [10,20), and the fact stays at time 10. How do you design acceptance of the result under the new conditions?",
   "a": "You stop the ambiguous association and fix the overlap before reporting. Two versions valid at the same time violate the assumption of a single dimension applicable to the same fact."
+ },
+ "skill128-model-03-extra-019-debug": {
+  "q": "An SCD2 table has two versions with the same start and different ends. The one with the latest end is chosen. What problem does this choice hide?",
+  "a": "It hides an overlap or a version conflict; an arbitrary sort rule does not prove the uniqueness of the valid version."
+ },
+ "skill128-model-03-extra-020-debug": {
+  "q": "The historical report associates all facts with the customer's current version. What temporal check is missing?",
+  "a": "An as-of association based on the fact's contractual moment and the version's interval; the shared key is not the only necessary condition."
+ },
+ "skill128-model-03-extra-025-design": {
+  "q": "Attributes can be corrected retroactively after the facts have arrived, and the audit also requires what was known at publication time. Which boundaries do you model?",
+  "a": "Business validity time and the moment of knowledge/publication, with a correction and report-reproduction policy."
  },
  "skill128-model-03-understand": {
   "q": "What role does the half-open interval convention play when you associate a fact with a historical dimension?",
@@ -7855,6 +8155,14 @@
   "q": "The new contract requires full presence in every category, and the category totals are explicitly non-additive. How do you design acceptance of the result under the new conditions?",
   "a": "You show 100 in each category and mark that the sum of the categories is not a global total. The new measure is exposure per category, not the allocation of an amount that must be conserved across categories."
  },
+ "skill128-model-04-extra-021-debug": {
+  "q": "The bridge weights for the same sale are 0.7 and 0.6, and the policy requires conservative allocation. What is the verifiable defect?",
+  "a": "The sum of the weights is 1.3 and would allocate 130% of the measure; validation must be done at the key and period for which the allocation is made."
+ },
+ "skill128-model-04-extra-026-design": {
+  "q": "A sale's categories change over time, but old reports must be reproduced. What history does the many-to-many relationship require?",
+  "a": "The versions of membership and weights over intervals, not just the history of the entities; the relationship is part of the report's semantics."
+ },
  "skill128-model-04-understand": {
   "q": "When does a bridge relationship require allocation weights so as not to double the measure in the report?",
   "a": "A bridge relationship needs allocation rules when the same measure contributes to several categories. The allocation preserves the total of 100 and respects the contributions defined for that many-to-many relationship."
@@ -7871,9 +8179,61 @@
   "q": "The new policy forbids publication before the customer's identity is validated in the register. How do you design acceptance of the result under the new conditions?",
   "a": "You put the fact on controlled hold and alert on the delay, without publishing it as complete. The acceptance condition has changed; keeping the raw data does not automatically mean eligibility for the final product."
  },
+ "skill128-model-05-extra-022-debug": {
+  "q": "An unknown entry for a customer is later filled in, but the old facts can no longer be linked to the source key. What has been lost?",
+  "a": "The identity needed for remediation has been lost; the unknown state must not replace or remove the source key."
+ },
+ "skill128-model-05-extra-027-design": {
+  "q": "The source may send a dimension with an identifier that is reused after an entity is closed. How do you design identification?",
+  "a": "You include a generation rule or identity period, so that the new entity does not automatically take over the old one's facts."
+ },
  "skill128-model-05-understand": {
   "q": "How do you distinguish a dimension that is still unknown from attributes invented in order to publish a fact?",
   "a": "A fact with no dimension available needs an explicit policy, without inventing the entity's attributes. Loss of information would prevent reconciliation; the unknown state must be distinguished from an invented attribute."
+ },
+ "skill128-orchestrare-01-extra-067-debug": {
+  "q": "A retry keeps the period but changes the operation key and adds another copy to the target. What replay invariant is missing?",
+  "a": "The effect's identity must be stable for the same population and intent; the period parameter alone does not guarantee idempotence."
+ },
+ "skill128-orchestrare-01-extra-072-design": {
+  "q": "The backfill and the daily run can touch the same period simultaneously. What mechanism do you define for publication?",
+  "a": "Exclusivity or versioned reconciliation per interval and operation key, with clear criteria for which boundary becomes visible."
+ },
+ "skill128-orchestrare-02-extra-068-debug": {
+  "q": "The sensor sees the file, but it is still being written and has no final manifest. What condition has not been demonstrated?",
+  "a": "The presence of the object does not prove it is complete; the input's publication boundary must be checked before consumption."
+ },
+ "skill128-orchestrare-02-extra-073-design": {
+  "q": "The product depends on two projects with different calendars and owners. How do you express availability to the consumer?",
+  "a": "Through boundary and completeness contracts of the products, with a timeout, an owner and a policy for missing data; not through assumptions about job timings."
+ },
+ "skill128-orchestrare-03-extra-069-debug": {
+  "q": "The automatic retry rewrites the data after a failed validation, although the cause is a violated business rule. What do you stop?",
+  "a": "You stop the unjustified repetition and keep the batch and the diagnosis; changing the resources does not repair the same invalid input."
+ },
+ "skill128-orchestrare-04-extra-070-debug": {
+  "q": "The backfill respects the task limit, but each task opens ten connections and the source is saturated. Which unit did you limit wrongly?",
+  "a": "Tasks are not equivalent to concurrent requests; the budget must be expressed in terms of the resource each operation actually consumes."
+ },
+ "skill128-orchestrare-05-extra-071-debug": {
+  "q": "The cleanup succeeds after the transformation fails, and the wrapper reports the whole flow as a success. What status contract has been violated?",
+  "a": "The operational state of the cleanup must not replace the product's state; the aggregate result must preserve the transformation's failure."
+ },
+ "skill128-perf-01-extra-063-debug": {
+  "q": "The new variant uses a warm result, while the old one reads cold; both return the same rows. What conclusion do you postpone?",
+  "a": "Attributing the gain to the code alone; you control result reuse and cache conditions before the causal comparison."
+ },
+ "skill128-perf-02-extra-065-design": {
+  "q": "A benchmark excludes start-up and transfer, but the decision requires the full cost of a rare run. What do you extend in the model?",
+  "a": "The relevant start-up, execution, transfer, retention and idle components, with the same units and conditions for each candidate."
+ },
+ "skill128-perf-03-extra-064-debug": {
+  "q": "All tasks are slow and use the same saturated external source, with no skew between keys. What remedy is not yet justified?",
+  "a": "You do not attribute the cause to a single hot key; you check the shared limit and the wait time before repartitioning or scaling."
+ },
+ "skill128-perf-05-extra-066-design": {
+  "q": "The cache helps one job, but may evict from memory data reused by another product with a strict deadline. How do you assess promotion?",
+  "a": "You measure concurrency and the effect on the whole shared budget, not only the isolated gain of the new job."
  },
  "skill128-python-01-apply": {
   "q": "The contract accepts integer quantities but excludes booleans. The values are 3, True and '3'. What do you accept before the declared conversions?",
@@ -8231,6 +8591,18 @@
   "q": "The contract now allows labelled partial publication, quarantine and reconciliation of the rejections. How do you design acceptance of the result under the new conditions?",
   "a": "You publish the 98 rows with an incompleteness indicator and keep the 2 in quarantine. The new policy allows controlled progress without presenting an incomplete product as complete."
  },
+ "skill128-quality-01-extra-043-debug": {
+  "q": "The quarantine rule keeps only the valid rows, and the count of rejected ones is not saved. What evidence is missing during an incident?",
+  "a": "What is missing is the reconciliation that inputs equal valid plus rejected, with reasons and identities; the success of the subset does not prove the batch is complete."
+ },
+ "skill128-quality-01-extra-044-debug": {
+  "q": "The non-null key test passes, but the same identifier appears with conflicting values. What quality dimension has not been tested?",
+  "a": "The uniqueness and consistency of identity; the presence of a value does not prove that each key represents a single accepted state."
+ },
+ "skill128-quality-01-extra-051-design": {
+  "q": "The team can tolerate missing optional rows, but never invalid financial keys. How do you separate the publication policies?",
+  "a": "You define rules and severities per field and product, with conditions for blocking or partial publication, not a single universal threshold."
+ },
  "skill128-quality-01-understand": {
   "q": "How does detecting an invalid row differ from the policy for publishing the rest of the batch?",
   "a": "Detecting an error and its effect on publication are two distinct components of the quality contract. The critical rule is explicitly blocking; successful processing of the valid part does not satisfy the batch's contract."
@@ -8246,6 +8618,18 @@
  "skill128-quality-02-design": {
   "q": "The keys are repaired, but B appears in the target twice with 35 each; the contract requires one row per key. How do you design acceptance of the result under the new conditions?",
   "a": "You reject this variant too, for multiplicity, even though the sum per key is the same. Equal aggregates do not prove the granularity or the contractual cardinality of the rows."
+ },
+ "skill128-quality-02-extra-045-debug": {
+  "q": "The reconciliation compares only the keys, and B's value differs between source and target. Why can a wrong batch pass?",
+  "a": "Equal keys prove the population, not the equality of attributes and measures; the result requires verifying both."
+ },
+ "skill128-quality-02-extra-046-debug": {
+  "q": "The source and the target are extracted at different moments from a changing system. What premise is missing from the computed difference?",
+  "a": "A comparable temporal boundary; otherwise you may report as a defect a legitimate change that occurred between the two observations."
+ },
+ "skill128-quality-02-extra-052-design": {
+  "q": "A migration has millions of rows and the same global sum. What evidence do you add before acceptance?",
+  "a": "Missing/extra keys, values and multiplicities, with the same boundary and NULL cases; the sum is only one of the checks."
  },
  "skill128-quality-02-understand": {
   "q": "Why does the same global sum not prove the equality of keys and multiplicity between two sets?",
@@ -8263,6 +8647,18 @@
   "q": "The product is current, but it has eight times more rows than comparable populations, with no business explanation. How do you design acceptance of the result under the new conditions?",
   "a": "You investigate the change in volume, the duplicates and the granularity before declaring quality normal. The new evidence moves the problem from the age of the data to the composition and cardinality of the population."
  },
+ "skill128-quality-03-extra-047-debug": {
+  "q": "The volume is normal, but the whole batch repeats the previous day's data under a new load date. What check would distinguish the case?",
+  "a": "The boundary and identity of the business data, not just the row count and the timestamp of the process that copied them."
+ },
+ "skill128-quality-03-extra-048-debug": {
+  "q": "The source produces no data at weekends, but the alert demands the same freshness threshold as on working days. What contract do you check?",
+  "a": "The source's calendar and legitimate rhythm; the threshold must express the required availability without hiding real delays during active periods."
+ },
+ "skill128-quality-03-extra-053-design": {
+  "q": "Consumers have different freshness requirements and different consequences of delay. How do you design the alerts?",
+  "a": "Objectives and schedules per product, with clear owners and actions, measuring the business boundary and the detection time."
+ },
  "skill128-quality-03-understand": {
   "q": "How can a green job deliver a product that violates the contractual freshness objective?",
   "a": "A product's freshness is measured at the defined data boundary, separately from the job's green status. The process can succeed with no new inputs or over the wrong period; a green status does not prove the data is current."
@@ -8278,6 +8674,10 @@
  "skill128-quality-04-design": {
   "q": "The new report requires exclusively the quality of the already accepted subset, declared separately from ingestion. How do you design acceptance of the result under the new conditions?",
   "a": "You report that subset's score with its own denominator and show the ingestion rejection rate separately. Two populations may have different scores; labels and denominators prevent them from being presented as the same measure."
+ },
+ "skill128-quality-04-extra-049-debug": {
+  "q": "Out of a batch of 1,000, only the 100 validated rows are included in the denominator and the displayed score is 100%. What is mislabelled?",
+  "a": "The accepted subset's score is presented as the score of the complete input; the denominator and the population must be shown separately."
  },
  "skill128-quality-04-understand": {
   "q": "What information about the denominator is needed in order to interpret a data validity percentage?",
@@ -8295,9 +8695,21 @@
   "q": "The new version keeps pieces and adds boxes separately, with definitions and consumer checks. How do you design acceptance of the result under the new conditions?",
   "a": "You promote only after verifying compatibility and the ratio between the two units. Explicit separation allows the old meaning to be kept and the new one introduced without ambiguity."
  },
+ "skill128-quality-05-extra-050-debug": {
+  "q": "The source keeps the string type, but moves from codes with significant leading zeros to formatted numbers. What do you check before normalisation?",
+  "a": "The identity rule and the impact on references; the same physical type does not prove that unifying the codes is semantically safe."
+ },
+ "skill128-quality-05-extra-054-design": {
+  "q": "Schema and semantic changes must be stopped before production. What evidence do you integrate into delivery?",
+  "a": "Versioned contracts, incompatible fixtures and tests of the relevant consumers, with an explicit promotion and rollback policy."
+ },
  "skill128-quality-05-understand": {
   "q": "Why does keeping a column's name and type not guarantee compatibility of the data contract?",
   "a": "A data contract includes the meaning and unit of the values, not just the names and types of the columns. The same numeric value describes a different quantity; type validation does not protect the meaning of the measure."
+ },
+ "skill128-relational-04-extra-085-debug": {
+  "q": "The test uses only non-null values and concludes that NOT IN and NOT EXISTS are always equivalent. What counterexample do you build?",
+  "a": "An exclusion set containing NULL and a key with no match; you then compare the populations according to the dialect's rule for unknown values."
  },
  "skill128-secur-01-apply": {
   "q": "The analyst sees the phone number masked in a view, but the same identity can read the raw table. What do you choose to respect the explicit contract?",
@@ -8311,9 +8723,41 @@
   "q": "Raw access is permitted only to a temporary, separate and logged investigation role. How do you design acceptance of the result under the new conditions?",
   "a": "You verify the authorisation, the expiry and the log of that role, without confusing it with the analyst's role. The controlled exception has a different purpose and a different identity; it does not justify general rights over the source."
  },
+ "skill128-secur-01-extra-055-debug": {
+  "q": "The view is restricted, but an old export can be downloaded without the same policy. What control boundary is missing?",
+  "a": "Copies and derived paths must be inventoried and protected; restricting a single interface does not cover an export that is already available."
+ },
+ "skill128-secur-01-extra-059-design": {
+  "q": "A team requests temporary access to raw data for an incident. What conditions do you make verifiable before approval?",
+  "a": "The purpose, identity, least privileges, expiry, logging and revocation, with tests that general access remains restricted."
+ },
  "skill128-secur-01-understand": {
   "q": "Why does protecting the report not demonstrate that the data is also protected against direct file access?",
   "a": "A policy is effective only if it protects all the relevant paths used by the consumer's identity. The mask on one representation does not protect a copy that is accessible through another permission."
+ },
+ "skill128-secur-02-extra-056-debug": {
+  "q": "The secret rotation has gone through in the storage service, but the scheduled process uses an old persistent connection. What evidence do you repeat?",
+  "a": "The reconnection and the operation with the new credential from the process's effective identity, not just checking the secret value in the vault."
+ },
+ "skill128-secur-02-extra-060-design": {
+  "q": "Three independent jobs use the same identity with broad permissions. How do you reduce the impact of an error without blocking their work?",
+  "a": "You separate the identities and privileges by the operations required, checking each path and the rotation, so that no job inherits foreign permissions."
+ },
+ "skill128-secur-03-extra-057-debug": {
+  "q": "A firewall allows the test connection from a laptop, but the job runs in a different network. Why does the test not locate the incident?",
+  "a": "The tested path is not the process's path; name resolution, routing and policies must be observed from the affected execution environment."
+ },
+ "skill128-secur-04-extra-061-design": {
+  "q": "Restoring a backup can bring back people who were removed from the current product. What check is needed in the recovery plan?",
+  "a": "Re-applying the relevant removal policies and log before republishing, with an inventory of copies and negative tests after the restore."
+ },
+ "skill128-secur-05-extra-058-debug": {
+  "q": "The read denial is correct, but the error message returns the sensitive content that was requested. What has remained exposed?",
+  "a": "The error channel is itself a data output; it must be checked and limited, not excluded from the access model."
+ },
+ "skill128-secur-05-extra-062-design": {
+  "q": "You want useful audit evidence without copying sensitive payloads into the log. What information do you keep?",
+  "a": "Technical identities, operations, resources, boundaries and control results sufficient for an investigation, with minimisation and controlled access to any sensitive details."
  },
  "skill128-sql-01-apply": {
   "q": "You have A with values 10 and 20, B with 5. WHERE keeps values >=10, and HAVING requires SUM>=25. Which group remains?",
@@ -8659,6 +9103,18 @@
   "q": "The new product explicitly measures loads received per processing day. How do you design acceptance of the result under the new conditions?",
   "a": "You assign it to Wednesday in that product, keeping the business date separately. The new measure describes the ingestion activity, not the population of transactions produced each day."
  },
+ "skill128-stream-01-extra-028-debug": {
+  "q": "A timestamp has no time zone, but the batches come from two regions. It is assigned directly to the UTC day. What premise is missing?",
+  "a": "What is missing is the source's rule for interpreting local time and time-zone changes; the conversion cannot be inferred from the digits alone."
+ },
+ "skill128-stream-01-extra-029-debug": {
+  "q": "An event arrives quickly, but its business time is wrongly in the future. Why does low latency not validate it?",
+  "a": "Transport speed does not prove the timestamp is correct; you check the intervals and the source's temporal contract."
+ },
+ "skill128-stream-01-extra-037-design": {
+  "q": "The report must support both the transaction day and the ingestion day. What data do you keep to avoid impossible recalculations?",
+  "a": "You keep the event timestamp, the receipt timestamp and the publication boundary separately, with the time zones and correction policies."
+ },
  "skill128-stream-01-understand": {
   "q": "Why do the moment an event is produced and the moment it arrives support two different measures?",
   "a": "The business period and the moment the information becomes available are distinct boundaries of an event. The business day is defined by the event; delay does not automatically move the transaction to another day."
@@ -8674,6 +9130,18 @@
  "skill128-stream-02-design": {
   "q": "The same retransmission appears after 10 days, and the state of the last 24 hours is the only evidence available. How do you design acceptance of the result under the new conditions?",
   "a": "You do not promise exact historical deduplication; you check another log or flag the limit. The bounded guarantee cannot be extended by assumption alone after the identity information has expired."
+ },
+ "skill128-stream-02-extra-030-debug": {
+  "q": "The deduplication key is the product, and two valid orders buy the same product in the same window. What defect appears?",
+  "a": "A legitimate event is dropped; the identity of the message or line must be distinguished from a repeatable attribute such as the product."
+ },
+ "skill128-stream-02-extra-031-debug": {
+  "q": "The deduplication state is cleared before a history replay, but the target remains complete. What risk must be checked?",
+  "a": "Re-applying effects that are already present; the new processing state does not prove that the destination has forgotten the earlier effects."
+ },
+ "skill128-stream-02-extra-038-design": {
+  "q": "The consumer requires exact deduplication over 90 days, while the stream's state has a 24-hour budget. How do you formulate the solution?",
+  "a": "You do not promise the guarantee on that state alone; you design a durable identity registry or explicitly renegotiate the required horizon."
  },
  "skill128-stream-02-understand": {
   "q": "What limits does the deduplication promise have when the identity information expires after 24 hours?",
@@ -8691,6 +9159,18 @@
   "q": "The contract instead declares two disjoint deltas, 8 and 5, with identities recognised on redelivery. How do you design acceptance of the result under the new conditions?",
   "a": "You add the unique deltas and obtain the total of 13 for the same window. The change of semantics requires accumulation without reapplying the deltas already confirmed."
  },
+ "skill128-stream-03-extra-032-debug": {
+  "q": "The consumer adds 10 and then 18 for the same window, although the messages are cumulative totals. Where does the over-counting come from?",
+  "a": "The second total includes the contribution of the first; the destination must replace the window's total or receive explicit deltas."
+ },
+ "skill128-stream-03-extra-033-debug": {
+  "q": "A corrective delta is negative, and the destination rejects it as an invalid volume with no business rule behind it. What do you check?",
+  "a": "The semantics of deltas and corrections; a negative contribution can be legitimate and must not be confused with an impossible total."
+ },
+ "skill128-stream-03-extra-039-design": {
+  "q": "Several consumers want to treat the same window in different ways. What contract do you publish for emissions?",
+  "a": "The identity of the window and of the version/delta, the accumulation semantics and the redelivery policy, so that each effect can be reconciled."
+ },
  "skill128-stream-03-understand": {
   "q": "What must the consumer know in order to distinguish a cumulative total from a new contribution?",
   "a": "A consumer must distinguish a cumulative total from a new delta for the same window. The second emission includes the contributions already known, so adding would over-count part of the population."
@@ -8706,6 +9186,22 @@
  "skill128-stream-04-design": {
   "q": "The target guarantees, and has demonstrated in tests, recognition of the same operation key. How do you design acceptance of the result under the new conditions?",
   "a": "You resume with the same key and reconcile the previously or newly applied effect. A stable identity allows the confirmation to be recovered without logically requesting a new effect on every attempt."
+ },
+ "skill128-stream-04-extra-034-debug": {
+  "q": "The source's progress is acknowledged before the write to the target, and then the process crashes. What information may be missing on a normal restart?",
+  "a": "The acknowledged event may no longer be redelivered even though its effect is missing; you need reconciliation or another verifiable log."
+ },
+ "skill128-stream-04-extra-035-debug": {
+  "q": "A retry recognises the same key in the target but ignores that the redelivered payload is different. Why does deduplication not close the case?",
+  "a": "The same identity with different values is a conflict, not an identical duplicate; the contract must detect it and handle it explicitly."
+ },
+ "skill128-stream-04-extra-040-design": {
+  "q": "Two external destinations have no shared transaction, but both must be reconciled after an incident. What do you track per operation?",
+  "a": "The identity and state of the effect at each destination, plus the policy for partial progress and for repairing differences, not a single green flag."
+ },
+ "skill128-stream-04-extra-042-design": {
+  "q": "An alert requires a latency under one minute, but daily reporting can wait. How do you avoid the same complexity for both products?",
+  "a": "You separate the latency contracts and the publication boundaries, reusing the inputs without imposing the same form of processing on all consumers."
  },
  "skill128-stream-04-understand": {
   "q": "Why can the processing progress that has been confirmed and the effect already applied in an external target diverge?",
@@ -8723,9 +9219,113 @@
   "q": "A payment with the same key arrives for a different event produced at 18:00, outside the 15-minute interval. How do you design acceptance of the result under the new conditions?",
   "a": "You do not associate it with that order on the shared key alone; you investigate the identity and the unmatched case. An equal key does not make up for violating the temporal condition, especially when it is reused."
  },
+ "skill128-stream-05-extra-036-debug": {
+  "q": "A temporal join keeps all payments forever, although the contract allows matching only within 2 hours. What cost and risk do you investigate?",
+  "a": "State growth and the eviction condition after the contractual boundary; unbounded retention is not required by that matching rule."
+ },
+ "skill128-stream-05-extra-041-design": {
+  "q": "The join interval changes from 15 minutes to 2 hours and the past must be rebuilt. What conditions do you check before the replay?",
+  "a": "The availability of both historical streams, the new cardinalities, the identity of the effects and the strategy for isolating or reconciling the existing target."
+ },
  "skill128-stream-05-understand": {
   "q": "How do identity and the time interval limit the legitimate associations between two streams?",
   "a": "A join between events needs identity and a temporal condition, not just the equality of a reusable key. The key and the interval fulfil the rule; the result stays tied to the events that produced the association."
+ },
+ "skill129-docker-01-debug": {
+  "q": "The scan finds the token in an old layer, even though the file was deleted at the end. What do you correct before republishing?",
+  "a": "You revoke the exposed token and rebuild from a source that does not introduce it into a layer; deleting it at the end does not clean artefacts that have already been published."
+ },
+ "skill129-docker-01-design": {
+  "q": "At runtime, the job needs a different credential, rotated independently of the image. How do you separate the two cycles?",
+  "a": "The image keeps the code and dependencies, while the environment supplies the runtime secret through an authorised mechanism. You test rotation and the absence of the values from logs."
+ },
+ "skill129-docker-02-apply": {
+  "q": "The tests approved digest A, but the prod tag now points to digest B. Which artefact is eligible for the delivery that has already been approved?",
+  "a": "You deliver the approved artefact A or repeat the verification for B. You keep the resolved identity together with the test and scan results."
+ },
+ "skill129-docker-02-design": {
+  "q": "A rollback to yesterday's good run is requested, and the tag has been moved. What evidence do you keep for a verifiable rollback?",
+  "a": "You record the digest, the platform, the configuration and the relevant inputs of the run. You test the artefact's availability and data compatibility before rolling back."
+ },
+ "skill129-docker-03-apply": {
+  "q": "A loader keeps its boundary and state only in the container layer, and the instance is replaced. What do you move before promising resumption?",
+  "a": "You move the state needed for resumption to a controlled persistent destination and verify its recovery from a new process, with the same operation identity."
+ },
+ "skill129-docker-03-debug": {
+  "q": "After a restart the local file is missing, but the volume was mounted at a different path from the one the code uses. What evidence locates the problem?",
+  "a": "You compare the actual write path with the mount and the process's permissions. A volume's existence in the configuration does not prove that data was written to it."
+ },
+ "skill129-docker-03-design": {
+  "q": "Persistent state exists, but two instances can write to it simultaneously. What must be added to the resumption design?",
+  "a": "You define the write owner or a concurrency protocol, the operation identity and the confirmed boundary. Persistence alone does not guarantee state consistency."
+ },
+ "skill129-docker-04-apply": {
+  "q": "The manifest offers only arm64, and the declared node accepts only amd64 without emulation. How do you handle the delivery?",
+  "a": "You stop that delivery and build or select an artefact compatible with the target, then run the minimal test in a representative environment."
+ },
+ "skill129-docker-04-debug": {
+  "q": "The image has the correct architecture, but a required native library is missing. Why does changing the number of replicas not fix the failure?",
+  "a": "Every replica gets the same missing dependency. You check the artefact and the loader's message before changing the service's parallelism."
+ },
+ "skill129-docker-04-design": {
+  "q": "The organisation uses two architectures and must be able to reproduce each platform's artefact. What do you record in the delivery?",
+  "a": "You publish the compatible variants and keep the manifest, the digest resolved per platform and the evidence run for each target, without assuming they are automatically equivalent."
+ },
+ "skill129-docker-04-understand": {
+  "q": "Which checks separate an image's identity from its ability to run in the target environment?",
+  "a": "The architecture, the operating system and the required dependencies must be compatible with the target. The fact that the image started in another environment does not demonstrate this compatibility."
+ },
+ "skill129-interviu-01-understand": {
+  "q": "Why must a capacity estimate preserve the units, the period and the assumptions about event size?",
+  "a": "The estimate ties a rate to a period and to a representative size. It is a verifiable starting point, not a complete measurement of resources or cost."
+ },
+ "skill129-kafka-01-apply": {
+  "q": "Accounts can be processed separately, but an account's operations must be consumed in the order of its journal. What publication contract do you establish?",
+  "a": "You preserve the account identity and the journal order at publication, check the stable routing required and explicitly handle concurrent operations for the same account."
+ },
+ "skill129-kafka-01-debug": {
+  "q": "Two operations of the same account landed in different partitions after the routing rule changed. Which consumer assumption must be revised?",
+  "a": "You can no longer infer the account's sequence from a single partition. You reconcile the versions and plan the routing change without inventing a global order."
+ },
+ "skill129-kafka-01-understand": {
+  "q": "What conditions must be declared before using the Kafka key as the basis for the ordering of an entity's events?",
+  "a": "The key, the partitioning rule and the order the producer emits must be defined. The order within one partition does not automatically create causal order between producers."
+ },
+ "skill129-kafka-02-apply": {
+  "q": "The target applied the payment, but the consumer crashed before committing the offset. The target recognises the operation's key. How do you resume?",
+  "a": "You resend the same operation identity and reconcile the existing effect. You commit progress only according to the protocol that preserves the contractual effect."
+ },
+ "skill129-kafka-02-debug": {
+  "q": "After the replay another payment appears, because each attempt gets a new ID. What cancelled the target's protection?",
+  "a": "The new key presented the retransmission as a different operation. You preserve the identity of the logical effect and test a crash between the write and the progress commit."
+ },
+ "skill129-kafka-02-design": {
+  "q": "The target offers no deduplication and cannot take part in a shared transaction. What limit must be discussed before promising exactly-once?",
+  "a": "You explain the window of unknown outcome and design a verifiable log or a reconciliation process. You do not attribute to the broker a guarantee over the external effect that is absent from the protocol."
+ },
+ "skill129-kafka-02-understand": {
+  "q": "Why are an offset committed by the consumer and a write to an external system not automatically the same transaction?",
+  "a": "The two acknowledgements can have separate boundaries. Recovery must handle both an effect applied without an offset and an offset advanced without the effect."
+ },
+ "skill129-kafka-03-debug": {
+  "q": "State rebuilt from a compacted topic has the current values, but the audit requires every historical version. What difference did you overlook?",
+  "a": "Rebuilding the current state does not demonstrate rebuilding all the transitions. You check whether the required history still exists in a suitable audit source."
+ },
+ "skill129-kafka-03-design": {
+  "q": "Starting from a verified snapshot and applying subsequent changes is accepted. What temporal link must be proven?",
+  "a": "You tie the snapshot boundary to the start of the changes, demonstrate there is no gap and handle any overlap with stable identities before publishing the rebuilt state."
+ },
+ "skill129-kafka-04-apply": {
+  "q": "The quantity field remains an integer, but the source switches from single pieces to boxes of 12. The registry accepts the structure. What do you stop?",
+  "a": "You stop the semantic promotion until the version and conversion are agreed with consumers. Successful parsing is not proof of a comparable quantity."
+ },
+ "skill129-kafka-04-debug": {
+  "q": "Reports drop by a factor of 12 after a release with no type change. What comparison checks the main hypothesis?",
+  "a": "You compare the unit, the contract version and the transformation applied to the same events. Checking only the column's name and type cannot rule out the defect."
+ },
+ "skill129-kafka-04-design": {
+  "q": "The new version adds an explicit unit, and old readers do not use it. How do you design the transition?",
+  "a": "You inventory the readers and eligible versions, test both representations and set the boundary for retiring the old one. You do not assume compatibility from the mere addition of the field."
  },
  "spark-001": {
   "q": "RDD vs DataFrame: what is the practical difference?",
