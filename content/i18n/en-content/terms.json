@@ -3331,6 +3331,454 @@
   "cq": "What do you check besides lag?",
   "ca": "Freshness of the result, errors and the boundary of the durable effect."
  },
+ "t157-01b0df3bf3": {
+  "d": "The system that decides who (user, role, service) can perform which actions on which resources.",
+  "detail": "The basic principle is least privilege: you grant only the necessary actions and resources, prefer temporary roles over permanent keys and review permissions periodically. In AWS, policies are JSON documents with Effect, Action, Resource and Condition; in Azure and Google Cloud, roles are assigned at a scope.",
+  "example": "The ingestion job gets a role that can only write to `s3://firma-raw/comenzi/` and read a secret, not administrative access to the whole account.",
+  "cq": "Why do you prefer a role with temporary credentials over a permanent access key for a job?",
+  "ca": "Temporary credentials expire on their own and do not need to be stored in code or configuration, so a leak has limited impact."
+ },
+ "t157-025ee2f991": {
+  "d": "The AWS service that copies data from a source database to a target: full load, continuous change data capture (CDC), or both.",
+  "detail": "For CDC, DMS reads the transaction log from the source, so the source must be configured to keep the log long enough. If a task stays stopped longer than the log retention, the changes are lost and the full load must be redone.",
+  "example": "A full-load-and-cdc task copies the `comenzi` table from PostgreSQL to S3, then continuously writes the new inserts and updates.",
+  "cq": "What happens if a CDC DMS task is stopped for longer than the source's log retention?",
+  "ca": "The changes in that interval can no longer be read; you restart with a full load and then CDC."
+ },
+ "t157-0c86cb2099": {
+  "d": "A marker showing that a value is missing or unknown; it is not zero and not an empty string.",
+  "detail": "Any ordinary comparison with NULL gives UNKNOWN, not TRUE or FALSE, so `WHERE col = NULL` finds nothing; you use `IS NULL`. Aggregate functions ignore NULL (COUNT(col) does not count them, COUNT(*) does), and `NOT IN` with a NULL in the list returns no rows.",
+  "example": "The table has 10 rows, 3 with `bonus` NULL: `COUNT(*)` = 10, `COUNT(bonus)` = 7, and `AVG(bonus)` divides only by 7.",
+  "cq": "Why can `WHERE id NOT IN (SELECT id FROM t)` return zero rows?",
+  "ca": "If the subquery contains a NULL, every comparison becomes UNKNOWN; you use NOT EXISTS or filter out the NULLs."
+ },
+ "t157-0c9aae5153": {
+  "d": "A free Databricks environment, with no card required, for learning and experimentation, with serverless compute and usage limits.",
+  "detail": "Free Edition replaced the old Community Edition. You can run notebooks, SQL, pipelines and jobs at a small scale, so it is the practical no-cost option for preparing for Databricks certifications. It has resource limits and is not intended for production.",
+  "example": "For the Data Engineer Associate exam, you build a small bronze-silver-gold pipeline in Free Edition with Auto Loader and a scheduled job.",
+  "cq": "Which free environment do you use to practise Databricks without a paid cloud account?",
+  "ca": "Databricks Free Edition."
+ },
+ "t157-10fec7de08": {
+  "d": "The current generation of the Apache Airflow orchestrator, in which DAGs are written with the Task SDK (`airflow.sdk`) and tasks no longer access the metadata database directly.",
+  "detail": "Airflow 3 separates task execution from the metadata database through an API, introduces DAG versioning, a new interface and data-triggered scheduling (assets, formerly datasets). Code written for Airflow 2 may need updates to imports and context access; the official upgrade guide describes the steps.",
+  "example": "`from airflow.sdk import dag, task` instead of `from airflow.decorators import dag, task`.",
+  "cq": "Where do you import the `dag` and `task` decorators from in Airflow 3?",
+  "ca": "From `airflow.sdk` (Task SDK)."
+ },
+ "t157-156fedb587": {
+  "d": "A signal by which the system asks a process to stop cleanly; if it does not stop in time, SIGKILL follows, which cannot be ignored.",
+  "detail": "Kubernetes, Docker and orchestrators send SIGTERM on shutdown or scale-down and wait for a grace period (for example 30 seconds). A data worker should catch the signal, finish or cleanly abandon the current batch and save progress (offset, checkpoint).",
+  "example": "A Kafka consumer catches SIGTERM, stops fetching new messages, commits the processed offsets and shuts down before SIGKILL.",
+  "cq": "What do you risk if a worker ignores SIGTERM?",
+  "ca": "It is forcibly stopped with SIGKILL at the end of the grace period, without saving progress, so it may reprocess or lose work."
+ },
+ "t157-2186c465cc": {
+  "d": "In HDFS, the NameNode keeps track of files and blocks, while the DataNodes actually store the blocks.",
+  "detail": "The client asks the NameNode for the block locations and then reads directly from the DataNodes. DataNodes periodically send heartbeats; if one disappears, the NameNode recreates the missing replicas on other nodes. A NameNode without a high-availability configuration is a single point of failure.",
+  "example": "When a DataNode fails, its blocks now have only 2 replicas; the NameNode schedules copying a third replica to another node.",
+  "cq": "What does the NameNode do when a DataNode stops sending heartbeats?",
+  "ca": "It considers it failed and schedules recreating the missing replicas on other DataNodes."
+ },
+ "t157-2406c3b88a": {
+  "d": "The Snowflake library that lets you write transformations in Python, Java or Scala, executed in the Snowflake engine.",
+  "detail": "Snowpark DataFrame operations are translated into SQL and run in the Snowflake warehouse, without moving the data locally. You can also define UDFs or stored procedures in Python. As with Spark, evaluation is lazy: the SQL is executed at actions such as `collect()` or writing to a table.",
+  "example": "`session.table('VANZARI').filter(col('TARA') == 'RO').group_by('ORAS').agg(sum_('SUMA')).write.save_as_table('VANZARI_RO')` runs entirely in Snowflake.",
+  "cq": "Where are transformations written with the Snowpark DataFrame executed?",
+  "ca": "In the Snowflake warehouse, as generated SQL, not on the client machine."
+ },
+ "t157-250588da38": {
+  "d": "The formula language of Power BI and semantic models, used for measures, calculated columns and tables.",
+  "detail": "A DAX measure is evaluated in the filter context of the visual (the row, the filters, the slicers). CALCULATE changes this context and is the central function. The difference between a calculated column (evaluated at load time, per row) and a measure (evaluated at query time) explains many unexpected results.",
+  "example": "`Vanzari RO = CALCULATE([Vanzari], Clienti[Tara] = \"RO\")` gives sales in Romania regardless of the country filter on the page.",
+  "cq": "What does CALCULATE do in a DAX measure?",
+  "ca": "It evaluates the expression in a modified filter context (adds, replaces or removes filters)."
+ },
+ "t157-2ccb0afbe3": {
+  "d": "Google's cloud platform (now officially called Google Cloud), with BigQuery, Cloud Storage, Dataflow, Pub/Sub and Dataproc.",
+  "detail": "A typical pipeline: events in Pub/Sub, processing with Dataflow (Apache Beam), data in Cloud Storage and BigQuery, orchestration with Cloud Composer (Airflow). The documentation has moved to the docs.cloud.google.com domain, and the Cloud Skills Boost course platform has become Google Skills.",
+  "example": "Click events enter Pub/Sub, Dataflow aggregates them in 5-minute windows and writes the result to BigQuery.",
+  "cq": "Which Google certification covers designing and operating data systems?",
+  "ca": "Google Cloud Professional Data Engineer."
+ },
+ "t157-3338db4336": {
+  "d": "Machine learning: models that learn patterns from historical data in order to make predictions or classifications on new data.",
+  "detail": "For the data engineer, ML means first of all correct and reproducible data: features computed the same way at training and at prediction time, no leakage of information from the future (data leakage), versioned datasets and monitoring of data drift after going to production.",
+  "example": "A churn model is trained on features computed \"as of date X\" only from events prior to X; otherwise it would see the future and look better than it is.",
+  "cq": "What is data leakage in data preparation for ML?",
+  "ca": "Using in training information that would not be available at prediction time, which artificially inflates performance."
+ },
+ "t157-338a36bf52": {
+  "d": "A text file in which each line is a row and the values are separated by a delimiter, usually a comma.",
+  "detail": "CSV has no types, schema or declared encoding. Frequent pitfalls: the decimal comma from Romanian settings, quotes and newlines inside fields, a missing or duplicated header, encoding (UTF-8 vs Windows-1250) and empty values confused with NULL.",
+  "example": "`nume,oras` followed by `\"Popescu, Ion\",Cluj`: without handling the quotes, the comma in the name would create an extra column.",
+  "cq": "What do you set explicitly when loading a CSV from an external system?",
+  "ca": "The delimiter, the quotes, the encoding, the header, the schema with types, and what an empty value means."
+ },
+ "t157-33f0e3d094": {
+  "d": "The AWS service that runs Spark, Hive, Trino and other open source engines on clusters or in a serverless variant.",
+  "detail": "You can use long-running clusters, transient clusters that start for a job and stop at the end, or EMR Serverless. Data usually lives in S3, and the cluster only processes. The cost depends on the type and number of instances and on the run time.",
+  "example": "A nightly Spark job starts a transient cluster, processes the day's partitions from S3 and stops the cluster at the end, so you do not pay for idle hours.",
+  "cq": "Why does a transient EMR cluster keep data in S3, not on the cluster's disks?",
+  "ca": "Because the disks disappear when the cluster stops; S3 keeps the data independently of the cluster."
+ },
+ "t157-368c9b77fb": {
+  "d": "A style of designing web APIs in which you work with resources identified by URLs, using HTTP methods (GET, POST, PUT, DELETE).",
+  "detail": "GET reads without side effects, PUT and DELETE should be idempotent, and POST usually creates new resources and is not idempotent without an idempotency key. Status codes tell the client what happened: 2xx success, 4xx request error, 5xx server error.",
+  "example": "`GET /comenzi?updated_since=2026-11-01&page=2` reads a page; `POST /plati` with the `Idempotency-Key` header avoids a double payment on retry.",
+  "cq": "Why can an automatic retry of a POST create duplicates?",
+  "ca": "Because POST is not idempotent: if the first request succeeded but the response was lost, the second creates another resource; the idempotency key prevents this."
+ },
+ "t157-3f0caa6df8": {
+  "d": "The mechanism that automatically frees the memory of objects no longer in use; in the JVM it can temporarily halt execution (GC pauses).",
+  "detail": "In Spark, a high GC time on executors shows that the heap is almost full: too many objects in memory, large partitions or excessive caching. Typical remedies: smaller partitions, less caching, columnar structures instead of objects, more memory per executor.",
+  "example": "In the Spark UI, for the slow stage, the GC Time column shows 40% of task duration; after repartitioning it drops below 5%.",
+  "cq": "What does a very high GC Time mean in the Spark UI?",
+  "ca": "The executors spend a lot of time freeing memory, usually because of pressure on the heap."
+ },
+ "t157-4983c6af0a": {
+  "d": "The AWS service for metrics, logs and alarms of resources and applications.",
+  "detail": "Glue jobs, Lambda functions and EMR clusters send metrics and logs to CloudWatch. An alarm compares a metric against a threshold over a time window and can notify or trigger an action. For pipelines, alarms on missing data matter too, not just on errors.",
+  "example": "An alarm fires if the daily job has written no rows in the last 26 hours, even if the job has reported no error.",
+  "cq": "Why is an alarm only on errors not enough for a daily pipeline?",
+  "ca": "Because a job that does not start or receives no data produces no error; you also need alarms on data freshness or volume."
+ },
+ "t157-52391d2e76": {
+  "d": "The protocol through which a client sends requests (method, URL, headers, body) and a server responds with a status code, headers and content.",
+  "detail": "Status codes guide the pipeline's reaction: 200 success, 301/302 redirect, 401/403 authentication or permission, 404 missing resource, 429 too many requests (you wait, possibly following the Retry-After header), 5xx server error (you retry with backoff). HTTPS means HTTP over TLS.",
+  "example": "The extraction receives 429 with `Retry-After: 30`; the job waits 30 seconds and resumes, instead of failing or hammering the server.",
+  "cq": "Which HTTP codes are worth retrying automatically and which are not?",
+  "ca": "429 and most 5xx, with backoff; 400, 401, 403 and 404 usually not, because the request or the permission must be corrected."
+ },
+ "t157-57f53625c5": {
+  "d": "Information that can directly or indirectly identify a person: name, national ID number (CNP), email, phone, address, IBAN.",
+  "detail": "In GDPR the equivalent notion is \"personal data\". For the data engineer, what matters is: column classification, restricted access, masking or pseudonymisation, limited retention and the ability to delete a person's data on request. Combining several seemingly anonymous fields (city, date of birth, gender) can identify a person.",
+  "example": "The `email` column is labelled PII; analysts see only a pseudonymised value (a salted hash), while the clear text is accessible to a restricted group.",
+  "cq": "Why can a dataset with no names still contain personal data?",
+  "ca": "Because several fields combined (locality, date of birth, gender) can identify a person."
+ },
+ "t157-5a59d3485b": {
+  "d": "A formal commitment to a customer regarding the level of service (for example daily data available by 07:00), often with consequences if it is not met.",
+  "detail": "The SLA is the external promise; internally you work with an SLO (a measurable, stricter objective) and an SLI (the measured indicator, for example the percentage of days on which the data was ready on time). For pipelines, typical indicators are freshness, completeness and correctness.",
+  "example": "SLA: the daily report at 08:00 on 99% of days. Internal SLO: data ready at 07:00. SLI: the time at which publication finished, measured daily.",
+  "cq": "Why do you set the internal SLO stricter than the SLA?",
+  "ca": "So that you have room to react before breaching the commitment to the customer."
+ },
+ "t157-656c428364": {
+  "d": "The protocol that encrypts the connection and verifies the server's identity through a certificate (HTTPS, encrypted database connections).",
+  "detail": "The client checks whether the server's certificate was issued by a trusted authority, is valid and matches the name accessed. Frequent errors in pipelines: an expired certificate, an incomplete chain, a name different from the one in the certificate, or a proxy that replaces the certificate. Disabling verification fixes the error but removes the protection.",
+  "example": "A job fails with `certificate verify failed` after a corporate proxy starts inspecting traffic; the correct fix is adding the proxy authority's certificate to the trust store, not `verify=False`.",
+  "cq": "Why is `verify=False` not a solution for a TLS error in a pipeline?",
+  "ca": "Because it stops verifying the server's identity, so data may reach an intermediary; you fix the certificate chain or the trust store."
+ },
+ "t157-66e56988b0": {
+  "d": "Amazon's cloud platform, with services for storage (S3), processing (Glue, EMR, Lambda), querying (Athena, Redshift) and streaming (Kinesis, MSK).",
+  "detail": "A typical AWS pipeline: raw data in S3, a catalogue in the Glue Data Catalog, transformation with Glue or EMR, querying with Athena or Redshift, governance with Lake Formation and orchestration with Step Functions or MWAA. Access is controlled through IAM, and resources are identified by ARN.",
+  "example": "CSV files land in `s3://firma-raw/comenzi/`, a Glue job transforms them into partitioned Parquet, and Athena queries them with SQL.",
+  "cq": "Which AWS certification covers data ingestion, storage, operations and security?",
+  "ca": "AWS Certified Data Engineer – Associate (DEA-C01)."
+ },
+ "t157-6d209a7463": {
+  "d": "A family of cryptographic hash functions (SHA-256, SHA-512) that turn any input into a fixed-length digest.",
+  "detail": "In data work it is used for file fingerprints, deduplication keys and pseudonymisation. A simple hash of a predictable identifier (CNP, email) can be reversed by trying all possible values, so for pseudonymisation you add a secret (HMAC or a salt stored separately).",
+  "example": "`sha2(concat(email, secret), 256)` in Spark produces the same pseudonym for the same email, without exposing the address, as long as the secret remains protected.",
+  "cq": "Why is `sha2(cnp, 256)` alone not safe pseudonymisation?",
+  "ca": "Because the space of CNPs is small and predictable, so the hashes can be recomputed for all values; you add a secret."
+ },
+ "t157-6e60e794c8": {
+  "d": "The unique identifier of an AWS resource, used in IAM policies and in configurations.",
+  "detail": "The general format is `arn:partition:service:region:account:resource`. Some services omit the region or the account (for example S3 buckets). In policies, the ARN and wildcard characters decide exactly which resources are allowed; an overly broad `*` grants more access than you intended.",
+  "example": "`arn:aws:s3:::firma-raw/comenzi/*` allows access only to the objects under the `comenzi/` prefix, not to the whole bucket.",
+  "cq": "What is the difference between `arn:aws:s3:::firma-raw` and `arn:aws:s3:::firma-raw/*` in a policy?",
+  "ca": "The first is the bucket (for actions such as ListBucket), the second is the objects in it (for GetObject or PutObject)."
+ },
+ "t157-6eabdabbc1": {
+  "d": "Regulation (EU) 2016/679 on the protection of personal data, applicable since 2018 across the Union, including Romania.",
+  "detail": "Principles relevant to data: lawfulness, purpose limitation, data minimisation, accuracy, storage limitation, integrity and confidentiality. Individuals have rights (access, rectification, erasure, portability), so systems must be able to find and delete someone's data, including in historical records and copies. In Romania the supervisory authority is ANSPDCP.",
+  "example": "An erasure request requires removing the customer from the current tables and from old versions (for example with DELETE followed by VACUUM in Delta).",
+  "cq": "Why does a GDPR deletion in a Delta table not stop at DELETE?",
+  "ca": "Because old versions keep the data in files for time travel; after DELETE you run VACUUM, according to the retention."
+ },
+ "t157-7aec249e00": {
+  "d": "The class in which you write the logic applied to each element in an Apache Beam ParDo.",
+  "detail": "The `process` method receives an element and emits results; `setup` and `teardown` manage expensive resources (connections, models), and `start_bundle`/`finish_bundle` group work into bundles. Per-key state and timers allow logic that depends on earlier elements.",
+  "example": "A DoFn opens a connection to an enrichment service in `setup`, uses it in `process` for each event and closes it in `teardown`.",
+  "cq": "Where do you open an expensive connection in a DoFn?",
+  "ca": "In `setup` (once per instance), not in `process`, which runs for every element."
+ },
+ "t157-7ce0c9c858": {
+  "d": "A dimension whose attributes change rarely over time; the SCD type says how you keep or overwrite history.",
+  "detail": "Type 1 overwrites the value (no history), type 2 adds a new row with a validity period and a surrogate key (full history), type 3 keeps the previous value in a separate column. The choice depends on the business question: do you want sales reported by the city at that time or by the current one?",
+  "example": "The customer moves from Cluj to Iasi: with type 1 all old sales appear under Iasi; with type 2 the old sales stay under Cluj and the new ones go under Iasi.",
+  "cq": "When do you choose SCD type 2 instead of type 1?",
+  "ca": "When reports must show the facts with the attribute values valid at the time of the fact, so history matters."
+ },
+ "t157-809cfe5b99": {
+  "d": "A list attached to a resource that says which users or groups have which rights (read, write, execute).",
+  "detail": "In ADLS Gen2, POSIX ACLs on directories combine with Azure roles (RBAC). To read a file you also need execute permission (traversal) on every parent directory. Default ACLs are inherited only by objects created after they are set.",
+  "example": "The group `analisti` has read on `/curated/vanzari/`, but cannot list the files because execute permission is missing on `/curated/`.",
+  "cq": "Why does a user with read on a directory in ADLS still get access denied?",
+  "ca": "They lack execute permission (traversal) on a parent directory, or the ACL was not applied to existing objects."
+ },
+ "t157-80a3dffcb5": {
+  "d": "An Apache project that translates a table's metadata between Delta Lake, Apache Iceberg and Apache Hudi, without copying the data files.",
+  "detail": "The Parquet files stay the same; XTable generates the target format's metadata, so that other engines can read the table in their preferred format. Useful when different teams use different engines. Concurrent writing from several formats remains a separate problem.",
+  "example": "A table written by Databricks in Delta is exposed as Iceberg for an engine that reads only Iceberg.",
+  "cq": "What does XTable copy when it exposes a Delta table as Iceberg?",
+  "ca": "It does not copy the data, it only generates the Iceberg metadata over the same Parquet files."
+ },
+ "t157-8185b15604": {
+  "d": "The execution environment for Java and Scala code; Spark, Kafka and Flink run on the JVM.",
+  "detail": "A Spark executor's memory is a JVM heap, managed by the garbage collector. When the heap fills up, GC pauses grow and OutOfMemoryError errors can appear. Besides the heap, Spark uses off-heap memory and overhead (for example for Python processes), configured separately.",
+  "example": "An executor with `spark.executor.memory=8g` has an 8 GB heap; if a task gathers too much data in one partition, the heap fills up and long GC pauses appear.",
+  "cq": "What do many seconds of GC time in the Spark UI indicate?",
+  "ca": "Pressure on the JVM heap: partitions that are too large, data collected into memory, or too little memory per executor."
+ },
+ "t157-82bbc2d74f": {
+  "d": "A declarative language in which you describe what data you want, and the engine chooses how to obtain it.",
+  "detail": "SQL has distinct parts: querying (SELECT), defining structures (DDL), modifying data (DML) and access control (GRANT/REVOKE). The ANSI/ISO standard provides the common base, but each engine (PostgreSQL, SQLite, Spark SQL, T-SQL, BigQuery) has its own dialect: types, functions and behaviour with NULL or in division can differ.",
+  "example": "`SELECT client_id, SUM(suma) FROM comenzi WHERE data >= '2026-01-01' GROUP BY client_id;` asks for the total per customer; the engine decides the order of operations, the indexes and the joins.",
+  "cq": "Why can a correct query in PostgreSQL give a different result in another engine?",
+  "ca": "Because dialects differ in types, functions, NULL ordering or integer division; you check the target engine's documentation, not just the standard."
+ },
+ "t157-83644db350": {
+  "d": "The major version of the pandas library, released in January 2026, with Copy-on-Write and the dedicated string type enabled by default.",
+  "detail": "Copy-on-Write means that a selection never modifies the original DataFrame any more, and the SettingWithCopyWarning disappears; chained assignment (`df[df.a > 0]['b'] = 1`) no longer has any effect. Text columns use the string type by default, not object. The version requires Python 3.11 or newer. Code and materials written for pandas 1.x/2.x may behave differently.",
+  "example": "`sub = df[df.tara == 'RO']; sub['scor'] = 0` modifies only `sub`; to change `df` you write `df.loc[df.tara == 'RO', 'scor'] = 0`.",
+  "cq": "What happens in pandas 3.0 with the chained assignment `df[cond]['col'] = val`?",
+  "ca": "It no longer modifies `df`, because of Copy-on-Write; you use `df.loc[cond, 'col'] = val`."
+ },
+ "t157-84a296bb1f": {
+  "d": "A columnar, compressed file format with a schema and statistics, designed for analytical reads.",
+  "detail": "Data is divided into row groups, and within each row group into columns and pages, with encodings (dictionary, RLE) and min/max statistics. The engine reads only the requested columns and can skip entire row groups based on statistics. Delta Lake and Iceberg also store their data in Parquet.",
+  "example": "A query that asks for 2 of 40 columns reads roughly only those 2 columns, not the whole file as with CSV.",
+  "cq": "What makes a date filter fast on Parquet?",
+  "ca": "The min/max statistics per row group allow skipping blocks that cannot contain values from the range, especially if the data is sorted or clustered by that column."
+ },
+ "t157-89d99c5aa3": {
+  "d": "The Apache Beam transform that applies a function (DoFn) to each element of a PCollection, in parallel.",
+  "detail": "ParDo can emit zero, one or more elements for each input, so it covers filtering, transformation and exploding. The function must be free of unwanted side effects, because the runner may retry elements. For aggregations by key, dedicated transforms are used (GroupByKey, CombinePerKey).",
+  "example": "`evenimente | beam.ParDo(ExtrageClient())` emits `(client_id, suma)` for each valid event and nothing for the invalid ones.",
+  "cq": "Why should a function used in ParDo not write directly to an external database without idempotency?",
+  "ca": "Because the runner may reprocess elements on retry, which would create duplicate writes."
+ },
+ "t157-8dfdc1f1b6": {
+  "d": "A distributed coordination service that Kafka used for metadata; since Kafka 4.0 it has been removed in favour of KRaft.",
+  "detail": "Kafka 4.x runs only in KRaft mode, in which the controller brokers manage their own metadata through a replicated log. Old clusters must be migrated to KRaft before upgrading. Learning materials that describe the setup with ZooKeeper are outdated for newer versions.",
+  "example": "A tutorial that starts `zookeeper-server-start.sh` before the broker applies to 3.x versions; in 4.x you start the broker in KRaft mode.",
+  "cq": "What changed in Kafka 4.0 regarding ZooKeeper?",
+  "ca": "ZooKeeper was removed: Kafka runs only in KRaft mode, with metadata managed by its own controllers."
+ },
+ "t157-8faa7879fc": {
+  "d": "A contract through which a system exposes operations and data to other programs: which requests you accept, which responses you give, which errors can occur.",
+  "detail": "When extracting data from an API, pagination, rate limits (HTTP 429), retries with backoff, idempotency and authentication matter. An API can change fields or semantics between versions, so you pin the version and validate the response.",
+  "example": "An orders API returns 100 records at a time and a `next_cursor`; the extraction continues until the cursor is missing, saving progress so it can resume.",
+  "cq": "Why do you save the pagination cursor during a long extraction?",
+  "ca": "So that after a failure you resume where you left off, without losing or duplicating pages."
+ },
+ "t157-9ba1c0f0ee": {
+  "d": "The environment version a Databricks cluster runs on: Apache Spark, Delta Lake, Python/Java libraries and proprietary optimisations.",
+  "detail": "Versions marked LTS are supported for longer and are the usual choice for production. A runtime change can alter the Spark version, default behaviours (for example ANSI mode) or library versions, so it is tested beforehand. Serverless compute manages the version by itself.",
+  "example": "A job pinned to an LTS runtime runs the same for months; moving to a new version is done first in a test environment.",
+  "cq": "Why do you pin an LTS version of Databricks Runtime for production jobs?",
+  "ca": "For longer support and stable behaviour; you upgrade in a controlled way, after testing, not with every new version."
+ },
+ "t157-a0e51d9b22": {
+  "d": "The low-level object that links a Spark application to the cluster; in modern code you access its functionality through SparkSession.",
+  "detail": "SparkSession includes SparkContext and is the entry point for DataFrame and SQL. With Spark Connect, the client has no access to SparkContext, so code that uses it directly (RDD, `sc.parallelize`) must be rewritten with the DataFrame API.",
+  "example": "`spark.sparkContext.parallelize([1, 2, 3])` works in classic mode, but not through a Spark Connect client.",
+  "cq": "Why can code that uses `spark.sparkContext` fail on Spark Connect?",
+  "ca": "Because Spark Connect exposes only the DataFrame/SQL API to the client; SparkContext stays on the server."
+ },
+ "t157-a33a9b5e62": {
+  "d": "A DataFrame library written in Rust, columnar and multi-threaded, with a lazy mode that optimises the query before execution.",
+  "detail": "In lazy mode (`scan_parquet`, `lazy()`), Polars builds a plan, pushes filters and column selection down to the read and only executes at `collect()`. Expressions are written with `pl.col(...)`, not with row indexing. It runs on a single machine, but can process data larger than memory in streaming mode.",
+  "example": "`pl.scan_parquet('vanzari/*.parquet').filter(pl.col('tara') == 'RO').group_by('oras').agg(pl.col('suma').sum()).collect()` reads only the necessary columns and rows.",
+  "cq": "What do you gain by using `scan_parquet` instead of `read_parquet` in Polars?",
+  "ca": "Lazy execution: the optimiser reads only the necessary columns and partitions before `collect()`."
+ },
+ "t157-a55fdce731": {
+  "d": "A service that creates, stores and controls the encryption keys used by other services.",
+  "detail": "Data is encrypted with data keys, and those are encrypted with a master key from KMS (envelope encryption). Access to the key is a separate permission: a user with read permission on the bucket but no decrypt permission on the key gets an access error. Key rotation and the usage log are included.",
+  "example": "A job reads from S3 and gets `AccessDenied` even though it has `s3:GetObject`; `kms:Decrypt` is missing on the key used to encrypt the objects.",
+  "cq": "Which permission is often missing when reading an object encrypted with a customer-managed key fails?",
+  "ca": "The decrypt permission on the KMS key (for example `kms:Decrypt`), separate from the read permission on storage."
+ },
+ "t157-a56d6f265d": {
+  "d": "An interface through which you control a program or service by typing commands (aws, az, gcloud, databricks, git, dbt).",
+  "detail": "CLIs can be scripted and placed in CI/CD pipelines, unlike clicks in a web interface. What matters is the exit code (0 = success), output in JSON format for processing, and authentication without plain-text passwords (profiles, managed identities).",
+  "example": "`databricks bundle deploy -t prod` publishes a Databricks Asset Bundle from CI; the pipeline stops if the command returns a non-zero code.",
+  "cq": "Why do you check the exit code of a CLI command in a deploy script?",
+  "ca": "So that the script stops on error instead of continuing with steps that assume the deploy succeeded."
+ },
+ "t157-b0829efe07": {
+  "d": "A columnar file format with built-in indexes and statistics, used mainly in the Hive ecosystem.",
+  "detail": "ORC divides data into stripes, with lightweight indexes and column statistics, similar in idea to row groups in Parquet. Both formats allow columnar reads and skipping blocks; in the current lakehouse ecosystem, Parquet is more widespread.",
+  "example": "An old Hive table stored in ORC can be read directly by Spark or Trino, with pruning on stripes based on statistics.",
+  "cq": "What do ORC and Parquet have in common from a query's point of view?",
+  "ca": "Both are columnar and keep statistics, so they read only the necessary columns and can skip blocks."
+ },
+ "t157-ba81b85c49": {
+  "d": "Lakeflow Spark Declarative Pipelines (formerly Delta Live Tables / DLT, then Lakeflow Declarative Pipelines): the current name of Databricks declarative pipelines.",
+  "detail": "You declare tables and flows (streaming tables, materialized views), and the platform works out dependencies, execution order, retries and quality through expectations. Existing code written with the `dlt` module works without migration, but in Python the new module is `pyspark.pipelines` instead of `dlt`. The open source foundation is Apache Spark Declarative Pipelines.",
+  "example": "A file defines a streaming table `comenzi_bronze` from Auto Loader and a materialized view `vanzari_zilnice` on top of it; the pipeline updates them in the correct order.",
+  "cq": "What is Delta Live Tables called now, and which Python module replaces `dlt`?",
+  "ca": "Lakeflow pipelines (Lakeflow Spark Declarative Pipelines in some materials); the module is `pyspark.pipelines`."
+ },
+ "t157-be7d626d0f": {
+  "d": "A binary, row-based format with a schema defined in JSON, commonly used for Kafka messages and data exchange.",
+  "detail": "Avro separates the writer's schema from the reader's schema and defines resolution rules: new fields with a default value can be added without breaking old readers. Together with a Schema Registry, it allows controlled evolution of messages.",
+  "example": "You add the field `canal` with default `\"web\"`: old consumers ignore it, and new ones read old messages with the default value.",
+  "cq": "Why does a new field in Avro need a default value?",
+  "ca": "So that a reader with the new schema can read messages written without that field (backward compatibility)."
+ },
+ "t157-c0e9a8bc89": {
+  "d": "Hadoop's distributed file system: files are split into large blocks, replicated across several nodes.",
+  "detail": "The NameNode keeps the metadata (which blocks each file has and where they are), and the DataNodes store the blocks, usually in 3 copies. Many small files load the NameNode's memory. In the cloud, HDFS has been largely replaced by object storage (S3, ADLS, GCS), but the ideas of locality and replication remain useful.",
+  "example": "A 1 GB file with 128 MB blocks becomes 8 blocks, each with 3 replicas on different nodes.",
+  "cq": "Why are many small files a problem in HDFS?",
+  "ca": "Each file and block takes up memory in the NameNode, which becomes the bottleneck even if the total data volume is small."
+ },
+ "t157-c51d6586cb": {
+  "d": "Google Cloud's serverless data warehouse: you run SQL on large data without managing servers.",
+  "detail": "Storage is columnar and separate from compute. In the on-demand model you pay by data scanned, so SELECT * and the absence of partition filters cost directly. Partitioning (usually by date) and clustering reduce the data read. There is also a free sandbox, with limits.",
+  "example": "`SELECT client_id, SUM(suma) FROM vanzari WHERE data BETWEEN '2026-11-01' AND '2026-11-07' GROUP BY client_id` on a table partitioned by `data` scans only 7 partitions.",
+  "cq": "Why is `SELECT *` expensive in BigQuery in the on-demand model?",
+  "ca": "Because you pay by bytes scanned, and SELECT * reads all columns; you request only the necessary columns."
+ },
+ "t157-cc43930e7b": {
+  "d": "A set of libraries and tools through which you use a platform from code (boto3 for AWS, Azure SDK, Databricks SDK).",
+  "detail": "The SDK handles authentication, retries and pagination better than hand-written HTTP calls. You pin the version in dependencies, because new versions can change parameters or behaviour.",
+  "example": "`boto3.client('s3').get_paginator('list_objects_v2')` walks through all pages of an S3 prefix, without you writing the pagination logic.",
+  "cq": "Why do you pin the version of a cloud SDK in a data project?",
+  "ca": "So that an automatic update does not change behaviour or parameters before you have tested it."
+ },
+ "t157-d27a541488": {
+  "d": "Daylight saving time: changing the local time twice a year, which creates a missing hour in spring and a repeated hour in autumn.",
+  "detail": "In Romania, the clock moves from 03:00 to 04:00 on the last Sunday of March and from 04:00 to 03:00 on the last Sunday of October. A local day can therefore have 23 or 25 hours. You store moments in UTC and convert at display time; aggregations by local hours must account for the repeated hour.",
+  "example": "An hourly report for the last Sunday of October has two 03:00–04:00 intervals; if you group by local hour without a time zone, you mix them.",
+  "cq": "Why do you store event times in UTC?",
+  "ca": "Because UTC has no missing or repeated hours; conversion to local time is done at display time."
+ },
+ "t157-d68314e0ee": {
+  "d": "A text format for structured data: objects with keys, lists, strings, numbers, true/false and null.",
+  "detail": "JSON has no enforced schema, no types for calendar dates and no guaranteed precision for large numbers; the same key can have different types from one row to another. For large volumes, JSON Lines (one object per line) is used, which can be read in parallel.",
+  "example": "`{\"id\": 7, \"suma\": 19.90, \"tags\": [\"nou\"]}`. If another row has `\"suma\": \"19,90\"`, schema inference may turn the column into a string.",
+  "cq": "Why do you set the schema explicitly when reading JSON in Spark?",
+  "ca": "So you do not depend on inference, which may choose wrong types or different types between runs, and so you can detect invalid rows."
+ },
+ "t157-da4e98eed5": {
+  "d": "An error that occurs when a process requests more memory than it has available (OutOfMemoryError in the JVM, a process killed in a container).",
+  "detail": "In Spark, frequent causes are: `collect()` or `toPandas()` on large data in the driver, unbalanced partitions (skew), a broadcast that is too large, or insufficient overhead for Python processes. The fix starts with finding out where it occurred (driver or executor) and which partition grew.",
+  "example": "`df.toPandas()` on 50 million rows brings everything into the driver and stops it with an OOM; you write the result to a table and read only a sample.",
+  "cq": "What is the first question when a Spark job fails with OOM?",
+  "ca": "Where it occurred: in the driver (data brought locally) or in the executors (large partitions, skew, broadcast); the remedy differs."
+ },
+ "t157-dd157f3e5c": {
+  "d": "The Azure service for data copying and pipeline orchestration, with over a hundred connectors.",
+  "detail": "An ADF pipeline contains activities (Copy, Data Flow, running a Databricks notebook) linked by dependencies and started by triggers. Connections are defined through linked services, and execution takes place on an integration runtime (Azure-managed, or self-hosted for sources on the on-premises network). In Microsoft Fabric, Data Factory pipelines play a similar role.",
+  "example": "A pipeline copies tables daily from an on-premises SQL Server through a self-hosted integration runtime and then starts a Databricks job.",
+  "cq": "When do you need a self-hosted integration runtime in ADF?",
+  "ca": "When the source or destination is on a private network (for example an on-premises server) that the Azure-managed runtime cannot reach."
+ },
+ "t157-e3173efa5c": {
+  "d": "A section of the Spark physical plan that shows which filters were pushed directly to the source (Parquet, JDBC), so that it reads less data.",
+  "detail": "If a filter appears in PushedFilters, the source can apply it at read time (skipping row groups in Parquet or adding a WHERE to JDBC). Functions applied to a column (`upper(col) = 'X'`, casts, UDFs) can prevent the filter from being pushed down. You check with `df.explain()`.",
+  "example": "`df.filter(col('data') >= '2026-11-01').explain()` shows `PushedFilters: [GreaterThanOrEqual(data,2026-11-01)]` if the filter reaches the Parquet scan.",
+  "cq": "How do you check whether a Spark filter reaches the Parquet source?",
+  "ca": "You look in the physical plan (`explain()`) at PushedFilters (and PartitionFilters) for the scan node."
+ },
+ "t157-e7360ba14e": {
+  "d": "The duration after which a cached value, a DNS record, a message or a row expires automatically.",
+  "detail": "TTL appears in many places: DNS records (how long clients keep the answer), caches, messages in queues and rows in NoSQL databases that delete themselves. A TTL that is too long delays the propagation of changes; one that is too short increases the load.",
+  "example": "A Cassandra table with a TTL of 30 days automatically deletes old sessions, with no cleanup job.",
+  "cq": "Why is a DNS change not immediately visible to all clients?",
+  "ca": "Because they keep the old answer in cache until the record's TTL expires."
+ },
+ "t157-eb55927bae": {
+  "d": "The part of SQL that creates, modifies and drops structures: tables, views, schemas, indexes.",
+  "detail": "Typical statements are CREATE, ALTER, DROP, TRUNCATE and COMMENT. In many engines DDL commits implicitly or takes strong locks, so a schema change in production is planned: compatibility with readers, data migration, rollback.",
+  "example": "`ALTER TABLE comenzi ADD COLUMN canal STRING;` changes the structure; old rows get NULL in the new column.",
+  "cq": "What do you check before running an ALTER on a table read by other jobs?",
+  "ca": "Whether the readers tolerate the new column or the type change, what locks the command takes, and how you reverse it if something fails."
+ },
+ "t157-ed14a37660": {
+  "d": "A text format used for configuration (dbt, Kubernetes, CI pipelines), in which the structure is given by indentation.",
+  "detail": "Indentation with spaces matters, and tabs are not allowed. Some values are interpreted automatically: `no`, `on` or `08` can become a boolean or a number in certain parsers. Quote ambiguous values and validate the file before deploying.",
+  "example": "In `models:` followed by `  - name: comenzi`, a wrong indentation moves the key into another object and the configuration is ignored without an error.",
+  "cq": "Why do you put a country code such as `NO` in quotes in a YAML file?",
+  "ca": "So that it is not interpreted as boolean false by parsers that follow YAML 1.1 conventions."
+ },
+ "t157-ee49de7082": {
+  "d": "Google Cloud's object storage service, the equivalent of S3 and Azure Blob Storage.",
+  "detail": "Objects live in buckets, have storage classes (Standard, Nearline, Coldline, Archive) and lifecycle rules. BigQuery can read data from GCS through external tables, and Dataproc and Dataflow use it as a source and destination.",
+  "example": "`gs://firma-raw/comenzi/2026-11-19/*.json` is loaded into BigQuery daily with a load job.",
+  "cq": "What do you configure to reduce the cost of old, rarely used data in GCS?",
+  "ca": "Lifecycle rules that move it to a cheaper class (Nearline, Coldline, Archive) or delete it."
+ },
+ "t157-ee5e9cbe96": {
+  "d": "The AWS object storage service: files kept in buckets, addressed by a key (path).",
+  "detail": "S3 is not a file system: it has no real directories, and renaming means copy and delete. It offers strong read-after-write consistency for objects. The cost depends on the storage class, the number of requests and data transfer. Table formats (Delta, Iceberg) add transactions and versions on top of S3.",
+  "example": "`s3://firma-lake/vanzari/an=2026/luna=11/part-0001.parquet`: the prefixes `an=` and `luna=` let engines read only the necessary partitions.",
+  "cq": "Why is renaming a large directory slow on S3?",
+  "ca": "Because S3 has no real directories: each object is copied to the new key and then deleted."
+ },
+ "t157-ef7179e172": {
+  "d": "Apache Spark's Python API: you write Python code that describes operations, executed in a distributed way by the Spark engine.",
+  "detail": "DataFrame and SQL expressions run in the Spark engine (JVM), so they are fast. Ordinary Python functions applied row by row (Python UDFs) move data between the JVM and Python and are slower; prefer native functions or vectorised Pandas UDFs. With Spark Connect, the Python client can run separately from the cluster.",
+  "example": "`F.upper(F.col('nume'))` runs natively; `udf(lambda s: s.upper())` does the same thing much more slowly, row by row in Python.",
+  "cq": "Why is a native `F.upper` function faster than an equivalent Python UDF?",
+  "ca": "It runs in the optimised JVM engine, without serialising each row to a Python process and back."
+ },
+ "t157-f07ece7f80": {
+  "d": "Tools and rules that detect sensitive data (national ID numbers, cards, emails) and prevent its exposure or exfiltration.",
+  "detail": "DLP scans data at rest or in transit using patterns and classifiers, then labels, masks or blocks. Examples: Google Sensitive Data Protection, Microsoft Purview DLP, Amazon Macie. Automatic detection has false positives and false negatives, so it is complemented by manual classification of important columns.",
+  "example": "A scan discovers national ID numbers in an `observatii` column in the raw zone; the column is labelled sensitive and excluded from the export to analysts.",
+  "cq": "Why do you not rely solely on automatic DLP scanning?",
+  "ca": "Because patterns can miss sensitive data (false negatives) or wrongly flag normal data; you combine it with deliberate classification."
+ },
+ "t157-f398e3922a": {
+  "d": "A software version delivered with support and security fixes for a longer period than ordinary versions.",
+  "detail": "For production you usually choose LTS versions (Databricks Runtime LTS, Ubuntu LTS, Java LTS), to get stability and patches without tracking every new version. You still plan the migration before support ends.",
+  "example": "Jobs run on a Databricks Runtime LTS; as the end of support approaches, you test on the next LTS and migrate.",
+  "cq": "What do you track for an LTS version used in production?",
+  "ca": "The end-of-support date, so that you plan the migration before you are left without patches."
+ },
+ "t157-f3f16c3dc1": {
+  "d": "The system that translates a name (for example `contul.blob.core.windows.net`) into the IP address the client connects to.",
+  "detail": "For private endpoints in the cloud, the same name must resolve to a private address in your network; if DNS returns the public address, the connection goes out over the internet or is blocked. DNS responses are cached for a while (TTL), so a change is not immediately visible everywhere.",
+  "example": "After creating a private endpoint for ADLS, `nslookup` from the cluster's network must show a 10.x.x.x address; if it shows a public one, the private DNS zone is missing.",
+  "cq": "What is the first thing you check when a cluster cannot reach a storage account with a private endpoint?",
+  "ca": "Which address the storage name resolves to from the cluster's network: private or public."
+ },
+ "t157-f6c3ec4ba1": {
+  "d": "The part of SQL that inserts, updates, deletes or combines rows: INSERT, UPDATE, DELETE, MERGE.",
+  "detail": "DML works in transactions: changes become visible to other sessions after commit, according to the isolation level. In a lakehouse (Delta, Iceberg) a DML statement rewrites files and creates a new version of the table, so the cost depends on how many files it touches.",
+  "example": "`MERGE INTO clienti t USING actualizari s ON t.id = s.id WHEN MATCHED THEN UPDATE SET ... WHEN NOT MATCHED THEN INSERT ...` applies a batch of changes in a single operation.",
+  "cq": "Why can an UPDATE on a few rows be expensive in a Delta table?",
+  "ca": "Because it rewrites the entire files containing those rows; without good pruning, it touches many files."
+ },
+ "t157-f7241f773e": {
+  "d": "The Java interface through which an application or an engine such as Spark connects to a relational database via a driver.",
+  "detail": "Spark reads through JDBC using a connection URL, a driver and, for parallelism, a partitioning column with bounds (lowerBound, upperBound, numPartitions). Without partitioning, the whole read goes through a single connection; with too many partitions, you can overload the source database.",
+  "example": "`spark.read.format('jdbc').option('url', 'jdbc:postgresql://db:5432/vanzari').option('dbtable', 'comenzi').option('partitionColumn', 'id').option('numPartitions', 8)...` opens 8 parallel connections.",
+  "cq": "What do you risk if you set numPartitions very high for a JDBC read?",
+  "ca": "Too many simultaneous connections to the source database, which may slow down or reject requests; you choose parallelism according to the source's capacity."
+ },
+ "t157-fc6ad8dcce": {
+  "d": "A collection of data organised into rows and columns with names and types; in Spark it is distributed across executors and lazily evaluated.",
+  "detail": "In Spark, DataFrame operations (select, filter, join, groupBy) build a logical plan that the Catalyst optimiser turns into a physical plan; nothing runs until an action (count, write, collect). In pandas and Polars, a DataFrame sits in the memory of a single machine; Polars also has a lazy mode, similar in idea to Spark.",
+  "example": "`df.filter(col('tara') == 'RO').groupBy('oras').count()` does not read any data until you call `.show()` or `.write`.",
+  "cq": "Why does `df.filter(...)` in Spark finish instantly, even on large data?",
+  "ca": "Because transformations are lazy: they only build the plan, and the real work starts at the first action."
+ },
+ "t157-ff40a1e259": {
+  "d": "The practice and tools (Power BI, Tableau, Looker) through which data becomes reports and indicators for decisions.",
+  "detail": "A good BI system rests on a clear semantic model: facts and dimensions, measures defined once and row-level security rules. For the data engineer, BI is the final consumer: granularity, freshness and consistency of definitions decide whether the figures are correct.",
+  "example": "The measure \"Net sales\" is defined once in the semantic model; all reports use it, so different figures do not appear for the same question.",
+  "cq": "Why do you define measures in the semantic model and not in each report?",
+  "ca": "So that all reports use the same definition, avoiding different figures for the same indicator."
+ },
  "term119-00bb3c999d05": {
   "d": "An EMR cluster created for one task and terminated after execution.",
   "detail": "Terminating the cluster may remove local storage that is needed.",
@@ -4723,6 +5171,272 @@
   "example": "10, NULL, 20 have a total population of 3, two observed values and a mean of the known values of 15.",
   "cq": "If you add one more NULL, does the mean of the known values change?",
   "ca": "Not in this fixture: it stays 15, while the total population rises to 4 and the observed one stays at 2."
+ },
+ "term133-admission-control": {
+  "d": "The decision to admit, defer or refuse work before consuming the system's limited resources.",
+  "detail": "It uses budgets and estimated costs. Requests with no limit on their result are hard to budget.",
+  "example": "An extraction is paginated and admitted only within the limit of the available slots.",
+  "cq": "Does a timeout at the end replace admission control?",
+  "ca": "No; the resources may already have been consumed by the time it expires."
+ },
+ "term133-fencing-token": {
+  "d": "A monotonic number associated with each new holding of a lock, used at the destination to reject operations from outdated owners.",
+  "detail": "The protection requires the resource receiving the write to check the token. The expiry of a lease does not physically stop a suspended process that comes back.",
+  "example": "Token 12 was accepted; a delayed write with token 11 is rejected.",
+  "cq": "Is it enough for the process to check locally that it holds the lock?",
+  "ca": "No. Validation must be enforced at the resource on which the effect is applied."
+ },
+ "term133-idle-source": {
+  "d": "An input with no events for a period, which can hold back the combined watermark.",
+  "detail": "Idleness detection allows it to be temporarily excluded from the calculation. The chosen threshold and the input's recovery must be analysed; idle does not mean permanently closed.",
+  "example": "An empty partition blocks the progress of windows fed by the other partitions.",
+  "cq": "Is increasing the accepted latency the only solution?",
+  "ca": "No. You check idleness detection and the source's behaviour when it resumes."
+ },
+ "term133-load-shedding": {
+  "d": "Deliberately rejecting part of the work in order to protect the service under overload.",
+  "detail": "Reject early and control retries; an unbounded queue shifts the problem into latency and memory.",
+  "example": "The service refuses the surplus instead of letting all requests time out.",
+  "cq": "Can rejecting without a retry policy amplify the incident?",
+  "ca": "Yes; clients may retry simultaneously and increase the load."
+ },
+ "term133-negative-caching": {
+  "d": "Temporarily caching a negative result, for example the non-existence of a DNS name.",
+  "detail": "A remembered negative answer can outlive the repair of the source until it expires. For DNS, distinguish NXDOMAIN from the absence of a record type and follow the protocol rules.",
+  "example": "The name is created, but a resolver keeps answering from the negative cache.",
+  "cq": "Is creating the name enough for every cache to update immediately?",
+  "ca": "No. You check the remembered answer and its validity period."
+ },
+ "term133-token-bucket": {
+  "d": "A limiter that admits requests using tokens from a bucket with a defined refill rate and capacity.",
+  "detail": "It allows bursts up to the capacity. A local bucket per process is not automatically a global ceiling for all replicas.",
+  "example": "Capacity 10, refill 2/s: you can admit an initial burst of 10 if the bucket is full.",
+  "cq": "Do four processes with a local limit of 100/s together guarantee 100/s?",
+  "ca": "No; without coordination, the local limits add up."
+ },
+ "term133-watermark-alignment": {
+  "d": "Coordinating the progress of Flink sources so that a fast source does not get too far ahead of the others in the group.",
+  "detail": "It can reduce the state accumulated downstream by throttling the fast source. It requires connector support; it is not checkpoint barrier alignment.",
+  "example": "A join keeps too much data arriving from the fast input.",
+  "cq": "Is it the same mechanism as checkpoint alignment?",
+  "ca": "No. One coordinates the progress of event time, the other coordinates the snapshot."
+ },
+ "term134-acid": {
+  "d": "Four transactional properties: atomicity, consistency, isolation and durability.",
+  "detail": "Atomicity groups the effects; consistency concerns the declared rules; isolation controls interference; durability concerns confirmed effects. It does not automatically validate omitted business rules.",
+  "example": "The transfer debits A and credits B in the same transaction; an error before commit cancels both effects.",
+  "cq": "Can a valid transaction save a business-wise incorrect amount?",
+  "ca": "Yes, if that rule is not expressed or checked. ACID does not invent constraints."
+ },
+ "term134-anti-entropy": {
+  "d": "Reconciliation between replicas to detect and repair content divergence.",
+  "detail": "Dynamo describes comparison using Merkle trees. Synchronisation also requires a rule for conflicting versions; detecting the difference does not by itself decide the correct value.",
+  "example": "After a node comes back, the comparison identifies the divergent ranges instead of copying the entire set.",
+  "cq": "Does the same number of keys prove identical replicas?",
+  "ca": "No. Keys, values and versions can differ at the same count."
+ },
+ "term134-backward": {
+  "d": "Compatibility in which a reader with the new schema can read data produced with the old schema.",
+  "detail": "The reader–writer direction matters. The rules for missing fields, default values and types differ between formats; transitive mode extends the set of versions compared.",
+  "example": "The updated consumer must be able to re-read the historical messages kept in the topic.",
+  "cq": "Does this test prove that the old consumer reads the new messages?",
+  "ca": "No. That is the forward direction."
+ },
+ "term134-business-glossary": {
+  "d": "A governed collection of definitions for the terms used by the organisation.",
+  "detail": "It links meaning to owners, rules and data assets. It is not just a list of column names and does not guarantee that implementations respect the definition.",
+  "example": "Net revenue has an approved definition, a formula and a link to the semantic measure used in reports.",
+  "cq": "Do two columns named revenue prove the same measure?",
+  "ca": "No. You compare the population, period, currency and adjustments."
+ },
+ "term134-cap": {
+  "d": "A limit of distributed systems: during a partition, you cannot simultaneously guarantee linearizability and the availability of all eligible requests.",
+  "detail": "Availability has the theorem's formal meaning, not a commercial uptime percentage. CAP does not require choosing two properties at every normal moment.",
+  "example": "Two regions cannot communicate; if both confirm independent writes on the same key, you cannot promise a single, immediately observable order.",
+  "cq": "Does CAP on its own explain latency without partitions?",
+  "ca": "No; the trade-offs in normal operation require separate analysis."
+ },
+ "term134-classification": {
+  "d": "Placing data into categories relevant to meaning, sensitivity and handling rules.",
+  "detail": "A classifier can miss values or produce false alarms. The label is metadata; enforcing access and retention requires separate mechanisms and tests.",
+  "example": "A scan detects personal identification numbers in a free-text column and the result is verified before the policy is applied.",
+  "cq": "Does a Confidential label on its own block any export?",
+  "ca": "No. You must check the effective control on each access path."
+ },
+ "term134-crdt": {
+  "d": "A replicated data type whose update and merge rules guarantee convergence under the model's conditions.",
+  "detail": "The guarantee requires the operations, delivery and merging appropriate to the CRDT variant. It does not arbitrarily guarantee a non-negative balance or any other global invariant.",
+  "example": "A grow-only counter across nodes merges values by taking the maximum per component and then summing the components.",
+  "cq": "Does a counter's convergence automatically authorise unlimited withdrawals?",
+  "ca": "No. Convergence and the business invariant are different properties."
+ },
+ "term134-data-mart": {
+  "d": "A set of analytical data organised for a business function or domain.",
+  "detail": "It can derive from a central warehouse or from its own sources. Autonomy requires definitions and reconciliation to avoid incompatible indicators across teams.",
+  "example": "The sales mart publishes facts and dimensions for margin and revenue, with the same currency policy as central reporting.",
+  "cq": "Is a mart defined only by its small size?",
+  "ca": "No. The purpose and population of the domain define it better than a volume threshold."
+ },
+ "term134-data-steward": {
+  "d": "A role that maintains the meaning, rules and quality of data in the assigned area.",
+  "detail": "It separates semantic responsibility from the operation of infrastructure. Concrete organisational roles must be described, not inferred from a title.",
+  "example": "The steward clarifies what active customer means and approves the rule together with the business owner.",
+  "cq": "Does the database administrator automatically decide the definition of revenue?",
+  "ca": "No. The technical right to administer does not establish authority over meaning."
+ },
+ "term134-differential-privacy": {
+  "d": "A mathematical guarantee that limits how much the distribution of results changes when the participation of a protected unit changes.",
+  "detail": "It requires defining the neighbourhood, the mechanism and the parameters. Adding arbitrary noise does not prove this guarantee and does not replace access control.",
+  "example": "An analysis protects a person, not just a row, if the same person contributes many rows.",
+  "cq": "Does hiding names prove differential privacy?",
+  "ca": "No. A guarantee about the mechanism and the protected unit is required."
+ },
+ "term134-entity-resolution": {
+  "d": "Identifying records from different sources that describe the same real-world entity.",
+  "detail": "Matching can use rules or models and has costs for false merges and false splits. It is not automatically the same as removing identical rows.",
+  "example": "Two people with the same name and different dates of birth are not merged on the name alone.",
+  "cq": "Is a high similarity score a guaranteed business identity?",
+  "ca": "No. You calibrate the threshold and keep evidence and a path for correction."
+ },
+ "term134-etl": {
+  "d": "Integration in which extraction is followed by transformation before loading into the target destination.",
+  "detail": "In ELT, the relevant transformation happens after loading. A system can combine both: name the boundary and the transformation, not the label of the whole project.",
+  "example": "Validating and converting a CSV before publishing to the warehouse is ETL with respect to that destination.",
+  "cq": "Does minor cleansing before landing rule out any later ELT step?",
+  "ca": "No. The order is discussed for the specified stage and destination."
+ },
+ "term134-feature-engineering": {
+  "d": "Transforming data into features relevant for training and using a model.",
+  "detail": "Processing must respect the moment of availability and the same semantics at training and serving time. Validating the representation does not on its own prove predictive usefulness.",
+  "example": "The average of previous purchases is computed only from data available before the moment of prediction.",
+  "cq": "Can you include a total computed after the predicted event?",
+  "ca": "No, if it was not available at prediction time; you would introduce information leakage."
+ },
+ "term134-file-lock": {
+  "d": "A file lock respected by the processes that take part in the locking protocol.",
+  "detail": "flock offers shared or exclusive locks. Do not assume that any process that ignores the protocol is prevented from writing; behaviour on remote filesystems must be checked.",
+  "example": "Two jobs use the same exclusive lock before publishing; a third writes without requesting it.",
+  "cq": "Does cooperative locking also validate the process that ignores it?",
+  "ca": "No. All participants and the storage must respect the chosen contract."
+ },
+ "term134-forward": {
+  "d": "Compatibility in which a reader with the old schema can read data produced with the new schema.",
+  "detail": "It is relevant when producers are upgraded before all consumers. It does not replace checking for changes of meaning or of the concrete format.",
+  "example": "The producer publishes schema v2, and a consumer still on v1 must keep reading.",
+  "cq": "Does FULL mean that any business change is safe?",
+  "ca": "No. Structural compatibility in both directions does not guarantee semantic compatibility."
+ },
+ "term134-functional-dependency": {
+  "d": "A rule X → Y: the same value for X forces the same value for Y in the valid relation.",
+  "detail": "It is a rule of the model, not a coincidental correlation observed in a sample. Estimated statistical dependencies are not automatically guaranteed constraints.",
+  "example": "If product_id determines the current category, two rows with the same product_id and different categories require clarifying the version or repairing the data.",
+  "cq": "Does a sample with no contradictions prove the rule for any future data?",
+  "ca": "No. You need a contract and verification, not just observation."
+ },
+ "term134-inode": {
+  "d": "The metadata structure of a file in a Unix-type file system.",
+  "detail": "The name lives in directory entries; identification also requires the file system, not just the inode number. Data space and the number of inodes are different limits.",
+  "example": "Millions of small files can exhaust the inodes before the available bytes.",
+  "cq": "Does a new name always imply different content and a different inode?",
+  "ca": "No. Hard links can refer to the same file through several names."
+ },
+ "term134-lamport": {
+  "d": "A scalar logical clock that respects the causal order of events.",
+  "detail": "If a causally precedes b, a's timestamp is smaller. The converse is not guaranteed: two ordered numbers do not prove communication between the events.",
+  "example": "A local event with timestamp 4 and an independent one with timestamp 7 can be concurrent.",
+  "cq": "Does L(a) < L(b) prove that a caused b?",
+  "ca": "No. The causal rule implies the order of the timestamps, but the order of the timestamps does not imply that causality."
+ },
+ "term134-lost-update": {
+  "d": "Overwriting a concurrent change with a value calculated from a stale read.",
+  "detail": "Separate read–compute–write from an atomic update. Protection may require a version, a lock or a transaction retry; it depends on the operation and the engine.",
+  "example": "Two clients read 10 and each saves 11; the result is 11, although the intent was two increments.",
+  "cq": "Is UPDATE counter = counter + 1 identical to saving the value 11 read on the client?",
+  "ca": "No. The atomic expression and the absolute value computed earlier have different concurrency contracts."
+ },
+ "term134-normalization": {
+  "d": "Organising relations by attribute dependencies in order to limit redundancy and update anomalies.",
+  "detail": "The decomposition must preserve the necessary information and the relevant rules. A denormalised dimensional model for analytics has a different purpose from the operational model.",
+  "example": "The supplier's address is stored separately from each product to avoid updating it across hundreds of rows.",
+  "cq": "Do more tables automatically mean a correct model?",
+  "ca": "No. You check the keys, the dependencies and lossless joins."
+ },
+ "term134-pacelc": {
+  "d": "A framework that discusses availability versus consistency during partitions, and latency versus consistency during normal operation.",
+  "detail": "It is a tool for analysing choices and configurations, not an immutable label for every use of a database.",
+  "example": "Confirming a write in two regions can add latency even when the network is working.",
+  "cq": "Without partitions, does every consistency trade-off disappear?",
+  "ca": "No. Coordination and replica visibility can carry a latency cost."
+ },
+ "term134-pitr": {
+  "d": "Restoring to a selected time or transaction boundary, using the backup and the necessary log.",
+  "detail": "In PostgreSQL, a base backup and the required WAL sequence must be available. The existence of a backup does not prove that you can reach any requested moment.",
+  "example": "You restore into a separate environment to a point before an erroneous DELETE and reconcile the data before switching the destination.",
+  "cq": "Can a gap in the WAL archive be ignored while still promising the same boundary?",
+  "ca": "No. You must check the recoverable chain and test the restore."
+ },
+ "term134-privacy-budget": {
+  "d": "A budget for the privacy loss associated with the releases of a differentially private mechanism.",
+  "detail": "The composition of several releases must be accounted for. A smaller epsilon implies a stricter limit in the same model; values are not comparable without context.",
+  "example": "Two teams repeat analyses on the same people; the budget does not reset just because they have different accounts.",
+  "cq": "Do a hundred releases automatically have the guarantee of a single one?",
+  "ca": "No. The composition and the conditions of the mechanisms must be evaluated."
+ },
+ "term134-process": {
+  "d": "An instance of execution managed by the operating system, with its own identity and resources.",
+  "detail": "After a fork, the parent and the child have distinct memory spaces; some resources, such as open file descriptors, can remain shared according to the system's rules.",
+  "example": "Modifying a Python list in the child process does not automatically update the list in the parent.",
+  "cq": "Does the same initial memory value mean the same modifiable memory?",
+  "ca": "No. Communicating results requires an explicit mechanism."
+ },
+ "term134-repeatable-read": {
+  "d": "An isolation level that protects repeated reads; the precise guarantees depend on the engine.",
+  "detail": "In PostgreSQL 18, the transaction uses a stable snapshot, but serialisation anomalies can exist. Do not equate the level's name with every SQL implementation.",
+  "example": "A PostgreSQL report re-reads the rows without seeing a concurrent commit made after the snapshot.",
+  "cq": "Is Repeatable Read automatically Serializable?",
+  "ca": "No. You check the engine's guarantees and the invariant that involves several rows."
+ },
+ "term134-residency": {
+  "d": "The geographical location of data storage and processing according to the declared perimeter.",
+  "detail": "The inventory includes backups, telemetry and recovery destinations. Choosing the primary region does not automatically describe all copies.",
+  "example": "The database is in one region, but the backup and the logs are exported to another.",
+  "cq": "Does the database's region prove the residency of all artefacts?",
+  "ca": "No. You check the entire flow and the copies' configurations."
+ },
+ "term134-snapshot-isolation": {
+  "d": "Version-based isolation in which the transaction reads a consistent view of the data.",
+  "detail": "In SQL Server, SNAPSHOT must be enabled and has update conflict rules. A stable view does not eliminate all anomalies between writes on different rows.",
+  "example": "Two operators each see that someone else remains on call and each disables their own row.",
+  "cq": "Does the absence of dirty reads prove serialisability?",
+  "ca": "No. A rule spanning several rows needs appropriate protection, not just a snapshot."
+ },
+ "term134-sovereignty": {
+  "d": "Requirements concerning jurisdiction, governance and control over data and the operations on it.",
+  "detail": "It is broader than physical location. It identifies the operators, access, keys and applicable obligations; the definition is educational and does not establish legal compliance.",
+  "example": "Two services in the same region can have different administration and key-control models.",
+  "cq": "Does a pin on a map prove all sovereignty requirements?",
+  "ca": "No. Location is only one of the dimensions to check."
+ },
+ "term134-survivorship": {
+  "d": "A rule that chooses the record or the values kept in the master result after entity matching.",
+  "detail": "The identity of the same entity and the choice of the trusted attribute are separate decisions. The rule can depend on source, completeness or freshness and must be traceable.",
+  "example": "For the same person, the verified address takes precedence over a newer but unvalidated one, according to the declared policy.",
+  "cq": "Is the most recent value always the correct one?",
+  "ca": "No. Priority and validity must be specified per attribute."
+ },
+ "term134-thread": {
+  "d": "A flow of execution within a process, which shares part of its resources and memory with other threads.",
+  "detail": "POSIX threads share the heap but have their own stacks. Sharing requires synchronising concurrent access; it does not guarantee a CPU speed-up for every runtime.",
+  "example": "Two threads update the same collection without a synchronisation protocol.",
+  "cq": "Does having its own stack eliminate all data races?",
+  "ca": "No. Objects in shared memory remain concurrently accessible."
+ },
+ "term134-vector-clock": {
+  "d": "A structure of per-participant counters used to represent causal relationships between versions.",
+  "detail": "Component-by-component comparison can identify earlier versions and incomparable versions. The metadata and the membership of participants need policies.",
+  "example": "The vectors [2,1] and [1,2] are incomparable; neither dominates component by component.",
+  "cq": "Can you safely delete one of these versions just because the sum of the vector is equal?",
+  "ca": "No. Equal sums do not establish dominance or causal order."
  },
  "v117-t-00e08fdd69": {
   "d": "Reducing the preparation time before execution, within the limits of the available configuration.",
