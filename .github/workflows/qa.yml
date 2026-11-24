@@ -11,6 +11,7 @@ on:
       - "app/**"
       - "content/**"
       - "tools/**"
+      - "android/**"
       - "eslint.config.mjs"
       - ".github/**"
   pull_request:
