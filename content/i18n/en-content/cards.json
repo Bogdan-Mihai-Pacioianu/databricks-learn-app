@@ -627,6 +627,22 @@
   "q": "How do you prepare a lakehouse table to work well in BI?",
   "a": "Five things decided upstream:\n\n1. clean types, with no strings where there are numbers or dates;\n2. integer surrogate keys for relationships, not long strings;\n3. declared and stable granularity;\n4. no technical pipeline columns in the published table;\n5. compacted files, if it is read through Direct Lake.\n\nA slow BI model usually has an upstream cause, not one in DAX."
  },
+ "c116-d750-102": {
+  "q": "A notebook reads a widget. The job defines a parameter with the same name. What reaches the notebook?",
+  "a": "The value supplied by the job. The job parameter feeds the widget, and the notebook's default value remains only for manual runs.\n\nThe mechanism is useful, but it explains a common confusion: someone changes the default value in the notebook, tests it interactively, and the scheduled job carries on with the old value. The practical rule is for the notebook default to be obviously a development value, and for the real parameters to live in the job definition, that is, in the bundle, that is, in git.\n\n```python\ndbutils.widgets.text(\"zi\", \"\")\nzi = dbutils.widgets.get(\"zi\")\nif not zi:\n    raise ValueError(\"parametrul «zi» e obligatoriu în producție\")\n```"
+ },
+ "c116-d750-103": {
+  "q": "Apart from “all succeeded”, what can a task wait for from its dependencies?",
+  "a": "There are six conditions: All succeeded, At least one succeeded, None failed, All done, At least one failed and All failed. The default is All succeeded.\n\nNone failed also requires at least one dependency to have run. All done waits for the dependencies to finish regardless of the outcome; it does not guarantee success. If all the dependencies are Excluded, the task is excluded regardless of the condition. Choose the condition according to the concrete role: publishing, clean-up or incident handling."
+ },
+ "c116-d750-104": {
+  "q": "A task did not run. What does the `Excluded` state mean compared with `Upstream failed`?",
+  "a": "Excluded and Upstream failed are different states of a task that did not run.\n\nA failure-handling branch becomes Excluded when its condition is not met. Upstream failed shows that the success requirement of the dependencies was not satisfied. In downstream evaluation, Excluded is treated as success and Upstream failed as failure. The essential exception: if all the dependencies are excluded, the downstream task is excluded too."
+ },
+ "c116-d750-105": {
+  "q": "A remediation task was excluded, and all five tasks after it were excluded as well. Is this a defect?",
+  "a": "No. If all of a task's dependencies are excluded, the task becomes excluded too, and the effect propagates down the chain.\n\nThis is the intended behaviour: a remediation branch that had nothing to remediate must not run halfway. The design consequence is that a conditional branch must be complete — everything that depends exclusively on it disappears along with it. If a task at the end of the chain must run anyway, it needs a dependency on the main branch as well, not only on the conditional one."
+ },
  "cap-001": {
   "q": "`timestamp` with or without a time zone: what is the difference?",
   "a": "**With time zone** (`TIMESTAMP_LTZ`, `timestamptz`) — represents an **absolute moment**; it is stored normalised to UTC and displayed in the session's time zone.\n\n**Without time zone** (`TIMESTAMP_NTZ`) — just \"what the clock showed\", without saying where. Two identical rows can mean different moments.\n\nThe rule: for events use the time-zone-aware variant; for things tied to a local calendar (a branch's opening time) use the variant without a time zone **plus** a column holding the zone.\n\nSpark reads an ordinary `TIMESTAMP` as an absolute moment, which surprises people coming from SQL Server."
@@ -3591,6 +3607,38 @@
   "q": "What does DMS full load plus CDC mean?",
   "a": "An initial load followed by capturing changes, for supported sources.\n\nThe source may accumulate changes not yet applied at the destination."
  },
+ "skill119-0772ba70ba96-apply": {
+  "q": "Flink checkpoint alignment: how do you apply the idea?",
+  "a": "Checkpoint duration grows when inputs run at very different speeds.\n\nYou analyse backpressure, alignment and the compatible checkpoint options. You measure duration, size and recovery time."
+ },
+ "skill119-0772ba70ba96-debug": {
+  "q": "Flink checkpoint alignment: why is the proposal wrong?",
+  "a": "Checkpoint duration grows when inputs run at very different speeds.\n\nProposal: You declare a checkpoint equivalent to saving only the final result.\n\nThe mechanism coordinates the state and the positions relevant for recovery as well. You measure duration, size and recovery time."
+ },
+ "skill119-0772ba70ba96-design": {
+  "q": "Flink checkpoint alignment: how do you design and validate the solution?",
+  "a": "Checkpoint duration grows when inputs run at very different speeds.\n\nYou analyse backpressure, alignment and the compatible checkpoint options. You measure duration, size and recovery time.\n\n**Rejected alternative:** You switch off checkpoints to hide the delay. You would remove a component required by the recovery requirement."
+ },
+ "skill119-0772ba70ba96-understand": {
+  "q": "What does Flink checkpoint alignment mean?",
+  "a": "Coordinating checkpoint barriers at operator inputs according to the mode used.\n\nThe mechanism coordinates the state and the positions relevant for recovery as well."
+ },
+ "skill119-07747ea2ec70-apply": {
+  "q": "Data contract compatibility: how do you apply the idea?",
+  "a": "A column keeps its name, but the amount changes from bani (hundredths) to lei.\n\nYou treat the semantic change as a contract change and coordinate the consumers. You test the units, the examples and the consumer versions."
+ },
+ "skill119-07747ea2ec70-debug": {
+  "q": "Data contract compatibility: why is the proposal wrong?",
+  "a": "A column keeps its name, but the amount changes from bani (hundredths) to lei.\n\nProposal: You declare the change compatible just because the schema has the same types.\n\nA numeric type does not describe the unit and the meaning of the value. You test the units, the examples and the consumer versions."
+ },
+ "skill119-07747ea2ec70-design": {
+  "q": "Data contract compatibility: how do you design and validate the solution?",
+  "a": "A column keeps its name, but the amount changes from bani (hundredths) to lei.\n\nYou treat the semantic change as a contract change and coordinate the consumers. You test the units, the examples and the consumer versions.\n\n**Rejected alternative:** You publish the change with no notification and no version. Consumers can produce wrong results with no syntax error."
+ },
+ "skill119-07747ea2ec70-understand": {
+  "q": "What does Data contract compatibility mean?",
+  "a": "Preserving the agreed usage as the schema and semantics of a dataset evolve.\n\nA numeric type does not describe the unit and the meaning of the value."
+ },
  "skill119-07c58bee7113-apply": {
   "q": "BigQuery materialized view: how do you apply the idea?",
   "a": "The same expensive aggregate is requested frequently over large data.\n\nYou evaluate a materialized view compatible with the expression and the required freshness. You check query support, refresh and use in the plan."
@@ -3847,6 +3895,22 @@
   "q": "What does Snowflake COPY INTO mean?",
   "a": "Loading data from files into tables, with options and load records.\n\nTolerance options can allow loads that need reconciliation."
  },
+ "skill119-1b46211a382c-apply": {
+  "q": "Quantile versus average: how do you apply the idea?",
+  "a": "Average latency is low, but some users wait a very long time.\n\nYou analyse quantiles and the distribution, not just the mean. You compare p50, p95 and p99 over consistent windows and populations."
+ },
+ "skill119-1b46211a382c-debug": {
+  "q": "Quantile versus average: why is the proposal wrong?",
+  "a": "Average latency is low, but some users wait a very long time.\n\nProposal: You declare the experience good based on the mean alone.\n\nThe mean can hide a tail of high latencies. You compare p50, p95 and p99 over consistent windows and populations."
+ },
+ "skill119-1b46211a382c-design": {
+  "q": "Quantile versus average: how do you design and validate the solution?",
+  "a": "Average latency is low, but some users wait a very long time.\n\nYou analyse quantiles and the distribution, not just the mean. You compare p50, p95 and p99 over consistent windows and populations.\n\n**Rejected alternative:** You add up group quantiles to get the global quantile. Quantiles are generally not aggregable by addition."
+ },
+ "skill119-1b46211a382c-understand": {
+  "q": "What does Quantile versus average mean?",
+  "a": "A quantile describes a boundary of the distribution, while the mean is the sum divided by the count.\n\nThe mean can hide a tail of high latencies."
+ },
  "skill119-1ce967b06bf7-apply": {
   "q": "Pandas API on Spark: how do you apply the idea?",
   "a": "A pandas transformation is ported to a dataset too large for local memory.\n\nYou check the supported operations, the index and the distributed plan. You measure the shuffle and compare the results against a reference set."
@@ -3959,6 +4023,22 @@
   "q": "What does Cassandra partition design mean?",
   "a": "Designing the partition key and the ordering according to the queries and the data distribution.\n\nA dominant key does not become well distributed merely because a cluster exists."
  },
+ "skill119-2ecd15cb4758-apply": {
+  "q": "Missingness mechanism: how do you apply the idea?",
+  "a": "Income is missing more often for a particular customer segment.\n\nYou profile the gaps by segment and choose the treatment by meaning and use. You measure the effect of imputation and keep the missingness indicator when useful."
+ },
+ "skill119-2ecd15cb4758-debug": {
+  "q": "Missingness mechanism: why is the proposal wrong?",
+  "a": "Income is missing more often for a particular customer segment.\n\nProposal: You replace every missing value with zero without a contract.\n\nZero may have a different economic meaning from unknown. You measure the effect of imputation and keep the missingness indicator when useful."
+ },
+ "skill119-2ecd15cb4758-design": {
+  "q": "Missingness mechanism: how do you design and validate the solution?",
+  "a": "Income is missing more often for a particular customer segment.\n\nYou profile the gaps by segment and choose the treatment by meaning and use. You measure the effect of imputation and keep the missingness indicator when useful.\n\n**Rejected alternative:** You delete all incomplete rows without assessing the population. You could systematically remove a segment and introduce bias."
+ },
+ "skill119-2ecd15cb4758-understand": {
+  "q": "What does Missingness mechanism mean?",
+  "a": "The relationship between missing data and observed or unobserved values.\n\nZero may have a different economic meaning from unknown."
+ },
  "skill119-304058f809c2-apply": {
   "q": "SCD2 interval consistency: how do you apply the idea?",
   "a": "A customer has two active versions covering the same date.\n\nYou correct the rules for closing and inserting versions. You test overlaps, boundaries and the number of active versions per key."
@@ -3974,6 +4054,22 @@
  "skill119-304058f809c2-understand": {
   "q": "What does SCD2 interval consistency mean?",
   "a": "Keeping dimension versions with coherent time intervals per key.\n\nYou hide a violation of the history instead of repairing the intervals."
+ },
+ "skill119-33a96fd76158-apply": {
+  "q": "Reproducible dependency lock: how do you apply the idea?",
+  "a": "Two installs of the same project pick different dependency versions.\n\nYou use the lock file and a verified installation procedure. You test a clean environment and verify updates through the same suite."
+ },
+ "skill119-33a96fd76158-debug": {
+  "q": "Reproducible dependency lock: why is the proposal wrong?",
+  "a": "Two installs of the same project pick different dependency versions.\n\nProposal: You pin only the application version, ignoring the dependencies.\n\nThe environment may vary even if the project source has not changed. You test a clean environment and verify updates through the same suite."
+ },
+ "skill119-33a96fd76158-design": {
+  "q": "Reproducible dependency lock: how do you design and validate the solution?",
+  "a": "Two installs of the same project pick different dependency versions.\n\nYou use the lock file and a verified installation procedure. You test a clean environment and verify updates through the same suite.\n\n**Rejected alternative:** You publish automatic updates straight to production without checks. A new version may change semantics or compatibility."
+ },
+ "skill119-33a96fd76158-understand": {
+  "q": "What does Reproducible dependency lock mean?",
+  "a": "A record of resolved versions for the controlled recreation of the environment.\n\nThe environment may vary even if the project source has not changed."
  },
  "skill119-371342f0dd6b-apply": {
   "q": "Redshift distribution: how do you apply the idea?",
@@ -4055,6 +4151,22 @@
   "q": "What does Fabric Lakehouse SQL endpoint mean?",
   "a": "A SQL interface for analysing Lakehouse data, with the documented capabilities.\n\nThe SQL interfaces of services do not necessarily have the same capabilities."
  },
+ "skill119-3a1bdd58ac6f-apply": {
+  "q": "Contract test boundary: how do you apply the idea?",
+  "a": "The API changes the type of the identifier, and the consumer's parser breaks.\n\nYou test the schema and the contract examples at the boundary between the two components. You check old and new versions and the policy on incompatible changes."
+ },
+ "skill119-3a1bdd58ac6f-debug": {
+  "q": "Contract test boundary: why is the proposal wrong?",
+  "a": "The API changes the type of the identifier, and the consumer's parser breaks.\n\nProposal: You test only an internal function without the real messages.\n\nThe test does not exercise the interface where the incompatibility appears. You check old and new versions and the policy on incompatible changes."
+ },
+ "skill119-3a1bdd58ac6f-design": {
+  "q": "Contract test boundary: how do you design and validate the solution?",
+  "a": "The API changes the type of the identifier, and the consumer's parser breaks.\n\nYou test the schema and the contract examples at the boundary between the two components. You check old and new versions and the policy on incompatible changes.\n\n**Rejected alternative:** You choose to accept any type without checks. You would push the semantic error later into the pipeline."
+ },
+ "skill119-3a1bdd58ac6f-understand": {
+  "q": "What does Contract test boundary mean?",
+  "a": "Checking the compatibility of a producer and a consumer at the agreed interface.\n\nThe test does not exercise the interface where the incompatibility appears."
+ },
  "skill119-4213adb3417f-apply": {
   "q": "Fabric replay validation: how do you apply the idea?",
   "a": "The reprocessing of history runs in parallel with current ingestion.\n\nYou isolate the result and control concurrency and the publication boundary. You reconcile keys, totals and overlaps before replacing."
@@ -4119,6 +4231,22 @@
   "q": "What does Spark timestamp semantics mean?",
   "a": "Interpreting time according to the temporal type, the time zone and the operations used.\n\nSome local times are ambiguous or non-existent during seasonal transitions."
  },
+ "skill119-4c1a755362f6-apply": {
+  "q": "Drift reference window: how do you apply the idea?",
+  "a": "Monday's volume is compared only with Sunday's and raises false alarms.\n\nYou choose a reference that accounts for seasonality and known changes. You test the alert on normal periods and historical incidents."
+ },
+ "skill119-4c1a755362f6-debug": {
+  "q": "Drift reference window: why is the proposal wrong?",
+  "a": "Monday's volume is compared only with Sunday's and raises false alarms.\n\nProposal: You use a single threshold with no calendar context.\n\nNormal seasonality may be mistaken for an anomaly. You test the alert on normal periods and historical incidents."
+ },
+ "skill119-4c1a755362f6-design": {
+  "q": "Drift reference window: how do you design and validate the solution?",
+  "a": "Monday's volume is compared only with Sunday's and raises false alarms.\n\nYou choose a reference that accounts for seasonality and known changes. You test the alert on normal periods and historical incidents.\n\n**Rejected alternative:** You treat any difference in distribution as a data error. A genuine business change can produce the same statistical observation."
+ },
+ "skill119-4c1a755362f6-understand": {
+  "q": "What does Drift reference window mean?",
+  "a": "A reference window used for comparing data distributions.\n\nNormal seasonality may be mistaken for an anomaly."
+ },
  "skill119-4c334955467d-apply": {
   "q": "BigQuery sharing: how do you apply the idea?",
   "a": "Two organisations want the same data definition without uncontrolled daily extracts.\n\nYou evaluate the sharing mechanism and the access, region and consumption conditions. You test the identities and track schema changes and costs."
@@ -4134,6 +4262,38 @@
  "skill119-4c334955467d-understand": {
   "q": "What does BigQuery sharing mean?",
   "a": "Controlled publication of datasets to authorised consumers.\n\nAuthorised collaboration does not require exposing the data to any user."
+ },
+ "skill119-4fbe21295681-apply": {
+  "q": "Deterministic transformation: how do you apply the idea?",
+  "a": "Reprocessing uses the current time and produces a different partition on every attempt.\n\nYou pass the window and the execution-dependent values in explicitly. You run the same input twice and compare the results required by the contract."
+ },
+ "skill119-4fbe21295681-debug": {
+  "q": "Deterministic transformation: why is the proposal wrong?",
+  "a": "Reprocessing uses the current time and produces a different partition on every attempt.\n\nProposal: You use the system clock, hidden inside every function.\n\nThe result depends on when the rerun happens and becomes hard to reproduce. You run the same input twice and compare the results required by the contract."
+ },
+ "skill119-4fbe21295681-design": {
+  "q": "Deterministic transformation: how do you design and validate the solution?",
+  "a": "Reprocessing uses the current time and produces a different partition on every attempt.\n\nYou pass the window and the execution-dependent values in explicitly. You run the same input twice and compare the results required by the contract.\n\n**Rejected alternative:** You assume determinism automatically guarantees write idempotence. The same values may still be appended several times at the destination."
+ },
+ "skill119-4fbe21295681-understand": {
+  "q": "What does Deterministic transformation mean?",
+  "a": "A transformation that produces the defined result for the same input and the same relevant parameters.\n\nThe result depends on when the rerun happens and becomes hard to reproduce."
+ },
+ "skill119-5312d54a6de3-apply": {
+  "q": "Avro reader writer schema: how do you apply the idea?",
+  "a": "A new consumer reads old files that lack a newly added field.\n\nYou define the reader schema and the default values according to the resolution rules. You test old data with a new reader, and the reverse direction required by the contract."
+ },
+ "skill119-5312d54a6de3-debug": {
+  "q": "Avro reader writer schema: why is the proposal wrong?",
+  "a": "A new consumer reads old files that lack a newly added field.\n\nProposal: You declare every new field automatically compatible.\n\nCompatibility depends on the schema, the defaults and the direction of reading. You test old data with a new reader, and the reverse direction required by the contract."
+ },
+ "skill119-5312d54a6de3-design": {
+  "q": "Avro reader writer schema: how do you design and validate the solution?",
+  "a": "A new consumer reads old files that lack a newly added field.\n\nYou define the reader schema and the default values according to the resolution rules. You test old data with a new reader, and the reverse direction required by the contract.\n\n**Rejected alternative:** You only check that the schema JSON is valid. Valid syntax does not prove that the reader-writer pair can be resolved."
+ },
+ "skill119-5312d54a6de3-understand": {
+  "q": "What does Avro reader writer schema mean?",
+  "a": "Separating the schemas used for writing and reading so that Avro data can be resolved.\n\nCompatibility depends on the schema, the defaults and the direction of reading."
  },
  "skill119-534513833ad3-apply": {
   "q": "Fabric workspace roles: how do you apply the idea?",
@@ -4247,6 +4407,22 @@
   "q": "What does Photon fallback mean?",
   "a": "Running some operations outside the Photon engine when they are not supported there.\n\nCode that leaves the native engine does not automatically get the same acceleration."
  },
+ "skill119-5a5c2a35208c-apply": {
+  "q": "Data product ownership: how do you apply the idea?",
+  "a": "A critical table has documentation, but nobody responds to incidents.\n\nYou define the owner, the operational contact and the service conditions. You test escalation and the currency of the documentation with the responsible team."
+ },
+ "skill119-5a5c2a35208c-debug": {
+  "q": "Data product ownership: why is the proposal wrong?",
+  "a": "A critical table has documentation, but nobody responds to incidents.\n\nProposal: You treat a team name in a catalogue as a complete procedure.\n\nA name does not automatically define the incident response and the service obligations. You test escalation and the currency of the documentation with the responsible team."
+ },
+ "skill119-5a5c2a35208c-design": {
+  "q": "Data product ownership: how do you design and validate the solution?",
+  "a": "A critical table has documentation, but nobody responds to incidents.\n\nYou define the owner, the operational contact and the service conditions. You test escalation and the currency of the documentation with the responsible team.\n\n**Rejected alternative:** You pass every problem on to the consumer. The producer has responsibilities for the contract and the operation of the published data."
+ },
+ "skill119-5a5c2a35208c-understand": {
+  "q": "What does Data product ownership mean?",
+  "a": "Explicit responsibility for the meaning, quality, access and operation of a data product.\n\nA name does not automatically define the incident response and the service obligations."
+ },
  "skill119-5e162bb78034-apply": {
   "q": "Spark null-safe equality: how do you apply the idea?",
   "a": "Reconciliation must identify rows with the same values, including NULL.\n\nYou use a null-safe comparison for the fields where the contract requires equality. You test NULL with NULL, NULL with a value, and differing values."
@@ -4342,6 +4518,22 @@
  "skill119-60fb9fac87fe-understand": {
   "q": "What does Fabric capacity smoothing mean?",
   "a": "Spreading the accounting of consumption over time according to the operation type and the capacity rules.\n\nAccounting and the observed pressure must not be reduced to the current process."
+ },
+ "skill119-630c02136cf3-apply": {
+  "q": "Dependency injection: how do you apply the idea?",
+  "a": "The transformation function directly opens the production connection in a test.\n\nYou separate the pure logic and pass the access interface in as a dependency. You test the transformation without a network and verify the integration separately."
+ },
+ "skill119-630c02136cf3-debug": {
+  "q": "Dependency injection: why is the proposal wrong?",
+  "a": "The transformation function directly opens the production connection in a test.\n\nProposal: You replace all checks with mocks that confirm anything.\n\nYou could validate only the mock's configuration, not the system's behaviour. You test the transformation without a network and verify the integration separately."
+ },
+ "skill119-630c02136cf3-design": {
+  "q": "Dependency injection: how do you design and validate the solution?",
+  "a": "The transformation function directly opens the production connection in a test.\n\nYou separate the pure logic and pass the access interface in as a dependency. You test the transformation without a network and verify the integration separately.\n\n**Rejected alternative:** You read credentials when each module is imported. Importing becomes dependent on the external environment and hard to isolate."
+ },
+ "skill119-630c02136cf3-understand": {
+  "q": "What does Dependency injection mean?",
+  "a": "Passing dependencies explicitly into code instead of constructing them in a hidden way.\n\nYou could validate only the mock's configuration, not the system's behaviour."
  },
  "skill119-651fb05084a2-apply": {
   "q": "Kinesis enhanced fan-out: how do you apply the idea?",
@@ -4503,6 +4695,22 @@
   "q": "What does Snowflake Time Travel mean?",
   "a": "Access to historical versions within the available retention period.\n\nThe available retention limits the recovery window."
  },
+ "skill119-790cd9d1b38e-apply": {
+  "q": "Embedding version migration: how do you apply the idea?",
+  "a": "The documents have old vectors, and the queries use a new model.\n\nYou reindex or separate the versions and validate retrieval before the switchover. You compare dimensions, the metric and the results on reference questions."
+ },
+ "skill119-790cd9d1b38e-debug": {
+  "q": "Embedding version migration: why is the proposal wrong?",
+  "a": "The documents have old vectors, and the queries use a new model.\n\nProposal: You arbitrarily mix the models' vectors because they have the same length.\n\nThe same dimensionality does not guarantee a comparable semantic space. You compare dimensions, the metric and the results on reference questions."
+ },
+ "skill119-790cd9d1b38e-design": {
+  "q": "Embedding version migration: how do you design and validate the solution?",
+  "a": "The documents have old vectors, and the queries use a new model.\n\nYou reindex or separate the versions and validate retrieval before the switchover. You compare dimensions, the metric and the results on reference questions.\n\n**Rejected alternative:** You delete the old index before validating the new one. You would lose the rollback path if retrieval degrades."
+ },
+ "skill119-790cd9d1b38e-understand": {
+  "q": "What does Embedding version migration mean?",
+  "a": "A controlled change of the embedding model and the compatible index.\n\nThe same dimensionality does not guarantee a comparable semantic space."
+ },
  "skill119-7aa4cb95cd3d-apply": {
   "q": "Fabric incremental watermark: how do you apply the idea?",
   "a": "A pipeline advances the watermark before the write is confirmed.\n\nYou publish progress only after validating the effect at the destination. You test failure between extraction, writing and advancing the boundary."
@@ -4567,6 +4775,38 @@
   "q": "What does Spark deterministic dedup mean?",
   "a": "The reproducible choice of one row per key based on a complete ordering.\n\nThe physical order of distributed data is not a business rule."
  },
+ "skill119-85be80d7f7e6-apply": {
+  "q": "Flink keyed state: how do you apply the idea?",
+  "a": "An event counter must be maintained separately for each customer.\n\nYou partition by the business key and choose the state needed for the computation. You test key isolation, recovery and state growth."
+ },
+ "skill119-85be80d7f7e6-debug": {
+  "q": "Flink keyed state: why is the proposal wrong?",
+  "a": "An event counter must be maintained separately for each customer.\n\nProposal: You keep all the counters in a local variable with no integration with state.\n\nAn ordinary variable does not automatically provide engine-managed recovery. You test key isolation, recovery and state growth."
+ },
+ "skill119-85be80d7f7e6-design": {
+  "q": "Flink keyed state: how do you design and validate the solution?",
+  "a": "An event counter must be maintained separately for each customer.\n\nYou partition by the business key and choose the state needed for the computation. You test key isolation, recovery and state growth.\n\n**Rejected alternative:** You choose a constant key for all customers. You would concentrate the computation and lose the logical separation of customers."
+ },
+ "skill119-85be80d7f7e6-understand": {
+  "q": "What does Flink keyed state mean?",
+  "a": "State associated with a key by stateful Flink operators.\n\nAn ordinary variable does not automatically provide engine-managed recovery."
+ },
+ "skill119-885bd431ee1b-apply": {
+  "q": "Hudi merge-on-read: how do you apply the idea?",
+  "a": "Ingestion has many updates and compaction must be controlled.\n\nYou design the compaction policy and the query type suited to freshness. You measure the backlog, the read cost and the result latency."
+ },
+ "skill119-885bd431ee1b-debug": {
+  "q": "Hudi merge-on-read: why is the proposal wrong?",
+  "a": "Ingestion has many updates and compaction must be controlled.\n\nProposal: You assume the logs never need to be maintained.\n\nAccumulation can shift the cost towards reading and maintenance. You measure the backlog, the read cost and the result latency."
+ },
+ "skill119-885bd431ee1b-design": {
+  "q": "Hudi merge-on-read: how do you design and validate the solution?",
+  "a": "Ingestion has many updates and compaction must be controlled.\n\nYou design the compaction policy and the query type suited to freshness. You measure the backlog, the read cost and the result latency.\n\n**Rejected alternative:** You compare only ingestion speed, ignoring queries. You could optimise the producer at the expense of the consumers."
+ },
+ "skill119-885bd431ee1b-understand": {
+  "q": "What does Hudi merge-on-read mean?",
+  "a": "A Hudi layout that can combine base files and logs for the result that is read.\n\nAccumulation can shift the cost towards reading and maintenance."
+ },
  "skill119-8a05c050247f-apply": {
   "q": "Runtime dependency pinning: how do you apply the idea?",
   "a": "The notebook works interactively, but the scheduled job cannot find the library.\n\nYou declare the dependencies in the environment used by the job and test a clean install. You check the version, the compatibility and the identity of the scheduled run."
@@ -4582,6 +4822,38 @@
  "skill119-8a05c050247f-understand": {
   "q": "What does Runtime dependency pinning mean?",
   "a": "Pinning and verifying runtime and library versions for reproducible runs.\n\nThat session does not define the environment of every future run."
+ },
+ "skill119-8b0e53dda3d0-apply": {
+  "q": "Migration reconciliation: how do you apply the idea?",
+  "a": "Two platforms have the same number of rows, but some amounts differ.\n\nYou compare keys, values, totals and conversions over aligned windows. You test NULLs, time zones, precision and deletions."
+ },
+ "skill119-8b0e53dda3d0-debug": {
+  "q": "Migration reconciliation: why is the proposal wrong?",
+  "a": "Two platforms have the same number of rows, but some amounts differ.\n\nProposal: You approve the migration solely on the count.\n\nThe same row count can hide replacements or corrupted values. You test NULLs, time zones, precision and deletions."
+ },
+ "skill119-8b0e53dda3d0-design": {
+  "q": "Migration reconciliation: how do you design and validate the solution?",
+  "a": "Two platforms have the same number of rows, but some amounts differ.\n\nYou compare keys, values, totals and conversions over aligned windows. You test NULLs, time zones, precision and deletions.\n\n**Rejected alternative:** You compare different time windows without recording the boundary. Differences may come from misaligned populations, not just from the migration."
+ },
+ "skill119-8b0e53dda3d0-understand": {
+  "q": "What does Migration reconciliation mean?",
+  "a": "Verifying the required equivalence between source and target before the cutover.\n\nThe same row count can hide replacements or corrupted values."
+ },
+ "skill119-8b17bf944aab-apply": {
+  "q": "Streaming sink guarantee: how do you apply the idea?",
+  "a": "The engine recovers state, but the HTTP write may be repeated after a restart.\n\nYou use a compatible transactional sink or a verifiable idempotent effect. You test a failure after the external effect and before the checkpoint is confirmed."
+ },
+ "skill119-8b17bf944aab-debug": {
+  "q": "Streaming sink guarantee: why is the proposal wrong?",
+  "a": "The engine recovers state, but the HTTP write may be repeated after a restart.\n\nProposal: You deduce exactly-once for any API solely from the engine's checkpoint.\n\nAn external effect does not automatically take part in the recovery protocol. You test a failure after the external effect and before the checkpoint is confirmed."
+ },
+ "skill119-8b17bf944aab-design": {
+  "q": "Streaming sink guarantee: how do you design and validate the solution?",
+  "a": "The engine recovers state, but the HTTP write may be repeated after a restart.\n\nYou use a compatible transactional sink or a verifiable idempotent effect. You test a failure after the external effect and before the checkpoint is confirmed.\n\n**Rejected alternative:** You confirm progress before performing the write. A failure could turn a replay into a lost effect."
+ },
+ "skill119-8b17bf944aab-understand": {
+  "q": "What does Streaming sink guarantee mean?",
+  "a": "The guarantee of the effect at the destination in combination with the source and the engine's recovery.\n\nAn external effect does not automatically take part in the recovery protocol."
  },
  "skill119-8b28a57f927a-apply": {
   "q": "Snowflake micro-partition: how do you apply the idea?",
@@ -4646,6 +4918,22 @@
  "skill119-8eff8587863e-understand": {
   "q": "What does Fabric deployment binding mean?",
   "a": "Associating the promoted items with the resources and connections of the target environment.\n\nTransferring artefacts does not confirm the semantics of the bindings used."
+ },
+ "skill119-8fe7758c6db1-apply": {
+  "q": "Open table client compatibility: how do you apply the idea?",
+  "a": "Two engines read the same table, and one does not support a new feature.\n\nYou check the client matrix before enabling the feature. You test reading and writing with all the engines actually used."
+ },
+ "skill119-8fe7758c6db1-debug": {
+  "q": "Open table client compatibility: why is the proposal wrong?",
+  "a": "Two engines read the same table, and one does not support a new feature.\n\nProposal: You assume compatibility just because all the files are Parquet.\n\nTable metadata and protocol add requirements on top of the file format. You test reading and writing with all the engines actually used."
+ },
+ "skill119-8fe7758c6db1-design": {
+  "q": "Open table client compatibility: how do you design and validate the solution?",
+  "a": "Two engines read the same table, and one does not support a new feature.\n\nYou check the client matrix before enabling the feature. You test reading and writing with all the engines actually used.\n\n**Rejected alternative:** You automatically enable every new feature in production. You may break a client that does not understand the new protocol."
+ },
+ "skill119-8fe7758c6db1-understand": {
+  "q": "What does Open table client compatibility mean?",
+  "a": "The compatibility of engines with the features and versions of a table format.\n\nTable metadata and protocol add requirements on top of the file format."
  },
  "skill119-9000adf48a9f-apply": {
   "q": "Snowflake dynamic table: how do you apply the idea?",
@@ -4727,6 +5015,22 @@
   "q": "What does Dataplex governance mean?",
   "a": "Capabilities for cataloguing and governing data assets.\n\nDescriptive metadata does not automatically grant authorisation on the resource."
  },
+ "skill119-9c8f0a60abb7-apply": {
+  "q": "RPO versus RTO: how do you apply the idea?",
+  "a": "The service must be rebuilt within two hours, with at most fifteen minutes of data lost.\n\nYou design recovery time and the recoverable-data boundary separately. You test the restore and measure both the time and the data gap."
+ },
+ "skill119-9c8f0a60abb7-debug": {
+  "q": "RPO versus RTO: why is the proposal wrong?",
+  "a": "The service must be rebuilt within two hours, with at most fifteen minutes of data lost.\n\nProposal: You interpret the two hours as the volume of data loss accepted.\n\nYou have confused the restore time with the data-loss objective. You test the restore and measure both the time and the data gap."
+ },
+ "skill119-9c8f0a60abb7-design": {
+  "q": "RPO versus RTO: how do you design and validate the solution?",
+  "a": "The service must be rebuilt within two hours, with at most fifteen minutes of data lost.\n\nYou design recovery time and the recoverable-data boundary separately. You test the restore and measure both the time and the data gap.\n\n**Rejected alternative:** You treat the existence of a backup as proof of both objectives. The objectives must be proven through the recovery procedure, not inferred from the existence of the copy."
+ },
+ "skill119-9c8f0a60abb7-understand": {
+  "q": "What does RPO versus RTO mean?",
+  "a": "RPO concerns the tolerated data loss, and RTO the target time to restore.\n\nYou have confused the restore time with the data-loss objective."
+ },
  "skill119-9e15dff8b3c6-apply": {
   "q": "Snowflake clustering key: how do you apply the idea?",
   "a": "A very large table is repeatedly filtered by the same dimensions.\n\nYou evaluate the clustering key by the queries and the maintenance cost. You measure pruning, duration and consumption before and after."
@@ -4806,6 +5110,22 @@
  "skill119-a2c8e287f612-understand": {
   "q": "What does Step Functions orchestration mean?",
   "a": "Coordinating the stages of a workflow through explicit states and transitions.\n\nA permanent error can consume resources without progress."
+ },
+ "skill119-a34a9004f3e4-apply": {
+  "q": "Compression splittability: how do you apply the idea?",
+  "a": "A huge export in a single compressed stream produces one dominant task.\n\nYou evaluate the format, the codec and the splitting of files according to the reading engine. You check the number of partitions and the real parallelism of the scan."
+ },
+ "skill119-a34a9004f3e4-debug": {
+  "q": "Compression splittability: why is the proposal wrong?",
+  "a": "A huge export in a single compressed stream produces one dominant task.\n\nProposal: You assume several executors share any compressed file.\n\nDecoding may have dependencies that limit splitting. You check the number of partitions and the real parallelism of the scan."
+ },
+ "skill119-a34a9004f3e4-design": {
+  "q": "Compression splittability: how do you design and validate the solution?",
+  "a": "A huge export in a single compressed stream produces one dominant task.\n\nYou evaluate the format, the codec and the splitting of files according to the reading engine. You check the number of partitions and the real parallelism of the scan.\n\n**Rejected alternative:** You publish thousands of very small files as the only remedy. You would replace the bottleneck with file and metadata overhead."
+ },
+ "skill119-a34a9004f3e4-understand": {
+  "q": "What does Compression splittability mean?",
+  "a": "The ability to process segments of a compressed file independently, in the context of the format and the engine.\n\nDecoding may have dependencies that limit splitting."
  },
  "skill119-a390d80afc2a-apply": {
   "q": "Glue job bookmark: how do you apply the idea?",
@@ -4887,6 +5207,22 @@
   "q": "What does Fabric environment publication mean?",
   "a": "Publishing a Spark environment with libraries and configurations for reproducible use.\n\nThe interactive environment is not automatically the configuration of the scheduled run."
  },
+ "skill119-ad86149ed641-apply": {
+  "q": "Weighted mean aggregation: how do you apply the idea?",
+  "a": "Two stores have per-order averages, but very different numbers of orders.\n\nYou rebuild the global average from sums and counts, or equivalent weights. You check the total of the weights and the handling of groups with no observations."
+ },
+ "skill119-ad86149ed641-debug": {
+  "q": "Weighted mean aggregation: why is the proposal wrong?",
+  "a": "Two stores have per-order averages, but very different numbers of orders.\n\nProposal: You take the simple mean of the store averages.\n\nYou would give equal weight to groups of different sizes. You check the total of the weights and the handling of groups with no observations."
+ },
+ "skill119-ad86149ed641-design": {
+  "q": "Weighted mean aggregation: how do you design and validate the solution?",
+  "a": "Two stores have per-order averages, but very different numbers of orders.\n\nYou rebuild the global average from sums and counts, or equivalent weights. You check the total of the weights and the handling of groups with no observations.\n\n**Rejected alternative:** You divide total revenue by the number of stores. The denominator no longer represents the number of orders that the metric requires."
+ },
+ "skill119-ad86149ed641-understand": {
+  "q": "What does Weighted mean aggregation mean?",
+  "a": "A mean computed with weights that reflect group size or the relevant exposure.\n\nYou would give equal weight to groups of different sizes."
+ },
  "skill119-adb0a68e0e68-apply": {
   "q": "Delta incremental delete boundary: how do you apply the idea?",
   "a": "A batch contains updates for one hundred out of a million customers.\n\nYou apply only the batch's explicit changes and deletes. You check the completeness contract before deleting the absent keys."
@@ -4935,6 +5271,22 @@
   "q": "What does S3 lifecycle mean?",
   "a": "Rules that move or expire objects based on retention conditions.\n\nA consumer may need fast access that is incompatible with restoration."
  },
+ "skill119-b464281c839a-apply": {
+  "q": "Property-based test: how do you apply the idea?",
+  "a": "Deduplication passes the chosen examples but fails on combinations of keys.\n\nYou define properties such as idempotence and preservation of distinct keys. You test empty inputs, equalities and reordering."
+ },
+ "skill119-b464281c839a-debug": {
+  "q": "Property-based test: why is the proposal wrong?",
+  "a": "Deduplication passes the chosen examples but fails on combinations of keys.\n\nProposal: You check only one example with a single key.\n\nA single example does not exercise the relationships between keys and the boundaries. You test empty inputs, equalities and reordering."
+ },
+ "skill119-b464281c839a-design": {
+  "q": "Property-based test: how do you design and validate the solution?",
+  "a": "Deduplication passes the chosen examples but fails on combinations of keys.\n\nYou define properties such as idempotence and preservation of distinct keys. You test empty inputs, equalities and reordering.\n\n**Rejected alternative:** You consider the property sufficient without verifying the contract. An incomplete property can also be satisfied by an incorrect implementation."
+ },
+ "skill119-b464281c839a-understand": {
+  "q": "What does Property-based test mean?",
+  "a": "A test that checks properties over many inputs generated according to constraints.\n\nA single example does not exercise the relationships between keys and the boundaries."
+ },
  "skill119-b52289b186f7-apply": {
   "q": "Delta MERGE source uniqueness: how do you apply the idea?",
   "a": "A CDC batch contains two updates to the same key.\n\nYou establish the order of the versions and reduce the source to the applicable change. You test equal versions and the behaviour on conflicts."
@@ -4982,6 +5334,22 @@
  "skill119-ba4c1bc30a71-understand": {
   "q": "What does Spark union by name mean?",
   "a": "Combining rows by column names, with the supported schema options.\n\nValues can end up in columns with a different meaning if the order differs."
+ },
+ "skill119-bc11016f5157-apply": {
+  "q": "Hudi copy-on-write: how do you apply the idea?",
+  "a": "The workload reads frequently and accepts the rewrite cost on update.\n\nYou compare copy-on-write with merge-on-read by reads, updates and latency. You measure write amplification and the duration of real queries."
+ },
+ "skill119-bc11016f5157-debug": {
+  "q": "Hudi copy-on-write: why is the proposal wrong?",
+  "a": "The workload reads frequently and accepts the rewrite cost on update.\n\nProposal: You assume any update directly changes only a few bytes in Parquet.\n\nAn update may require rewriting a larger physical unit. You measure write amplification and the duration of real queries."
+ },
+ "skill119-bc11016f5157-design": {
+  "q": "Hudi copy-on-write: how do you design and validate the solution?",
+  "a": "The workload reads frequently and accepts the rewrite cost on update.\n\nYou compare copy-on-write with merge-on-read by reads, updates and latency. You measure write amplification and the duration of real queries.\n\n**Rejected alternative:** You choose based only on the size of a single batch. The frequency of updates and reads determines the long-term cost."
+ },
+ "skill119-bc11016f5157-understand": {
+  "q": "What does Hudi copy-on-write mean?",
+  "a": "A Hudi layout that applies updates by rewriting the relevant base files.\n\nAn update may require rewriting a larger physical unit."
  },
  "skill119-bce70a9711cc-apply": {
   "q": "Lakehouse federation availability: how do you apply the idea?",
@@ -5095,6 +5463,22 @@
   "q": "What does Fabric operational monitoring mean?",
   "a": "Monitoring the execution and the data outcome for the platform's items.\n\nThe status of the process does not confirm the completeness and publication of the result."
  },
+ "skill119-c1d93f6576ba-apply": {
+  "q": "Beam allowed lateness: how do you apply the idea?",
+  "a": "A report fires early and must still receive some late corrections.\n\nYou define the accepted lateness, the triggers and the result accumulation mode. You test multiple firings and how the destination interprets them."
+ },
+ "skill119-c1d93f6576ba-debug": {
+  "q": "Beam allowed lateness: why is the proposal wrong?",
+  "a": "A report fires early and must still receive some late corrections.\n\nProposal: You sum all the firings as if they were always independent deltas.\n\nSome firings may represent cumulative results, depending on the mode. You test multiple firings and how the destination interprets them."
+ },
+ "skill119-c1d93f6576ba-design": {
+  "q": "Beam allowed lateness: how do you design and validate the solution?",
+  "a": "A report fires early and must still receive some late corrections.\n\nYou define the accepted lateness, the triggers and the result accumulation mode. You test multiple firings and how the destination interprets them.\n\n**Rejected alternative:** You discard any event that arrives after the first firing. The first firing is not necessarily the final closing of the window."
+ },
+ "skill119-c1d93f6576ba-understand": {
+  "q": "What does Beam allowed lateness mean?",
+  "a": "A policy on accepting late events relative to the temporal progress of windows.\n\nSome firings may represent cumulative results, depending on the mode."
+ },
  "skill119-c2d53979035d-apply": {
   "q": "Fabric pipeline parameter: how do you apply the idea?",
   "a": "A historical day must be reprocessed without changing the code.\n\nYou parameterise the start and end of the window and its propagation to the activities. You test the boundaries and the rerun of the same window."
@@ -5159,6 +5543,22 @@
   "q": "What does CloudWatch data alarm mean?",
   "a": "An alert built on the metrics and observable conditions of a task.\n\nA process succeeding does not confirm that the expected data exists."
  },
+ "skill119-cb5842ea6510-apply": {
+  "q": "Confidence interval interpretation: how do you apply the idea?",
+  "a": "A report shows an estimate and a confidence interval without the sampling method.\n\nYou document the procedure, the assumptions and the population before interpreting. You check dependencies between observations and the suitability of the method."
+ },
+ "skill119-cb5842ea6510-debug": {
+  "q": "Confidence interval interpretation: why is the proposal wrong?",
+  "a": "A report shows an estimate and a confidence interval without the sampling method.\n\nProposal: You present the interval as a guarantee that the point estimate is exact.\n\nThe interval expresses the uncertainty of the procedure, not the accuracy of the central point. You check dependencies between observations and the suitability of the method."
+ },
+ "skill119-cb5842ea6510-design": {
+  "q": "Confidence interval interpretation: how do you design and validate the solution?",
+  "a": "A report shows an estimate and a confidence interval without the sampling method.\n\nYou document the procedure, the assumptions and the population before interpreting. You check dependencies between observations and the suitability of the method.\n\n**Rejected alternative:** You completely ignore the sampling mechanism. The stated coverage depends on the assumptions of the method used."
+ },
+ "skill119-cb5842ea6510-understand": {
+  "q": "What does Confidence interval interpretation mean?",
+  "a": "An interval produced by a statistical procedure with a defined coverage under assumptions.\n\nThe interval expresses the uncertainty of the procedure, not the accuracy of the central point."
+ },
  "skill119-cb5df97ebf03-apply": {
   "q": "Glue Data Catalog: how do you apply the idea?",
   "a": "Athena must query existing Parquet files in S3.\n\nYou register the schema and location of the tables in the catalogue used by Athena. You check the types, the partitions, the locations and the identity that has access to the files."
@@ -5191,6 +5591,22 @@
   "q": "What does Spark cache materialization mean?",
   "a": "The evaluation that actually populates the data marked for caching.\n\nMarking for cache can precede the actual evaluation of the data."
  },
+ "skill119-cc131167a975-apply": {
+  "q": "Sampling selection bias: how do you apply the idea?",
+  "a": "A quality audit checks only the customers who returned the questionnaire.\n\nYou analyse the selection mechanism and choose a sample suited to the target population. You compare segment coverage and missing values between the sample and the population."
+ },
+ "skill119-cc131167a975-debug": {
+  "q": "Sampling selection bias: why is the proposal wrong?",
+  "a": "A quality audit checks only the customers who returned the questionnaire.\n\nProposal: You only increase the number of responses from the same selected group.\n\nA larger sample does not automatically remove selection bias. You compare segment coverage and missing values between the sample and the population."
+ },
+ "skill119-cc131167a975-design": {
+  "q": "Sampling selection bias: how do you design and validate the solution?",
+  "a": "A quality audit checks only the customers who returned the questionnaire.\n\nYou analyse the selection mechanism and choose a sample suited to the target population. You compare segment coverage and missing values between the sample and the population.\n\n**Rejected alternative:** You generalise the result to customers who could not be observed. You have not shown that this population is represented."
+ },
+ "skill119-cc131167a975-understand": {
+  "q": "What does Sampling selection bias mean?",
+  "a": "Distortion of conclusions when the selection mechanism does not represent the population analysed.\n\nA larger sample does not automatically remove selection bias."
+ },
  "skill119-cdba5a6dee1c-apply": {
   "q": "Streaming checkpoint compatibility: how do you apply the idea?",
   "a": "The key of a stateful aggregation changes, and the team wants the same checkpoint.\n\nYou check whether the change is supported and design the replay or the state migration. You test on controlled data and validate the destination on resumption."
@@ -5207,9 +5623,33 @@
   "q": "What does Streaming checkpoint compatibility mean?",
   "a": "The compatibility of a query change with the saved state of the stream.\n\nThe old state may not match the new structure of the query."
  },
+ "skill119-cdf366ae4b30-apply": {
+  "q": "Protobuf field number: how do you apply the idea?",
+  "a": "A field is removed, and a developer wants to reuse its number.\n\nYou reserve the removed number and name, and test message compatibility. You decode old and new messages with the relevant consumer versions."
+ },
+ "skill119-cdf366ae4b30-debug": {
+  "q": "Protobuf field number: why is the proposal wrong?",
+  "a": "A field is removed, and a developer wants to reuse its number.\n\nProposal: You reuse the number for a different meaning.\n\nHistorical messages may be interpreted as a field with a different meaning. You decode old and new messages with the relevant consumer versions."
+ },
+ "skill119-cdf366ae4b30-design": {
+  "q": "Protobuf field number: how do you design and validate the solution?",
+  "a": "A field is removed, and a developer wants to reuse its number.\n\nYou reserve the removed number and name, and test message compatibility. You decode old and new messages with the relevant consumer versions.\n\n**Rejected alternative:** You consider renaming the field sufficient to separate the wire semantics. The field number is essential to the binary representation."
+ },
+ "skill119-cdf366ae4b30-understand": {
+  "q": "What does Protobuf field number mean?",
+  "a": "A numeric identifier of a field in the Protocol Buffers representation.\n\nHistorical messages may be interpreted as a field with a different meaning."
+ },
  "skill119-ceb1f12184d7-apply": {
   "q": "HDFS NameNode metadata: how do you apply the idea?",
   "a": "Millions of small files put pressure on HDFS metadata management.\n\nYou reduce the number of files and design sizes suited to reading. You measure the metadata objects and the NameNode's memory."
+ },
+ "skill119-ceb1f12184d7-debug": {
+  "q": "HDFS NameNode metadata: why is the proposal wrong?",
+  "a": "Millions of small files put pressure on HDFS metadata management.\n\nProposal: You only add disks to the DataNodes.\n\nBlock capacity does not automatically relieve the metadata pressure. You measure the metadata objects and the NameNode memory."
+ },
+ "skill119-ceb1f12184d7-design": {
+  "q": "HDFS NameNode metadata: how do you design and validate the solution?",
+  "a": "Millions of small files put pressure on HDFS metadata management.\n\nYou reduce the number of files and design sizes suited to reading. You measure the metadata objects and the NameNode memory.\n\n**Rejected alternative:** You consider every small file free because it has few bytes. Every object requires bookkeeping even when its volume is small."
  },
  "skill119-ceb1f12184d7-understand": {
   "q": "What does HDFS NameNode metadata mean?",
@@ -5263,6 +5703,22 @@
   "q": "What does Unity Catalog external location mean?",
   "a": "An object that associates an external path with a governed storage credential.\n\nYou would widen access and scatter a secret that is hard to control."
  },
+ "skill119-d399524e5ce9-apply": {
+  "q": "Arrow memory interchange: how do you apply the idea?",
+  "a": "Two libraries must exchange a large table in memory.\n\nYou check representation compatibility and the conversions actually needed. You measure copies, memory and the types that require conversion."
+ },
+ "skill119-d399524e5ce9-debug": {
+  "q": "Arrow memory interchange: why is the proposal wrong?",
+  "a": "Two libraries must exchange a large table in memory.\n\nProposal: You promise zero copies for every type and every operation.\n\nCompatibility and operations may require copies or transformations. You measure copies, memory and the types that require conversion."
+ },
+ "skill119-d399524e5ce9-design": {
+  "q": "Arrow memory interchange: how do you design and validate the solution?",
+  "a": "Two libraries must exchange a large table in memory.\n\nYou check representation compatibility and the conversions actually needed. You measure copies, memory and the types that require conversion.\n\n**Rejected alternative:** You assume Arrow is automatically a persistent database. A memory format does not by itself establish storage and transactions."
+ },
+ "skill119-d399524e5ce9-understand": {
+  "q": "What does Arrow memory interchange mean?",
+  "a": "A columnar representation for efficient data exchange between compatible components.\n\nCompatibility and operations may require copies or transformations."
+ },
  "skill119-d43b0e727c33-apply": {
   "q": "Snowflake secure sharing: how do you apply the idea?",
   "a": "A partner must consume only an authorised selection of data.\n\nYou configure the sharing and the exposed objects according to the agreed contract. You test the consumer's access and the limits of visibility."
@@ -5294,6 +5750,22 @@
  "skill119-d474f0a88df0-understand": {
   "q": "What does Disk inode exhaustion mean?",
   "a": "Running out of the file system entries needed for objects, even with free bytes available.\n\nThe problem may be the number of objects, not their total volume."
+ },
+ "skill119-d6d4924cb270-apply": {
+  "q": "AI dataset contamination: how do you apply the idea?",
+  "a": "Documents containing the test answers are used in preparing the evaluated model.\n\nYou separate the populations and track the provenance and versions of the datasets. You test overlaps, shared entities and the temporal boundary."
+ },
+ "skill119-d6d4924cb270-debug": {
+  "q": "AI dataset contamination: why is the proposal wrong?",
+  "a": "Documents containing the test answers are used in preparing the evaluated model.\n\nProposal: You use the high score as proof that there is no contamination.\n\nContamination can even produce an artificially good score. You test overlaps, shared entities and the temporal boundary."
+ },
+ "skill119-d6d4924cb270-design": {
+  "q": "AI dataset contamination: how do you design and validate the solution?",
+  "a": "Documents containing the test answers are used in preparing the evaluated model.\n\nYou separate the populations and track the provenance and versions of the datasets. You test overlaps, shared entities and the temporal boundary.\n\n**Rejected alternative:** You deduplicate only by file name. The same content can exist under different names."
+ },
+ "skill119-d6d4924cb270-understand": {
+  "q": "What does AI dataset contamination mean?",
+  "a": "Overlap or information from the evaluation that ends up in building or training the solution.\n\nContamination can even produce an artificially good score."
  },
  "skill119-d78294c63e4c-apply": {
   "q": "GCP migration cutover: how do you apply the idea?",
@@ -5327,6 +5799,22 @@
   "q": "What does Databricks system tables mean?",
   "a": "System tables for operational and audit signals available on the platform.\n\nThe evidence may be delayed or cover a different scope from the total bill."
  },
+ "skill119-d9913b7a4a4a-apply": {
+  "q": "Mutation testing: how do you apply the idea?",
+  "a": "The suite passes but does not detect the replacement of a boundary condition.\n\nYou introduce relevant mutations and add the cases that should detect them. You check whether the tests fail for changes that alter the contract."
+ },
+ "skill119-d9913b7a4a4a-debug": {
+  "q": "Mutation testing: why is the proposal wrong?",
+  "a": "The suite passes but does not detect the replacement of a boundary condition.\n\nProposal: You equate line coverage with detection of all errors.\n\nExecuting a line does not prove an assertion that distinguishes the wrong result. You check whether the tests fail for changes that alter the contract."
+ },
+ "skill119-d9913b7a4a4a-design": {
+  "q": "Mutation testing: how do you design and validate the solution?",
+  "a": "The suite passes but does not detect the replacement of a boundary condition.\n\nYou introduce relevant mutations and add the cases that should detect them. You check whether the tests fail for changes that alter the contract.\n\n**Rejected alternative:** You change the expected results so that every mutant passes. You would remove precisely the tests' ability to detect behavioural changes."
+ },
+ "skill119-d9913b7a4a4a-understand": {
+  "q": "What does Mutation testing mean?",
+  "a": "Evaluating tests by introducing controlled changes into the implementation.\n\nExecuting a line does not prove an assertion that distinguishes the wrong result."
+ },
  "skill119-d9bfbff0a4c2-apply": {
   "q": "Lake Formation permissions: how do you apply the idea?",
   "a": "Two teams use the same lake tables, with different access.\n\nYou define the permissions and check how they interact with IAM and storage. You test access with each team's identity and on the real paths."
@@ -5342,6 +5830,22 @@
  "skill119-d9bfbff0a4c2-understand": {
   "q": "What does Lake Formation permissions mean?",
   "a": "Governance of access to the lake's data and metadata in supported integrations.\n\nEffective access can involve several authorisation boundaries."
+ },
+ "skill119-dcd6965a1ffc-apply": {
+  "q": "Parquet row group pruning: how do you apply the idea?",
+  "a": "The filter is selective, but the read touches most row groups.\n\nYou inspect the statistics and the organisation of values in the files. You compare the data scanned and the result for the same filter."
+ },
+ "skill119-dcd6965a1ffc-debug": {
+  "q": "Parquet row group pruning: why is the proposal wrong?",
+  "a": "The filter is selective, but the read touches most row groups.\n\nProposal: You assume the Parquet extension guarantees any pruning.\n\nThe engine, the metadata and the distribution of values influence the actual elimination. You compare the data scanned and the result for the same filter."
+ },
+ "skill119-dcd6965a1ffc-design": {
+  "q": "Parquet row group pruning: how do you design and validate the solution?",
+  "a": "The filter is selective, but the read touches most row groups.\n\nYou inspect the statistics and the organisation of values in the files. You compare the data scanned and the result for the same filter.\n\n**Rejected alternative:** You confuse the number of columns displayed with all the columns read. The plan must be inspected to see which projection is pushed down to the scan."
+ },
+ "skill119-dcd6965a1ffc-understand": {
+  "q": "What does Parquet row group pruning mean?",
+  "a": "Skipping some row groups based on metadata and supported predicates.\n\nThe engine, the metadata and the distribution of values influence the actual elimination."
  },
  "skill119-dd1050caea5e-apply": {
   "q": "Spark Connect boundary: how do you apply the idea?",
@@ -5471,6 +5975,22 @@
   "q": "What does Snowflake auto-suspend mean?",
   "a": "Automatic shutdown of a warehouse after the configured inactivity.\n\nThe absence of queries does not prove that the compute resource is not consuming."
  },
+ "skill119-e8691537b014-apply": {
+  "q": "Unicode canonical normalization: how do you apply the idea?",
+  "a": "Two names look visually identical, but binary comparison treats them as different.\n\nYou define an explicit normalisation for the required comparison and keep the original. You test composed characters, diacritics and collisions after normalisation."
+ },
+ "skill119-e8691537b014-debug": {
+  "q": "Unicode canonical normalization: why is the proposal wrong?",
+  "a": "Two names look visually identical, but binary comparison treats them as different.\n\nProposal: You strip every accent from the legal key without a contract.\n\nYou could merge distinct values that must be kept separate. You test composed characters, diacritics and collisions after normalisation."
+ },
+ "skill119-e8691537b014-design": {
+  "q": "Unicode canonical normalization: how do you design and validate the solution?",
+  "a": "Two names look visually identical, but binary comparison treats them as different.\n\nYou define an explicit normalisation for the required comparison and keep the original. You test composed characters, diacritics and collisions after normalisation.\n\n**Rejected alternative:** You assume that visual appearance proves identical bytes. Different representations can produce the same appearance."
+ },
+ "skill119-e8691537b014-understand": {
+  "q": "What does Unicode canonical normalization mean?",
+  "a": "Transforming strings to a normalised Unicode form according to the chosen rules.\n\nYou could merge distinct values that must be kept separate."
+ },
  "skill119-e90a3ec255bb-apply": {
   "q": "Fabric table maintenance: how do you apply the idea?",
   "a": "A Lakehouse contains a very large number of small files and queries are degrading.\n\nYou evaluate compaction and the supported organisation options for the table. You measure files, scanning and time, while keeping result verification."
@@ -5519,6 +6039,22 @@
   "q": "What does Spanner consistency mean?",
   "a": "Distributed transactions with documented consistency guarantees for the chosen modes.\n\nThe access model alone does not describe the transactional requirement."
  },
+ "skill119-ed8abad33539-apply": {
+  "q": "RAG retrieval evaluation: how do you apply the idea?",
+  "a": "The assistant answers fluently, but does not find the relevant documents for known questions.\n\nYou build reference questions and evaluate retrieval and the answer separately. You check relevance, coverage and the authorised sources used."
+ },
+ "skill119-ed8abad33539-debug": {
+  "q": "RAG retrieval evaluation: why is the proposal wrong?",
+  "a": "The assistant answers fluently, but does not find the relevant documents for known questions.\n\nProposal: You evaluate only the fluency of the final text.\n\nA well-worded answer can hide the lack of relevant evidence. You check relevance, coverage and the authorised sources used."
+ },
+ "skill119-ed8abad33539-design": {
+  "q": "RAG retrieval evaluation: how do you design and validate the solution?",
+  "a": "The assistant answers fluently, but does not find the relevant documents for known questions.\n\nYou build reference questions and evaluate retrieval and the answer separately. You check relevance, coverage and the authorised sources used.\n\n**Rejected alternative:** You increase the number of chunks without analysing quality. More context can add noise without increasing relevance."
+ },
+ "skill119-ed8abad33539-understand": {
+  "q": "What does RAG retrieval evaluation mean?",
+  "a": "Measuring the quality of document retrieval separately from how the answer is worded.\n\nA well-worded answer can hide the lack of relevant evidence."
+ },
  "skill119-f06e62136bf6-apply": {
   "q": "Unix permissions: how do you apply the idea?",
   "a": "The file is readable, but the service cannot traverse the parent directory.\n\nYou check the identity and the rights along the whole path. You test access as the service's real user."
@@ -5550,6 +6086,22 @@
  "skill119-f1a844c269d5-understand": {
   "q": "What does Snowflake FLATTEN mean?",
   "a": "A table function that expands elements of semi-structured data.\n\nThe order-level total may be repeated for each line item."
+ },
+ "skill119-f2c1699ce287-apply": {
+  "q": "Flink savepoint migration: how do you apply the idea?",
+  "a": "Parallelism must be changed while keeping the compatible operator state.\n\nYou plan the savepoint and stable operator identifiers, and check compatibility. You test the restore and the results before switching over."
+ },
+ "skill119-f2c1699ce287-debug": {
+  "q": "Flink savepoint migration: why is the proposal wrong?",
+  "a": "Parallelism must be changed while keeping the compatible operator state.\n\nProposal: You change the state structure without testing the restore.\n\nA snapshot does not guarantee compatibility with any new code. You test the restore and the results before switching over."
+ },
+ "skill119-f2c1699ce287-design": {
+  "q": "Flink savepoint migration: how do you design and validate the solution?",
+  "a": "Parallelism must be changed while keeping the compatible operator state.\n\nYou plan the savepoint and stable operator identifiers, and check compatibility. You test the restore and the results before switching over.\n\n**Rejected alternative:** You treat the savepoint as an arbitrary dump of logs. Restoring depends on the structure and metadata of the saved state."
+ },
+ "skill119-f2c1699ce287-understand": {
+  "q": "What does Flink savepoint migration mean?",
+  "a": "Using a controlled snapshot to manage and evolve a stateful job.\n\nA snapshot does not guarantee compatibility with any new code."
  },
  "skill119-f2f1d8a8c40b-apply": {
   "q": "Spark spill diagnosis: how do you apply the idea?",
@@ -5599,6 +6151,22 @@
   "q": "What does Datastream CDC mean?",
   "a": "Capturing and delivering changes from supported sources.\n\nA simple append can keep contradictory versions as active."
  },
+ "skill119-f63b2452da1f-apply": {
+  "q": "Iceberg snapshot expiration: how do you apply the idea?",
+  "a": "Storage is growing, but some reads and recoveries depend on history.\n\nYou choose expiry based on the active readers and the recovery window. You test the required access and check which files remain referenced."
+ },
+ "skill119-f63b2452da1f-debug": {
+  "q": "Iceberg snapshot expiration: why is the proposal wrong?",
+  "a": "Storage is growing, but some reads and recoveries depend on history.\n\nProposal: You delete files manually based on the age of their names.\n\nFiles that look old may still be referenced by valid snapshots. You test the required access and check which files remain referenced."
+ },
+ "skill119-f63b2452da1f-design": {
+  "q": "Iceberg snapshot expiration: how do you design and validate the solution?",
+  "a": "Storage is growing, but some reads and recoveries depend on history.\n\nYou choose expiry based on the active readers and the recovery window. You test the required access and check which files remain referenced.\n\n**Rejected alternative:** You assume all snapshots are complete physical copies. Snapshots can share files, so deletion requires an understanding of references."
+ },
+ "skill119-f63b2452da1f-understand": {
+  "q": "What does Iceberg snapshot expiration mean?",
+  "a": "Controlled removal of old snapshots according to retention.\n\nFiles that look old may still be referenced by valid snapshots."
+ },
  "skill119-f64eb5a52f32-apply": {
   "q": "Dataflow windowing: how do you apply the idea?",
   "a": "Sales events arrive late, but the report asks for the time they occurred.\n\nYou use event time and choose the windows, triggers and accepted lateness. You test late events and the revision of aggregates."
@@ -5614,6 +6182,22 @@
  "skill119-f64eb5a52f32-understand": {
   "q": "What does Dataflow windowing mean?",
   "a": "Grouping events into windows, with timing and emission rules.\n\nYou would be answering a transport question, not one about the time of the sale."
+ },
+ "skill119-f7c1571d593f-apply": {
+  "q": "Architectural decision record: how do you apply the idea?",
+  "a": "The team no longer knows why it chose batch over streaming.\n\nYou keep the requirement, the alternatives, the reasons and the conditions for reassessment. You check whether the assumptions and constraints are still valid."
+ },
+ "skill119-f7c1571d593f-debug": {
+  "q": "Architectural decision record: why is the proposal wrong?",
+  "a": "The team no longer knows why it chose batch over streaming.\n\nProposal: You document only the name of the chosen product.\n\nWithout context you cannot assess whether the choice still meets the requirement. You check whether the assumptions and constraints are still valid."
+ },
+ "skill119-f7c1571d593f-design": {
+  "q": "Architectural decision record: how do you design and validate the solution?",
+  "a": "The team no longer knows why it chose batch over streaming.\n\nYou keep the requirement, the alternatives, the reasons and the conditions for reassessment. You check whether the assumptions and constraints are still valid.\n\n**Rejected alternative:** You retroactively rewrite the reason without a record of the change. You would lose the history that explains the system's evolution."
+ },
+ "skill119-f7c1571d593f-understand": {
+  "q": "What does Architectural decision record mean?",
+  "a": "A concise document of a decision, its context, the alternatives and the consequences.\n\nWithout context you cannot assess whether the choice still meets the requirement."
  },
  "skill119-f998b2332f74-apply": {
   "q": "COPY INTO versus Auto Loader: how do you apply the idea?",
@@ -5726,6 +6310,22 @@
  "skill119-fd0b2fe9c44a-understand": {
   "q": "What does Redis eviction versus durability mean?",
   "a": "The distinction between removing keys under memory pressure and keeping data durably.\n\nEviction and the persistence configuration can affect whether the record is retained."
+ },
+ "skill119-ff903ab00eca-apply": {
+  "q": "Flink event-time timer: how do you apply the idea?",
+  "a": "A timer does not fire although minutes have passed on the server clock.\n\nYou check the watermark and the idle sources that may delay progress. You test slow inputs and the idleness policy."
+ },
+ "skill119-ff903ab00eca-debug": {
+  "q": "Flink event-time timer: why is the proposal wrong?",
+  "a": "A timer does not fire although minutes have passed on the server clock.\n\nProposal: You automatically replace event time with server time.\n\nYou would change the temporal semantics of the result. You test slow inputs and the idleness policy."
+ },
+ "skill119-ff903ab00eca-design": {
+  "q": "Flink event-time timer: how do you design and validate the solution?",
+  "a": "A timer does not fire although minutes have passed on the server clock.\n\nYou check the watermark and the idle sources that may delay progress. You test slow inputs and the idleness policy.\n\n**Rejected alternative:** You assume the absence of events advances any implicit watermark. Progress depends on the source strategy and on how idle inputs are handled."
+ },
+ "skill119-ff903ab00eca-understand": {
+  "q": "What does Flink event-time timer mean?",
+  "a": "Firing based on event-time progress observed through watermarks.\n\nYou would change the temporal semantics of the result."
  },
  "spark-001": {
   "q": "RDD vs DataFrame: what is the practical difference?",
