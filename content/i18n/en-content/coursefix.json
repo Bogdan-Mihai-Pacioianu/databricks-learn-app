@@ -3,336 +3,448 @@
   "definition": "OneLake is the logical data lake of the Microsoft Fabric tenant; items and engines do not all have the same physical representation or the same write surface.",
   "detail": "A Lakehouse exposes Delta tables through a read-only SQL analytics endpoint over the data. A Warehouse offers its own supported T-SQL operations. For an Eventhouse/KQL database, OneLake availability is an option that exposes a Delta representation; do not assume that every KQL table is implicitly the same single Delta table, read and written identically by all engines. Shortcuts and replication must be analysed separately from copies and backups.",
   "example": "The notebook can modify a Lakehouse Delta table through a supported operation. A SELECT through the endpoint reads it; INSERT on that endpoint is not the write path. An Eventhouse requires you to check OneLake availability for reading in Delta format from other engines.",
-  "pp": "Can you infer from the existence of an Eventhouse that Spark already reads all of its data as Delta?"
+  "pp": "Can you infer from the existence of an Eventhouse that Spark already reads all of its data as Delta?",
+  "ps": "No. You check OneLake availability, the exposed representation, the permissions and the availability limits.",
+  "pe": "Integration is conditional, not implicitly identical."
  },
  "card:fab-003": {
   "definition": "A shortcut is a reference to a supported location, not an independent backup and not a promise of zero cost.",
   "detail": "Reads can use the source and, for supported and configured types, a OneLake cache. Evaluate cache storage, reads, egress and availability according to the configuration. Deleting the shortcut object differs from deleting a file through the shortcut: with sufficient permissions, the latter can modify the source.",
   "example": "You delete the Demo shortcut: the source remains. You delete a file inside it with write permission on the source: the source file can be deleted.",
-  "pp": "Is a shortcut with the cache enabled automatically an independent backup?"
+  "pp": "Is a shortcut with the cache enabled automatically an independent backup?",
+  "ps": "No; the cache has a policy and dependencies, and a backup requires a separate recovery contract.",
+  "pe": "Reference/cache ≠ backup."
  },
  "card:fab-009": {
   "definition": "Direct Lake reads eligible data from OneLake for the semantic model, in two variants with distinct rules.",
   "detail": "Direct Lake on OneLake does not fall back to DirectQuery through the SQL endpoint. Direct Lake on SQL can fall back under the documented and configured conditions. A Direct Lake refresh updates the metadata/references to files; it is not identical to an Import refresh and does not justify claiming that there is no update at all.",
   "example": "A model on OneLake that exceeds a limit should not be explained by a supposedly universal SQL fallback.",
-  "pp": "Does every Direct Lake model automatically switch to DirectQuery when a limit is hit?"
+  "pp": "Does every Direct Lake model automatically switch to DirectQuery when a limit is hit?",
+  "ps": "No. You identify the variant, the settings and the supported conditions.",
+  "pe": "No universal fallback."
  },
  "card:fab-023": {
   "definition": "Access through a shortcut depends on the type, the connection and the identity mode used.",
   "detail": "Do not generalise that the consumer's identity is always passed through to the source. The documentation distinguishes paths that use the user's identity from paths delegated through the owner/connection. Check the effective permissions for each consumer and engine.",
   "example": "Two paths to the same source can evaluate different identities; you verify with a test consumer, not only with the shortcut's author.",
-  "pp": "Is it enough to check only the user's workspace role?"
+  "pp": "Is it enough to check only the user's workspace role?",
+  "ps": "No. You also check the target, the connection, the effective identity and the access path.",
+  "pe": "Matrix by path and identity."
  },
  "card:fab-024": {
   "definition": "Eventhouse is particularly suited to event and time analysis, but the choice does not follow from a general ban on joins or on financial analysis.",
   "detail": "KQL supports joins and aggregations. Compare the model, write operations, transactions, access and consumption required. For a T-SQL dimensional model you may prefer a Warehouse/Lakehouse, but do not claim that Eventhouse cannot have complex joins.",
   "example": "A financial report over events can be analysed in KQL if the semantics and requirements are satisfied; the transactional ledger may have other requirements.",
-  "pp": "KQL has no join, so is that the universal reason to reject it?"
+  "pp": "KQL has no join, so is that the universal reason to reject it?",
+  "ps": "False. The choice is justified by requirements and capabilities, not by an invented absence of a join.",
+  "pe": "KQL has joins."
  },
  "card:fab-025": {
   "definition": "DirectQuery fallback depends on the Direct Lake variant and on the configuration; it is not a universal or always silent behaviour.",
   "detail": "For on SQL, you check the fallback conditions and the configured behaviour. For on OneLake, you do not assume that mechanism. Small files can affect performance, but they are not a universal rule or a cause proven only by a slow report.",
   "example": "First you identify the effective mode, then you correlate the signals and limits with latency; you do not infer the mode from timing alone.",
-  "pp": "The report is slow; does that prove it fell back?"
+  "pp": "The report is slow; does that prove it fell back?",
+  "ps": "No. You check the mode, the variant and the signals, then the cause.",
+  "pe": "Mode observed, not assumed."
  },
  "card:fab-026": {
   "definition": "Routing an eventstream to a single destination or to several is a decision driven by requirements.",
   "detail": "It is not mandatory to write to both an Eventhouse and a Lakehouse. Check the latency, retention, consumption, cost and reconciliation of each route. One destination may satisfy the requirement; two destinations add boundaries and responsibilities that must be operated.",
   "example": "Telemetry can be sent only to the Eventhouse if the requirements and retention are met; a second route for history is justified separately.",
-  "pp": "Is dual writing always necessary and nearly free?"
+  "pp": "Is dual writing always necessary and nearly free?",
+  "ps": "No. You measure and justify each route and check the data delivered.",
+  "pe": "Justified routing, explicit cost."
  },
  "card:py-029": {
   "definition": "Choose Python/pandas/Polars or Spark based on the memory and operators needed, latency, cost and the team's environment. Row count alone does not define a universal threshold.",
   "detail": "Measure the decoded size and the peak memory of joins, sorts and intermediate results. Spark has coordination costs, but not every query triggers a shuffle, and a small dataset is not automatically slower or more expensive on the existing platform. Polars can be a good fit, but lazy/streaming execution does not guarantee that every computation fits in memory. toPandas collects the result into driver memory and can fail.",
   "example": "Two tables have ten million rows each: one has two numeric columns, the other has long text and a many-to-many join. Their RAM and time requirements are very different.",
-  "pp": "The compressed file is 2 GB and the estimated intermediate result is 30 GB. Is a 16 GB laptop enough just because the file is small?"
+  "pp": "The compressed file is 2 GB and the estimated intermediate result is 30 GB. Is a 16 GB laptop enough just because the file is small?",
+  "ps": "No. I measure the decoded size, the operators' concurrent memory and the output; I reduce or distribute the computation, or use an engine with suitable spill support. I compare the same contract on the target hardware.",
+  "pe": "No choice is justified by row count or compressed size alone."
  },
  "card:py-032": {
   "definition": "Polars offers both an eager DataFrame and a lazy LazyFrame. pandas and Polars also differ in index, expressions, types and handling of missing values; validate the choice on the real operation.",
   "detail": "In Polars, .lazy()/scans build optimisable plans and collect executes the result; an eagerly created DataFrame has already been materialised. Native expressions can allow parallelism and optimisations, but they do not guarantee a gain for every input. Do not claim that pandas is universally single-threaded or that all Arrow conversions are zero-copy. Polars does not use pandas' implicit alignment index. Check the schema, NULL/NaN, ordering and cardinality before benchmarking.",
   "example": "df.lazy().filter(...).collect() is lazy for the plan's transformations, but df has already been created in memory. scan_parquet(...) can defer and optimise reading the file if the plan and the source allow it.",
-  "pp": "Why does read_parquet(...).lazy() not prove that you avoided reading unused columns?"
+  "pp": "Why does read_parquet(...).lazy() not prove that you avoided reading unused columns?",
+  "ps": "read_parquet has already read/materialised the data as called. To optimise reading I use a lazy scan and check the plan/metrics; I do not infer pushdown merely from the presence of .lazy().",
+  "pe": "Distinction between initial materialisation and later optimisation."
  },
  "card:skill119-07ea7f9114a7-understand": {
   "definition": "The identity whose rights are used when a job runs.",
   "detail": "Run-as sets the identity the job uses to access resources, within the task's semantics. The person who starts the job can be someone else. For SQL query/alert tasks you must also check the Run as owner/viewer sharing settings: do not generalise that every SQL type uses exclusively the principal in the job's field. Test the exact task type and the effective principal.",
   "example": "A creates a SQL query with Run as owner. B schedules it in a job with run-as sp-prod. The query respects the owner's sharing; a SQL file task has different documented behaviour.",
-  "pp": "The SQL query has Run as owner, and the job is sp-prod. Can you conclude that the table is read only with sp-prod's rights?"
+  "pp": "The SQL query has Run as owner, and the job is sp-prod. Can you conclude that the table is read only with sp-prod's rights?",
+  "ps": "No. I check the query setting and the task type; Run as owner may use the query owner's rights. You test the effective access, not just the job field.",
+  "pe": "The SQL owner/viewer exception is recognised."
  },
  "card:skill119-0817765e5b99-understand": {
   "definition": "Reusing a previous result when the platform's conditions are met.",
   "detail": "Snowflake can reuse a query's result when the eligibility conditions are met. This is different from executing the plan on data and from the warehouse cache. To attribute a gain to a code or layout change, you control the context and the reuse, and compare the same results and data.",
   "example": "The first execution takes 20 seconds, the second almost zero. Without inspecting the reuse mechanism, you do not claim that the new clustering key produced the speed-up.",
-  "pp": "You changed both the SQL and the cache conditions. Is that a clean comparison? What do you keep as evidence?"
+  "pp": "You changed both the SQL and the cache conditions. Is that a clean comparison? What do you keep as evidence?",
+  "ps": "It does not isolate the cause. I repeat on the same population with documented context/cache and keep the query IDs, profile, result and relevant cost.",
+  "pe": "The cause is not attributed to the code without justification."
  },
  "card:skill119-0b82a7c16e7d-understand": {
   "definition": "Controlled replacement of secrets and coordination of their consumers.",
   "detail": "Rotation updates the credential in the secret and in the system it is used for, through the supported mechanism. The consumer must be able to pick up the current value and re-establish the connection when necessary. A password embedded in an image or cached indefinitely does not change just because the secret's version changed.",
   "example": "The job read the secret when the image was built. After rotation, the newly launched process still uses the old value. Moving the read into the execution flow and handling reconnection are evidence separate from the success of the rotation.",
-  "pp": "The rotation appears successful, but the scheduled job is refused authentication. What do you prove without displaying the password?"
+  "pp": "The rotation appears successful, but the scheduled job is refused authentication. What do you prove without displaying the password?",
+  "ps": "I check the identity, the secret's version/stage and the time of reading, then test reconnection and the consumer restart. I keep identifiers and results, not the secret's value.",
+  "pe": "The consumer uses the new credential; the secret does not appear in the log."
  },
  "card:skill119-26a453277094-understand": {
   "definition": "Role relationships used to administer privileges.",
   "detail": "Granting a role to another role builds a privilege inheritance relationship. Direction matters: the parent role receives the privileges of the granted role, not the other way round. The active roles and the privileges on the object's parents must be checked in the real session. Do not hand out global administration just to simplify a read requirement.",
   "example": "ORDERS_READ receives SELECT on the approved table and is granted to the role ANALYST_TEAM. You analyse the team's effective access and keep a test of a denied write.",
-  "pp": "You grant the role READ_ONLY to TEAM. Does that mean READ_ONLY receives all of TEAM's additional privileges?"
+  "pp": "You grant the role READ_ONLY to TEAM. Does that mean READ_ONLY receives all of TEAM's additional privileges?",
+  "ps": "No. TEAM inherits the privileges of the granted role READ_ONLY; the relationship is not automatically reversed. I check access with the active roles.",
+  "pe": "The direction of inheritance is TEAM ← READ_ONLY."
  },
  "card:skill119-304058f809c2-understand": {
   "definition": "Keeping dimension versions with coherent time intervals per key.",
   "detail": "The versions of the same entity have validity intervals, for example [start,end). For any relevant moment, the number of matches required by the contract must exist, usually one. You check overlaps, gaps and active versions; a current flag or a DISTINCT in the report does not repair a contradictory history.",
   "example": "RO is valid [1 Nov,3 Nov), DE [3 Nov,∞). An order from 3 November links only to DE. If RO closes on the 4th, day 3 has two matches and publication is blocked.",
-  "pp": "You have two versions covering the same date, and the final sum looks correct after DISTINCT. Is that acceptable?"
+  "pp": "You have two versions covering the same date, and the final sum looks correct after DISTINCT. Is that acceptable?",
+  "ps": "No. I repair the intervals and test the uniqueness of the match on key and time; DISTINCT can hide lost or multiplied data.",
+  "pe": "A single justified match per point in time."
  },
  "card:skill119-8a05c050247f-understand": {
   "definition": "Pinning and checking runtime and library versions for reproducible runs.",
   "detail": "The runtime version, the libraries and their compatibility are part of the executable artefact. Installing in an interactive notebook does not automatically configure every job or serverless environment. You declare the dependencies in the right place, pin the necessary versions and test in a clean environment, with the same identity and execution configuration.",
   "example": "The function imports package X, available in the author's session. The new job does not have it. A manual installation in the old session is not a reproducible fix.",
-  "pp": "What evidence do you add after declaring the library in the job configuration?"
+  "pp": "What evidence do you add after declaring the library in the job configuration?",
+  "ps": "A clean run that checks the imported version and the transformation result in the target runtime, not just the import in the author's session.",
+  "pe": "Clean environment + version + correct result."
  },
  "card:skill119-8e425aa4032e-understand": {
   "definition": "A reference and configuration for files used in loading or unloading.",
   "detail": "A stage is a file location/configuration for loading or unloading. An internal stage uses storage managed in Snowflake; an external one refers to a cloud location and the associated authorisation. The file format interprets the bytes, and COPY loads them. You do not put a literal secret in SQL just to make the example work.",
   "example": "The listing step shows orders.csv, but the parser treats it with the wrong delimiter. You fix the format and validate the rows; changing the stage's name does not fix the parsing.",
-  "pp": "The file has a ; separator and the format expects a comma. Which object do you investigate before scaling up the warehouse?"
+  "pp": "The file has a ; separator and the format expects a comma. Which object do you investigate before scaling up the warehouse?",
+  "ps": "File format and file content. I check the delimiter, header and quoting on a few rows, then reconcile the load.",
+  "pe": "An interpretation problem, not a compute-size problem."
  },
  "card:skill119-93bf715de9e9-understand": {
   "definition": "An identifier of an object version, usable in preconditions.",
   "detail": "The generation identifies a version of an object's content. A precondition on the generation allows an operation only on the expected state; the conflict must be handled explicitly. It is not a distributed transaction with BigQuery or another system, and it does not justify blindly retrying a request against a newer version.",
   "example": "A and B read generation 7. A publishes using condition 7. B must not overwrite the new manifest using the same stale observation.",
-  "pp": "B gets a precondition failure. Can it read the new generation and immediately retry the same result?"
+  "pp": "B gets a precondition failure. Can it read the new generation and immediately retry the same result?",
+  "ps": "Re-read the state and revalidate the result's applicability; the new generation does not prove that B's old result is still the one to publish.",
+  "pe": "Conflict observed and explicitly resolved, with no lost update."
  },
  "card:skill119-a065934e9527-understand": {
   "definition": "An object that tracks changes to a source object for incremental consumption.",
   "detail": "The stream keeps an offset and exposes changes using the source's history; it does not keep an independent copy of all rows. SELECT does not advance the position by itself. Consumption through committed DML advances the offset, and a rollback does not confirm the consumption. Retention and staleness limit recovery; independent consumers need independent positions.",
   "example": "After an INSERT into the source, two SELECTs on the stream see the change. INSERT target SELECT FROM stream followed by COMMIT consumes it according to the transaction.",
-  "pp": "Two consumers must read all changes. They have a single stream, and the first one consumes. What do you correct?"
+  "pp": "Two consumers must read all changes. They have a single stream, and the first one consumes. What do you correct?",
+  "ps": "I use distinct streams for independent positions and test commit/rollback and the maximum allowed lag.",
+  "pe": "Two independent offsets."
  },
  "card:skill119-a1859d396aa9-understand": {
   "definition": "Organising governed objects by catalog, schema and object.",
   "detail": "The name catalog.schema.object expresses how objects are organised. To read a table, the specific privilege and the usage privileges on the parents play distinct roles. Grants on parents can be inherited according to the UC model; you do not infer access from a single SELECT screen. You add the missing minimum and test with the consumer's principal.",
   "example": "reader has SELECT on orders, but not USE SCHEMA on the parent schema. You investigate usage of the parents before granting ownership of the catalog.",
-  "pp": "A user knows the full name and sees the documentation. Is that proof of a working SELECT?"
+  "pp": "A user knows the full name and sees the documentation. Is that proof of a working SELECT?",
+  "ps": "No. I check the effective privileges, the use of parents and the applicable restrictions, and run a read with its identity.",
+  "pe": "The name and discovery are not read authorisation."
  },
  "card:skill119-a390d80afc2a-understand": {
   "definition": "A record of a Glue job's progress for the supported sources and transformations.",
   "detail": "The bookmark keeps a job's progress for supported sources; for S3 it tracks objects by last modification. Resetting or rewinding it can re-read inputs, but it does not automatically delete the target. For a safe re-run, the output must tolerate repetition or be rebuilt in isolation and promoted after validation.",
   "example": "b1 wrote 2000 cents. After the bookmark reset, b1 is re-read. A simple append would produce 4000, even though the business population stayed the same.",
-  "pp": "You reset the bookmark for a backfill. What do you do with the output that has already been published?"
+  "pp": "You reset the bookmark for a backfill. What do you do with the output that has already been published?",
+  "ps": "I choose an isolated target or rewrite exactly the batch scope in a controlled way and reconcile before publishing; I do not assume Glue has cleaned the target's files.",
+  "pe": "The batch total remains 2000, with no duplication."
  },
  "card:skill119-a949c06cf17a-understand": {
   "definition": "Confirmation by the consumer that a message has been processed.",
   "detail": "The acknowledgement tells the service that processing of the message has finished according to the consumer's protocol. Acknowledging before the durable effect risks loss on a crash; acknowledging after the write allows a redelivery window. The target and the durable record must handle repetition. A delivery guarantee is not a shared transaction with any external API.",
   "example": "e1 adds 1200, but the consumer crashes before the ack. On redelivery, the same identity e1 must not add another 1200.",
-  "pp": "Two different events e1/e2 each have the value 500. Can you deduplicate by value?"
+  "pp": "Two different events e1/e2 each have the value 500. Can you deduplicate by value?",
+  "ps": "No. I preserve the event identity; e1 and e2 contribute 1000. Only a repeat of the same identity is a duplicate under this contract.",
+  "pe": "1000 for two distinct events."
  },
  "card:skill119-b0a2116d2803-understand": {
   "definition": "Declarative configuration for resources and the differences between delivery environments.",
   "detail": "The target expresses an environment's configuration for the same versioned project: catalog, parameters, identity and resources. Declarative Automation Bundles is the current name of Databricks Asset Bundles. Validate, deploy and run are separate stages. A syntactically valid configuration does not prove run-as access or the correctness of the result.",
   "example": "dev uses dev_orders/sp-dev, prod uses prod_orders/sp-prod. The transformation code has the same commit and does not hide a production name in the notebook.",
-  "pp": "Bundle validate passes, but the prod run fails on reading. What category of evidence was missing?"
+  "pp": "Bundle validate passes, but the prod run fails on reading. What category of evidence was missing?",
+  "ps": "The integration test in the prod target with the run-as identity and the exact resource. I also check the result after access; I do not declare the promotion complete through validate alone.",
+  "pe": "Configuration validation ≠ validated integration or result."
  },
  "card:skill119-c3ff3ea17b42-understand": {
   "definition": "A managed Airflow workflow that coordinates tasks and dependencies.",
   "detail": "Composer offers managed Airflow for orchestration. The DAG declares tasks and dependencies; heavy computation is usually delegated to the appropriate services. A backfill must use the requested logical interval, not the current clock hidden in the code. A retry requires effects to be re-runnable, and concurrency must be limited according to the resources and the target.",
   "example": "The run for [2026-11-01,2026-11-02) processes 1 November even when it is re-run on 5 November. Using the current date would recompute a different population.",
-  "pp": "On 5 November you re-run day 1. What interval do you pass to the transformation, and what do you compare?"
+  "pp": "On 5 November you re-run day 1. What interval do you pass to the transformation, and what do you compare?",
+  "ps": "I submit [2026-11-01,2026-11-02), keep the run ID and code version, and compare the keys/values of the same day without duplicating the output.",
+  "pe": "Day 1, not day 5; idempotent result."
  },
  "card:skill119-c9da18526fc7-understand": {
   "definition": "An alert built on observable metrics and conditions of a task.",
   "detail": "An alarm evaluates a metric and a configured condition. For data you must define what you measure: observed inputs versus the manifest, source freshness or rejections. The job's technical status does not replace them. You also configure the behaviour for a missing metric and deliberately test the absence of data, not just a process failure.",
   "example": "The 10:00 job is SUCCEEDED, but the manifest requires 3 files and 2 are observed. The completeness signal must prevent publication regardless of the technical status.",
-  "pp": "The job runs every minute on an unchanged daily file. Which clock do you use for freshness?"
+  "pp": "The job runs every minute on an unchanged daily file. Which clock do you use for freshness?",
+  "ps": "The time of the relevant information and the source's contract, not just the time of the last run. I define and test a condition for a source that has not advanced.",
+  "pe": "Freshness is not artificially reset by rerunning the same snapshot."
  },
  "card:skill119-cb5df97ebf03-understand": {
   "definition": "A metadata catalogue of tables, schemas and data locations.",
   "detail": "The catalogue describes the schema, location and other metadata of the tables. The files can remain in S3. A crawler can propose metadata from the observed data, without proving the business rule or completeness. The consumer needs correct metadata and the necessary access to the data through the chosen engine.",
   "example": "The table lake.orders points to s3://bucket/curated/orders/ and has the columns id INT, cents BIGINT. Changing the location in the catalogue changes what can be read, without automatically moving the old content.",
-  "pp": "The crawler detected a numeric id, but the source will send \"0012\" and the zeros are significant. What do you correct?"
+  "pp": "The crawler detected a numeric id, but the source will send \"0012\" and the zeros are significant. What do you correct?",
+  "ps": "I declare the identifier as text according to the contract, check the files and metadata, and test that \"0012\" does not become \"12\".",
+  "pe": "Textual identity is preserved; the catalogue does not validate the contract on its own."
  },
  "card:skill119-d1bf16063fec-understand": {
   "definition": "An object that associates an external path with a governed storage credential.",
   "detail": "An external location links a cloud path to a governed storage credential. UC principals receive privileges on the relevant objects, and the credential's mechanism must also be authorised in the cloud. The path, the storage identity and the job's principal are distinct boundaries; do not replace a denial with an account key copied into a notebook.",
   "example": "The job can read the approved raw container through the external location, but must be denied at an unapproved external container. The test shows the boundary, not just a successful read.",
-  "pp": "You have the correct UC grant, but the managed identity cannot read the blob. Is another SELECT in UC enough?"
+  "pp": "You have the correct UC grant, but the managed identity cannot read the blob. Is another SELECT in UC enough?",
+  "ps": "No. I check the storage identity's authorisation and the network on the real path; I keep the necessary UC privileges without general escalation.",
+  "pe": "The cloud boundary issue is handled separately."
  },
  "card:skill119-d43b0e727c33-understand": {
   "definition": "Controlled sharing of data using the platform's supported mechanisms.",
   "detail": "Sharing exposes approved objects to authorised consumers through the supported mechanism. It does not automatically require a manual periodic export, but authorised access is not synonymous with being unable to produce downstream copies. You check the objects, the consumer's identity and the usage contract; you inventory materialisations and exports separately.",
   "example": "The partner receives only the view with regional aggregates, not the detail table with identifiers. The test follows exactly the data visible under their identity.",
-  "pp": "You revoke the share after the partner created a permitted copy yesterday. Does the revocation prove the copy was deleted?"
+  "pp": "You revoke the share after the partner created a permitted copy yesterday. Does the revocation prove the copy was deleted?",
+  "ps": "No. Revocation limits access through the share; a copy already produced needs its own policy, inventory and action according to the contract.",
+  "pe": "Revoked access does not equate to deleting copies."
  },
  "card:skill119-e914741e4ec5-understand": {
   "definition": "Keeping several versions of an S3 object, separately identifiable.",
   "detail": "On overwrite, a bucket with versioning enabled can keep separately identifiable versions for the same key. The version ID is part of the input evidence when you need to reproduce the exact batch. Versioning does not decide which version is valid and does not replace all backup, access or lifecycle requirements.",
   "example": "raw/orders.json has v1 with 2 orders and v2 with a wrong file. You identify v1 from the manifest, read it explicitly or restore it through the approved procedure, and reconcile the 2 orders before the replay.",
-  "pp": "The key has v1 total 2000 and v2 total 0, and the approved manifest points to v1. What do you read and what do you verify?"
+  "pp": "The key has v1 total 2000 and v2 total 0, and the approved manifest points to v1. What do you read and what do you verify?",
+  "ps": "I read version v1 identified in the manifest and check the keys, the explicit checksum and the total of 2000. I do not automatically pick the latest version.",
+  "pe": "v1; 2000; version identity preserved"
  },
  "card:skill119-f64eb5a52f32-understand": {
   "definition": "Grouping events into windows, with time and emission rules.",
   "detail": "Windows group by the chosen time, triggers determine emission, and the allowed lateness and accumulation mode influence the updates. For the sales-hour report you use event time according to the contract. The watermark is an estimate of progress; it does not prove that late events will never arrive.",
   "example": "The window [10:00,10:01) has an emitted total of 2000. A late event of 500 can produce an accumulating revision of 2500; the target must not add 2000+2500.",
-  "pp": "Where does 10:01:00 fall, and how do you apply the second accumulating emission for the previous window?"
+  "pp": "Where does 10:01:00 fall, and how do you apply the second accumulating emission for the previous window?",
+  "ps": "10:01:00 falls into the next window. I update the same window key to the latest version, 2500, according to the target protocol.",
+  "pe": "Half-open boundary; final total 2500."
  },
  "card:skill119-faf7abbbb802-understand": {
   "definition": "Eliminating the partitions not requested before a query scans the files.",
   "detail": "An eligible predicate on the partition key can avoid reading some partitions. The column, its type and the metadata must match how the source is organised. LIMIT restricts the result, but it is not sufficient proof of a reduced scan. You confirm the improvement using the same population and the execution metrics.",
   "example": "For day STRING and two days in S3, WHERE day='2026-11-01' requests the first day. You do not replace the filter with LIMIT 10 if the report must represent the whole day.",
-  "pp": "The first day has 2000 cents, the second 500. The report asks for the second day. What result and what filter do you verify?"
+  "pp": "The first day has 2000 cents, the second 500. The report asks for the second day. What result and what filter do you verify?",
+  "ps": "WHERE day='2026-11-02'; the expected total is 500. I check the partitions and bytes scanned, not just the number of rows shown.",
+  "pe": "500; explicit filter on the partition key."
  },
  "term:t-az-23": {
   "definition": "Delta Sharing, in the current context OpenSharing, allows controlled sharing of data between organisations through supported protocols and integrations.",
   "detail": "The provider defines the objects and the authorised recipients. Access can avoid manual periodic exports, but it does not guarantee that recipients do not read, materialise or export the authorised data. Revoking access through the share does not prove that copies already produced have been deleted. Check the protocol, the object types and the usage policy for the real case.",
   "example": "A share exposes only the aggregated orders. The recipient should not automatically receive the table with identifiers, and a previously permitted copy has a separate lifecycle.",
-  "pp": "You revoke the share today. Does that prove removal of an export made yesterday?"
+  "pp": "You revoke the share today. Does that prove removal of an export made yesterday?",
+  "ps": "No. You control the share's path and treat the export as a separate copy, according to the inventory and the contract.",
+  "pe": "Revocation is not retroactive deletion of copies."
  },
  "term:t-fa-01": {
   "definition": "OneLake is the logical lake of the Fabric tenant; not all items implicitly write the same physical representation.",
   "detail": "Lakehouse and Warehouse have distinct capabilities. For a KQL database in an Eventhouse, the Delta representation for other engines requires checking OneLake availability.",
   "example": "You do not automatically treat a KQL table as the same Delta table that can be modified through Spark and T-SQL.",
-  "pp": "Does every item implicitly write the same Delta copy?"
+  "pp": "Does every item implicitly write the same Delta copy?",
+  "ps": "No; you check the item, the representation and the access surface.",
+  "pe": "Differences between engines made explicit."
  },
  "term:t-fa-02": {
   "definition": "A shortcut is a reference to data in a supported location, with metadata synchronisation and possibly a cache depending on the type/configuration.",
   "detail": "It is not correct to say without synchronisation in an absolute sense: metadata and schema can be synchronised depending on the type. It is not automatically an independent copy for recovery.",
   "example": "A change to the target's schema can be reflected in the shortcut's metadata through the supported mechanism.",
-  "pp": "Does a shortcut eliminate any synchronisation or cache mechanism?"
+  "pp": "Does a shortcut eliminate any synchronisation or cache mechanism?",
+  "ps": "No. You check the type, the metadata and the cache configuration.",
+  "pe": "Reference with specific behaviour."
  },
  "term:t-fa-05": {
   "definition": "The Fabric Warehouse offers the documented T-SQL surface for the analytical warehouse, including supported write operations.",
   "detail": "This does not mean full, identical support for all SQL Server commands. Check the supported types, DDL, DML and transactions in the Warehouse, as distinct from the Lakehouse endpoint.",
   "example": "A supported INSERT in a Warehouse does not authorise INSERT on the Lakehouse's SQL endpoint.",
-  "pp": "Are all SQL Server commands supported identically?"
+  "pp": "Are all SQL Server commands supported identically?",
+  "ps": "No; you check the object's official T-SQL surface.",
+  "pe": "Documented surface, not universal."
  },
  "term:t-fa-12": {
   "definition": "A Fabric capacity is a resource boundary for the workspaces and workloads associated with it; a tenant can have several capacities.",
   "detail": "Not all components of the tenant necessarily share the same capacity. Separating workspaces does not guarantee separate compute if they are assigned to the same capacity.",
   "example": "Sales and Test in different workspaces can compete if they use the same capacity.",
-  "pp": "Does a new workspace guarantee compute isolation?"
+  "pp": "Does a new workspace guarantee compute isolation?",
+  "ps": "No. You check the assignment and the capacity properties.",
+  "pe": "Capacity and workspace are distinct."
  },
  "term:term119-20777a6745ce": {
   "definition": "Pinning and checking runtime and library versions for reproducible runs.",
   "detail": "The runtime version, the libraries and their compatibility are part of the executable artefact. Installing in an interactive notebook does not automatically configure every job or serverless environment. You declare the dependencies in the right place, pin the necessary versions and test in a clean environment, with the same identity and execution configuration.",
   "example": "The function imports package X, available in the author's session. The new job does not have it. A manual installation in the old session is not a reproducible fix.",
-  "pp": "What evidence do you add after declaring the library in the job configuration?"
+  "pp": "What evidence do you add after declaring the library in the job configuration?",
+  "ps": "A clean run that checks the imported version and the transformation result in the target runtime, not just the import in the author's session.",
+  "pe": "Clean environment + version + correct result."
  },
  "term:term119-22a4aa0b59ad": {
   "definition": "A record of a Glue job's progress for the supported sources and transformations.",
   "detail": "The bookmark keeps a job's progress for supported sources; for S3 it tracks objects by last modification. Resetting or rewinding it can re-read inputs, but it does not automatically delete the target. For a safe re-run, the output must tolerate repetition or be rebuilt in isolation and promoted after validation.",
   "example": "b1 wrote 2000 cents. After the bookmark reset, b1 is re-read. A simple append would produce 4000, even though the business population stayed the same.",
-  "pp": "You reset the bookmark for a backfill. What do you do with the output that has already been published?"
+  "pp": "You reset the bookmark for a backfill. What do you do with the output that has already been published?",
+  "ps": "I choose an isolated target or rewrite exactly the batch scope in a controlled way and reconcile before publishing; I do not assume Glue has cleaned the target's files.",
+  "pe": "The batch total remains 2000, with no duplication."
  },
  "term:term119-3da16aeb4cca": {
   "definition": "The identity whose rights are used when a job runs.",
   "detail": "Run-as sets the identity the job uses to access resources, within the task's semantics. The person who starts the job can be someone else. For SQL query/alert tasks you must also check the Run as owner/viewer sharing settings: do not generalise that every SQL type uses exclusively the principal in the job's field. Test the exact task type and the effective principal.",
   "example": "A creates a SQL query with Run as owner. B schedules it in a job with run-as sp-prod. The query respects the owner's sharing; a SQL file task has different documented behaviour.",
-  "pp": "The SQL query has Run as owner, and the job is sp-prod. Can you conclude that the table is read only with sp-prod's rights?"
+  "pp": "The SQL query has Run as owner, and the job is sp-prod. Can you conclude that the table is read only with sp-prod's rights?",
+  "ps": "No. I check the query setting and the task type; Run as owner may use the query owner's rights. You test the effective access, not just the job field.",
+  "pe": "The SQL owner/viewer exception is recognised."
  },
  "term:term119-3f553afa0d5e": {
   "definition": "A managed Airflow workflow that coordinates tasks and dependencies.",
   "detail": "Composer offers managed Airflow for orchestration. The DAG declares tasks and dependencies; heavy computation is usually delegated to the appropriate services. A backfill must use the requested logical interval, not the current clock hidden in the code. A retry requires effects to be re-runnable, and concurrency must be limited according to the resources and the target.",
   "example": "The run for [2026-11-01,2026-11-02) processes 1 November even when it is re-run on 5 November. Using the current date would recompute a different population.",
-  "pp": "On 5 November you re-run day 1. What interval do you pass to the transformation, and what do you compare?"
+  "pp": "On 5 November you re-run day 1. What interval do you pass to the transformation, and what do you compare?",
+  "ps": "I submit [2026-11-01,2026-11-02), keep the run ID and code version, and compare the keys/values of the same day without duplicating the output.",
+  "pe": "Day 1, not day 5; idempotent result."
  },
  "term:term119-47246100ea3f": {
   "definition": "Keeping several versions of an S3 object, separately identifiable.",
   "detail": "On overwrite, a bucket with versioning enabled can keep separately identifiable versions for the same key. The version ID is part of the input evidence when you need to reproduce the exact batch. Versioning does not decide which version is valid and does not replace all backup, access or lifecycle requirements.",
   "example": "raw/orders.json has v1 with 2 orders and v2 with a wrong file. You identify v1 from the manifest, read it explicitly or restore it through the approved procedure, and reconcile the 2 orders before the replay.",
-  "pp": "The key has v1 total 2000 and v2 total 0, and the approved manifest points to v1. What do you read and what do you verify?"
+  "pp": "The key has v1 total 2000 and v2 total 0, and the approved manifest points to v1. What do you read and what do you verify?",
+  "ps": "I read version v1 identified in the manifest and check the keys, the explicit checksum and the total of 2000. I do not automatically pick the latest version.",
+  "pe": "v1; 2000; version identity preserved"
  },
  "term:term119-4af682921a72": {
   "definition": "Controlled sharing of data using the platform's supported mechanisms.",
   "detail": "Sharing exposes approved objects to authorised consumers through the supported mechanism. It does not automatically require a manual periodic export, but authorised access is not synonymous with being unable to produce downstream copies. You check the objects, the consumer's identity and the usage contract; you inventory materialisations and exports separately.",
   "example": "The partner receives only the view with regional aggregates, not the detail table with identifiers. The test follows exactly the data visible under their identity.",
-  "pp": "You revoke the share after the partner created a permitted copy yesterday. Does the revocation prove the copy was deleted?"
+  "pp": "You revoke the share after the partner created a permitted copy yesterday. Does the revocation prove the copy was deleted?",
+  "ps": "No. Revocation limits access through the share; a copy already produced needs its own policy, inventory and action according to the contract.",
+  "pe": "Revoked access does not equate to deleting copies."
  },
  "term:term119-5d19386ea756": {
   "definition": "A reference and configuration for files used in loading or unloading.",
   "detail": "A stage is a file location/configuration for loading or unloading. An internal stage uses storage managed in Snowflake; an external one refers to a cloud location and the associated authorisation. The file format interprets the bytes, and COPY loads them. You do not put a literal secret in SQL just to make the example work.",
   "example": "The listing step shows orders.csv, but the parser treats it with the wrong delimiter. You fix the format and validate the rows; changing the stage's name does not fix the parsing.",
-  "pp": "The file has a ; separator and the format expects a comma. Which object do you investigate before scaling up the warehouse?"
+  "pp": "The file has a ; separator and the format expects a comma. Which object do you investigate before scaling up the warehouse?",
+  "ps": "File format and file content. I check the delimiter, header and quoting on a few rows, then reconcile the load.",
+  "pe": "An interpretation problem, not a compute-size problem."
  },
  "term:term119-68febd8717d0": {
   "definition": "A metadata catalogue of tables, schemas and data locations.",
   "detail": "The catalogue describes the schema, location and other metadata of the tables. The files can remain in S3. A crawler can propose metadata from the observed data, without proving the business rule or completeness. The consumer needs correct metadata and the necessary access to the data through the chosen engine.",
   "example": "The table lake.orders points to s3://bucket/curated/orders/ and has the columns id INT, cents BIGINT. Changing the location in the catalogue changes what can be read, without automatically moving the old content.",
-  "pp": "The crawler detected a numeric id, but the source will send \"0012\" and the zeros are significant. What do you correct?"
+  "pp": "The crawler detected a numeric id, but the source will send \"0012\" and the zeros are significant. What do you correct?",
+  "ps": "I declare the identifier as text according to the contract, check the files and metadata, and test that \"0012\" does not become \"12\".",
+  "pe": "Textual identity is preserved; the catalogue does not validate the contract on its own."
  },
  "term:term119-73b39e99bfb2": {
   "definition": "Role relationships used to administer privileges.",
   "detail": "Granting a role to another role builds a privilege inheritance relationship. Direction matters: the parent role receives the privileges of the granted role, not the other way round. The active roles and the privileges on the object's parents must be checked in the real session. Do not hand out global administration just to simplify a read requirement.",
   "example": "ORDERS_READ receives SELECT on the approved table and is granted to the role ANALYST_TEAM. You analyse the team's effective access and keep a test of a denied write.",
-  "pp": "You grant the role READ_ONLY to TEAM. Does that mean READ_ONLY receives all of TEAM's additional privileges?"
+  "pp": "You grant the role READ_ONLY to TEAM. Does that mean READ_ONLY receives all of TEAM's additional privileges?",
+  "ps": "No. TEAM inherits the privileges of the granted role READ_ONLY; the relationship is not automatically reversed. I check access with the active roles.",
+  "pe": "The direction of inheritance is TEAM ← READ_ONLY."
  },
  "term:term119-888f18b74ea6": {
   "definition": "An object that tracks changes to a source object for incremental consumption.",
   "detail": "The stream keeps an offset and exposes changes using the source's history; it does not keep an independent copy of all rows. SELECT does not advance the position by itself. Consumption through committed DML advances the offset, and a rollback does not confirm the consumption. Retention and staleness limit recovery; independent consumers need independent positions.",
   "example": "After an INSERT into the source, two SELECTs on the stream see the change. INSERT target SELECT FROM stream followed by COMMIT consumes it according to the transaction.",
-  "pp": "Two consumers must read all changes. They have a single stream, and the first one consumes. What do you correct?"
+  "pp": "Two consumers must read all changes. They have a single stream, and the first one consumes. What do you correct?",
+  "ps": "I use distinct streams for independent positions and test commit/rollback and the maximum allowed lag.",
+  "pe": "Two independent offsets."
  },
  "term:term119-8c71053fe4e8": {
   "definition": "Declarative configuration for resources and the differences between delivery environments.",
   "detail": "The target expresses an environment's configuration for the same versioned project: catalog, parameters, identity and resources. Declarative Automation Bundles is the current name of Databricks Asset Bundles. Validate, deploy and run are separate stages. A syntactically valid configuration does not prove run-as access or the correctness of the result.",
   "example": "dev uses dev_orders/sp-dev, prod uses prod_orders/sp-prod. The transformation code has the same commit and does not hide a production name in the notebook.",
-  "pp": "Bundle validate passes, but the prod run fails on reading. What category of evidence was missing?"
+  "pp": "Bundle validate passes, but the prod run fails on reading. What category of evidence was missing?",
+  "ps": "The integration test in the prod target with the run-as identity and the exact resource. I also check the result after access; I do not declare the promotion complete through validate alone.",
+  "pe": "Configuration validation ≠ validated integration or result."
  },
  "term:term119-9422db85d356": {
   "definition": "An object that associates an external path with a governed storage credential.",
   "detail": "An external location links a cloud path to a governed storage credential. UC principals receive privileges on the relevant objects, and the credential's mechanism must also be authorised in the cloud. The path, the storage identity and the job's principal are distinct boundaries; do not replace a denial with an account key copied into a notebook.",
   "example": "The job can read the approved raw container through the external location, but must be denied at an unapproved external container. The test shows the boundary, not just a successful read.",
-  "pp": "You have the correct UC grant, but the managed identity cannot read the blob. Is another SELECT in UC enough?"
+  "pp": "You have the correct UC grant, but the managed identity cannot read the blob. Is another SELECT in UC enough?",
+  "ps": "No. I check the storage identity's authorisation and the network on the real path; I keep the necessary UC privileges without general escalation.",
+  "pe": "The cloud boundary issue is handled separately."
  },
  "term:term119-a541daa784a1": {
   "definition": "Reusing a previous result when the platform's conditions are met.",
   "detail": "Snowflake can reuse a query's result when the eligibility conditions are met. This is different from executing the plan on data and from the warehouse cache. To attribute a gain to a code or layout change, you control the context and the reuse, and compare the same results and data.",
   "example": "The first execution takes 20 seconds, the second almost zero. Without inspecting the reuse mechanism, you do not claim that the new clustering key produced the speed-up.",
-  "pp": "You changed both the SQL and the cache conditions. Is that a clean comparison? What do you keep as evidence?"
+  "pp": "You changed both the SQL and the cache conditions. Is that a clean comparison? What do you keep as evidence?",
+  "ps": "It does not isolate the cause. I repeat on the same population with documented context/cache and keep the query IDs, profile, result and relevant cost.",
+  "pe": "The cause is not attributed to the code without justification."
  },
  "term:term119-b2af5b8592a3": {
   "definition": "Organising governed objects by catalog, schema and object.",
   "detail": "The name catalog.schema.object expresses how objects are organised. To read a table, the specific privilege and the usage privileges on the parents play distinct roles. Grants on parents can be inherited according to the UC model; you do not infer access from a single SELECT screen. You add the missing minimum and test with the consumer's principal.",
   "example": "reader has SELECT on orders, but not USE SCHEMA on the parent schema. You investigate usage of the parents before granting ownership of the catalog.",
-  "pp": "A user knows the full name and sees the documentation. Is that proof of a working SELECT?"
+  "pp": "A user knows the full name and sees the documentation. Is that proof of a working SELECT?",
+  "ps": "No. I check the effective privileges, the use of parents and the applicable restrictions, and run a read with its identity.",
+  "pe": "The name and discovery are not read authorisation."
  },
  "term:term119-c5d2c361fdb4": {
   "definition": "Grouping events into windows, with time and emission rules.",
   "detail": "Windows group by the chosen time, triggers determine emission, and the allowed lateness and accumulation mode influence the updates. For the sales-hour report you use event time according to the contract. The watermark is an estimate of progress; it does not prove that late events will never arrive.",
   "example": "The window [10:00,10:01) has an emitted total of 2000. A late event of 500 can produce an accumulating revision of 2500; the target must not add 2000+2500.",
-  "pp": "Where does 10:01:00 fall, and how do you apply the second accumulating emission for the previous window?"
+  "pp": "Where does 10:01:00 fall, and how do you apply the second accumulating emission for the previous window?",
+  "ps": "10:01:00 falls into the next window. I update the same window key to the latest version, 2500, according to the target protocol.",
+  "pe": "Half-open boundary; final total 2500."
  },
  "term:term119-c77b978ee774": {
   "definition": "Keeping dimension versions with coherent time intervals per key.",
   "detail": "The versions of the same entity have validity intervals, for example [start,end). For any relevant moment, the number of matches required by the contract must exist, usually one. You check overlaps, gaps and active versions; a current flag or a DISTINCT in the report does not repair a contradictory history.",
   "example": "RO is valid [1 Nov,3 Nov), DE [3 Nov,∞). An order from 3 November links only to DE. If RO closes on the 4th, day 3 has two matches and publication is blocked.",
-  "pp": "You have two versions covering the same date, and the final sum looks correct after DISTINCT. Is that acceptable?"
+  "pp": "You have two versions covering the same date, and the final sum looks correct after DISTINCT. Is that acceptable?",
+  "ps": "No. I repair the intervals and test the uniqueness of the match on key and time; DISTINCT can hide lost or multiplied data.",
+  "pe": "A single justified match per point in time."
  },
  "term:term119-d2ae6d4bab22": {
   "definition": "Confirmation by the consumer that a message has been processed.",
   "detail": "The acknowledgement tells the service that processing of the message has finished according to the consumer's protocol. Acknowledging before the durable effect risks loss on a crash; acknowledging after the write allows a redelivery window. The target and the durable record must handle repetition. A delivery guarantee is not a shared transaction with any external API.",
   "example": "e1 adds 1200, but the consumer crashes before the ack. On redelivery, the same identity e1 must not add another 1200.",
-  "pp": "Two different events e1/e2 each have the value 500. Can you deduplicate by value?"
+  "pp": "Two different events e1/e2 each have the value 500. Can you deduplicate by value?",
+  "ps": "No. I preserve the event identity; e1 and e2 contribute 1000. Only a repeat of the same identity is a duplicate under this contract.",
+  "pe": "1000 for two distinct events."
  },
  "term:term119-d7a85cf93fd0": {
   "definition": "An alert built on observable metrics and conditions of a task.",
   "detail": "An alarm evaluates a metric and a configured condition. For data you must define what you measure: observed inputs versus the manifest, source freshness or rejections. The job's technical status does not replace them. You also configure the behaviour for a missing metric and deliberately test the absence of data, not just a process failure.",
   "example": "The 10:00 job is SUCCEEDED, but the manifest requires 3 files and 2 are observed. The completeness signal must prevent publication regardless of the technical status.",
-  "pp": "The job runs every minute on an unchanged daily file. Which clock do you use for freshness?"
+  "pp": "The job runs every minute on an unchanged daily file. Which clock do you use for freshness?",
+  "ps": "The time of the relevant information and the source's contract, not just the time of the last run. I define and test a condition for a source that has not advanced.",
+  "pe": "Freshness is not artificially reset by rerunning the same snapshot."
  },
  "term:term119-decab7285e96": {
   "definition": "An identifier of an object version, usable in preconditions.",
   "detail": "The generation identifies a version of an object's content. A precondition on the generation allows an operation only on the expected state; the conflict must be handled explicitly. It is not a distributed transaction with BigQuery or another system, and it does not justify blindly retrying a request against a newer version.",
   "example": "A and B read generation 7. A publishes using condition 7. B must not overwrite the new manifest using the same stale observation.",
-  "pp": "B gets a precondition failure. Can it read the new generation and immediately retry the same result?"
+  "pp": "B gets a precondition failure. Can it read the new generation and immediately retry the same result?",
+  "ps": "Re-read the state and revalidate the result's applicability; the new generation does not prove that B's old result is still the one to publish.",
+  "pe": "Conflict observed and explicitly resolved, with no lost update."
  },
  "term:term119-ed844f9b70b0": {
   "definition": "Controlled replacement of secrets and coordination of their consumers.",
   "detail": "Rotation updates the credential in the secret and in the system it is used for, through the supported mechanism. The consumer must be able to pick up the current value and re-establish the connection when necessary. A password embedded in an image or cached indefinitely does not change just because the secret's version changed.",
   "example": "The job read the secret when the image was built. After rotation, the newly launched process still uses the old value. Moving the read into the execution flow and handling reconnection are evidence separate from the success of the rotation.",
-  "pp": "The rotation appears successful, but the scheduled job is refused authentication. What do you prove without displaying the password?"
+  "pp": "The rotation appears successful, but the scheduled job is refused authentication. What do you prove without displaying the password?",
+  "ps": "I check the identity, the secret's version/stage and the time of reading, then test reconnection and the consumer restart. I keep identifiers and results, not the secret's value.",
+  "pe": "The consumer uses the new credential; the secret does not appear in the log."
  },
  "term:term119-fcf5a294ef20": {
   "definition": "Eliminating the partitions not requested before a query scans the files.",
   "detail": "An eligible predicate on the partition key can avoid reading some partitions. The column, its type and the metadata must match how the source is organised. LIMIT restricts the result, but it is not sufficient proof of a reduced scan. You confirm the improvement using the same population and the execution metrics.",
   "example": "For day STRING and two days in S3, WHERE day='2026-11-01' requests the first day. You do not replace the filter with LIMIT 10 if the report must represent the whole day.",
-  "pp": "The first day has 2000 cents, the second 500. The report asks for the second day. What result and what filter do you verify?"
+  "pp": "The first day has 2000 cents, the second 500. The report asks for the second day. What result and what filter do you verify?",
+  "ps": "WHERE day='2026-11-02'; the expected total is 500. I check the partitions and bytes scanned, not just the number of rows shown.",
+  "pe": "500; explicit filter on the partition key."
  }
 }
