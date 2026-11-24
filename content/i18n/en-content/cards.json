@@ -1179,6 +1179,194 @@
   "q": "Spark Developer: how do you prepare effectively?",
   "a": "The exam tests **recognising correct code**, so preparation is done by writing, not reading.\n\nA programme that works: take ten common transformations, write them in the DataFrame API, then in Spark SQL, then compare the plans with `explain()`.\n\nAnd explicitly cover the three small areas, Structured Streaming, Spark Connect and the Pandas API, which together make up 20%, i.e. nine questions out of 45. They are the cheapest marks to pick up, precisely because the other candidates skip them."
  },
+ "course-snow-010": {
+  "q": "A task consumes a stream and updates the target; does a diagnostic SELECT advance the stream's progress on its own?",
+  "a": "Distinguish reading the stream from consuming it in a committed DML transaction, and check the boundary of the operation.\n\nThe stream keeps an offset and uses the object's history to track changes; it is not an unlimited independent copy. A plain SELECT does not advance the offset by itself. Applying and advancing are designed around the right transaction; rollback and staleness require explicit checks and monitoring.\n\nThe analyst runs a SELECT for diagnostics; then an INSERT from the stream is committed. The two actions have different effects on progress."
+ },
+ "course-snow-011": {
+  "q": "Two tasks are scheduled for the same time, and the aggregation sometimes runs before the ingestion; which property is missing?",
+  "a": "You model the dependency and the retry policy, not just the coincidence of the schedule.\n\nTasks must run with the required identity and resources and surface the relevant failures. A shared start time does not guarantee ordering. Retried effects require idempotence or suitable coordination, and a green status must be complemented by checks on the population and the data boundary.\n\nTask A loads interval I, task B aggregates it. B started first and produced zero, even though it finished without an exception."
+ },
+ "course-snow-012": {
+  "q": "A dynamic table has a declared target lag, but the result is older than that during an incident; what must not be confused?",
+  "a": "You separate the freshness target from the observed delay and check the refresh and the dependencies.\n\nA declaratively maintained result has a cost, query support and refresh conditions. Target lag is not a promise of zero latency for every workload. Monitor the refresh history, the errors and the boundary of the source data and of the result before attributing the problem to the consumer.\n\nThe target is 5 minutes, but the last valid boundary is 20 minutes old; the reader gets a fast response from stale data."
+ },
+ "course-snow-013": {
+  "q": "The JSON is valid, but the amount field is sometimes text, missing or null; how do you separate shape from meaning in VARIANT?",
+  "a": "You validate extraction, conversion and the policy for uninterpretable values before aggregation.\n\nA flexible structure does not automatically enforce the numeric contract or the unit of measure. Separate a missing field, SQL NULL and the relevant JSON representations in the dialect in use. Keep the reason for the exception and the known population, avoiding the conversion of every failure into a valid zero.\n\nThe observations 10, NULL, 20 have a population of 3, 2 known values and a known mean of 15. The mean with an invented zero would be 10."
+ },
+ "course-snow-014": {
+  "q": "FLATTEN expands three line items of an order with a total of 100; why does the sum of the order total become 300?",
+  "a": "You preserve the line-item granularity and do not sum order-level measures that are repeated after expansion.\n\nExpansion changes the cardinality. The identity may be the order and line-item pair, and the same product may legitimately appear several times. Also decide the behaviour for an empty array and for NULL. Aggregate at the right grain or allocate the measure through a justified and reconciled rule.\n\nC-002 has two legitimate line items with the same product P3; deduplicating on product alone would remove a real sale."
+ },
+ "course-snow-015": {
+  "q": "A stage holds documents, and the RAG index is rebuilt from them; what remains to be proven for unstructured data?",
+  "a": "You inventory the files, the extraction version, the access and the semantic quality of the result.\n\nAn available file does not prove correctly extracted text, suitable permissions or relevant retrieval. Keep the document identity and the parser and model versions. Evaluate against a reference set and do not combine incompatible embeddings just because they have the same dimension.\n\nOf 5 relevant documents, the system finds 3 in the top 4 results: precision 0.75 and recall 0.60, without yet evaluating the generated answer."
+ },
+ "course-snow-016": {
+  "q": "A selective filter scans almost all micro-partitions; what do you check before resizing the warehouse?",
+  "a": "You inspect pruning, the predicate and the distribution of values in the profile of the same query.\n\nMicro-partitions are organised automatically and carry metadata useful for filtering. The selectivity of the result does not guarantee that all unused data was skipped. A clustering key is evaluated on repeated access and on its benefit versus its maintenance, with no universal recommendation for every table.\n\nThe report returns 10 rows from a very large history, but the profile reads almost all partitions; LIMIT does not prove scan savings."
+ },
+ "course-snow-017": {
+  "q": "The second run is almost instant and the team credits the new SQL; how do you verify result reuse?",
+  "a": "You compare equivalent execution conditions and separate the persisted result from the actual execution and from the warehouse cache.\n\nResult reuse has conditions tied to the query, the data, the configuration and the privileges, and must not be assumed to be a universal guarantee. The measurement must declare the cache and the workload. A short time through reuse does not show that the new plan processes the data more efficiently.\n\nRun A is cold and takes 30 seconds; B reused the available result in 1 second. The report cannot attribute the difference solely to the SQL rewrite."
+ },
+ "course-snow-018": {
+  "q": "A join duplicates signed corrections, but the status and the timing look fine; what do you validate before tuning?",
+  "a": "You check the grain, the complete key and the signed totals independently of the performance plan.\n\nA fast but incorrect query is not an accepted optimisation. A join on part of the key can multiply rows, and filtering out negative corrections changes the measure. Compare keys and values, including homonyms and NULL, before measuring resources for the same valid population.\n\nConsumption 10-10+8 is 8. After a join with three segments it shows 24; removing the -10 is not a legitimate fix."
+ },
+ "course-snow-019": {
+  "q": "Cost rises by 20% and the number of validated results doubles; why is the overall bill not enough?",
+  "a": "You compare cost per result and the components attributable to the same population and conventions.\n\nWith the same components, 1.2/2 means 0.6 of the initial unit cost. Even so, the unattributed part and the differences in latency, quality and retention must be declared. The warehouse does not automatically represent all components of the bill, and efficiency requires equivalent results and a met deadline.\n\nA relative cost of 120 versus 100 and 200 results versus 100 means 0.6 versus 1 per result in the model, not a reduction of the total bill."
+ },
+ "course-snow-020": {
+  "q": "A wrong DELETE was committed and history is available; how do you tell Time Travel apart from rollback and Fail-safe?",
+  "a": "You identify the desired state within the available retention and validate the recovery before publishing.\n\nRolling back an open transaction is not recovering an old commit. Time Travel operates within the limits of the object and the edition. After that period, do not assume that any historical SELECT remains available through Fail-safe. The recovery procedure and time are tested separately from the existence of the feature.\n\nAn incident at 12:00 requires the state from 11:50. The team checks the available history, restores a validation copy and compares keys and values before switching over."
+ },
+ "course-snow-021": {
+  "q": "A clone is created for testing, then the data and the access start to diverge; what does zero-copy not mean?",
+  "a": "The initial clone does not guarantee zero cost afterwards, full access isolation or independent recovery.\n\nObjects and data that diverge have their own storage and lifecycle implications. Check the grants, the policies and which objects are included, without treating the clone as a complete disaster recovery policy. Use fixtures and narrow identities for the tests of the resulting environment.\n\nThe test clone is readable by a role that is too broad. Later changes keep divergent versions and data that must be measured and managed."
+ },
+ "course-snow-022": {
+  "q": "A role sees only one region and a masked email in the report, but can read the raw data; which security test is missing?",
+  "a": "You probe all access paths with representative roles and separate row filtering from column masking.\n\nThe report policy does not implicitly cover every copy and the raw object. Test the real roles and context, with positive and negative cases. Classification and tags can support governance, but they are not the only proof that the restricted reader does not bypass the policy.\n\nThe North analyst sees only North rows with email `***`; audit sees all regions and the original email in the teaching contract. An unknown role sees zero."
+ },
+ "course-snow-023": {
+  "q": "A partner uses secure sharing and exported a file before revocation; what does the provider still govern?",
+  "a": "You separate current access to the shared objects from copies already extracted and from the consumer's contract.\n\nAuthorised sharing is not public access. The schema, the region and the capabilities of the mechanism must be verified, and the consumer has dependencies on types and fields. Revoking current access does not automatically delete every export; retention and use of the copy require separate policies and evidence.\n\nThe provider revokes access to the view, but the file exported yesterday remains in the partner's storage, subject to a different lifecycle."
+ },
+ "course-snow-024": {
+  "q": "The client has valid credentials but does not reach the endpoint; which diagnostic order avoids unnecessary privileges?",
+  "a": "You separate DNS, route, TLS and the network policy from authentication and object authorisation.\n\nAn additional SQL grant does not fix a connection that does not reach the service. Collect errors, the endpoint and the client context without disclosing the secret. After connecting, check the identity and the qualified objects, avoiding the conclusion that administrator access reproduces the workload's path.\n\nName resolution fails in the job's network but works on the laptop; the test must be run from the execution environment."
+ },
+ "course-snow-025": {
+  "q": "A driver is updated and the secret rotated, but existing connections use the old context; what does delivery verify?",
+  "a": "You test reconnection and the workload's effective context, not just the existence of the new configuration.\n\nDriver compatibility, authentication and configuration loading are distinct conditions. Keep secrets in the managed mechanism and confirm reconnection without exposure in logs. An old session or a pool can hide the fact that the new identity still does not work for future jobs.\n\nAn interactive test uses the session opened before the rotation; the acceptance test creates a new connection under the scheduled identity."
+ },
+ "course-snow-026": {
+  "q": "A multi-currency report sums EUR and USD without conversion, even though all values are valid numbers; which contract is missing?",
+  "a": "You preserve the unit, the precision and the conversion rule, and separate exceptions before aggregation.\n\nA numeric type does not automatically make values additive across currencies and periods. Conversion requires the source of the rate, the date of application and the rounding policy. A missing rate does not become 1, and an unknown value does not become zero. Reconciliation is done on the same temporal and measurement convention.\n\n80 EUR and 40 USD do not become 120 EUR without a declared rate. An invoice with a missing currency remains a reported exception, with no invented financial total."
+ },
+ "course-snow-027": {
+  "q": "Tables are available after the account is restored, but jobs and consumers do not work; what does platform continuity include?",
+  "a": "You inventory data, configuration, identities, integrations and consumer cut-over as distinct dependencies.\n\nThe availability of an object does not prove recovery of the whole product. Record the replicated or restored boundary, the capabilities and the edition, then test access and execution. RPO and RTO must be measured on the agreed service, without confusing created resources with reconciled data.\n\nRestore 45 minutes, replay 20, validation 15, cut-over 5 means 85 minutes; the first 45 alone do not represent the full time of the model."
+ },
+ "course-snow-028": {
+  "q": "An optimisation reduces the duration but changes the result, and the comparison uses a different cache; which acceptance test is valid?",
+  "a": "You require an equivalent result and declared measurement conditions before comparing performance and cost.\n\nCompare the same data and filters, check the keys and the measures, and record the cache, the concurrency and the consumption components. Use edge cases and a representative distribution. A fast result on a small sample proves neither scaling nor the correctness of the full population.\n\nA and B have count 3 and total 600, but A contains C while B contains D. Equal aggregates do not justify accepting the optimisation."
+ },
+ "course-tech-001": {
+  "q": "One variant is fast, another is cheap; how do you decide when the statement asks for minimum cost within at most 10 minutes?",
+  "a": "You first filter the eligible solutions, then optimise the explicit criterion.\n\nThere is no optimal solution without constraints. Separate mandatory requirements from preferences and keep the unit and the boundary of the measurement. An advantage on a secondary criterion does not compensate for breaking the deadline.\n\nA: 48 units/12 minutes, B: 56/8, C: 36/9. C is the cheapest eligible choice."
+ },
+ "course-tech-002": {
+  "q": "The question asks for two answers and you have identified only one with certainty; how do you handle multiple selection?",
+  "a": "You evaluate each statement and the required number, without turning the question into a single choice.\n\nSeparate the necessary statements from the merely plausible ones. Check the premises of each and their compatibility. Scoring and navigation rules are consulted for the specific exam; the local test does not invent official partial credit.\n\nTwo necessary controls are identity and authorisation; the route alone does not prove them."
+ },
+ "course-tech-003": {
+  "q": "The statement asks what does NOT prove a green status; how do you avoid reversing the answer?",
+  "a": "You identify the negation and formulate the requested property before evaluating the options.\n\nThe negation changes the object of the check. Mentally turn the request into a testable proposition and test each variant against it. Do not assume that the most familiar recommendation is the answer to a question about its limits.\n\nA green job does not prove the completeness of the manifest; that is the requested limit."
+ },
+ "course-tech-004": {
+  "q": "Two options are correct only if you add further premises; what do you choose when the necessary information is not stated?",
+  "a": "You separate the facts of the statement from the assumptions introduced by the reader.\n\nAn option does not become justified through an invented scenario. Note which guarantee is missing and whether the problem offers a condition that establishes it. In practice, uncertainty must be clarified; in a test, you judge only the premises and alternatives given.\n\nThe source retention is not stated; you do not automatically promise a 30-day replay."
+ },
+ "course-tech-005": {
+  "q": "Halfway through the 40 minutes you have answered 6 of 20 local questions; how do you use the remaining time?",
+  "a": "You measure progress and budget the remaining time, with no magic rule that is identical for every exam.\n\nThe 14 remaining questions have 20 minutes, about 1.43 minutes each if you do not reserve time for review. Decide the budget and the marking for revisits if the interface allows it. Check the real exam's rules for navigation and unanswered questions.\n\nIf you reserve 5 minutes, you have 15/14 minutes on average for each remaining question."
+ },
+ "course-tech-006": {
+  "q": "You have an uncertain question and want to flag it to come back to; what must you check about the interface?",
+  "a": "You use flagging and returning only if the format and the session rules allow it.\n\nThe features of the local test do not automatically establish the navigation of the provider's exam. Before the session, check the documentation and the actual instructions. In the application, the flag must be preserved on resume and kept separate from the selected answer.\n\nA flagged question may already have a saved answer; the flag and the selection are not the same field."
+ },
+ "course-tech-007": {
+  "q": "You have eliminated two options, but the justification for the remaining one does not use the constraint; what do you check before choosing?",
+  "a": "You look for a positive demonstration and a counterexample, so as not to rely on elimination alone.\n\nElimination can be useful, but its assumptions may prove wrong. Explain why the remaining solution meets the criterion and where it would fail. A familiar service name is not evidence for access, ordering or recovery.\n\nYou can explain why the choice meets the deadline and the cost, not only why the others seem expensive."
+ },
+ "course-tech-008": {
+  "q": "After five repetitions of the same set you score 95%; what evidence is missing for real readiness?",
+  "a": "You test transfer to new situations and separate memorising the options from competence.\n\nA local score depends on the selection and difficulty of the questions. Repetition can memorise the wording and the position of the answer. Use variants with changed premises and practical exercises, and do not convert the percentage into an official score or a guaranteed probability of passing.\n\nChanging the deduplication key or the retention can reverse the choice, and the explanation must follow the new condition."
+ },
+ "course-tech-009": {
+  "q": "You get the same topic wrong in three questions; how do you organise your log so that it produces a useful change?",
+  "a": "You record the reasoning error, the correct rule and a transfer check.\n\nA useful log separates lack of knowledge from misreading, miscalculation or assumption. Link the mistake to the lesson and the exercise, then test a situation with a different condition. Copying the correct answer does not prove that the mental model has been corrected.\n\nError: I treated the delta as a snapshot. Check: a batch without key K does not by itself authorise deleting K from the target."
+ },
+ "course-tech-010": {
+  "q": "A domain with 30% of the published syllabus has a local score of 40%, another with 10% has 90%; how do you prioritise review?",
+  "a": "You combine the published importance with the uncertainty and the genuinely weak skills, with no invented official score.\n\nThe weightings are a study guide, not a guaranteed distribution for every local session. A small number of observations can distort the percentage. Check the mistakes and the coverage before deciding how to spend your time, prioritising relevant gaps and prerequisites.\n\nTwo correct answers out of five are not the same evidence as eighty out of two hundred."
+ },
+ "course-tech-011": {
+  "q": "An explanation uses always, never or automatic; when is an absolute recommendation justified?",
+  "a": "You ask for sufficient conditions and look for the edge case that would refute the generalisation.\n\nSome invariants are absolute within the declared contract, but platform recommendations depend on version, configuration and workload. Separate a documented guarantee from a heuristic. A valid counterexample can refute the universal claim without refuting every use of the feature.\n\nA watermark must not be described as proof that every later-arriving event will always be dropped."
+ },
+ "course-tech-012": {
+  "q": "A commercial page and the dated exam guide have different formats; what do you report in the application?",
+  "a": "You keep the conflict, the source and the date, without presenting an invented reconciliation as fact.\n\nUse the document that applies to the declared version and period, and flag the inconsistency if it cannot be resolved. Pages can lag behind. The date of consultation does not by itself prove future validity and does not turn an assumption into a verification.\n\nThe applicable guide may have a different number of domains than the old page; the report shows both and the reason for the choice."
+ },
+ "course-tech-013": {
+  "q": "A service is renamed, but the old API still exists in the code; how do you avoid an outdated question?",
+  "a": "You separate the commercial name from the API, the version and the verified behaviour.\n\nA rename does not prove that every old symbol or setting has disappeared. Tie the statement to the documentation and the concrete runtime, and keep the useful aliases. The question must test the required semantics, without turning a branding change into a universal rule.\n\nThe product's new name may coexist with historical symbols in configuration and libraries."
+ },
+ "course-tech-014": {
+  "q": "A question asks for exactly-once for an HTTP effect after processing; which boundary must be drawn?",
+  "a": "You identify the transport, the processing and the external effect, and the proof of atomicity between them.\n\nA guarantee of the broker or the engine does not implicitly cover every external system. Check the identity of the operation, the acknowledgement and the window between the effect and the progress. The solution is judged by a failure at that point, not just by an incident-free run.\n\nThe endpoint applies F7, the worker crashes before the ack, and redelivery requires the same identity and protection at the destination."
+ },
+ "course-tech-015": {
+  "q": "A small example passes, and the solution is declared scalable and correct; which additional checks do you choose?",
+  "a": "You change the distribution, the edge cases and the interruptions relevant to the contract.\n\nA small fixture can demonstrate a rule, but not capacity, concurrent sources or recovery. Choose tests that can reject wrong implementations: homonyms, time ties, NULL, duplicates and a crash after the effect. Do not add tests merely to repeat the lines of the implementation.\n\nTwo orders with the same customer name expose a GROUP BY on name that was wrong and used to pass on distinct customers."
+ },
+ "course-tech-016": {
+  "q": "The query has correct count and total, but one key differs; what is the value of a counterexample for equivalence?",
+  "a": "A single valid counterexample refutes the claimed universal equivalence.\n\nAggregates are lossy summaries. Their equality does not imply equality of the population. Check the required set or multiset, the keys and the values, taking NULL and duplicates into account. A counterexample does not automatically prove all the other properties of the corrected solution.\n\nA100, B200, C300 and A100, B200, D300 have count 3 and total 600, but different identities."
+ },
+ "course-tech-017": {
+  "q": "A cost calculation uses a rate per unit-hour and a duration in minutes; how do you verify the unit before choosing?",
+  "a": "You bring all components to the same unit and include the declared billed interval.\n\nA numeric rate makes no sense without a unit and a boundary. Separate the execution time from the time the resource was running, if the model requires it, and account for the number of driver and worker instances. Do not carry the teaching assumptions over to the provider's real rates.\n\n3 units at 2 cost/unit-hour for 30 minutes means 3*2*0.5=3 cost in the model."
+ },
+ "course-tech-018": {
+  "q": "The backup and the log exist, and the statement asks for an RPO of 15 and an RTO of 60 minutes; which two calculations must not be confused?",
+  "a": "You calculate the loss up to the restored boundary and the full recovery time.\n\nRPO and RTO have different objects. The existence of a backup or the re-creation of compute does not automatically prove either. Include the stages from the convention and verify the application and reconciliation of the available history before comparing with the objectives.\n\nIncident 12:00, boundary 11:50, loss 10 minutes; 45+20+15+5=85 minutes of recovery."
+ },
+ "course-tech-019": {
+  "q": "A financial total is numerically valid but mixes currencies and NULL; what is missing from the correctness argument?",
+  "a": "You verify the unit, the precision and the known population before numeric aggregation.\n\nA syntactically correct number can represent incompatible measures. A missing currency or an absent rate requires an explicit rule and observable exceptions. NULL does not automatically become zero, and the known mean and the mean over the whole population are different estimators.\n\n10, NULL, 20 have a known mean of 15 over 2 observations; 80 EUR and 40 USD are not 120 EUR without a rate."
+ },
+ "course-tech-020": {
+  "q": "A filter on the local date returns different rows from a UTC one; how do you check the problem before the syntax?",
+  "a": "You define the time zone and the interval with explicit boundaries for the same population.\n\nA day label does not automatically establish the same absolute instants. Check the types and the conversion; half-open intervals can avoid counting the boundary between windows twice. Changing the time zone is not mere formatting if it affects grouping or filtering.\n\nAn event exactly at the start of the next day belongs to the next window under the [start, end) convention."
+ },
+ "course-tech-021": {
+  "q": "A query uses ROW_NUMBER without a complete tie-break and the test passes; what question does a reviewer ask?",
+  "a": "You ask for a deterministic order or an explicit policy for ties.\n\nThe physical order of the data is not a business contract. If two versions have the same sort value, the choice must be justified by an additional key or a conflict rule. A test repeated with the same layout can hide the lack of determinism.\n\nTwo orders have the same date; the id key breaks the tie only if the problem's rule declares it legitimate."
+ },
+ "course-tech-022": {
+  "q": "The statement says managed or serverless; which engineering obligations do not disappear automatically?",
+  "a": "You verify the quality, the identity, the effects, the costs and the operational limits of the product.\n\nThe provider's administration of the infrastructure does not establish the business contract. Configuration, access, the source and the consumers may remain the team's responsibilities. Choose the service on the real support and requirements, not on an adjective that seems to eliminate all operations.\n\nA serverless job can finish green with incomplete data or overly broad permissions."
+ },
+ "course-tech-023": {
+  "q": "A proposal increases resources for an OOM; which distinction do you check before calling it a complete remedy?",
+  "a": "You separate a lack of capacity from the distribution, the algorithm and the volume brought into a single process.\n\nResources can help with a real limit, but a hot key or a massive collect can keep the same cause. Use the plan and the stage metrics, not just the final message. The remedy must be tested on a representative distribution and with the same result.\n\nOne executor repeats the same huge partition; adding more executors does not automatically split it."
+ },
+ "course-tech-024": {
+  "q": "A local test passes in SQLite, and the question uses Snowflake SQL; what conclusion is allowed?",
+  "a": "You delimit the local semantic model from the dialect and the service that were not executed.\n\nA model can validate the arithmetic and the grain without testing the syntax or the guarantees of the cloud engine. Record the environment and the cases executed, and keep the configuration studies as analysis. Do not present a local parser as certification of a distributed workflow.\n\nSQLite checks the difference by keys, but does not run a Snowflake stream or a Lakeflow job."
+ },
+ "course-tech-025": {
+  "q": "A local test shows 80%, but the provider uses a scaled score; how do you present the result without a false conversion?",
+  "a": "You display the local answers and skills, without an arbitrary transformation into official points.\n\nAn official scaling may depend on difficulty and methodology that the application does not reproduce. The percentage helps review by materials and domains; it does not prove the same result on the exam. Also declare the number of observations and the multiple-choice format.\n\n16 out of 20 is 80% in the local test, not automatically 800 out of 1000 at the provider."
+ },
+ "course-tech-026": {
+  "q": "You got it wrong by misreading a negation, but you know the topic; which review targets the real cause?",
+  "a": "You practise the type of reading error separately from filling gaps in technical knowledge.\n\nMistakes can come from knowledge, interpretation, calculation or haste. A single generic category hides the useful intervention. Link each error to an explanation and a check, then test a new wording with the same trap and different data.\n\nYou mark the terms NOT, minimum and exactly two before evaluating the options of another problem."
+ },
+ "course-tech-027": {
+  "q": "A certification has many local questions, but one objective has no explanation or practice; how do you assess completeness?",
+  "a": "You verify the objectives through relevant materials and checks, not just the total size of the collection.\n\nA large library can repeat the same ideas and omit important requirements. Semantic mapping must be checked for meaning and depth, with prerequisites and diagnostic cases. The number of questions and keywords does not prove coverage of every objective.\n\nA rubric with 100 cards about compute and zero security applications does not become a complete syllabus."
+ },
+ "course-tech-028": {
+  "q": "After the test you know the answers, but you cannot design a new case; how do you close the learning cycle?",
+  "a": "You move from explanation to application, diagnosis and design with a changed condition.\n\nRecognising the correct option is limited evidence. State the invariant, apply it to other data, and explain a failure and a trade-off. The final design must contain evidence and acceptance criteria, not just a list of preferred services.\n\nFor CDC you explain the key and the version, run the model, reproduce the crash and design replay within the available retention."
+ },
  "d750-001": {
   "q": "For tabular data, how do you compare job compute, serverless and SQL warehouse by language, latency and dependencies?",
   "a": "Compare job compute, compatible serverless, SQL warehouse and interactive compute by language, dependencies, latency, governance and administration.\n\nStartup and price must be measured for the real configuration. Serverless reduces infrastructure administration, but does not promise instant startup or minimum cost in every situation. A warehouse serves supported SQL and BI workloads; it is not a universal executor of arbitrary code."
@@ -6326,6 +6514,418 @@
  "skill119-ff903ab00eca-understand": {
   "q": "What does Flink event-time timer mean?",
   "a": "Firing based on event-time progress observed through watermarks.\n\nYou would change the temporal semantics of the result."
+ },
+ "skill128-python-01-apply": {
+  "q": "The contract accepts integer quantities but excludes booleans. The values are 3, True and '3'. What do you accept before the declared conversions?",
+  "a": "You accept only the integer 3. True is not a contractual quantity, and the text requires a separate parsing rule.\n\nValidation establishes the type and the domain of the accepted values; conversion can lose information or accept unwanted representations."
+ },
+ "skill128-python-01-debug": {
+  "q": "The validator uses isinstance(x,int) and admits True. Which peculiarity must be handled?",
+  "a": "In Python, bool is a subclass of int. For a strict contract you exclude bool or check the exact type and then the domain of the quantity.\n\nValidation establishes the type and the domain of the accepted values; conversion can lose information or accept unwanted representations."
+ },
+ "skill128-python-01-design": {
+  "q": "The source delivers codes 001 and 1 with distinct meanings. What do you keep in the input schema and conversion?",
+  "a": "You keep identifiers as text and separate the parsing of quantities; the desired type follows from the contract, not from the fact that a string contains digits.\n\nValidation establishes the type and the domain of the accepted values; conversion can lose information or accept unwanted representations."
+ },
+ "skill128-python-01-understand": {
+  "q": "What must be validated before conversion to avoid losing information or accepting unwanted representations?",
+  "a": "Validation establishes the type and the domain of the accepted values; conversion can lose information or accept unwanted representations.\n\nValidation establishes the type and the domain of the accepted values; conversion can lose information or accept unwanted representations."
+ },
+ "skill128-python-02-apply": {
+  "q": "You have three lines of 1 ban each and store them as integers. What exact total do you expect in bani?",
+  "a": "3 bani, keeping the same unit across input, calculation and result; converting for display into lei is a distinct step.\n\nThe choice of numeric representation and of when rounding happens is part of the measure's contract."
+ },
+ "skill128-python-02-debug": {
+  "q": "The code mixes integer bani and decimal lei without a label, then rounds the result. Why is this not merely a display error?",
+  "a": "The units were combined wrongly before rounding; you fix the representation and the calculation contract, not just the number of displayed decimals.\n\nThe choice of numeric representation and of when rounding happens is part of the measure's contract."
+ },
+ "skill128-python-02-design": {
+  "q": "You must calculate a tax with fractions of a ban. Which decisions do you document and test?",
+  "a": "The representation, the rounding rule, where it is applied and the reconciliation of lines against the total; for decimal arithmetic you use an appropriate and verified implementation.\n\nThe choice of numeric representation and of when rounding happens is part of the measure's contract."
+ },
+ "skill128-python-02-understand": {
+  "q": "Why do the representation of numbers and the moment of rounding belong to the contract of a measure?",
+  "a": "The choice of numeric representation and of when rounding happens is part of the measure's contract.\n\nThe choice of numeric representation and of when rounding happens is part of the measure's contract."
+ },
+ "skill128-python-03-apply": {
+  "q": "The simple record is 'lot42:valid:2026'. The contract requires splitting only at the first ':' character. Which two components do you get?",
+  "a": "You get 'lot42' and 'valid:2026', using a split with a limit; the rest of the text must be preserved in full.\n\nIndexing and string operations manipulate the representation; delimiters and escaping rules define the interpretation of fields."
+ },
+ "skill128-python-03-debug": {
+  "q": "A parser uses split(',') for a CSV that allows commas inside quotes. Which contract does it violate?",
+  "a": "CSV delimiting includes quoting and escaping rules; a plain split at every comma is not an equivalent parser.\n\nIndexing and string operations manipulate the representation; delimiters and escaping rules define the interpretation of fields."
+ },
+ "skill128-python-03-design": {
+  "q": "You want to tokenise a compound identifier without altering the free-text payload after it. Which tests do you choose?",
+  "a": "A limited split, an absent separator, a repeated separator and a payload that contains the separator, verifying that the rest is preserved exactly.\n\nIndexing and string operations manipulate the representation; delimiters and escaping rules define the interpretation of fields."
+ },
+ "skill128-python-03-understand": {
+  "q": "What distinguishes manipulating a string by indexing from interpreting the fields of a delimited format?",
+  "a": "Indexing and string operations manipulate the representation; delimiters and escaping rules define the interpretation of fields.\n\nIndexing and string operations manipulate the representation; delimiters and escaping rules define the interpretation of fields."
+ },
+ "skill128-python-04-apply": {
+  "q": "What value do you normalise? The code received is `'  AB-07  '`, and the contract ignores only the outer spaces.",
+  "a": "AB-07, preserving the hyphen and the inner characters; you apply only the transformation authorised by the contract.\n\nText normalisation must preserve contractual identities and distinguish a missing value from a valid empty one."
+ },
+ "skill128-python-04-debug": {
+  "q": "A validator removes all spaces and merges the codes 'A B' and 'AB'. What evidence is missing?",
+  "a": "It has not been shown that the inner space is meaningless. You keep the raw value and test the collisions of the proposed normalisation.\n\nText normalisation must preserve contractual identities and distinguish a missing value from a valid empty one."
+ },
+ "skill128-python-04-design": {
+  "q": "The data includes diacritics and visually similar characters. How do you design a verifiable cross-system normalisation?",
+  "a": "You define the required Unicode and case rules, the test corpus and the canonical key, keeping the source representation for audit.\n\nText normalisation must preserve contractual identities and distinguish a missing value from a valid empty one."
+ },
+ "skill128-python-04-understand": {
+  "q": "What obligations does text normalisation have regarding code identity and the difference between missing and empty text?",
+  "a": "Text normalisation must preserve contractual identities and distinguish a missing value from a valid empty one.\n\nText normalisation must preserve contractual identities and distinguish a missing value from a valid empty one."
+ },
+ "skill128-python-05-apply": {
+  "q": "Two different lists contain [1,2]. What distinction do you make between comparing the values and their identity?",
+  "a": "They can be equal by == without being the same object by is; modifying one is not explained by content equality alone.\n\nIdentity asks whether two references point to the same object; equality compares values according to the type."
+ },
+ "skill128-python-05-debug": {
+  "q": "The code tests whether x is the string 'valid' using is, and the result depends on how the objects are constructed. What do you fix?",
+  "a": "You use equality for the text value and reserve identity for object contracts, such as the test x is None.\n\nIdentity asks whether two references point to the same object; equality compares values according to the type."
+ },
+ "skill128-python-05-design": {
+  "q": "The contract distinguishes False, 0, None and an empty string. What do you avoid in a validator for missing values?",
+  "a": "You avoid a simple truthiness test that would merge all the cases; you check the type and the declared missing-value rule for each field.\n\nIdentity asks whether two references point to the same object; equality compares values according to the type."
+ },
+ "skill128-python-05-understand": {
+  "q": "What question does `is` ask about two references, and what does `==` compare?",
+  "a": "Identity asks whether two references point to the same object; equality compares values according to the type.\n\nIdentity asks whether two references point to the same object; equality compares values according to the type."
+ },
+ "skill128-python-06-apply": {
+  "q": "A status can be 'new', 'valid' or unknown. The contract publishes only 'valid'. What do you handle explicitly?",
+  "a": "You publish only the valid case and handle the rest without automatically turning an unknown status into success.\n\nBranching chooses the path according to conditions and order; overlapping cases and the default branch are part of the result."
+ },
+ "skill128-python-06-debug": {
+  "q": "Two independent ifs apply the tax twice for a row that satisfies both conditions. What do you check?",
+  "a": "If the rules are mutually exclusive alternatives, you use a branch that applies only one; if they are cumulative, you check the intent and the sum of the effects.\n\nBranching chooses the path according to conditions and order; overlapping cases and the default branch are part of the result."
+ },
+ "skill128-python-06-understand": {
+  "q": "How do the order of overlapping conditions and the default branch decide the path of a branching construct?",
+  "a": "Branching chooses the path according to conditions and order; overlapping cases and the default branch are part of the result.\n\nBranching chooses the path according to conditions and order; overlapping cases and the default branch are part of the result."
+ },
+ "skill128-sql-01-apply": {
+  "q": "You have A with values 10 and 20, B with 5. WHERE keeps values >=10, and HAVING requires SUM>=25. Which group remains?",
+  "a": "A remains with a sum of 30; B disappears at row filtering, before the group is evaluated.\n\nThe logical model separates building the population, filtering rows, forming groups and selecting the result."
+ },
+ "skill128-sql-01-debug": {
+  "q": "In SQL Server, WHERE uses the alias total defined in SELECT. Why do you reject this explanation of execution?",
+  "a": "The SELECT alias is not available at that logical stage in SQL Server. You repeat the expression or create a query level; SQLite extensions do not establish the SQL Server rule.\n\nThe logical model separates building the population, filtering rows, forming groups and selecting the result."
+ },
+ "skill128-sql-01-design": {
+  "q": "The report aggregates sales for a single tenant. Where do you fix the population isolation and what do you check?",
+  "a": "You filter the tenant before aggregation and check both the included rows and the counts. HAVING must not hide a mixing of populations.\n\nThe logical model separates building the population, filtering rows, forming groups and selecting the result."
+ },
+ "skill128-sql-01-understand": {
+  "q": "Why does the logical order of a SELECT separate row filtering from group selection?",
+  "a": "The logical model separates building the population, filtering rows, forming groups and selecting the result.\n\nThe logical model separates building the population, filtering rows, forming groups and selecting the result."
+ },
+ "skill128-sql-02-apply": {
+  "q": "The codes are AB1, AB2, XAB and NULL. Which population does LIKE 'AB%' select under the declared case-sensitive comparison?",
+  "a": "AB1 and AB2; XAB does not start with AB, and NULL does not produce a true condition for LIKE.\n\nA WHERE condition keeps the rows for which the expression is true; NULL and text matching require explicit rules."
+ },
+ "skill128-sql-02-debug": {
+  "q": "The filter country='RO' OR country='BG' AND active=1 includes an inactive RO customer. Where is the error?",
+  "a": "AND binds more tightly than OR. If activity is required for both countries, you group the country alternatives in parentheses.\n\nA WHERE condition keeps the rows for which the expression is true; NULL and text matching require explicit rules."
+ },
+ "skill128-sql-02-design": {
+  "q": "The source uses empty text, NULL and spaces with different meanings. What do you establish before normalising the filter?",
+  "a": "You define what missing means, which spaces are ignored and the engine's collation/case rule, then test all the representations separately.\n\nA WHERE condition keeps the rows for which the expression is true; NULL and text matching require explicit rules."
+ },
+ "skill128-sql-02-understand": {
+  "q": "What does it mean for a row to pass WHERE when there is a NULL or a text pattern?",
+  "a": "A WHERE condition keeps the rows for which the expression is true; NULL and text matching require explicit rules.\n\nA WHERE condition keeps the rows for which the expression is true; NULL and text matching require explicit rules."
+ },
+ "skill128-sql-03-apply": {
+  "q": "You create a staging table with two columns, with no INSERT or AS SELECT. What cardinality do you expect immediately after creation?",
+  "a": "Zero rows: the structure exists, but no operation that would populate it has been declared.\n\nDDL defines objects and constraints; creating the structure does not demonstrate that the data was loaded or is correct."
+ },
+ "skill128-sql-03-debug": {
+  "q": "The application assumes that any value entered into a SQLite INTEGER column is validated as in a rigid SQL Server type. What do you check?",
+  "a": "You check the actual SQLite rules, possibly STRICT, and the explicit constraints. The declared type name alone does not demonstrate the same validation in the two engines.\n\nDDL defines objects and constraints; creating the structure does not demonstrate that the data was loaded or is correct."
+ },
+ "skill128-sql-03-design": {
+  "q": "You want to add a mandatory column to a populated table. Which steps make the migration verifiable?",
+  "a": "You define the value for the existing rows, validate the population, check the readers and keep a way back before enforcing the new condition.\n\nDDL defines objects and constraints; creating the structure does not demonstrate that the data was loaded or is correct."
+ },
+ "skill128-sql-03-understand": {
+  "q": "What does DDL establish, and why does the existence of a table not prove that the data was loaded?",
+  "a": "DDL defines objects and constraints; creating the structure does not demonstrate that the data was loaded or is correct.\n\nDDL defines objects and constraints; creating the structure does not demonstrate that the data was loaded or is correct."
+ },
+ "skill128-sql-04-apply": {
+  "q": "Staging has the keys 11, 12, 13. An UPDATE with WHERE id=12 must correct a single value. Which checks do you require?",
+  "a": "You check row 12 before and after, the number of affected rows, and that 11 and 13 remained identical.\n\nDML changes rows; the contract checks the affected population, the final values and the transaction boundary."
+ },
+ "skill128-sql-04-debug": {
+  "q": "A correction without WHERE changes all three rows, and the final SELECT shows only one. What evidence is missing?",
+  "a": "The displayed selection does not prove the modified population. You compare the full state and treat the operation as a potential modification of all rows.\n\nDML changes rows; the contract checks the affected population, the final values and the transaction boundary."
+ },
+ "skill128-sql-04-design": {
+  "q": "The correction must be reversible until the batch is validated. How do you delimit the write and the acceptance?",
+  "a": "You use a tested transaction, validate the final state and the relevant effects before commit, and on failure verify the rollback on the same connection.\n\nDML changes rows; the contract checks the affected population, the final values and the transaction boundary."
+ },
+ "skill128-sql-04-understand": {
+  "q": "How do you describe the effects of an INSERT, UPDATE or DELETE in terms of population, values and transaction?",
+  "a": "DML changes rows; the contract checks the affected population, the final values and the transaction boundary.\n\nDML changes rows; the contract checks the affected population, the final values and the transaction boundary."
+ },
+ "skill128-sql-05-apply": {
+  "q": "A 90 invoice line matches two versions of a customer. What does the sum become after the simple join?",
+  "a": "It becomes 180, if both matches survive. You must select the valid version or change the relationship contract.\n\nA join combines rows according to a relationship; the granularity and the uniqueness of the key determine the multiplicity of the result."
+ },
+ "skill128-sql-05-debug": {
+  "q": "A LEFT JOIN is followed by WHERE dim.active=1, and invoices without a dimension disappear. What effect did you produce?",
+  "a": "The final predicate rejects rows with a NULL dimension; if they must be kept, the matching condition goes in ON and the left population is checked.\n\nA join combines rows according to a relationship; the granularity and the uniqueness of the key determine the multiplicity of the result."
+ },
+ "skill128-sql-05-design": {
+  "q": "The report requires all invoices and a single address valid at issue time. Which invariants do you check?",
+  "a": "Every invoice survives, the address intervals do not overlap, and there is at most one eligible address at the time of the invoice.\n\nA join combines rows according to a relationship; the granularity and the uniqueness of the key determine the multiplicity of the result."
+ },
+ "skill128-sql-05-understand": {
+  "q": "How do the granularity and the uniqueness of the key influence the number of rows resulting from a JOIN?",
+  "a": "A join combines rows according to a relationship; the granularity and the uniqueness of the key determine the multiplicity of the result.\n\nA join combines rows according to a relationship; the granularity and the uniqueness of the key determine the multiplicity of the result."
+ },
+ "skill128-sql-06-apply": {
+  "q": "Batch A contains the keys 1,1,2 and batch B the key 2. The contract requires all delivered rows. Which cardinality do you choose?",
+  "a": "Four rows through UNION ALL; removing duplicates would change the contract of preserving occurrences.\n\nUNION removes duplicates from the result, UNION ALL preserves multiplicities; EXCEPT and INTERSECT express membership between compatible results."
+ },
+ "skill128-sql-06-debug": {
+  "q": "You compare two tables using only EXCEPT in both directions and miss a retransmission. Why is the check insufficient?",
+  "a": "A membership difference does not automatically verify multiplicity. You also compare the number of occurrences on the key and the contractual content.\n\nUNION removes duplicates from the result, UNION ALL preserves multiplicities; EXCEPT and INTERSECT express membership between compatible results."
+ },
+ "skill128-sql-06-design": {
+  "q": "The migration requires the same keys, values and multiplicities in both systems. Which checks do you combine?",
+  "a": "You compare the differences in both directions and the frequencies of rows or of complete keys; you explicitly define the treatment of NULL and of types.\n\nUNION removes duplicates from the result, UNION ALL preserves multiplicities; EXCEPT and INTERSECT express membership between compatible results."
+ },
+ "skill128-sql-06-understand": {
+  "q": "What does UNION ALL preserve and what does UNION remove; what do EXCEPT and INTERSECT check?",
+  "a": "UNION removes duplicates from the result, UNION ALL preserves multiplicities; EXCEPT and INTERSECT express membership between compatible results.\n\nUNION removes duplicates from the result, UNION ALL preserves multiplicities; EXCEPT and INTERSECT express membership between compatible results."
+ },
+ "skill128-sql-07-apply": {
+  "q": "The text codes 001 and 1 represent different customers. Which conversion do you refuse when normalising identifiers?",
+  "a": "You refuse the common conversion to an integer, which would merge the identities. You keep the text and check the contractual cleaning rule.\n\nA row-level transformation must preserve the meaning of the identity and of the measures, not just produce a type the engine accepts."
+ },
+ "skill128-sql-07-debug": {
+  "q": "TRIM fixes the spaces, but the pipeline uses UPPER as a universal Unicode normalisation in SQLite. Which condition is missing?",
+  "a": "You check the collation and the engine's actual support for the required letters; native functions do not guarantee the same Unicode normalisation in every installation.\n\nA row-level transformation must preserve the meaning of the identity and of the measures, not just produce a type the engine accepts."
+ },
+ "skill128-sql-07-design": {
+  "q": "You want the same normalised key in two engines. How do you demonstrate equivalence?",
+  "a": "You define the character corpus and the rules for spaces and case, test edge representations in both engines and keep the raw value for reconciliation.\n\nA row-level transformation must preserve the meaning of the identity and of the measures, not just produce a type the engine accepts."
+ },
+ "skill128-sql-07-understand": {
+  "q": "Why does a technically valid conversion of a customer code not guarantee that its identity is preserved?",
+  "a": "A row-level transformation must preserve the meaning of the identity and of the measures, not just produce a type the engine accepts.\n\nA row-level transformation must preserve the meaning of the identity and of the measures, not just produce a type the engine accepts."
+ },
+ "skill128-sql-08-apply": {
+  "q": "The day's batch is the UTC interval [2026-11-01,2026-11-02). The event is exactly at 2 November 00:00 UTC. Which batch does it fall into?",
+  "a": "It falls into the day of 2 November, not into the batch closed at that boundary; the upper bound is exclusive.\n\nA correct time interval has explicit units, time zone and boundaries; the representation and the dialect must not be confused with real time."
+ },
+ "skill128-sql-08-debug": {
+  "q": "The same instant is written with different offsets, and the code directly compares non-uniform strings. What evidence is missing?",
+  "a": "You normalise the representation and the time zone, or use the functions appropriate to the engine, before comparison; lexical order is not enough for mixed representations.\n\nA correct time interval has explicit units, time zone and boundaries; the representation and the dialect must not be confused with real time."
+ },
+ "skill128-sql-08-design": {
+  "q": "The report uses the local day with a clock change. How do you define a correct ingestion window?",
+  "a": "You derive the local boundaries and the conversion to UTC instants through time zone rules, then test both the transitions and the boundaries, without always imposing 24 hours.\n\nA correct time interval has explicit units, time zone and boundaries; the representation and the dialect must not be confused with real time."
+ },
+ "skill128-sql-08-understand": {
+  "q": "What information must the contract of a time interval contain before comparisons in SQL?",
+  "a": "A correct time interval has explicit units, time zone and boundaries; the representation and the dialect must not be confused with real time.\n\nA correct time interval has explicit units, time zone and boundaries; the representation and the dialect must not be confused with real time."
+ },
+ "skill128-sql-09-apply": {
+  "q": "You have the sums 0, 10, NULL. How many known values and which sum of the known values do you report?",
+  "a": "Two known values and a sum of 10; you mention the unknown value separately, without declaring it a zero transaction.\n\nNULL expresses an unknown or absent value; CASE and replacement functions must respect the difference from zero."
+ },
+ "skill128-sql-09-debug": {
+  "q": "The code tests col=NULL and finds no missing row. How do you fix the selection rule?",
+  "a": "You use IS NULL for missing values and check the meaning of the population; the ordinary comparison with NULL does not produce a true equality.\n\nNULL expresses an unknown or absent value; CASE and replacement functions must respect the difference from zero."
+ },
+ "skill128-sql-09-design": {
+  "q": "You want a report that distinguishes a missing source, a zero value and a parsing error. Which output model do you choose?",
+  "a": "You keep the value and an explicit status/reason, then aggregate separately the number of valid, missing and rejected observations.\n\nNULL expresses an unknown or absent value; CASE and replacement functions must respect the difference from zero."
+ },
+ "skill128-sql-09-understand": {
+  "q": "How does a NULL value differ from the value zero when using CASE and COALESCE?",
+  "a": "NULL expresses an unknown or absent value; CASE and replacement functions must respect the difference from zero.\n\nNULL expresses an unknown or absent value; CASE and replacement functions must respect the difference from zero."
+ },
+ "skill128-sql-10-apply": {
+  "q": "Channel A has 1 return out of 2 sales, B has 0 out of 98. What global rate results?",
+  "a": "1%: one return out of 100 sales. The mean of the channel rates would be a different measure, with different weights.\n\nAn aggregate measure is defined by population, granularity and denominator; the mean of means is not automatically the global mean."
+ },
+ "skill128-sql-10-debug": {
+  "q": "A join duplicates some sales, and then GROUP BY hides the rows. Why does aggregation not fix the report?",
+  "a": "Grouping can sum the same contributions twice; you check the population and the key before considering the aggregate valid.\n\nAn aggregate measure is defined by population, granularity and denominator; the mean of means is not automatically the global mean."
+ },
+ "skill128-sql-10-design": {
+  "q": "You must report both the gross total and the rate, for very different volumes across channels. What do you keep in the model?",
+  "a": "You keep the additive numerators and denominators, define the rate at the requested level and check the separation of periods and populations.\n\nAn aggregate measure is defined by population, granularity and denominator; the mean of means is not automatically the global mean."
+ },
+ "skill128-sql-10-understand": {
+  "q": "From which elements do you define an aggregate rate, and why can the mean of means change the measure?",
+  "a": "An aggregate measure is defined by population, granularity and denominator; the mean of means is not automatically the global mean.\n\nAn aggregate measure is defined by population, granularity and denominator; the mean of means is not automatically the global mean."
+ },
+ "skill128-sql-11-apply": {
+  "q": "The payments have the same day, id1=10 and id2=20. The contract requires a running total on each row in the order day, id. Which values do you expect?",
+  "a": "10 and 30, with a complete tie-break and an explicit ROWS frame, not an implicit total repeated for all ties.\n\nA window keeps the rows and computes a measure over a partition and a frame; ordering and ties affect the result."
+ },
+ "skill128-sql-11-debug": {
+  "q": "The code orders only by day and claims a deterministic running total on each payment. Which condition is missing?",
+  "a": "You add a contractual tie-break key and the appropriate frame; two equal day values do not by themselves establish the order of the payments.\n\nA window keeps the rows and computes a measure over a partition and a frame; ordering and ties affect the result."
+ },
+ "skill128-sql-11-design": {
+  "q": "The source introduces a new retroactive payment. How do you verify the recomputation of the running total without losing rows?",
+  "a": "You keep the payment granularity, define the partition and the complete order, recompute the affected interval and compare all contributions.\n\nA window keeps the rows and computes a measure over a partition and a frame; ordering and ties affect the result."
+ },
+ "skill128-sql-11-understand": {
+  "q": "How does a window function produce values without compressing the population as GROUP BY does?",
+  "a": "A window keeps the rows and computes a measure over a partition and a frame; ordering and ties affect the result.\n\nA window keeps the rows and computes a measure over a partition and a frame; ordering and ties affect the result."
+ },
+ "skill128-sql-12-apply": {
+  "q": "The revenues are 50, 50, 20 in descending order. Which ranks do you expect from RANK and DENSE_RANK?",
+  "a": "RANK: 1,1,3 and DENSE_RANK: 1,1,2. ROW_NUMBER would number the rows distinctly, requiring a tie-break for stable assignment.\n\nRanking defines the order and the policy for ties; LAG and LEAD navigate between ordered rows and do not invent missing periods."
+ },
+ "skill128-sql-12-debug": {
+  "q": "You have data only for January and March; LAG from March is presented as the value for February. What is wrong?",
+  "a": "LAG returns the previous row in the defined order. For the previous calendar month you fill in the calendar or explicitly associate the period.\n\nRanking defines the order and the policy for ties; LAG and LEAD navigate between ordered rows and do not invent missing periods."
+ },
+ "skill128-sql-12-design": {
+  "q": "You want exactly one winner from equal scores, with reproducible results. What do you define before ROW_NUMBER?",
+  "a": "You establish a stable business tie-break, the sort direction and the treatment of NULL; you do not leave the winner to the physical order of reading.\n\nRanking defines the order and the policy for ties; LAG and LEAD navigate between ordered rows and do not invent missing periods."
+ },
+ "skill128-sql-12-understand": {
+  "q": "Which rules establish ranking, and what does the previous row represent for LAG?",
+  "a": "Ranking defines the order and the policy for ties; LAG and LEAD navigate between ordered rows and do not invent missing periods.\n\nRanking defines the order and the policy for ties; LAG and LEAD navigate between ordered rows and do not invent missing periods."
+ },
+ "skill128-sql-13-apply": {
+  "q": "The customers are A, B, C; the order list has only A and NULL. How do you find customers without an order, avoiding the NOT IN trap?",
+  "a": "You use a correlated NOT EXISTS on the customer key; B and C have no match in the given model.\n\nEXISTS checks for the existence of a match; the choice of predicate must take NULL and the required cardinality into account."
+ },
+ "skill128-sql-13-debug": {
+  "q": "A scalar subquery returns two values, and the code assumes that every engine picks the same first value. What is missing?",
+  "a": "The contract must guarantee scalarity or define the aggregation/selection; the behaviour of the dialect does not replace the business rule.\n\nEXISTS checks for the existence of a match; the choice of predicate must take NULL and the required cardinality into account."
+ },
+ "skill128-sql-13-design": {
+  "q": "You must select customers with at least one overdue invoice, without multiplying customers. Which form do you express?",
+  "a": "An EXISTS predicate on the customer key and the overdue condition expresses existence without turning every match into a new customer row.\n\nEXISTS checks for the existence of a match; the choice of predicate must take NULL and the required cardinality into account."
+ },
+ "skill128-sql-13-understand": {
+  "q": "What is the role of the EXISTS predicate, and which NULL and cardinality conditions do you check when choosing a subquery?",
+  "a": "EXISTS checks for the existence of a match; the choice of predicate must take NULL and the required cardinality into account.\n\nEXISTS checks for the existence of a match; the choice of predicate must take NULL and the required cardinality into account."
+ },
+ "skill128-sql-14-apply": {
+  "q": "The CTE x is defined in one SELECT. The next statement tries to read x as if it were a permanent table. What do you expect?",
+  "a": "The definition is not automatically available in the new statement; you explicitly create the required object if the result must be kept.\n\nA CTE names a result within a statement; recursion requires a verifiable anchor, progress and termination."
+ },
+ "skill128-sql-14-debug": {
+  "q": "The category graph contains A→B and B→A, and the recursive CTE has no protection. Which modelling error do you identify?",
+  "a": "The cycle can prevent termination or repeat results; you define cycle detection, the limit and the semantics of visits before promising completeness.\n\nA CTE names a result within a statement; recursion requires a verifiable anchor, progress and termination."
+ },
+ "skill128-sql-14-design": {
+  "q": "You want to recompute the same subquery in three reports and keep a verified snapshot. What do you separate?",
+  "a": "The readability of a CTE from the persistence of a materialised result; you choose the object, boundary, refresh and retention that fit the required duration.\n\nA CTE names a result within a statement; recursion requires a verifiable anchor, progress and termination."
+ },
+ "skill128-sql-14-understand": {
+  "q": "What is a CTE, and which three conditions make recursion verifiable?",
+  "a": "A CTE names a result within a statement; recursion requires a verifiable anchor, progress and termination.\n\nA CTE names a result within a statement; recursion requires a verifiable anchor, progress and termination."
+ },
+ "skill128-sql-15-apply": {
+  "q": "The view reads table T. T receives a new committed row before the next read, with no fixed snapshot. What do you distinguish from an earlier copy?",
+  "a": "The view may reflect the new state according to read isolation; the copy created earlier is not updated implicitly just because the source has grown.\n\nA logical view and a materialised copy have different lifetimes and refresh rules; a temporary object has an explicit scope."
+ },
+ "skill128-sql-15-debug": {
+  "q": "A report uses a temporary table created on another connection and assumes the same visibility. What do you check?",
+  "a": "The scope of the temporary object and the connection on which it was created; a shared name does not demonstrate visibility across sessions.\n\nA logical view and a materialised copy have different lifetimes and refresh rules; a temporary object has an explicit scope."
+ },
+ "skill128-sql-15-design": {
+  "q": "You need an immutable extract for the day's audit. What do you define beyond a simple view?",
+  "a": "The boundary and population of the copy, validation, the version identifier, access and retention; a view over mutable data is not by itself the day's archive.\n\nA logical view and a materialised copy have different lifetimes and refresh rules; a temporary object has an explicit scope."
+ },
+ "skill128-sql-15-understand": {
+  "q": "Why does the plain name of a view or temporary table not fully describe the lifetime and refresh of the data?",
+  "a": "A logical view and a materialised copy have different lifetimes and refresh rules; a temporary object has an explicit scope.\n\nA logical view and a materialised copy have different lifetimes and refresh rules; a temporary object has an explicit scope."
+ },
+ "skill128-sql-16-apply": {
+  "q": "In SQL Server, an operation modifies 10 rows and fires additional logic. What do you check beyond the displayed table?",
+  "a": "You check the effects on the whole set, the dependent objects and the transaction; you do not assume a single scalar execution for a single row.\n\nProcedures and triggers can introduce additional logic and effects; execution and atomicity depend on the engine and on the contract."
+ },
+ "skill128-sql-16-debug": {
+  "q": "The solution proposes CREATE PROCEDURE in the SQLite lab and claims local SQL Server validation. What do you correct?",
+  "a": "SQLite does not offer the same stored procedure syntax. You separate the dialect study from the executable exercise and do not claim equivalence.\n\nProcedures and triggers can introduce additional logic and effects; execution and atomicity depend on the engine and on the contract."
+ },
+ "skill128-sql-16-design": {
+  "q": "You want an audit of every change without hidden effects that are hard to replay. Which criteria do you document?",
+  "a": "The affected population, the timing and atomicity of the audit, behaviour on rollback, cost per set, and protection against re-applying the effects.\n\nProcedures and triggers can introduce additional logic and effects; execution and atomicity depend on the engine and on the contract."
+ },
+ "skill128-sql-16-understand": {
+  "q": "What additional risks do procedures and triggers introduce compared with checking the displayed SELECT?",
+  "a": "Procedures and triggers can introduce additional logic and effects; execution and atomicity depend on the engine and on the contract.\n\nProcedures and triggers can introduce additional logic and effects; execution and atomicity depend on the engine and on the contract."
+ },
+ "skill128-sql-17-apply": {
+  "q": "The filter uses exactly the columns of a composite key, but only 1 row in 1 million is eligible. Which hypothesis do you verify through the plan?",
+  "a": "You check whether the structure can reduce reading for that predicate and whether the plan uses it, without automatically promising a particular time.\n\nAn index is an access structure with benefits and costs; the choice depends on queries, selectivity and writes."
+ },
+ "skill128-sql-17-debug": {
+  "q": "The team creates five indexes for each column, and loading slows down. Which cost did it ignore?",
+  "a": "The write-time maintenance of the structures, the space and the concurrency; having more indexes is not a free optimisation.\n\nAn index is an access structure with benefits and costs; the choice depends on queries, selectivity and writes."
+ },
+ "skill128-sql-17-design": {
+  "q": "The table receives many writes and two dominant read patterns. How do you choose a verifiable strategy?",
+  "a": "You measure the patterns and the full cost, test a few relevant variants, check the plans and the effect on ingestion before promotion.\n\nAn index is an access structure with benefits and costs; the choice depends on queries, selectivity and writes."
+ },
+ "skill128-sql-17-understand": {
+  "q": "Why is an index a decision about access and write cost, conditioned on the queries?",
+  "a": "An index is an access structure with benefits and costs; the choice depends on queries, selectivity and writes.\n\nAn index is an access structure with benefits and costs; the choice depends on queries, selectivity and writes."
+ },
+ "skill128-sql-18-apply": {
+  "q": "The plan estimates 5 rows, but the operator produces 500000 after the distribution changed. What do you investigate?",
+  "a": "You investigate the estimates, the statistics and the relevant correlations, then link the cardinality error to the observed operators and resources.\n\nThe plan describes the execution strategy, and the estimates must be compared with real observations and the conditions of measurement."
+ },
+ "skill128-sql-18-debug": {
+  "q": "An operator has a relative cost of 80%, and the report claims it is exactly 80 seconds. What is the confusion?",
+  "a": "The relative estimated cost is not the measured duration; you use execution telemetry to state timings and waits.\n\nThe plan describes the execution strategy, and the estimates must be compared with real observations and the conditions of measurement."
+ },
+ "skill128-sql-18-design": {
+  "q": "You want to compare two SQL rewrites without attributing the cache to the code. What do you fix?",
+  "a": "The same inputs, results, resources, cache conditions and final operation, with repeated executions and queue time separated from execution time.\n\nThe plan describes the execution strategy, and the estimates must be compared with real observations and the conditions of measurement."
+ },
+ "skill128-sql-18-understand": {
+  "q": "What separates the strategy of a SQL plan from the observations measured in real execution?",
+  "a": "The plan describes the execution strategy, and the estimates must be compared with real observations and the conditions of measurement.\n\nThe plan describes the execution strategy, and the estimates must be compared with real observations and the conditions of measurement."
+ },
+ "skill128-sql-19-apply": {
+  "q": "The table is partitioned by month, and the query asks only for November with a suitable predicate. Which effect do you verify?",
+  "a": "You verify partition pruning and the volume actually read in the engine's plan and execution; you do not infer the effect from the table definition alone.\n\nPhysical partitioning organises data for access and maintenance; it is not the same notion as PARTITION BY in a window."
+ },
+ "skill128-sql-19-debug": {
+  "q": "A team uses PARTITION BY customer in OVER and says it has created new files on disk. What do you correct?",
+  "a": "It is a logical grouping of the window computation, not a command to organise the table physically.\n\nPhysical partitioning organises data for access and maintenance; it is not the same notion as PARTITION BY in a window."
+ },
+ "skill128-sql-19-design": {
+  "q": "You want retention by period and queries by time. Which conditions do you coordinate?",
+  "a": "The key, the granularity, the boundaries, the volume distribution, the maintenance strategies and the readers' predicates, with checks on boundary periods.\n\nPhysical partitioning organises data for access and maintenance; it is not the same notion as PARTITION BY in a window."
+ },
+ "skill128-sql-19-understand": {
+  "q": "How does the physical partitioning of a table differ from PARTITION BY in OVER?",
+  "a": "Physical partitioning organises data for access and maintenance; it is not the same notion as PARTITION BY in a window.\n\nPhysical partitioning organises data for access and maintenance; it is not the same notion as PARTITION BY in a window."
+ },
+ "skill128-sql-20-apply": {
+  "q": "Query A produces 100000 rows in 8 minutes; B uses LIMIT 100 and finishes in 1 minute. What do you reject?",
+  "a": "You reject the comparison as an equivalent optimisation; B produces a different population, so the shorter time does not prove a speed-up of the same result.\n\nAn accepted optimisation preserves the contractual result and measures cost under comparable conditions."
+ },
+ "skill128-sql-20-debug": {
+  "q": "The filter YEAR(date)=2026 is replaced with an interval, but the time zone and the bounds change. What do you check before the plan?",
+  "a": "You check the equivalence of the temporal population, including the boundaries; a possibly more efficient rewrite is not correct if it changes the meaning of the filter.\n\nAn accepted optimisation preserves the contractual result and measures cost under comparable conditions."
+ },
+ "skill128-sql-20-design": {
+  "q": "You have a source with many duplicates and an expensive join. How do you decide whether pre-aggregation is allowed?",
+  "a": "You establish the required granularity and the additive measures, verify that pre-aggregation preserves the key and the contributions, then compare the plan and the full cost.\n\nAn accepted optimisation preserves the contractual result and measures cost under comparable conditions."
+ },
+ "skill128-sql-20-understand": {
+  "q": "When can you accept a join optimisation as an improvement without changing the result's contract?",
+  "a": "An accepted optimisation preserves the contractual result and measures cost under comparable conditions.\n\nAn accepted optimisation preserves the contractual result and measures cost under comparable conditions."
  },
  "spark-001": {
   "q": "RDD vs DataFrame: what is the practical difference?",
