@@ -46,6 +46,42 @@ DataEng Learn: o aplicație Android offline, în limba română, pentru învăț
 - APK-ul nu mai stă în repo: îl construiește și îl semnează GitHub la fiecare versiune nouă (vezi „Semnarea APK-ului”). Se descarcă din pagina de Releases.
 - `app/AndroidManifest.xml`: manifestul binar cu versiunea 1.55.0; `tools/build_apk.py` îl folosește în locul celui din APK-ul original.
 
+## Etapele 1.58–1.62 (publicate împreună în 1.62.0)
+
+- **1.58 · Planul zilei (A3):**
+  - `planToday166()` umple un buget în minute (`settings.target166.minutes` sau `settings.minutes166`): recapitulări (greșeli `qReviewDue162`, Atelier `fxRepairQueue159`, carduri scadente) ~50%, material nou din `buildDaily()` ~30%, domeniul slab al examenului țintă ~20%;
+  - sesiunea scurtă: 5 itemi;
+  - examenul țintă: `appendTarget166` (numărătoare, `readyHist166`, tendința pe 21 de zile, simulări la 21/10/3 zile);
+  - configurarea are 4 pași;
+  - pagina examenului are `exam-dock166`;
+  - test: `tools/test_today.js`.
+- **Conținut 1.58:**
+  - B6: `content/exam166_*.json` (format exam158, construit de `tools/build_enrich.py`);
+  - C3: `content/atlas_overrides.json` (`concepts`: def/pit/env/src, ro+en).
+- **1.59 · Mediul de lucru (C4):** `content/workspace167.json` → aria „workspace” din Atlas. **C5:** `atlasChapterLearn167`.
+- **1.60 · Navigare (C6/A5):**
+  - Hartă (implicit) și Exersează (`renderPracticeHub168`);
+  - grupuri de chipuri;
+  - `saveScroll168`/`restoreScroll168`;
+  - `appendStatsSummary168`;
+  - `mixDomain168`.
+- **1.61 · Accesibilitate (A4):**
+  - `markOpts170` (✓/✗, `aria-disabled`);
+  - `#ls-fb` cu `role=status`;
+  - cod focusabil, cu `wrapCode170`;
+  - CSS-urile temei pe `max(12px, calc(N px × --fs))`;
+  - test: `tools/test_a11y.js`;
+  - B8: scenariile în `content/fixes164.json`.
+- **1.62 · Încredere și Python (A6):**
+  - `confidence170` și `calib170`;
+  - `PYLAB.call()` rulează în Worker când pagina e servită prin http(s), cu oprire la 8 s;
+  - test: `tools/test_pyworker.js`, care pornește un server http local.
+- **D3 · conținutul în engleză:**
+  - `tools/i18n_content.js` (export/check/merge/build);
+  - traducerile în `content/i18n/en-content/*.json`;
+  - `app/assets/i18n-en-content167.js` se încarcă doar în engleză, iar `i18n-content167.js` suprapune textele;
+  - ce nu e tradus primește eticheta „RO”.
+
 ## Hartă: capitole și concepte (1.57.0)
 
 - **Unde:** Învață → Hartă. Două vederi: Certificări și Domenii. Butonul Înapoi urcă fișă → capitol → certificare → hartă.

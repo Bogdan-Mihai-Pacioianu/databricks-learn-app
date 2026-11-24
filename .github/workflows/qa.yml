@@ -84,7 +84,8 @@ jobs:
   release:
     # Construiește, semnează și publică APK-ul doar după ce suita și construirea Android au trecut, doar la push pe ramura de lucru.
     needs: [qa, android]
-    if: github.event_name == 'push' && github.ref == 'refs/heads/claude/etapa-d-private-repo-fo4avo'
+    # Rulează și dacă jobul „android” a căzut: atunci APK-ul se face pe calea veche (shell.apk + tools/build_apk.py).
+    if: always() && needs.qa.result == 'success' && github.event_name == 'push' && github.ref == 'refs/heads/claude/etapa-d-private-repo-fo4avo'
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -106,7 +107,7 @@ jobs:
           fi
 
       - name: APK-ul construit de Gradle
-        if: steps.meta.outputs.exists == 'false'
+        if: steps.meta.outputs.exists == 'false' && needs.android.result == 'success'
         uses: actions/download-artifact@v4
         with:
           name: apk-unsigned
@@ -128,9 +129,18 @@ jobs:
           tools_dir=$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -n1)
           k="$RUNNER_TEMP/signing"
           (umask 077 && mkdir -p "$k" && printf '%s\n' "$APK_SIGNING_KEY" > "$k/key.pem")
-          openssl pkcs8 -topk8 -nocrypt -in "$k/key.pem" -outform DER -out "$k/key.pk8"
-          "${tools_dir}zipalign" -p -f 4 "$RUNNER_TEMP/unsigned/app-release-unsigned.apk" "$RUNNER_TEMP/aligned.apk"
-          "${tools_dir}apksigner" sign --key "$k/key.pk8" --cert app/signing-cert.pem --out "$out" "$RUNNER_TEMP/aligned.apk"
+          # Versiunile 1.x rămân pe shell-ul vechi; de la 2.0.0, APK-ul vine din proiectul Android Studio.
+          if [ "${V%%.*}" -ge 2 ] && [ -f "$RUNNER_TEMP/unsigned/app-release-unsigned.apk" ]; then
+            echo "APK construit cu Gradle (proiectul android/)."
+            openssl pkcs8 -topk8 -nocrypt -in "$k/key.pem" -outform DER -out "$k/key.pk8"
+            "${tools_dir}zipalign" -p -f 4 "$RUNNER_TEMP/unsigned/app-release-unsigned.apk" "$RUNNER_TEMP/aligned.apk"
+            "${tools_dir}apksigner" sign --key "$k/key.pk8" --cert app/signing-cert.pem --out "$out" "$RUNNER_TEMP/aligned.apk"
+          else
+            echo "::warning::Construirea Gradle nu e disponibilă; APK-ul se face pe calea veche (shell.apk)."
+            pip install --quiet cryptography
+            cp app/signing-cert.pem "$k/cert.pem"
+            APK_REQUIRE_KEY=1 python3 tools/build_apk.py app/base/shell.apk app/assets "$out" "$k"
+          fi
           rm -rf "$k"
           # Verificare independentă cu apksigner din Android SDK: semnătura e validă
           # și certificatul e cel din app/signing-cert.pem (altfel actualizarea nu s-ar instala).

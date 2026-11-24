@@ -16,3 +16,4 @@ android/app/build/
 android/local.properties
 android/.idea/
 *.iml
+!android/app/src/main/res/**/*.png
