@@ -83,20 +83,35 @@ class ShellTest {
         }
     }
 
+    /** Scrie sincron (commit) câte sunt scadente azi, ca nicio scriere asincronă să nu se strecoare înainte de doWork. */
+    private fun dueNow(n: Int) {
+        assertTrue(ctx.getSharedPreferences("decards", Context.MODE_PRIVATE).edit()
+            .putInt("dueCount", n).putString("dueDay", ReminderWorker.today()).commit())
+    }
+
+    /** Notificările se publică asincron: așteaptă până la [ms] să apară (sau verifică după [ms] că n-au apărut). */
+    private fun notifications(nm: NotificationManager, expectAny: Boolean, ms: Long = 5000) =
+        run {
+            val end = System.currentTimeMillis() + ms
+            var shown = nm.activeNotifications
+            while (System.currentTimeMillis() < end && shown.isNotEmpty() != expectAny) { Thread.sleep(200); shown = nm.activeNotifications }
+            shown
+        }
+
     @Test
     fun mementoulRespectaCeEScadent() {
         val nm = ctx.getSystemService(NotificationManager::class.java)
         nm.cancelAll()
         val worker = TestWorkerBuilder.from(ctx, ReminderWorker::class.java, Executors.newSingleThreadExecutor()).build()
 
-        ReminderWorker.setDue(ctx, 0)
+        dueNow(0)
         assertEquals(ListenableWorker.Result.success(), worker.doWork())
-        assertTrue("fără nimic scadent azi nu trebuie trimisă notificarea", nm.activeNotifications.isEmpty())
+        assertTrue("fără nimic scadent azi nu trebuie trimisă notificarea", notifications(nm, false, 1500).isEmpty())
 
-        ReminderWorker.setDue(ctx, 5)
+        dueNow(5)
         val again = TestWorkerBuilder.from(ctx, ReminderWorker::class.java, Executors.newSingleThreadExecutor()).build()
         assertEquals(ListenableWorker.Result.success(), again.doWork())
-        val shown = nm.activeNotifications
+        val shown = notifications(nm, true)
         assertTrue("cu 5 scadente trebuie să apară notificarea", shown.isNotEmpty())
         val text = shown[0].notification.extras.getCharSequence("android.text").toString()
         assertTrue("notificarea trebuie să spună câte sunt: $text", text.contains("5"))
