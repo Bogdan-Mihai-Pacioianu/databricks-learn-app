@@ -54,6 +54,7 @@ function words(s) { return norm(s).split(/[^a-z0-9_]+/).filter(w => w.length >= 
 
 // ---- certificări
 const certs = [], concepts = {}, report = { certs: [], areas: [] };
+const weak = []; // legăturile automate nesigure (raportate; ATLAS_WEAK_OUT=fișier le scrie pentru revizuire)
 for (const exam of S.certificari) {
   const aliases = (S.examDomainAliases || {})[exam.id] || {}, overrides = (S.examQuestionDomainOverrides || {})[exam.id] || {};
   const objectives = S.objectives.filter(o => o.exam === exam.id);
@@ -104,9 +105,12 @@ for (const exam of S.certificari) {
     else if (!best) {
       isAuto = true;
       const qw = new Set(words([q.q, ...(q.o || []).filter(o => o.ok).map(o => o.t), q.e || q.expl || ""].join(" ")));
-      let score = 0;
-      conceptsOf[ci].forEach(id => { let s = 0; prof[id].forEach(w => { if (qw.has(w)) s += 1 / df[w]; }); if (s > score) { score = s; best = id; } });
+      let score = 0, second = 0;
+      conceptsOf[ci].forEach(id => { let s = 0; prof[id].forEach(w => { if (qw.has(w)) s += 1 / df[w]; });
+        if (s > score) { second = score; score = s; best = id; } else if (s > second) second = s; });
       if (!best && conceptsOf[ci].length === 1) best = conceptsOf[ci][0]; // capitol cu un singur concept
+      // 2.5.0 (E3): legătură slabă = puține cuvinte rare comune sau un al doilea concept aproape la fel de potrivit
+      if (conceptsOf[ci].length > 1) weak.push({ q: q.id, exam: exam.id, ch: ci, auto: best, cands: conceptsOf[ci], weak: score < 1 || second >= 0.75 * score });
       if (best) auto++;
     }
     if (best) { linked++; const c = concepts[best], list = isAuto ? (c.qa = c.qa || []) : c.q; if (c.q.indexOf(q.id) < 0 && list.indexOf(q.id) < 0) list.push(q.id); }
@@ -178,6 +182,8 @@ areas.forEach(a => { titles.add(a.n); a.ch.forEach(ch => titles.add(ch.n)); }); 
 const en = {}; let enMissing = 0;
 titles.forEach(t => { if (enAll[t] && enAll[t] !== t) en[t] = enAll[t]; else if (!enAll[t] && /[ăâîșțĂÂÎȘȚ]/.test(t)) enMissing++; });
 const atlas = { v: 1, certs, areas, c: concepts, en };
+const reviewLeft = weak.filter(w => !overrideQ[w.q]), weakLeft = reviewLeft.filter(w => w.weak);
+if (process.env.ATLAS_WEAK_OUT) fs.writeFileSync(process.env.ATLAS_WEAK_OUT, JSON.stringify(reviewLeft, null, 1));
 const out = "// Generat de tools/build_atlas.js — nu edita manual.\nwindow.ATLAS163 = " + JSON.stringify(atlas) + ";\n";
 fs.writeFileSync(path.join(DIR, "atlas163.js"), out);
 
@@ -195,5 +201,5 @@ L.push("", "## Goluri", "", `- Termeni inaccesibili din Atlas: ${orphanTerms.len
   `- Concepte de certificare fără întrebări, carduri și lecții: ${report.certs.reduce((a, r) => a + r.empty.length, 0)}`);
 report.certs.filter(r => r.empty.length).forEach(r => L.push(`  - ${r.cod}: ${r.empty.join(", ")}`));
 fs.writeFileSync(path.join(ROOT, "docs", "atlas-acoperire.md"), L.join("\n") + "\n");
-console.log(`atlas163.js: ${(out.length / 1024).toFixed(0)} KB · ${Object.keys(concepts).length} concepte · titluri fără engleză ${enMissing} · întrebări legate ${pct}% · termeni inaccesibili ${orphanTerms.length} · decks fără arie ${missingDecks.length}`);
+console.log(`atlas163.js: ${(out.length / 1024).toFixed(0)} KB · ${Object.keys(concepts).length} concepte · legături automate nesigure ${weakLeft.length} · titluri fără engleză ${enMissing} · întrebări legate ${pct}% · termeni inaccesibili ${orphanTerms.length} · decks fără arie ${missingDecks.length}`);
 if (pct < 98 || orphanTerms.length || missingDecks.length) process.exitCode = 1;
