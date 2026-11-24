@@ -3345,6 +3345,55 @@
   "cq": "A mistaken DELETE was committed and the previous state must be recovered. What do you choose and how do you check?",
   "ca": "You identify the point in time and recover the data within the retention limits. You validate the recovered state before publishing it to consumers."
  },
+ "term119-023ac696886c": {
+  "d": "Publishing a Spark environment with libraries and configurations for reproducible use.",
+  "detail": "The interactive environment is not automatically the configuration of the scheduled run.",
+  "example": "The notebook works with a manually installed library, but the schedule fails.\n\nYou publish the environment with its dependencies and attach it to the workload. You test a clean session and the scheduled run.",
+  "cq": "The notebook works with a manually installed library, but the schedule fails. What do you choose and how do you check?",
+  "ca": "You publish the environment with its dependencies and attach it to the workload. You test a clean session and the scheduled run."
+ },
+ "term119-04a92ab63df1": {
+  "d": "Measuring document retrieval quality separately from how the answer is phrased.",
+  "detail": "A well-phrased answer can hide the absence of relevant evidence.",
+  "example": "The assistant answers fluently, but does not find the relevant documents for known questions.\n\nYou build reference questions and evaluate retrieval and the answer separately. You check relevance, coverage and the authorised sources used.",
+  "cq": "The assistant answers fluently, but does not find the relevant documents for known questions. What do you choose and how do you check?",
+  "ca": "You build reference questions and evaluate retrieval and the answer separately. You check relevance, coverage and the authorised sources used."
+ },
+ "term119-04f092397fb8": {
+  "d": "Verifying a backfill before publishing to consumers.",
+  "detail": "An incomplete result can become visible to consumers.",
+  "example": "Reprocessing the history runs in parallel with the current ingestion.\n\nYou isolate the result and control concurrency and the publication boundary. You reconcile the keys, totals and overlaps before replacing.",
+  "cq": "Reprocessing the history runs in parallel with the current ingestion. What do you choose and how do you check?",
+  "ca": "You isolate the result and control concurrency and the publication boundary. You reconcile the keys, totals and overlaps before replacing."
+ },
+ "term119-061e181fec4a": {
+  "d": "The relationship between missing data and the observed or unobserved values.",
+  "detail": "Zero can have a different economic meaning from unknown.",
+  "example": "Revenue is missing more often for a particular customer segment.\n\nYou profile the gaps by segment and choose the treatment according to meaning and use. You measure the effect of imputation and keep the missingness indicator where useful.",
+  "cq": "Revenue is missing more often for a particular customer segment. What do you choose and how do you check?",
+  "ca": "You profile the gaps by segment and choose the treatment according to meaning and use. You measure the effect of imputation and keep the missingness indicator where useful."
+ },
+ "term119-067413ccc5a1": {
+  "d": "The set of rows over which a window function is computed.",
+  "detail": "RANGE can include pairs of equal values differently from a position-based frame.",
+  "example": "The running sum must include the rows up to the current position.\n\nYou declare the partition, the ordering and the ROWS frame the result requires. You test ties in the ordering and the partition boundaries.",
+  "cq": "The running sum must include the rows up to the current position. What do you choose and how do you check?",
+  "ca": "You declare the partition, the ordering and the ROWS frame the result requires. You test ties in the ordering and the partition boundaries."
+ },
+ "term119-07b1fe73a067": {
+  "d": "Separating the client from the Spark server through the Spark Connect protocol.",
+  "detail": "The client-server model does not automatically provide the same internal link as a classic session.",
+  "example": "A local client sends DataFrame operations to a Spark server.\n\nYou check the supported APIs and the dependencies on the side where the code runs. You test the connection, compatibility and the required operations.",
+  "cq": "A local client sends DataFrame operations to a Spark server. What do you choose and how do you check?",
+  "ca": "You check the supported APIs and the dependencies on the side where the code runs. You test the connection, compatibility and the required operations."
+ },
+ "term119-096c207f7916": {
+  "d": "Verifying the compatibility of a producer and a consumer at the agreed interface.",
+  "detail": "The test does not exercise the interface where the incompatibility appears.",
+  "example": "The API changes the type of an identifier, and the consumer's parser breaks.\n\nYou test the contract's schema and examples at the boundary between the two components. You check old and new versions and the policy for breaking changes.",
+  "cq": "The API changes the type of an identifier, and the consumer's parser breaks. What do you choose and how do you check?",
+  "ca": "You test the contract's schema and examples at the boundary between the two components. You check old and new versions and the policy for breaking changes."
+ },
  "term119-0999ab6d2984": {
   "d": "Choosing the consequence of a quality rule in a declarative pipeline.",
   "detail": "You would lose both completeness and the information needed to correct the source.",
@@ -3359,6 +3408,27 @@
   "cq": "Two organisations want the same data definition without uncontrolled daily extracts. What do you choose and how do you check?",
   "ca": "You evaluate the sharing mechanism and the access, region and consumption conditions. You test the identities and track schema changes and costs."
  },
+ "term119-0fe3f9187dd4": {
+  "d": "A concise document recording a decision, its context, the alternatives and the consequences.",
+  "detail": "Without the context you cannot assess whether the choice still meets the requirement.",
+  "example": "The team no longer knows why it chose batch over streaming.\n\nYou record the requirement, the alternatives, the reasons and the conditions for re-evaluation. You check whether the assumptions and constraints still hold.",
+  "cq": "The team no longer knows why it chose batch over streaming. What do you choose and how do you check?",
+  "ca": "You record the requirement, the alternatives, the reasons and the conditions for re-evaluation. You check whether the assumptions and constraints still hold."
+ },
+ "term119-1d571a1b652a": {
+  "d": "A SQL interface for analysing Lakehouse data, with documented capabilities.",
+  "detail": "The SQL interfaces of services do not necessarily have the same capabilities.",
+  "example": "The team tries to update Lakehouse tables through the SQL analytics endpoint.\n\nYou choose a supported way to modify data, for example Spark for that table. You check the endpoint's capabilities and the result of the write to the table.",
+  "cq": "The team tries to update Lakehouse tables through the SQL analytics endpoint. What do you choose and how do you check?",
+  "ca": "You choose a supported way to modify data, for example Spark for that table. You check the endpoint's capabilities and the result of the write to the table."
+ },
+ "term119-1f762918a483": {
+  "d": "A process reference to an open file, socket or other input/output stream.",
+  "detail": "The error points to a resource limit other than free memory.",
+  "example": "A long export gets too many open files.\n\nYou check the descriptors and close resources after use. You measure the number open over time and the process limits.",
+  "cq": "A long export gets too many open files. What do you choose and how do you check?",
+  "ca": "You check the descriptors and close resources after use. You measure the number open over time and the process limits."
+ },
  "term119-20777a6745ce": {
   "d": "Pinning and checking runtime and library versions for reproducible executions.",
   "detail": "That session does not define the environment of every future execution.",
@@ -3366,12 +3436,61 @@
   "cq": "The notebook works interactively, but the scheduled job cannot find the library. What do you choose and how do you check?",
   "ca": "You declare the dependencies in the environment the job uses and test a clean installation. You check the version, the compatibility and the identity of the scheduled run."
  },
+ "term119-20ec2da4eeef": {
+  "d": "The compatibility of engines with the features and versions of a table format.",
+  "detail": "The table's metadata and protocol add requirements on top of the file format.",
+  "example": "Two engines read the same table, and one does not support a new feature.\n\nYou check the client matrix before enabling the feature. You test reading and writing with all the engines actually used.",
+  "cq": "Two engines read the same table, and one does not support a new feature. What do you choose and how do you check?",
+  "ca": "You check the client matrix before enabling the feature. You test reading and writing with all the engines actually used."
+ },
+ "term119-216de65364ab": {
+  "d": "A reference window used to compare data distributions.",
+  "detail": "Normal seasonality can be mistaken for an anomaly.",
+  "example": "Monday's volume is compared only with Sunday's and generates false alarms.\n\nYou choose a baseline that accounts for seasonality and known changes. You test the alarm on normal periods and historical incidents.",
+  "cq": "Monday's volume is compared only with Sunday's and generates false alarms. What do you choose and how do you check?",
+  "ca": "You choose a baseline that accounts for seasonality and known changes. You test the alarm on normal periods and historical incidents."
+ },
  "term119-22a4aa0b59ad": {
   "d": "Tracking the progress of a Glue job for the supported sources and transformations.",
   "detail": "Tracking at the source is not a universal transaction with the destination system.",
   "example": "A Glue job re-reads the same files every day and produces duplicates in the destination.\n\nYou configure bookmarks and an idempotent write at the destination. You test the rerun and the bookmark reset on a controlled batch.",
   "cq": "A Glue job re-reads the same files every day and produces duplicates in the destination. What do you choose and how do you check?",
   "ca": "You configure bookmarks and an idempotent write at the destination. You test the rerun and the bookmark reset on a controlled batch."
+ },
+ "term119-22ce15cdeb8f": {
+  "d": "Separating the schemas used for writing and for reading when resolving Avro data.",
+  "detail": "Compatibility depends on the schema, the defaults and the direction of reading.",
+  "example": "A new consumer reads old files that lack a newly added field.\n\nYou define the reader schema and the default values according to the resolution rules. You test old data with a new reader, and the opposite direction where the contract requires it.",
+  "cq": "A new consumer reads old files that lack a newly added field. What do you choose and how do you check?",
+  "ca": "You define the reader schema and the default values according to the resolution rules. You test old data with a new reader, and the opposite direction where the contract requires it."
+ },
+ "term119-2387b2ff737a": {
+  "d": "Managed replication from supported sources for analysis, with capabilities and requirements that depend on the connector.",
+  "detail": "Replication changes the delivery model compared with simple referencing.",
+  "example": "The live source must be reflected in the platform with continuous changes.\n\nYou check the source's support and configure mirroring with lag monitoring. You reconcile the keys, the types and the changes, including deletes.",
+  "cq": "The live source must be reflected in the platform with continuous changes. What do you choose and how do you check?",
+  "ca": "You check the source's support and configure mirroring with lag monitoring. You reconcile the keys, the types and the changes, including deletes."
+ },
+ "term119-23b71e3af46b": {
+  "d": "Publishing a complete result through an atomic operation available in the system used.",
+  "detail": "Consumers can read an intermediate state.",
+  "example": "The consumer sees the file while the producer is still writing it.\n\nYou write to a temporary location and publish through the supported atomic mechanism within the same boundary. You test a crash before publishing and concurrent reading.",
+  "cq": "The consumer sees the file while the producer is still writing it. What do you choose and how do you check?",
+  "ca": "You write to a temporary location and publish through the supported atomic mechanism within the same boundary. You test a crash before publishing and concurrent reading."
+ },
+ "term119-240f04f726bc": {
+  "d": "Choosing between embedded documents and references based on access, growth and consistency.",
+  "detail": "The growth of the document and the way it is updated can exceed the model's limits.",
+  "example": "A customer document accumulates all of its events without bound.\n\nYou separate the unbounded history and keep the structure that suits the real access pattern. You test the size, the updates and the queries on a very active customer.",
+  "cq": "A customer document accumulates all of its events without bound. What do you choose and how do you check?",
+  "ca": "You separate the unbounded history and keep the structure that suits the real access pattern. You test the size, the updates and the queries on a very active customer."
+ },
+ "term119-2586d585be53": {
+  "d": "A quantile describes a boundary of the distribution, whereas the mean is the sum divided by the count.",
+  "detail": "The mean can hide a tail of high latencies.",
+  "example": "The mean latency is low, but some users wait a very long time.\n\nYou analyse the quantiles and the distribution, not only the mean. You compare p50, p95 and p99 over consistent windows and populations.",
+  "cq": "The mean latency is low, but some users wait a very long time. What do you choose and how do you check?",
+  "ca": "You analyse the quantiles and the distribution, not only the mean. You compare p50, p95 and p99 over consistent windows and populations."
  },
  "term119-2723d9e38735": {
   "d": "Connecting clients through drivers, authentication and supported network policies.",
@@ -3387,12 +3506,40 @@
   "cq": "A pipeline runs on a schedule and must access only two datasets. What do you choose and how do you check?",
   "ca": "You use the workload's identity with least privilege on the required resources. You test execution under the actual identity and inspect the audit."
  },
+ "term119-2b9036e03b62": {
+  "d": "The dependence of a federated query on the external source it accesses.",
+  "detail": "The query may depend directly on the external service being unavailable.",
+  "example": "A federated report stops when the operational database goes into maintenance.\n\nYou decide between federation and materialisation based on availability and freshness. You test the source being unavailable and validate the consumer's behaviour.",
+  "cq": "A federated report stops when the operational database goes into maintenance. What do you choose and how do you check?",
+  "ca": "You decide between federation and materialisation based on availability and freshness. You test the source being unavailable and validate the consumer's behaviour."
+ },
  "term119-2ddae33676ca": {
   "d": "A key that influences the ordering and distribution of access in Bigtable.",
   "detail": "You may still concentrate recent writes in the same area.",
   "example": "Writes use an ascending timestamp at the start of the key, and hotspots appear.\n\nYou redesign the key for distribution and the required queries. You measure the traffic distribution and the cost of range reads.",
   "cq": "Writes use an ascending timestamp at the start of the key, and hotspots appear. What do you choose and how do you check?",
   "ca": "You redesign the key for distribution and the required queries. You measure the traffic distribution and the cost of range reads."
+ },
+ "term119-351754598379": {
+  "d": "The numeric identifier of a field in the Protocol Buffers representation.",
+  "detail": "Historical messages can be interpreted as a field with a different meaning.",
+  "example": "A field is removed and the developer wants to reuse its number.\n\nYou reserve the removed number and name and test message compatibility. You decode old and new messages with the relevant consumer versions.",
+  "cq": "A field is removed and the developer wants to reuse its number. What do you choose and how do you check?",
+  "ca": "You reserve the removed number and name and test message compatibility. You decode old and new messages with the relevant consumer versions."
+ },
+ "term119-3626750aad15": {
+  "d": "The distinction between compute partitions and file organisation at write time.",
+  "detail": "They operate at different levels of processing and storage.",
+  "example": "The team confuses repartition with the directories created by partitionBy at write time.\n\nYou separate the compute distribution from the columns that define the physical organisation of the output. You inspect the plan and the files produced for the real keys and volume.",
+  "cq": "The team confuses repartition with the directories created by partitionBy at write time. What do you choose and how do you check?",
+  "ca": "You separate the compute distribution from the columns that define the physical organisation of the output. You inspect the plan and the files produced for the real keys and volume."
+ },
+ "term119-363fe11aaa9e": {
+  "d": "Explicit validation of data types and structure against the contract.",
+  "detail": "Types alone do not describe the limits and meaning of the values.",
+  "example": "The CSV contains an invalid numeric value in an amount column.\n\nYou declare the schema and the policy for invalid conversions and rejected rows. You check the result and the quarantine, including values that became NULL.",
+  "cq": "The CSV contains an invalid numeric value in an amount column. What do you choose and how do you check?",
+  "ca": "You declare the schema and the policy for invalid conversions and rejected rows. You check the result and the quarantine, including values that became NULL."
  },
  "term119-3c8891c2cf7f": {
   "d": "Evaluating the policies that apply to an AWS request in the context of the identity and the resource.",
@@ -3407,6 +3554,13 @@
   "example": "The notebook works for the developer, but the job gets access denied.\n\nYou check the run-as identity and the privileges required on sources and targets. You run the check under the same identity as the scheduled execution.",
   "cq": "The notebook works for the developer, but the job gets access denied. What do you choose and how do you check?",
   "ca": "You check the run-as identity and the privileges required on sources and targets. You run the check under the same identity as the scheduled execution."
+ },
+ "term119-3e0f7b858f8e": {
+  "d": "The overlap of the sets of replicas consulted for reads and writes under a replication model.",
+  "detail": "The formula alone does not establish all the guarantees of the protocol and of conflict handling.",
+  "example": "The team uses the formula R plus W greater than N as a universal consistency promise.\n\nYou check the model, the versions, the conflicts and the behaviour under network partitions. You test concurrent requests and which values can actually be observed.",
+  "cq": "The team uses the formula R plus W greater than N as a universal consistency promise. What do you choose and how do you check?",
+  "ca": "You check the model, the versions, the conflicts and the behaviour under network partitions. You test concurrent requests and which values can actually be observed."
  },
  "term119-3f553afa0d5e": {
   "d": "A managed Airflow workflow that coordinates tasks and dependencies.",
@@ -3442,6 +3596,13 @@
   "example": "A periodic job has long pauses and does not need an interactive session.\n\nYou compare job compute and compatible serverless for the actual task. You measure the duration and the total cost, including start-up and idle time.",
   "cq": "A periodic job has long pauses and does not need an interactive session. What do you choose and how do you check?",
   "ca": "You compare job compute and compatible serverless for the actual task. You measure the duration and the total cost, including start-up and idle time."
+ },
+ "term119-486a88b08b08": {
+  "d": "A pandas-style API over distributed Spark execution, with behavioural differences.",
+  "detail": "Distributed execution can introduce shuffle and coordination.",
+  "example": "A pandas transformation is ported to a dataset too large for local memory.\n\nYou check the supported operations, the index and the distributed plan. You measure the shuffle and compare the results with a reference dataset.",
+  "cq": "A pandas transformation is ported to a dataset too large for local memory. What do you choose and how do you check?",
+  "ca": "You check the supported operations, the index and the distributed plan. You measure the shuffle and compare the results with a reference dataset."
  },
  "term119-48dde820e662": {
   "d": "Choosing a file ingestion path according to scale, continuity and management.",
@@ -3485,6 +3646,69 @@
   "cq": "A join between large tables moves a lot of data between nodes. What do you choose and how do you check?",
   "ca": "You analyse the join keys and the distribution, including the automatic options. You check the plan, the redistribution, the skew and the time for the real workload."
  },
+ "term119-4e01e6581278": {
+  "d": "Limiting operations in response to capacity pressure, according to the service's windows and rules.",
+  "detail": "You could miss a common cause of simultaneous delays.",
+  "example": "Several items show concurrent delays during periods of high consumption.\n\nYou correlate the capacity signals with the workloads and concurrency. You check the wait time and the trend in consumption before resizing.",
+  "cq": "Several items show concurrent delays during periods of high consumption. What do you choose and how do you check?",
+  "ca": "You correlate the capacity signals with the workloads and concurrency. You check the wait time and the trend in consumption before resizing."
+ },
+ "term119-4f3e6d3e6a3b": {
+  "d": "System tables for operational and audit signals available on the platform.",
+  "detail": "The records may lag behind, or have a different scope from, the total invoice.",
+  "example": "A team wants to attribute consumption and track resource usage.\n\nYou correlate the relevant system tables with jobs and controlled tags. You check the coverage, latency and semantics of each system dataset.",
+  "cq": "A team wants to attribute consumption and track resource usage. What do you choose and how do you check?",
+  "ca": "You correlate the relevant system tables with jobs and controlled tags. You check the coverage, latency and semantics of each system dataset."
+ },
+ "term119-505248ea1965": {
+  "d": "Skipping row groups based on the supported metadata and predicates.",
+  "detail": "The engine, the metadata and the value distribution influence the actual pruning.",
+  "example": "The filter is selective, but the read touches most of the row groups.\n\nYou inspect the statistics and the organisation of values in the files. You compare the data scanned and the result for the same filter.",
+  "cq": "The filter is selective, but the read touches most of the row groups. What do you choose and how do you check?",
+  "ca": "You inspect the statistics and the organisation of values in the files. You compare the data scanned and the result for the same filter."
+ },
+ "term119-51d58c7ecdec": {
+  "d": "Interpreting time according to the temporal type, the time zone and the operations used.",
+  "detail": "Some local times are ambiguous or non-existent during seasonal transitions.",
+  "example": "The same local hour occurs twice at the seasonal time-zone change.\n\nYou keep the information needed for disambiguation, and the temporal contract. You test DST transitions and conversions on representative data.",
+  "cq": "The same local hour occurs twice at the seasonal time-zone change. What do you choose and how do you check?",
+  "ca": "You keep the information needed for disambiguation, and the temporal contract. You test DST transitions and conversions on representative data."
+ },
+ "term119-52fb94c28518": {
+  "d": "A notification sent to a process for control purposes such as stopping.",
+  "detail": "The process tree and the main process influence propagation.",
+  "example": "The job in the container is killed before it closes its write.\n\nYou propagate the signal and define a graceful shutdown with a time limit. You test SIGTERM and check that the result is published or cancelled.",
+  "cq": "The job in the container is killed before it closes its write. What do you choose and how do you check?",
+  "ca": "You propagate the signal and define a graceful shutdown with a time limit. You test SIGTERM and check that the result is published or cancelled."
+ },
+ "term119-54fd4c20ad69": {
+  "d": "Combining rows by column name, with the supported schema options.",
+  "detail": "Values can end up in columns with a different meaning if the order differs.",
+  "example": "Two batches have the same columns in a different order.\n\nYou align the schema and use unionByName where needed. You test the types, the missing columns and the column order of the result.",
+  "cq": "Two batches have the same columns in a different order. What do you choose and how do you check?",
+  "ca": "You align the schema and use unionByName where needed. You test the types, the missing columns and the column order of the result."
+ },
+ "term119-55cebbebe4ed": {
+  "d": "Definitions and examples that help interpret business questions within the limits of access.",
+  "detail": "A fluent explanation does not prove the metric was interpreted correctly.",
+  "example": "Revenue can mean gross, net or excluding VAT in the same tables.\n\nYou document the definition, filters and examples, and check representative questions. You compare the result with authorised reference queries and totals.",
+  "cq": "Revenue can mean gross, net or excluding VAT in the same tables. What do you choose and how do you check?",
+  "ca": "You document the definition, filters and examples, and check representative questions. You compare the result with authorised reference queries and totals."
+ },
+ "term119-5698c20d0387": {
+  "d": "A performance comparison on controlled results and execution conditions.",
+  "detail": "Noise and differences in conditions can dominate the comparison.",
+  "example": "Two variants are compared on different volumes and caches.\n\nYou fix the data, the configuration and the result, and repeat the representative measurement. You report the distribution of durations and the cost together with correctness.",
+  "cq": "Two variants are compared on different volumes and caches. What do you choose and how do you check?",
+  "ca": "You fix the data, the configuration and the result, and repeat the representative measurement. You report the distribution of durations and the cost together with correctness."
+ },
+ "term119-5b3d4c98b12f": {
+  "d": "A test that checks properties over several inputs generated under constraints.",
+  "detail": "An example does not exercise the relationships between keys and boundaries.",
+  "example": "Deduplication passes the chosen examples, but fails on key combinations.\n\nYou define properties such as idempotence and preservation of distinct keys. You test empty inputs, ties and reordering.",
+  "cq": "Deduplication passes the chosen examples, but fails on key combinations. What do you choose and how do you check?",
+  "ca": "You define properties such as idempotence and preservation of distinct keys. You test empty inputs, ties and reordering."
+ },
  "term119-5d19386ea756": {
   "d": "A reference and configuration for files used in loading or unloading.",
   "detail": "The secret spreads into history and artefacts instead of being managed separately.",
@@ -3498,6 +3722,27 @@
   "example": "A warehouse is used in short bursts and stays on between them.\n\nYou choose auto-suspend and auto-resume according to frequency and acceptable latency. You measure the credits and the effect of resuming on queries.",
   "cq": "A warehouse is used in short bursts and stays on between them. What do you choose and how do you check?",
   "ca": "You choose auto-suspend and auto-resume according to frequency and acceptable latency. You measure the credits and the effect of resuming on queries."
+ },
+ "term119-63bc507d2e97": {
+  "d": "Evaluating tests by introducing controlled changes into the implementation.",
+  "detail": "Executing a line does not prove an assertion that distinguishes the wrong result.",
+  "example": "The suite passes, but does not detect the replacement of a boundary condition.\n\nYou introduce relevant mutations and add the cases that should detect them. You check whether the tests fail for changes that alter the contract.",
+  "cq": "The suite passes, but does not detect the replacement of a boundary condition. What do you choose and how do you check?",
+  "ca": "You introduce relevant mutations and add the cases that should detect them. You check whether the tests fail for changes that alter the contract."
+ },
+ "term119-65a63dda973c": {
+  "d": "Using a controlled snapshot to administer and evolve a stateful job.",
+  "detail": "A snapshot does not guarantee compatibility with any new code.",
+  "example": "The parallelism must be changed while keeping the operator state compatible.\n\nYou plan the savepoint and stable operator identifiers and verify compatibility. You test restoration and the results before switching over.",
+  "cq": "The parallelism must be changed while keeping the operator state compatible. What do you choose and how do you check?",
+  "ca": "You plan the savepoint and stable operator identifiers and verify compatibility. You test restoration and the results before switching over."
+ },
+ "term119-67a367e1b236": {
+  "d": "A policy on accepting late events relative to the temporal progress of the windows.",
+  "detail": "Some emissions can represent cumulative results, depending on the mode.",
+  "example": "A report emits early and must still receive some late corrections.\n\nYou define the accepted lateness, the triggers and the accumulation mode of the result. You test several emissions and how the destination interprets them.",
+  "cq": "A report emits early and must still receive some late corrections. What do you choose and how do you check?",
+  "ca": "You define the accepted lateness, the triggers and the accumulation mode of the result. You test several emissions and how the destination interprets them."
  },
  "term119-68febd8717d0": {
   "d": "A metadata catalogue of tables, schemas and data locations.",
@@ -3513,6 +3758,27 @@
   "cq": "A CDC batch contains two updates to the same key. What do you choose and how do you check?",
   "ca": "You establish the order of versions and reduce the source to the applicable change. You test version ties and the behaviour for conflicts."
  },
+ "term119-6b9ca5ec484c": {
+  "d": "Triggering based on event-time progress observed through watermarks.",
+  "detail": "You would change the temporal semantics of the result.",
+  "example": "A timer does not fire although minutes have passed on the server clock.\n\nYou check the watermark and the idle sources that can delay progress. You test slow inputs and the idleness policy.",
+  "cq": "A timer does not fire although minutes have passed on the server clock. What do you choose and how do you check?",
+  "ca": "You check the watermark and the idle sources that can delay progress. You test slow inputs and the idleness policy."
+ },
+ "term119-6dea2b7300d1": {
+  "d": "An expression understood by the engine for transforming data.",
+  "detail": "A seemingly similar function can handle boundary values differently.",
+  "example": "A simple Python UDF normalises text and dominates the processing time.\n\nYou evaluate the equivalent native functions and verify that the results are identical. You test NULLs, Unicode and the edge cases of the transformation.",
+  "cq": "A simple Python UDF normalises text and dominates the processing time. What do you choose and how do you check?",
+  "ca": "You evaluate the equivalent native functions and verify that the results are identical. You test NULLs, Unicode and the edge cases of the transformation."
+ },
+ "term119-6f0a44f5eadb": {
+  "d": "Explicit responsibility for the meaning, quality, access and operation of a data product.",
+  "detail": "A name does not automatically define the incident response and the service obligations.",
+  "example": "A critical table has documentation, but nobody responds to incidents.\n\nYou define the owner, the operational contact and the service conditions. You test escalation and the currency of the documentation with the responsible team.",
+  "cq": "A critical table has documentation, but nobody responds to incidents. What do you choose and how do you check?",
+  "ca": "You define the owner, the operational contact and the service conditions. You test escalation and the currency of the documentation with the responsible team."
+ },
  "term119-7198be739f8e": {
   "d": "Organising data into blocks according to columns chosen for filtering.",
   "detail": "Clustering uses block organisation, not the same structure as a B-tree index.",
@@ -3527,6 +3793,13 @@
   "cq": "A partner receives only a project's approved tables. What do you choose and how do you check?",
   "ca": "You define the share, the recipient and the access according to the contract. You check visibility, revocation and the authentication options used."
  },
+ "term119-72e9c37972bc": {
+  "d": "The moment when an action triggers evaluation of the required transformations.",
+  "detail": "Lazy evaluation can defer the real work until an action.",
+  "example": "The measurement times only the definition of a filter on a DataFrame.\n\nYou include a representative action and the actual result of the workload. You check in the Spark UI which jobs and columns were evaluated.",
+  "cq": "The measurement times only the definition of a filter on a DataFrame. What do you choose and how do you check?",
+  "ca": "You include a representative action and the actual result of the workload. You check in the Spark UI which jobs and columns were evaluated."
+ },
  "term119-735713f737c1": {
   "d": "Governance of access to the lake's data and metadata in the supported integrations.",
   "detail": "Effective access may involve several authorisation boundaries.",
@@ -3540,6 +3813,34 @@
   "example": "A team's users need the same rights on a set of objects.\n\nYou assign privileges to roles and the relationships according to least access. You test the active roles and access with representative identities.",
   "cq": "A team's users need the same rights on a set of objects. What do you choose and how do you check?",
   "ca": "You assign privileges to roles and the relationships according to least access. You test the active roles and access with representative identities."
+ },
+ "term119-74a1b0c3848e": {
+  "d": "State associated with a key by stateful Flink operators.",
+  "detail": "An ordinary variable does not automatically provide engine-managed recovery.",
+  "example": "An event counter must be maintained separately for each customer.\n\nYou partition by the business key and choose the state the computation needs. You test key isolation, recovery and state growth.",
+  "cq": "An event counter must be maintained separately for each customer. What do you choose and how do you check?",
+  "ca": "You partition by the business key and choose the state the computation needs. You test key isolation, recovery and state growth."
+ },
+ "term119-7514adcd252c": {
+  "d": "Evidence of imbalance between partitions or tasks of the same stage.",
+  "detail": "The imbalance can keep the same task dominant.",
+  "example": "A single task processes far more data and delays the completion of the stage.\n\nYou inspect the key distribution and the AQE options, or a strategy for hot keys. You compare durations, rows and partition sizes within the same stage.",
+  "cq": "A single task processes far more data and delays the completion of the stage. What do you choose and how do you check?",
+  "ca": "You inspect the key distribution and the AQE options, or a strategy for hot keys. You compare durations, rows and partition sizes within the same stage."
+ },
+ "term119-75424dafaf3b": {
+  "d": "Coordinating checkpoint barriers at operator inputs according to the mode used.",
+  "detail": "The mechanism also coordinates the state and the positions relevant for recovery.",
+  "example": "Checkpoint duration increases when the inputs have very different speeds.\n\nYou analyse backpressure, alignment and the compatible checkpoint options. You measure duration, size and recovery time.",
+  "cq": "Checkpoint duration increases when the inputs have very different speeds. What do you choose and how do you check?",
+  "ca": "You analyse backpressure, alignment and the compatible checkpoint options. You measure duration, size and recovery time."
+ },
+ "term119-76f74f76f19e": {
+  "d": "An input value that describes a pipeline run.",
+  "detail": "The backfill would process a different period from the one requested.",
+  "example": "A historical day must be reprocessed without changing the code.\n\nYou parameterise the start and end of the window and its propagation to the activities. You test the boundaries and rerunning the same window.",
+  "cq": "A historical day must be reprocessed without changing the code. What do you choose and how do you check?",
+  "ca": "You parameterise the start and end of the window and its propagation to the activities. You test the boundaries and rerunning the same window."
  },
  "term119-77a6a01b5a8e": {
   "d": "An object that runs SQL or supported code on a schedule or based on dependencies.",
@@ -3562,12 +3863,26 @@
   "cq": "The CSV has a semicolon delimiter, a header and quoted fields. What do you choose and how do you check?",
   "ca": "You define the appropriate file format and test rows with quoting. You compare the parsed columns and the rejected rows on edge-case files."
  },
+ "term119-799c0af0d134": {
+  "d": "A Hudi layout that applies updates by rewriting the relevant base files.",
+  "detail": "An update can require rewriting a larger physical unit.",
+  "example": "The workload reads frequently and accepts the rewrite cost on update.\n\nYou compare copy-on-write with merge-on-read by reads, updates and latency. You measure write amplification and the duration of real queries.",
+  "cq": "The workload reads frequently and accepts the rewrite cost on update. What do you choose and how do you check?",
+  "ca": "You compare copy-on-write with merge-on-read by reads, updates and latency. You measure write amplification and the duration of real queries."
+ },
  "term119-7a0eebd2e4ac": {
   "d": "Executing certain operations outside the Photon engine when they are not supported there.",
   "detail": "Code that leaves the native engine does not automatically get the same acceleration.",
   "example": "A pipeline is dominated by Python UDFs and the speed-up is small.\n\nYou inspect the profile and evaluate native functions for the dominant operations. You compare the time and cost before and after on the same result.",
   "cq": "A pipeline is dominated by Python UDFs and the speed-up is small. What do you choose and how do you check?",
   "ca": "You inspect the profile and evaluate native functions for the dominant operations. You compare the time and cost before and after on the same result."
+ },
+ "term119-7af20fd69bfd": {
+  "d": "Exhaustion of the file-system entries needed for objects, even with free bytes.",
+  "detail": "The problem can be the number of objects, not their total volume.",
+  "example": "The job can no longer create files although the disk shows free space.\n\nYou check the inodes and the number of small files, not just the capacity in bytes. You compare space and inode usage and apply a safe retention.",
+  "cq": "The job can no longer create files although the disk shows free space. What do you choose and how do you check?",
+  "ca": "You check the inodes and the number of small files, not just the capacity in bytes. You compare space and inode usage and apply a safe retention."
  },
  "term119-7b50db1341a7": {
   "d": "A table function that expands elements of semi-structured data.",
@@ -3582,6 +3897,13 @@
   "example": "You are migrating a live database and want to reduce the final downtime window.\n\nYou prepare a full load and CDC, then validate before the cutover. You check the lag, the keys, the types, the deletes and the final reconciliation.",
   "cq": "You are migrating a live database and want to reduce the final downtime window. What do you choose and how do you check?",
   "ca": "You prepare a full load and CDC, then validate before the cutover. You check the lag, the keys, the types, the deletes and the final reconciliation."
+ },
+ "term119-7be265b5aabe": {
+  "d": "A Hudi layout that can combine base files and logs for the result that is read.",
+  "detail": "Accumulation can shift the cost to reads and maintenance.",
+  "example": "Ingestion has many updates and compaction must be controlled.\n\nYou design the compaction policy and the query type suited to freshness. You measure the backlog, the read cost and the latency of the result.",
+  "cq": "Ingestion has many updates and compaction must be controlled. What do you choose and how do you check?",
+  "ca": "You design the compaction policy and the query type suited to freshness. You measure the backlog, the read cost and the latency of the result."
  },
  "term119-7e47b81c5696": {
   "d": "A type that can hold semi-structured values and allows fields to be extracted.",
@@ -3603,6 +3925,20 @@
   "example": "An application reads profiles and subcollections, with per-document access.\n\nYou model the documents and indexes according to the queries and the service's limits. You test the operations, the sizes and the cost of realistic access.",
   "cq": "An application reads profiles and subcollections, with per-document access. What do you choose and how do you check?",
   "ca": "You model the documents and indexes according to the queries and the service's limits. You test the operations, the sizes and the cost of realistic access."
+ },
+ "term119-820d61433652": {
+  "d": "Differentiating the Direct Lake variants and their access and fallback rules.",
+  "detail": "The capabilities and the fallback can depend on the Direct Lake variant used.",
+  "example": "The team says every Direct Lake always falls back to DirectQuery.\n\nYou identify the variant, the source and the documented fallback conditions. You check the actual execution mode and the model's access policies.",
+  "cq": "The team says every Direct Lake always falls back to DirectQuery. What do you choose and how do you check?",
+  "ca": "You identify the variant, the source and the documented fallback conditions. You check the actual execution mode and the model's access policies."
+ },
+ "term119-82cd5969e9ba": {
+  "d": "Moving results to the driver through operations such as collect.",
+  "detail": "The whole result is concentrated in a single driver.",
+  "example": "A job tries to bring millions of rows into the driver process.\n\nYou keep the computation distributed, or collect only an explicitly bounded result. You check the size of the result and the driver's memory limit.",
+  "cq": "A job tries to bring millions of rows into the driver process. What do you choose and how do you check?",
+  "ca": "You keep the computation distributed, or collect only an explicitly bounded result. You check the size of the result and the driver's memory limit."
  },
  "term119-83a9ea971806": {
   "d": "Consumption with dedicated read throughput per registered consumer, under the service's conditions.",
@@ -3632,12 +3968,47 @@
   "cq": "The same project must be promoted to dev and prod with different identities and catalogues. What do you choose and how do you check?",
   "ca": "You declare the targets and the environment parameters in the bundle and check the promotion. You validate the configuration and the execution under the destination environment's identity."
  },
+ "term119-8cdfd78be3a8": {
+  "d": "File-system metadata managed by the NameNode, distinct from the data blocks.",
+  "detail": "Block capacity does not automatically relieve metadata pressure.",
+  "example": "Millions of small files put pressure on the management of HDFS metadata.\n\nYou reduce the number of files and design sizes suitable for reading. You measure the metadata objects and the NameNode's memory.",
+  "cq": "Millions of small files put pressure on the management of HDFS metadata. What do you choose and how do you check?",
+  "ca": "You reduce the number of files and design sizes suitable for reading. You measure the metadata objects and the NameNode's memory."
+ },
+ "term119-8d3168446b77": {
+  "d": "Monitoring the execution and the data outcome for the platform's items.",
+  "detail": "The state of the process does not confirm that the result is complete and published.",
+  "example": "The notebook appears to have succeeded, but the report does not receive the day's data.\n\nYou correlate the run history with freshness and the totals at the destination. You test a source with no data and a controlled delay.",
+  "cq": "The notebook appears to have succeeded, but the report does not receive the day's data. What do you choose and how do you check?",
+  "ca": "You correlate the run history with freshness and the totals at the destination. You test a source with no data and a controlled delay."
+ },
+ "term119-8dfcc4aa750e": {
+  "d": "The change in the number of rows when an array is exploded.",
+  "detail": "You would repeat the same order measure for every line item.",
+  "example": "An order row with three line items is exploded for product analysis.\n\nYou keep the line-item granularity and separate the order measures. You check the number of line items and the behaviour for empty or NULL arrays.",
+  "cq": "An order row with three line items is exploded for product analysis. What do you choose and how do you check?",
+  "ca": "You keep the line-item granularity and separate the order measures. You check the number of line items and the behaviour for empty or NULL arrays."
+ },
+ "term119-8f29a1e7387c": {
+  "d": "Maintaining the physical organisation and the retention of tables according to the workload.",
+  "detail": "You could affect the history and the replay of consumers.",
+  "example": "A Lakehouse contains a very large number of small files and queries degrade.\n\nYou evaluate compaction and the supported organisation options for the table. You measure files, scanning and time, while keeping the verification of the result.",
+  "cq": "A Lakehouse contains a very large number of small files and queries degrade. What do you choose and how do you check?",
+  "ca": "You evaluate compaction and the supported organisation options for the table. You measure files, scanning and time, while keeping the verification of the result."
+ },
  "term119-90291f2295c6": {
   "d": "Loading data from files into tables, with options and load records.",
   "detail": "Tolerance options can allow loads that require reconciliation.",
   "example": "A batch contains valid files and rows with incompatible types.\n\nYou choose the error policy and inspect the load result. You reconcile the files, the accepted rows and the reported errors.",
   "cq": "A batch contains valid files and rows with incompatible types. What do you choose and how do you check?",
   "ca": "You choose the error policy and inspect the load result. You reconcile the files, the accepted rows and the reported errors."
+ },
+ "term119-92c042349cbd": {
+  "d": "Overlap or information from the evaluation that ends up in building or training the solution.",
+  "detail": "Contamination can even produce an artificially good score.",
+  "example": "The documents with the test answers are used in preparing the model being evaluated.\n\nYou separate the populations and track the provenance and versions of the datasets. You test overlaps, shared entities and the temporal boundary.",
+  "cq": "The documents with the test answers are used in preparing the model being evaluated. What do you choose and how do you check?",
+  "ca": "You separate the populations and track the provenance and versions of the datasets. You test overlaps, shared entities and the temporal boundary."
  },
  "term119-9422db85d356": {
   "d": "An object that associates an external path with a governed storage credential.",
@@ -3646,6 +4017,13 @@
   "cq": "The job must read ADLS without account keys in the notebook. What do you choose and how do you check?",
   "ca": "You configure the credential and the external location with the required identity and rights. You test access to the permitted objects and denial outside the boundary."
  },
+ "term119-950ec8681cab": {
+  "d": "Adjusting some plan choices based on statistics available at runtime.",
+  "detail": "Physical adaptation must not be confused with changing the requested result.",
+  "example": "The final plan uses a different join strategy from the initial plan.\n\nYou inspect the final adaptive plan and the statistics of the executed stage. You compare the sizes and the effect of the adjustments on the workload.",
+  "cq": "The final plan uses a different join strategy from the initial plan. What do you choose and how do you check?",
+  "ca": "You inspect the final adaptive plan and the statistics of the executed stage. You compare the sizes and the effect of the adjustments on the workload."
+ },
  "term119-95c12ba13dd7": {
   "d": "Verifying access policies in the context of real identities and paths.",
   "detail": "The administrator's privileges and context may differ from the consumer's.",
@@ -3653,12 +4031,33 @@
   "cq": "A regional filter is verified only by the table's owner. What do you choose and how do you check?",
   "ca": "You test identities with different access and the relevant consumption paths. You compare the visible rows and the audit with the declared policy."
  },
+ "term119-98cc8bcfea8a": {
+  "d": "Reproducibly choosing one row per key based on a complete ordering.",
+  "detail": "The physical order of distributed data is not a business rule.",
+  "example": "Two customer versions have the same timestamp, but the source also provides a sequence.\n\nYou use the timestamp order plus the source sequence to choose the version. You test ties and replay with the input order changed.",
+  "cq": "Two customer versions have the same timestamp, but the source also provides a sequence. What do you choose and how do you check?",
+  "ca": "You use the timestamp order plus the source sequence to choose the version. You test ties and replay with the input order changed."
+ },
+ "term119-9d4d0f66cd11": {
+  "d": "Controlled removal of old snapshots according to retention.",
+  "detail": "Files that seem old can still be referenced by valid snapshots.",
+  "example": "Storage grows, but some reads and recoveries depend on the history.\n\nYou choose expiry according to the active readers and the recovery window. You test the necessary access and check which files remain referenced.",
+  "cq": "Storage grows, but some reads and recoveries depend on the history. What do you choose and how do you check?",
+  "ca": "You choose expiry according to the active readers and the recovery window. You test the necessary access and check which files remain referenced."
+ },
  "term119-9d5f1889004f": {
   "d": "An explicit precedence relationship between a job's tasks.",
   "detail": "A shared start time does not guarantee completion order.",
   "example": "The aggregation starts before the silver load has finished.\n\nYou define the dependencies and the run conditions according to the stages' outcome. You test the failure of a parent and the rerun of the affected stages.",
   "cq": "The aggregation starts before the silver load has finished. What do you choose and how do you check?",
   "ca": "You define the dependencies and the run conditions according to the stages' outcome. You test the failure of a parent and the rerun of the affected stages."
+ },
+ "term119-a15fda476ec4": {
+  "d": "A progress boundary for incremental loading, according to the source's contract.",
+  "detail": "A write error can leave uncopied data outside the next window.",
+  "example": "A pipeline advances the watermark before the write is confirmed.\n\nYou publish the progress only after validating the effect at the destination. You test a failure between extraction, writing and advancing the boundary.",
+  "cq": "A pipeline advances the watermark before the write is confirmed. What do you choose and how do you check?",
+  "ca": "You publish the progress only after validating the effect at the destination. You test a failure between extraction, writing and advancing the boundary."
  },
  "term119-a475a05d66c4": {
   "d": "Distributed transactions with documented consistency guarantees for the chosen modes.",
@@ -3681,6 +4080,34 @@
   "cq": "The team keeps input PDFs and wants central access control. What do you choose and how do you check?",
   "ca": "You use a volume and define the permissions for the files. You test reading, writing and the paths used by the real applications."
  },
+ "term119-a66f2d33008f": {
+  "d": "A data warehouse oriented towards modelling and analysis through the supported T-SQL experience.",
+  "detail": "The input format does not describe the whole transformation and consumption workload.",
+  "example": "The team's transformations and administration are predominantly relational, through T-SQL.\n\nYou compare Warehouse with Lakehouse by language and operating model. You check the required operations and the integration with consumers.",
+  "cq": "The team's transformations and administration are predominantly relational, through T-SQL. What do you choose and how do you check?",
+  "ca": "You compare Warehouse with Lakehouse by language and operating model. You check the required operations and the integration with consumers."
+ },
+ "term119-a6ee2ce5c002": {
+  "d": "Preserving the agreed usage as the schema and semantics of a dataset evolve.",
+  "detail": "The numeric type does not describe the unit and meaning of the value.",
+  "example": "A column keeps its name, but the amount moves from bani to lei.\n\nYou treat the semantic change as a contract modification and coordinate the consumers. You test the units, the examples and the consumer versions.",
+  "cq": "A column keeps its name, but the amount moves from bani to lei. What do you choose and how do you check?",
+  "ca": "You treat the semantic change as a contract modification and coordinate the consumers. You test the units, the examples and the consumer versions."
+ },
+ "term119-a81a28ad32b8": {
+  "d": "A comparison that can treat two NULL values as equal through the supported operator.",
+  "detail": "Ordinary SQL logic does not consider that comparison true.",
+  "example": "The reconciliation must identify rows with the same values, including NULL.\n\nYou use a null-safe comparison for the fields where the contract requires equality. You test NULL with NULL, NULL with a value, and differing values.",
+  "cq": "The reconciliation must identify rows with the same values, including NULL. What do you choose and how do you check?",
+  "ca": "You use a null-safe comparison for the fields where the contract requires equality. You test NULL with NULL, NULL with a value, and differing values."
+ },
+ "term119-a9b1aa87b96a": {
+  "d": "Keeping a file's blocks on several DataNodes according to the HDFS policy.",
+  "detail": "The existing replicas can allow access to continue.",
+  "example": "A worker holding a block fails during a Hadoop computation.\n\nYou let the client use the available replicas and check re-replication. You monitor under-replicated blocks and the state of the nodes.",
+  "cq": "A worker holding a block fails during a Hadoop computation. What do you choose and how do you check?",
+  "ca": "You let the client use the available replicas and check re-replication. You monitor under-replicated blocks and the state of the nodes."
+ },
  "term119-aa378d71c634": {
   "d": "A command for loading data in parallel from supported sources into Redshift.",
   "detail": "A completed import can have an incomplete population if errors are tolerated.",
@@ -3688,12 +4115,33 @@
   "cq": "A large import sends one INSERT per row from S3. What do you choose and how do you check?",
   "ca": "You prepare the files and use COPY with the appropriate identity and format. You reconcile the loaded rows and inspect the conversion errors."
  },
+ "term119-aa6f334d1e23": {
+  "d": "Designing the partition key and the ordering according to the queries and the data distribution.",
+  "detail": "A dominant key does not become well distributed simply because a cluster exists.",
+  "example": "All events of a very large customer end up in a single unbounded partition.\n\nYou introduce a suitable grouping boundary, for example a measured time bucket. You test the partition size and the number of reads the query requires.",
+  "cq": "All events of a very large customer end up in a single unbounded partition. What do you choose and how do you check?",
+  "ca": "You introduce a suitable grouping boundary, for example a measured time bucket. You test the partition size and the number of reads the query requires."
+ },
  "term119-ae2e659ae3c5": {
   "d": "Redelivery of an event to a function, according to the source's mechanism.",
   "detail": "The effect may already have been applied even if the response did not arrive.",
   "example": "A function receives the same event again after a timeout.\n\nYou deduplicate the effect with an idempotency key and a durable record. You test a failure after the write but before the acknowledgement.",
   "cq": "A function receives the same event again after a timeout. What do you choose and how do you check?",
   "ca": "You deduplicate the effect with an idempotency key and a durable record. You test a failure after the write but before the acknowledgement."
+ },
+ "term119-aec79e901705": {
+  "d": "The effect of filtering after an outer join on rows with no match.",
+  "detail": "The later filter can reject the rows filled with NULL.",
+  "example": "After a LEFT JOIN, a WHERE on the right-hand column removes customers with no orders.\n\nYou place the condition according to the required meaning and explicitly keep the rows with no match. You check customers with no orders and the cardinality of the result.",
+  "cq": "After a LEFT JOIN, a WHERE on the right-hand column removes customers with no orders. What do you choose and how do you check?",
+  "ca": "You place the condition according to the required meaning and explicitly keep the rows with no match. You check customers with no orders and the cardinality of the result."
+ },
+ "term119-b1822530c85f": {
+  "d": "The guarantee of the effect at the destination, combined with the source and the engine's recovery.",
+  "detail": "An external effect does not automatically take part in the recovery protocol.",
+  "example": "The engine recovers its state, but the HTTP write can be repeated after a restart.\n\nYou use a compatible transactional sink or a verifiable idempotent effect. You test a crash after the external effect and before the checkpoint is confirmed.",
+  "cq": "The engine recovers its state, but the HTTP write can be repeated after a restart. What do you choose and how do you check?",
+  "ca": "You use a compatible transactional sink or a verifiable idempotent effect. You test a crash after the external effect and before the checkpoint is confirmed."
  },
  "term119-b2af5b8592a3": {
   "d": "Organising governed objects through catalogue, schema and object.",
@@ -3723,6 +4171,20 @@
   "cq": "A BigQuery report asks for one month but scans the full history. What do you choose and how do you check?",
   "ca": "You write the filter on the relevant partition and check the scan estimate. You compare the bytes processed and the totals before and after the change."
  },
+ "term119-b8198b522add": {
+  "d": "The distinction between evicting keys under memory pressure and durably retaining data.",
+  "detail": "Eviction and the persistence configuration can affect the retention of the record.",
+  "example": "Redis is used as the sole record of confirmed financial operations.\n\nYou define the durability requirement and configure the suitable architecture and persistence. You test a restart, the loss of a node and the eviction policy.",
+  "cq": "Redis is used as the sole record of confirmed financial operations. What do you choose and how do you check?",
+  "ca": "You define the durability requirement and configure the suitable architecture and persistence. You test a restart, the loss of a node and the eviction policy."
+ },
+ "term119-b8e88cccbbab": {
+  "d": "Verifying the required equivalence between source and target before cutover.",
+  "detail": "The same row count can hide replacements or corrupted values.",
+  "example": "Two platforms have the same number of rows, but some amounts differ.\n\nYou compare keys, values, totals and conversions over aligned windows. You test NULLs, time zones, precision and deletes.",
+  "cq": "Two platforms have the same number of rows, but some amounts differ. What do you choose and how do you check?",
+  "ca": "You compare keys, values, totals and conversions over aligned windows. You test NULLs, time zones, precision and deletes."
+ },
  "term119-bb05d1db2240": {
   "d": "A compute resource for running workloads, separate from data storage.",
   "detail": "Separating compute does not automatically require an independent copy of the same data.",
@@ -3737,12 +4199,33 @@
   "cq": "A stream may stay stopped for longer than the retention used for cleanup. What do you choose and how do you check?",
   "ca": "You choose the retention and the recovery procedure according to the maximum tolerated outage. You test resuming with a lagging consumer before reducing retention."
  },
+ "term119-bb6fda0bb207": {
+  "d": "Roles for collaboration and administration of the items in a workspace.",
+  "detail": "You would exceed the consumption requirement and allow platform changes.",
+  "example": "A report consumer must not be able to modify the pipelines.\n\nYou assign the roles and the item permissions according to the activity required. You test the effective access with the consumer's identity.",
+  "cq": "A report consumer must not be able to modify the pipelines. What do you choose and how do you check?",
+  "ca": "You assign the roles and the item permissions according to the activity required. You test the effective access with the consumer's identity."
+ },
  "term119-bca0803a9164": {
   "d": "Expressions that can improve the co-location of data for the relevant access.",
   "detail": "The benefit may not justify the maintenance on small amounts of data.",
   "example": "A very large table is repeatedly filtered by the same dimensions.\n\nYou evaluate the clustering key according to the queries and the maintenance cost. You measure pruning, duration and consumption before and after.",
   "cq": "A very large table is repeatedly filtered by the same dimensions. What do you choose and how do you check?",
   "ca": "You evaluate the clustering key according to the queries and the maintenance cost. You measure pruning, duration and consumption before and after."
+ },
+ "term119-bd9d7c8aeb1c": {
+  "d": "RPO concerns the tolerated data loss, and RTO the target recovery time.",
+  "detail": "You confused the recovery time with the data-loss objective.",
+  "example": "The service must be restored within two hours, with at most fifteen minutes of data lost.\n\nYou design time-based recovery and the boundary of recoverable data separately. You test restoration and measure both the time and the data gap.",
+  "cq": "The service must be restored within two hours, with at most fifteen minutes of data lost. What do you choose and how do you check?",
+  "ca": "You design time-based recovery and the boundary of recoverable data separately. You test restoration and measure both the time and the data gap."
+ },
+ "term119-c04843f52059": {
+  "d": "Analysis of temporary data spilled to disk by memory-limited operations.",
+  "detail": "Spill can be part of normal execution; its impact must be measured.",
+  "example": "An aggregation has heavy spill and many distinct keys per task.\n\nYou correlate cardinality, partitions and memory before tuning. You compare spill, GC and duration after a single measured change.",
+  "cq": "An aggregation has heavy spill and many distinct keys per task. What do you choose and how do you check?",
+  "ca": "You correlate cardinality, partitions and memory before tuning. You compare spill, GC and duration after a single measured change."
  },
  "term119-c1ca171f30dc": {
   "d": "Encrypting data with a data key, itself protected by a KMS key.",
@@ -3765,6 +4248,13 @@
   "cq": "A derived model must be updated with a declared target freshness. What do you choose and how do you check?",
   "ca": "You evaluate dynamic tables and query support for the desired refresh. You monitor the actual lag, the errors and the refresh cost."
  },
+ "term119-c3a1b164d03d": {
+  "d": "Associating promoted items with the resources and connections of the destination environment.",
+  "detail": "Transferring the artefacts does not confirm the semantics of the links used.",
+  "example": "The pipeline promoted to prod still reads the development catalogue.\n\nYou check the environment's rules and configurations and the actual links. You run a controlled check against the production sources and destinations.",
+  "cq": "The pipeline promoted to prod still reads the development catalogue. What do you choose and how do you check?",
+  "ca": "You check the environment's rules and configurations and the actual links. You run a controlled check against the production sources and destinations."
+ },
  "term119-c3fe21436990": {
   "d": "An initial clone that reuses the existing data through the platform's mechanisms.",
   "detail": "New data and divergence may require additional storage.",
@@ -3772,12 +4262,26 @@
   "cq": "The team wants a test environment starting from a large table. What do you choose and how do you check?",
   "ca": "You create the clone and isolate the test environment's access and changes. You check the permissions and the cost of the data that later diverges."
  },
+ "term119-c4eba3e00dd4": {
+  "d": "Explicitly passing dependencies to the code, instead of constructing them in a hidden way.",
+  "detail": "You might validate only the mock's configuration, not the system's behaviour.",
+  "example": "The transformation function opens the production connection directly in the test.\n\nYou separate the pure logic and pass the access interface as a dependency. You test the transformation without a network and check the integration separately.",
+  "cq": "The transformation function opens the production connection directly in the test. What do you choose and how do you check?",
+  "ca": "You separate the pure logic and pass the access interface as a dependency. You test the transformation without a network and check the integration separately."
+ },
  "term119-c5d2c361fdb4": {
   "d": "Grouping events into windows, with timing and emission rules.",
   "detail": "You would be answering a transport question, not one about the time of the sale.",
   "example": "Sales events arrive late, but the report asks for the time they occurred.\n\nYou use event time and choose the windows, the triggers and the accepted lateness. You test late events and the revision of aggregates.",
   "cq": "Sales events arrive late, but the report asks for the time they occurred. What do you choose and how do you check?",
   "ca": "You use event time and choose the windows, the triggers and the accepted lateness. You test late events and the revision of aggregates."
+ },
+ "term119-c77b978ee774": {
+  "d": "Keeping dimension versions with consistent time intervals per key.",
+  "detail": "You would hide a history violation instead of fixing the intervals.",
+  "example": "A customer has two active versions covering the same date.\n\nYou correct the rules for closing and inserting versions. You test overlaps, boundaries and the number of active versions per key.",
+  "cq": "A customer has two active versions covering the same date. What do you choose and how do you check?",
+  "ca": "You correct the rules for closing and inserting versions. You test overlaps, boundaries and the number of active versions per key."
  },
  "term119-c857ddab9bc2": {
   "d": "Controlled switching of consumers after migration and reconciliation.",
@@ -3800,6 +4304,27 @@
   "cq": "The labels are historical, and the features include updates published later. What do you choose and how do you check?",
   "ca": "You build point-in-time lookups according to when the information was actually available. You test that no future value enters the training rows."
  },
+ "term119-ce9f518409a7": {
+  "d": "Versioning of supported items, distinct from automatically copying all the data and secrets.",
+  "detail": "Versioning definitions is not equivalent to fully replicating the environment.",
+  "example": "The project is synchronised in Git, but the new environment lacks the necessary connections.\n\nYou configure the environment items separately and check which artefact types are supported. You test promotion into a clean workspace.",
+  "cq": "The project is synchronised in Git, but the new environment lacks the necessary connections. What do you choose and how do you check?",
+  "ca": "You configure the environment items separately and check which artefact types are supported. You test promotion into a clean workspace."
+ },
+ "term119-cf6b1632a205": {
+  "d": "Read, write and execute rights interpreted for an identity and an object.",
+  "detail": "You would grant excessive access instead of fixing the necessary boundary.",
+  "example": "The file is readable, but the service cannot traverse the parent directory.\n\nYou check the identity and the rights along the whole path. You test access as the service's real user.",
+  "cq": "The file is readable, but the service cannot traverse the parent directory. What do you choose and how do you check?",
+  "ca": "You check the identity and the rights along the whole path. You test access as the service's real user."
+ },
+ "term119-d0ae2427f3d7": {
+  "d": "The ability to process segments of a compressed file independently, in the context of the format and the engine.",
+  "detail": "Decoding can have dependencies that limit splitting.",
+  "example": "A huge export in a single compressed stream produces one dominant task.\n\nYou evaluate the format, the codec and file splitting according to the reading engine. You check the number of partitions and the real parallelism of the scan.",
+  "cq": "A huge export in a single compressed stream produces one dominant task. What do you choose and how do you check?",
+  "ca": "You evaluate the format, the codec and file splitting according to the reading engine. You check the number of partitions and the real parallelism of the scan."
+ },
  "term119-d2ae6d4bab22": {
   "d": "Acknowledging that a consumer has processed a message.",
   "detail": "A crash between the acknowledgement and the write can lose the effect.",
@@ -3821,12 +4346,40 @@
   "cq": "A single key generates most of the events and overloads one shard. What do you choose and how do you check?",
   "ca": "You redesign the key according to the distribution and the per-entity ordering requirement. You measure the throughput per shard and the effect on the required ordering."
  },
+ "term119-d6ba47ca2278": {
+  "d": "A transformation that produces the defined result for the same input and the same relevant parameters.",
+  "detail": "The result depends on the time of the rerun and becomes hard to reproduce.",
+  "example": "Reprocessing uses the current time and produces a different partition on each attempt.\n\nYou pass the window and the execution-dependent values explicitly. You run the same input twice and compare the results the contract requires.",
+  "cq": "Reprocessing uses the current time and produces a different partition on each attempt. What do you choose and how do you check?",
+  "ca": "You pass the window and the execution-dependent values explicitly. You run the same input twice and compare the results the contract requires."
+ },
  "term119-d7a85cf93fd0": {
   "d": "An alert built on a task's metrics and observable conditions.",
   "detail": "The success of the process does not confirm that the expected data exists.",
   "example": "The AWS job succeeds, but has not delivered data for two hours.\n\nYou add freshness and volume signals, separate from the execution status. You test the alarm with a run that produces no data and with a controlled delay.",
   "cq": "The AWS job succeeds, but has not delivered data for two hours. What do you choose and how do you check?",
   "ca": "You add freshness and volume signals, separate from the execution status. You test the alarm with a run that produces no data and with a controlled delay."
+ },
+ "term119-d7d5e9b0cbef": {
+  "d": "Matching a broadcast join to the real size and the available memory.",
+  "detail": "The compressed size does not guarantee a safe in-memory representation on every executor.",
+  "example": "A table looks small on disk, but its in-memory representation is much larger.\n\nYou measure the size and evaluate the strategy in the plan and on the executors. You check the memory, the timeouts and the result for the real dataset.",
+  "cq": "A table looks small on disk, but its in-memory representation is much larger. What do you choose and how do you check?",
+  "ca": "You measure the size and evaluate the strategy in the plan and on the executors. You check the memory, the timeouts and the result for the real dataset."
+ },
+ "term119-dcbddf1b707d": {
+  "d": "A reference to data through a shortcut, with the authorisation required by its type and target.",
+  "detail": "A valid reference does not automatically prove access to the target data.",
+  "example": "A shortcut exists, but the job cannot read the target data.\n\nYou check the configuration and the identities that apply along the access path. You test the actual read and the target being unavailable.",
+  "cq": "A shortcut exists, but the job cannot read the target data. What do you choose and how do you check?",
+  "ca": "You check the configuration and the identities that apply along the access path. You test the actual read and the target being unavailable."
+ },
+ "term119-de3f13929de6": {
+  "d": "An exit code that describes the success or failure of a process or pipeline according to shell rules.",
+  "detail": "Without the right policy, an upstream error can be hidden.",
+  "example": "In Bash, the extraction fails, but the last command in the pipeline succeeds.\n\nYou configure pipeline error handling and check the relevant stages. You test the failure of the upstream command and the final code observed.",
+  "cq": "In Bash, the extraction fails, but the last command in the pipeline succeeds. What do you choose and how do you check?",
+  "ca": "You configure pipeline error handling and check the relevant stages. You test the failure of the upstream command and the final code observed."
  },
  "term119-decab7285e96": {
   "d": "An identifier of an object version, usable in preconditions.",
@@ -3835,6 +4388,34 @@
   "cq": "Two producers try to publish the result under the same name. What do you choose and how do you check?",
   "ca": "You use generation preconditions for conditional publishing. You test the conflict and check the generation of the result read."
  },
+ "term119-e1cb808edb17": {
+  "d": "The evaluation that actually populates the data marked for caching.",
+  "detail": "Marking for caching can precede the actual evaluation of the data.",
+  "example": "The code calls cache and the team assumes all the data is already in memory.\n\nYou trigger the necessary action and check the storage and reuse. You measure the benefit over repeated uses and remove unnecessary caching.",
+  "cq": "The code calls cache and the team assumes all the data is already in memory. What do you choose and how do you check?",
+  "ca": "You trigger the necessary action and check the storage and reuse. You measure the benefit over repeated uses and remove unnecessary caching."
+ },
+ "term119-e4775d1132d8": {
+  "d": "Protecting the interpretation of arguments that contain spaces and special characters.",
+  "detail": "The shell can split the argument or expand the wildcard into other paths.",
+  "example": "The name of an input file contains spaces and a literal asterisk.\n\nYou pass the path as a quoted argument and avoid building an executable string. You test names with spaces, quotes and wildcard characters.",
+  "cq": "The name of an input file contains spaces and a literal asterisk. What do you choose and how do you check?",
+  "ca": "You pass the path as a quoted argument and avoid building an executable string. You test names with spaces, quotes and wildcard characters."
+ },
+ "term119-e49d6b74953d": {
+  "d": "Transforming and routing events to supported destinations.",
+  "detail": "The configuration must be validated through data and by observing errors.",
+  "example": "The same events must be both retained and analysed operationally.\n\nYou define the routes and transformations according to the required destinations and contracts. You check the schema, latency and the volume delivered on each route.",
+  "cq": "The same events must be both retained and analysed operationally. What do you choose and how do you check?",
+  "ca": "You define the routes and transformations according to the required destinations and contracts. You check the schema, latency and the volume delivered on each route."
+ },
+ "term119-e6209d43de77": {
+  "d": "An interval produced by a statistical procedure with a defined coverage under assumptions.",
+  "detail": "The interval expresses the uncertainty of the procedure, not the accuracy of the central point.",
+  "example": "A report shows an estimate and a confidence interval without the sampling method.\n\nYou document the procedure, the assumptions and the population before interpreting. You check for dependencies between observations and the suitability of the method.",
+  "cq": "A report shows an estimate and a confidence interval without the sampling method. What do you choose and how do you check?",
+  "ca": "You document the procedure, the assumptions and the population before interpreting. You check for dependencies between observations and the suitability of the method."
+ },
  "term119-ebbdd333d57b": {
   "d": "Managed continuous loading of files based on the supported mechanisms.",
   "detail": "Ingestion from files is not identical to any streaming interface.",
@@ -3842,12 +4423,47 @@
   "cq": "Files arrive frequently, and consumers do not want to wait for the nightly batch. What do you choose and how do you check?",
   "ca": "You evaluate Snowpipe and notifications for file ingestion. You monitor the load history and reconcile the population of files."
  },
+ "term119-ecf20ad7fcd5": {
+  "d": "A destination configured for the output of Dataflow Gen2 transformations.",
+  "detail": "Previewing and materialising the result are distinct steps.",
+  "example": "The transformation previews correctly, but the expected table is not updated.\n\nYou check the destination, the mapping and the policy for updating the result. You test a full refresh and the reconciliation of the data written.",
+  "cq": "The transformation previews correctly, but the expected table is not updated. What do you choose and how do you check?",
+  "ca": "You check the destination, the mapping and the policy for updating the result. You test a full refresh and the reconciliation of the data written."
+ },
  "term119-ed844f9b70b0": {
   "d": "Controlled replacement of secrets and coordination of their consumers.",
   "detail": "The artefact keeps a copy that is hard to rotate and easy to spread.",
   "example": "The database password is rotated, and a job uses an old cached value.\n\nYou refresh the secret according to the policy and handle reconnection. You test the rotation without exposing the secret's value in logs.",
   "cq": "The database password is rotated, and a job uses an old cached value. What do you choose and how do you check?",
   "ca": "You refresh the secret according to the policy and handle reconnection. You test the rotation without exposing the secret's value in logs."
+ },
+ "term119-ed9138c66a57": {
+  "d": "A mean computed with weights that reflect the size of the groups or the relevant exposure.",
+  "detail": "You would give equal weight to groups of different sizes.",
+  "example": "Two stores have per-order averages, but very different numbers of orders.\n\nYou recompute the overall mean from the sums and counts, or the equivalent weights. You check the total of the weights and the treatment of groups with no observations.",
+  "cq": "Two stores have per-order averages, but very different numbers of orders. What do you choose and how do you check?",
+  "ca": "You recompute the overall mean from the sums and counts, or the equivalent weights. You check the total of the weights and the treatment of groups with no observations."
+ },
+ "term119-ee0823560029": {
+  "d": "Choosing an analysis environment for time-oriented events and logs.",
+  "detail": "An events workload does not describe every modelling and transaction need.",
+  "example": "Operators investigate large volumes of recent events through KQL.\n\nYou evaluate Eventhouse by data type and operational queries. You test latency, retention and cost for the real access pattern.",
+  "cq": "Operators investigate large volumes of recent events through KQL. What do you choose and how do you check?",
+  "ca": "You evaluate Eventhouse by data type and operational queries. You test latency, retention and cost for the real access pattern."
+ },
+ "term119-f39f5919de03": {
+  "d": "A controlled change of the embeddings model and of the compatible index.",
+  "detail": "The same dimensionality does not guarantee a comparable semantic space.",
+  "example": "The documents have old vectors, while the queries use a new model.\n\nYou reindex or separate the versions, and validate retrieval before switching over. You compare the dimensions, the metric and the results on reference questions.",
+  "cq": "The documents have old vectors, while the queries use a new model. What do you choose and how do you check?",
+  "ca": "You reindex or separate the versions, and validate retrieval before switching over. You compare the dimensions, the metric and the results on reference questions."
+ },
+ "term119-f4a97e371de1": {
+  "d": "Distortion of conclusions when the selection mechanism does not represent the population analysed.",
+  "detail": "A larger sample does not automatically remove selection bias.",
+  "example": "A quality audit checks only the customers who submitted a questionnaire response.\n\nYou analyse the selection mechanism and choose a sample suited to the target population. You compare segment coverage and missing values between the sample and the population.",
+  "cq": "A quality audit checks only the customers who submitted a questionnaire response. What do you choose and how do you check?",
+  "ca": "You analyse the selection mechanism and choose a sample suited to the target population. You compare segment coverage and missing values between the sample and the population."
  },
  "term119-f4dd61b4eba8": {
   "d": "Managing Spark and Hadoop executions through Dataproc services.",
@@ -3862,6 +4478,13 @@
   "example": "The team wants the same pipeline model on different execution engines.\n\nYou separate the Beam model from the capabilities of the chosen runner and connectors. You check operation support and the guarantees at the source and destination.",
   "cq": "The team wants the same pipeline model on different execution engines. What do you choose and how do you check?",
   "ca": "You separate the Beam model from the capabilities of the chosen runner and connectors. You check operation support and the guarantees at the source and destination."
+ },
+ "term119-faf101a8fafb": {
+  "d": "Spreading the accounting of consumption over time according to the operation type and Fabric's rules; it is not a universal rule for billing peaks.",
+  "detail": "The accounting and the observed pressure must not be reduced to the current process.",
+  "example": "A large operation has finished, but the capacity signals remain affected.\n\nYou interpret consumption according to the smoothing rules and the history of operations. You compare the periods and the workload types in the metrics app.",
+  "cq": "A large operation has finished, but the capacity signals remain affected. What do you choose and how do you check?",
+  "ca": "You interpret consumption according to the smoothing rules and the history of operations. You compare the periods and the workload types in the metrics app."
  },
  "term119-fb1e7297bfed": {
   "d": "Compatibility of a query change with the stream's saved state.",
@@ -3883,6 +4506,223 @@
   "example": "Athena reads a whole year of data although the report asks for a single day.\n\nYou filter on the partitioning column and check how the data is organised in S3. You compare the scanned volume and the result for the same day.",
   "cq": "Athena reads a whole year of data although the report asks for a single day. What do you choose and how do you check?",
   "ca": "You filter on the partitioning column and check how the data is organised in S3. You compare the scanned volume and the result for the same day."
+ },
+ "term119-fea0401636df": {
+  "d": "A columnar representation for efficient data exchange between compatible components.",
+  "detail": "Compatibility and operations can force copies or transformations.",
+  "example": "Two libraries must exchange a large in-memory table.\n\nYou check the compatibility of the representation and the conversions actually required. You measure the copies, the memory and the types that need conversion.",
+  "cq": "Two libraries must exchange a large in-memory table. What do you choose and how do you check?",
+  "ca": "You check the compatibility of the representation and the conversions actually required. You measure the copies, the memory and the types that need conversion."
+ },
+ "term123-carryforward": {
+  "d": "Capacity usage carried over into future windows according to Fabric's consumption-smoothing mechanism.",
+  "detail": "A finished job and a free snapshot do not imply that all the carried-forward consumption is cleared. Check the history and the policy that applies to the operation, without an invented universal recovery time.",
+  "example": "A large workload has ended, but its effect may still appear in the capacity's time-based analysis.",
+  "cq": "Why do you still check the neighbouring workload on the same capacity?",
+  "ca": "Because it may contribute to the same shared usage and throttling boundary."
+ },
+ "term123-deployment-plan": {
+  "d": "A plan that adds an order and actions before or after delivering the selected items in a Fabric deployment.",
+  "detail": "The plan does not replace the choice of which items are delivered. Check the current support and the behaviour of the actions; do not confuse it with a data backup.",
+  "example": "You publish a configuration ahead of the dependent consumer and validate the links in the target.",
+  "cq": "If the definitions have been promoted, what else do you check for the report's source?",
+  "ca": "The identity of the source actually read, and the test result in the target environment."
+ },
+ "term123-run-condition": {
+  "d": "A configured condition that a pipeline run must satisfy before its activities start.",
+  "detail": "The start condition, the trigger and the activity dependencies are distinct controls. Do not infer from a start that the data is valid or that repeated effects are safe.",
+  "example": "An event triggers the attempt; publishing the report still has a validation success condition.",
+  "cq": "Two triggers produce the same batch; does the start condition prove the effect is unique?",
+  "ca": "No. The identity of the batch and a write that is safe to repeat must be verified separately."
+ },
+ "term123-timepoint": {
+  "d": "A 30-second interval used by the mechanism that tracks and smooths Fabric capacity usage.",
+  "detail": "The quantity in CU-seconds and the average power in CU have different units. Use the semantics of the operation and the relevant windows before comparing usage charts.",
+  "example": "30 CU-seconds spread evenly over a 30-second interval means 1 average CU in the teaching example.",
+  "cq": "What average do 60 CU-seconds in a 30-second interval give?",
+  "ca": "Two average CUs under the uniform assumption; the calculation does not reproduce all the service's rules."
+ },
+ "term125-context-01": {
+  "d": "The boundary between an effect applied by an external system and the confirmed progress of processing.",
+  "detail": "Re-executing the batch is possible. Establish the identity of the effect, how long the key is kept, and the behaviour after a timeout with an unknown outcome. In a transactional write, check the exact-once integration that is available; do not extend a sink's guarantee to any external call.\n\nInvoice F7 was accepted, but the local confirmation is missing. The retry with the same key must return the existing effect or be reconciled.",
+  "example": "Invoice F7 was accepted, but the local confirmation is missing. The retry with the same key must return the existing effect or be reconciled.",
+  "cq": "The endpoint forgets keys after one hour, but replay can span seven days. What contract is missing?",
+  "ca": "The retention of the effect's identity does not cover replay; you negotiate sufficient retention, or reconciliation and an alternative mechanism for safe application."
+ },
+ "term125-context-02": {
+  "d": "The unit and the association relationship through which consumption is attributed to a workload without multiplication.",
+  "detail": "System tables have documented schemas, latencies and retentions. Consumption corrections must be kept with their sign, and the timeline can have several segments per record. Check the key and the number of matches before aggregating; the absence of a recent record does not mean zero.\n\nORIGINAL 10, RETRACTION -10, RESTATEMENT 8 give 8 units. Three timeline matches do not turn the effect into 24.",
+  "example": "ORIGINAL 10, RETRACTION -10, RESTATEMENT 8 give 8 units. Three timeline matches do not turn the effect into 24.",
+  "cq": "Metadata is missing for the shared cluster of some tasks. How do you present the cost per job?",
+  "ca": "You declare the coverage and the allocation method, separating attributed consumption from unattributed. You do not present the gap as zero."
+ },
+ "term125-context-03": {
+  "d": "Keeping the inputs, code and configuration needed to explain the result of a reapplication.",
+  "detail": "Repairing a run does not automatically make the source data unchanged, nor does it undo the effects of tasks that already succeeded. Decide which outputs become invalid and what must be redone. A new rule may require a wider replay than the technically failed task.\n\nTask B now rereads a changed snapshot, while A keeps yesterday's result. Combining them can violate the same report contract.",
+  "example": "Task B now rereads a changed snapshot, while A keeps yesterday's result. Combining them can violate the same report contract.",
+  "cq": "The new formula affects six months, but the last run covers one day. What do you widen?",
+  "ca": "You plan the replay of the affected windows, with available inputs, reconciliation and controlled promotion, not just rerunning the last day."
+ },
+ "term125-context-04": {
+  "d": "The ability of the reverted code and readers to interpret the data and schema already produced.",
+  "detail": "Reverting a commit does not automatically undo a schema migration, an HTTP effect or an activated protocol. Define the rollback point and the acceptance criteria before deploying. Sometimes a roll-forward fix or a verified target is safer than reinstalling the old code.\n\nThe region column becomes mandatory, and the old reader cannot resolve the schema. Git revert does not restore data compatibility by itself.",
+  "example": "The region column becomes mandatory, and the old reader cannot resolve the schema. Git revert does not restore data compatibility by itself.",
+  "cq": "The new data is irreversible without a backup. What limitation must be declared before delivery?",
+  "ca": "The lack of guaranteed data rollback and the tested recovery alternative; reversibility is not promised just because Git history exists."
+ },
+ "term125-context-05": {
+  "d": "Actually computing and keeping the required partitions, distinct from marking a transformation for caching.",
+  "detail": "Marking for persist does not prove that all the partitions were computed and kept. Evictions or a lack of memory can change reuse. Choose the level according to the cost of recomputation and the resources, then release the state when it is no longer needed.\n\nThe first reads compute the result; later ones can reuse the available partitions. A warm cache and a cold one are different conditions.",
+  "example": "The first reads compute the result; later ones can reuse the available partitions. A warm cache and a cold one are different conditions.",
+  "cq": "The result is used only once and persist makes it slower. Is that an engine failure?",
+  "ca": "Not necessarily. Without reuse, materialisation can be extra cost; you compare the end-to-end duration of the real workload."
+ },
+ "term125-context-06": {
+  "d": "A sort criterion that breaks ties between the relevant rows for a deterministic running total within the declared frame.",
+  "detail": "A window ordered only by day can treat tie groups differently from the intended running total. Define whether the result is per row or per value of the ordering. Check the intermediate totals, not just the last common total.\n\n```python\nfrom pyspark.sql import functions as F, Window\nw = Window.orderBy(\"day\", \"id\").rowsBetween(Window.unboundedPreceding, Window.currentRow)\nresult = source.select(\"id\", F.sum(\"amount\").over(w).alias(\"running\"))\n```\n(1, day 1, 10), (2, day 1, 20), (3, day 2, 5) give 10, 30, 35.",
+  "example": "```python\nfrom pyspark.sql import functions as F, Window\nw = Window.orderBy(\"day\", \"id\").rowsBetween(Window.unboundedPreceding, Window.currentRow)\nresult = source.select(\"id\", F.sum(\"amount\").over(w).alias(\"running\"))\n```\n(1, day 1, 10), (2, day 1, 20), (3, day 2, 5) give 10, 30, 35.",
+  "cq": "The requirement becomes the cumulative total up to the end of each day. What changes in the verification?",
+  "ca": "You define the result per day, or the semantics of equal groups, and build different expected results; you do not accidentally keep the per-row contract."
+ },
+ "term125-context-08": {
+  "d": "Separating the client process and its available APIs from the environment that executes the plan through Spark Connect.",
+  "detail": "Check the support for the public API in the client and server versions. Connect does not automatically expose all the classic APIs, including RDD and SparkContext. The client's local dependencies are not, in themselves, dependencies installed in the server's environment.\n\nA DataFrame is built in the IDE and the plan is executed on the server; the private _jdf call is not a guaranteed interoperability interface.",
+  "example": "A DataFrame is built in the IDE and the plan is executed on the server; the private _jdf call is not a guaranteed interoperability interface.",
+  "cq": "The library import passes in the IDE, but the UDF fails on the server. Which environment do you check?",
+  "ca": "The environment where the function must run and the supported mechanism for the server's dependencies, separate from the client's local import."
+ },
+ "term125-context-09": {
+  "d": "The rule by which the reader refuses expired information, distinct from the moment of asynchronous physical removal.",
+  "detail": "The TTL timestamp has the format the service requires, and expired items can remain until they are actually removed. Do not use this mechanism as an exact timer for immediate deletion. For S3 lifecycle, also compare versions, classes, recovery and the retention policy.\n\nAn expired item still appears in a read. A consumer that requires invisibility at expiry must apply the relevant expiry rule.",
+  "example": "An expired item still appears in a read. A consumer that requires invisibility at expiry must apply the relevant expiry rule.",
+  "cq": "The backup still holds the item. What inventory does the TTL operation need to be complemented with?",
+  "ca": "The copies, replicas, backups and the restore procedure, according to the applicable retention and obligations, without inferring their deletion from the table's TTL."
+ },
+ "term125-context-10": {
+  "d": "An authorisation restriction that must be evaluated in the context of the policies, the resource and the identity.",
+  "detail": "Evaluation can involve identity, resource, boundaries and organisational policies, depending on context. An applicable explicit Deny is not cancelled merely by another Allow. Test the request with the effective role and the exact resource, applying least privilege instead of a general administrator.\n\nThe identity policy allows GetObject, but an applicable restriction denies it. Changing the format from CSV to Parquet does not change this evaluation.",
+  "example": "The identity policy allows GetObject, but an applicable restriction denies it. Changing the format from CSV to Parquet does not change this evaluation.",
+  "cq": "The identity can list the bucket, but cannot read an object. What assumption do you avoid?",
+  "ca": "That listing and reading are the same authorised action; I check the actions, resources, conditions and the context of the request."
+ },
+ "term125-context-11": {
+  "d": "Verifying the reconnection and the consumer's actual use of the new credential.",
+  "detail": "Rotation must be integrated with the consumer and the database's capabilities. A container image with an embedded password keeps a copy that is hard to rotate. Log the identifiers and the technical results needed, not the secret's value; use roles and temporary credentials where the integration supports them.\n\nOld connections can have a different lifecycle from reading the new secret. The test must cover rotation and the relaunch of a scheduled job.",
+  "example": "Old connections can have a different lifecycle from reading the new secret. The test must cover rotation and the relaunch of a scheduled job.",
+  "cq": "The local import and the reading of the secret pass, but the database refuses the login. What else do I check?",
+  "ca": "The compatibility and synchronisation of the credential in the target database, and the effective identity and connection, separate from access to the secret object."
+ },
+ "term125-context-12": {
+  "d": "An inventory of sources, replicas, exports and backups, with access, region and lifecycle.",
+  "detail": "PII discovery and cataloguing help classification, while Lake Formation and other policies govern the supported paths. No single tag or scan demonstrates control over all copies. Include the accounts, the catalogue projects, configuration changes and the restore procedure.\n\nThe current data is in the permitted region, but an export job and a replica keep the same identities outside the approved boundary.",
+  "example": "The current data is in the permitted region, but an export job and a replica keep the same identities outside the approved boundary.",
+  "cq": "The partner's access is revoked after an approved export. What cannot be inferred automatically?",
+  "ca": "The deletion of the copy already received; the collaboration contract and the lifecycle of that output must be tracked separately from current access."
+ },
+ "term125-context-13": {
+  "d": "An emitted result that includes the previously known contributions of the same window, not just a new delta.",
+  "detail": "Windows, the watermark, triggers and allowed lateness have distinct roles. The trigger decides when to emit, without defining on its own whether the totals must be summed. Choose the accumulation mode and the result's key, and check an early emission followed by late data.\n\nFor window W, the known total rises from 10 to 15. In the accumulating model, the final state is 15, and the increment would be 5.",
+  "example": "For window W, the known total rises from 10 to 15. In the accumulating model, the final state is 15, and the increment would be 5.",
+  "cq": "The requirement changes to discarding emissions with disjoint contributions of 10 and 5. What do you check at the consumer?",
+  "ca": "That summing keeps 15 without duplicating emissions, and that the identity of each pane is handled according to the contract."
+ },
+ "term125-context-14": {
+  "d": "A condition on an object's version that can refuse a publish based on a changed version.",
+  "detail": "The name can stay the same while the content or metadata changes. Generation and metageneration have distinct scopes. A resumable workflow must identify the desired version and handle the conflict, without assuming the latest variant is the right one. Retention and lifecycle limit what can still be recovered.\n\nThe manifest points to g 1, but on reading the name returns g 2 with a different total. Re-running without a version can change the population without a new code commit.",
+  "example": "The manifest points to g 1, but on reading the name returns g 2 with a different total. Re-running without a version can change the population without a new code commit.",
+  "cq": "The requested generation is no longer available. What conclusion must be deferred?",
+  "ca": "Full recovery from that input; you look for a verified copy and flag the limit, rather than automatically naming the current version as equivalent."
+ },
+ "term125-context-15": {
+  "d": "The moment from which the information could actually be used for a decision, distinct from event time.",
+  "detail": "Event time and the moment of availability can differ. A join with today's latest version can introduce the future into the evaluated history. Define the boundary of each observation and the training/evaluation split, with rules for entities and duplicates, where relevant.\n\nAt time 10 the value 5 was known; correction 9 became available at 12. The prediction at 10 cannot use correction 9 in a realistic evaluation.",
+  "example": "At time 10 the value 5 was known; correction 9 became available at 12. The prediction at 10 cannot use correction 9 in a realistic evaluation.",
+  "cq": "The value has event time 8, but arrived at 12. Is the filter event_time<=10 enough?",
+  "ca": "Not if availability is contractually at 12. The filter must also respect what information was actually known at the time of the prediction."
+ },
+ "term125-context-16": {
+  "d": "A transactional guarantee that ties the order of committed transactions to real-time order, in the documented modes.",
+  "detail": "BigQuery, Spanner, Cloud SQL/AlloyDB, Bigtable, Firestore and Memorystore have different contracts and models. A cache is not automatically the durable source of truth, and a key that works well for ranges can be weak for another access pattern. Avoid promising that every managed service offers the same transactions and the same semantics.\n\nAn atomic transfer between two entities is not the same contract as a time series read by prefix or sessions that can be reconstructed.",
+  "example": "An atomic transfer between two entities is not the same contract as a time series read by prefix or sessions that can be reconstructed.",
+  "cq": "One customer concentrates 90% of the traffic on the same key. What do you check even if the service can scale globally?",
+  "ca": "The limits and the distribution of that key, the access pattern and the cost of sharding; global capacity does not prove that a dominant key is balanced."
+ },
+ "term125-context-17": {
+  "d": "A consumer's transactional position that uses the object's history to expose changes.",
+  "detail": "The stream keeps an offset and uses the object's history for changes; it is not an unlimited independent copy. A simple SELECT does not advance the offset on its own. Applying and advancing are designed with the suitable transaction; rollback and staleness require explicit probes and monitoring.\n\nThe analyst runs a SELECT for diagnosis; then an INSERT from the stream is committed. The two actions have different effects on progress.",
+  "example": "The analyst runs a SELECT for diagnosis; then an INSERT from the stream is committed. The two actions have different effects on progress.",
+  "cq": "Two independent targets must consume separately. What do you check in the design?",
+  "ca": "The consumers' boundaries and their transactions; they use suitable streams/progress, without assuming that a shared offset represents every consumer."
+ },
+ "term125-context-18": {
+  "d": "A state in which the history a stream needs can no longer support consuming changes from its offset.",
+  "detail": "The stream keeps an offset and uses the object's history for changes; it is not an unlimited independent copy. A simple SELECT does not advance the offset on its own. Applying and advancing are designed with the suitable transaction; rollback and staleness require explicit probes and monitoring.\n\nThe analyst runs a SELECT for diagnosis; then an INSERT from the stream is committed. The two actions have different effects on progress.",
+  "example": "The analyst runs a SELECT for diagnosis; then an INSERT from the stream is committed. The two actions have different effects on progress.",
+  "cq": "Two independent targets must consume separately. What do you check in the design?",
+  "ca": "The consumers' boundaries and their transactions; they use suitable streams/progress, without assuming that a shared offset represents every consumer."
+ },
+ "term125-context-19": {
+  "d": "The identity, the roles, the default objects and the resources actually used by a run.",
+  "detail": "A role's name does not prove access. Rights on warehouses, containers and objects have different scopes and are verified along the real path. Keep minimal privileges and negative tests; an administrative session can hide the dependencies and problems of a scheduled task.\n\nSELECT on the table is present, but the job cannot use the configured warehouse. Another job resolves the unqualified name in a different schema.",
+  "example": "SELECT on the table is present, but the job cannot use the configured warehouse. Another job resolves the unqualified name in a different schema.",
+  "cq": "After fixing the grant, the client's DNS is still wrong. Does another SELECT help?",
+  "ca": "No. SQL authorisation does not repair connectivity; the endpoint and the route must be probed separately."
+ },
+ "term125-context-20": {
+  "d": "Preserving the contractual fields and identities when transforming the representation into interpreted values.",
+  "detail": "Quoting, the separator, the header, the encoding and the NULL representation have different effects. A textual split is not a CSV parser. Premature conversion of codes into numbers can merge distinct identities. Use boundary files and check both the resulting fields and the row population.\n\nCodes 001 and 1 are distinct; the field `\"Nord;Vest\"` is a single value in a semicolon-separated CSV.",
+  "example": "Codes 001 and 1 are distinct; the field `\"Nord;Vest\"` is a single value in a semicolon-separated CSV.",
+  "cq": "An empty value and the text NULL are declared distinct. What must be proven?",
+  "ca": "That the parser's rules and the NULL configuration keep the agreed difference, with no uncontrolled implicit conversion."
+ },
+ "term125-context-21": {
+  "d": "A mandatory condition that eliminates a solution before a preferred criterion is optimised.",
+  "detail": "There is no optimal solution without constraints. Separate the mandatory requirements from the preferences and keep the unit and the boundary of the measurement. An advantage on a secondary criterion does not compensate for violating the deadline.\n\nA: 48 units/12 minutes, B: 56/8, C: 36/9. C is the cheapest eligible choice.",
+  "example": "A: 48 units/12 minutes, B: 56/8, C: 36/9. C is the cheapest eligible choice.",
+  "cq": "D: 30 units/11 minutes becomes available. Do you change the choice?",
+  "ca": "No, D exceeds the limit; C remains the cheapest among the eligible options."
+ },
+ "term125-context-22": {
+  "d": "A valid case that produces different results and refutes a general claim of equivalence.",
+  "detail": "Aggregates are summaries that lose information. Their equality does not imply equality of the population. Check the required set or multiset, the keys and the values, taking NULLs and duplicates into account. A counterexample does not automatically demonstrate all the other properties of the corrected solution.\n\nA100, B200, C300 and A100, B200, D300 have count 3 and total 600, but different identities.",
+  "example": "A100, B200, C300 and A100, B200, D300 have count 3 and total 600, but different identities.",
+  "cq": "The contract allows duplicates. Is a plain EXCEPT enough for multiplicity?",
+  "ca": "Not necessarily; the frequencies or a multiset must also be compared, according to the dialect and the contract."
+ },
+ "term125-context-23": {
+  "d": "Applying a rule to new situations and conditions, beyond memorising the familiar wording.",
+  "detail": "A local score depends on the selection and difficulty of the questions. Repetition can memorise the wording and the position of the answer. Use variants with changed premises and practical tests, and do not convert the percentage into an official score or a guaranteed probability of passing.\n\nChanging the deduplication key or the retention can reverse the choice, and the explanation must follow the new condition.",
+  "example": "Changing the deduplication key or the retention can reverse the choice, and the explanation must follow the new condition.",
+  "cq": "On new questions you get 60%. What does the difference indicate?",
+  "ca": "A limit of transfer or coverage, which calls for a diagnosis by skill and new examples, not another identical repetition."
+ },
+ "term125-dbra-1": {
+  "d": "Splitting a JDBC read into work ranges; the lowerBound and upperBound limits are not, on their own, the filter of the population.",
+  "detail": "It separates parallelism from the WHERE condition. The population [100,200) must be expressed through a predicate and verified with independent boundaries.",
+  "example": "Among 99, 100, 199 and 200, the filter id>=100 AND id<200 keeps 100 and 199.",
+  "cq": "Does lowerBound=100 alone guarantee that no keys below 100 are read?",
+  "ca": "No. You check the query and the source's effective filter; the bounds describe how the read is split."
+ },
+ "term125-dbra-2": {
+  "d": "The verifiable link between commit, artefact, configuration and the run that used them.",
+  "detail": "Accepting a PR does not prove that production imported the reviewed library. Keep observable identifiers of the artefact and the configuration that was executed.",
+  "example": "The PR contains version 2, but the job log still shows version 1 from another folder.",
+  "cq": "What evidence is missing if all you have is the correct commit?",
+  "ca": "The identity of the artefact and configuration actually used in the verified run."
+ },
+ "term125-dbra-3": {
+  "d": "A contract that identifies the expected deliveries and populations of a batch, including explicitly empty deliveries.",
+  "detail": "The manifest lets you tell a present file with zero rows from an undelivered file. Firing a trigger or a quiet period does not automatically replace it.",
+  "example": "f1=10, f2=0, f3=8 in the manifest; only f1 and f2 are present. 10 of the 18 expected rows have arrived.",
+  "cq": "Can you declare f3 empty because it has not arrived?",
+  "ca": "No. Its absence is an unconfirmed gap, different from a delivery that is present with a zero population."
+ },
+ "term125-dbra-4": {
+  "d": "The number of known values for a measure, distinct from the number of all rows in the population.",
+  "detail": "COUNT(*) and COUNT(v) answer different questions when NULLs exist. The denominator of the mean must be chosen according to the metric's definition, without implicit zero-filling.",
+  "example": "10, NULL, 20 have a total population of 3, two observed values and a mean of the known values of 15.",
+  "cq": "If you add one more NULL, does the mean of the known values change?",
+  "ca": "Not in this fixture: it stays 15, while the total population rises to 4 and the observed one stays at 2."
  },
  "v117-t-00e08fdd69": {
   "d": "Reducing the preparation time before execution, within the limits of the available configuration.",
