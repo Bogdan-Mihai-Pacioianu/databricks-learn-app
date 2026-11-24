@@ -1195,6 +1195,118 @@
   "q": "Spark Developer: how do you prepare effectively?",
   "a": "The exam tests **recognising correct code**, so preparation is done by writing, not reading.\n\nA programme that works: take ten common transformations, write them in the DataFrame API, then in Spark SQL, then compare the plans with `explain()`.\n\nAnd explicitly cover the three small areas, Structured Streaming, Spark Connect and the Pandas API, which together make up 20%, i.e. nine questions out of 45. They are the cheapest marks to pick up, precisely because the other candidates skip them."
  },
+ "course-aws-001": {
+  "q": "A daily export by updated_at must also reflect physical deletes in the source; why is a more precise cursor not the solution on its own?",
+  "a": "The definition of the population must be completed with a mechanism for deletes, not just with cursor precision.\n\nSeparate snapshot, delta and log. A physically deleted row does not automatically appear in a SELECT by timestamp. Evaluate DMS or another supported CDC mechanism, tombstones or the reconciliation of a full snapshot. Coordinate progress with the durable effect and the availability of history.\n\nKey A existed yesterday and is deleted today. Its absence from a delta of 100 rows does not authorise deleting all the other absent keys."
+ },
+ "course-aws-002": {
+  "q": "The DMS full load is finished, but the active source still produces changes and the CDC lag is not zero; what blocks a safe cutover?",
+  "a": "The initial copy does not prove that the final boundary has been reached and that the changes not yet applied have been reconciled.\n\nDefine the cutover moment, the log position and the verification of the destination. Support for DDL, types and keys depends on the source and target. Low latency is an operational indication, not proof that all identities and deletes are correct.\n\nThe source has A, B, C, and the target has A, B, D with the same total. The initial copy and an equal count do not demonstrate equivalence."
+ },
+ "course-aws-003": {
+  "q": "A paginated API responds 429 and provides a cursor for the next page; when can the ingestion progress be confirmed?",
+  "a": "After the page's durable and verified effect, with a safe reapplication if the confirmation response is lost.\n\nKeep the identity of the page and respect the source's rate-limit mechanism. Retry has a budget, backoff and handling of permanent errors. Do not advance the cursor merely on receiving the HTTP response; the page and the invoice are different identity boundaries.\n\nP2 is received and the cursor moved to P3, but the write of P2 fails. The process must be able to identify and recover the gap."
+ },
+ "course-aws-004": {
+  "q": "An S3 event launches processing as soon as the first file appears, but the contractual batch has three files; what is missing for publication?",
+  "a": "The trigger starts the work, and the manifest and reconciliation confirm the completeness of the batch.\n\nThe notification of an arrival does not automatically represent all of the day's deliveries. Establish the batch ID, the expected files and those explicitly empty. Orchestration can wait for a manifest or a verifiable closing rule; an arbitrary timer does not prove the presence of the data.\n\nf1 has 10 rows, f2 is a confirmed empty file, f3 with 8 rows is missing. 10 of the 18 expected rows have arrived, not a complete batch of 10."
+ },
+ "course-aws-005": {
+  "q": "A single partition key produces most of the Kinesis writes and more readers do not reduce throttling; what boundary do you investigate?",
+  "a": "The distribution of writes and the per-entity ordering requirement are distinct from the isolation of read throughput.\n\nThe partition key influences the shard and the concentration of traffic. Enhanced fan-out can isolate readers under the service's conditions, without automatically redistributing the hot write key. Redefining the key requires checking the ordering and the consumer logic.\n\nCustomer X generates 90% of the events and uses the same key. Adding a second reader does not change X's writes."
+ },
+ "course-aws-006": {
+  "q": "A Glue job with bookmarks resumes a batch after a partial write and produces duplicates; why is the source state not a universal transaction with the target?",
+  "a": "You check the bookmark support and keep an idempotent rule for applying data at the destination.\n\nBookmarks track progress for the supported sources and configurations, but do not automatically interpret the business identity of any target. A reset or rewind can re-read data. Test a crash after the effect and before confirmation, and coordinate the history with recovery.\n\nBatch L1 wrote invoices A and B, but the next attempt delivers them again. The destination must recognise the same effects."
+ },
+ "course-aws-007": {
+  "q": "A Step Functions workflow repeats a step after a permanent authorisation error; what do you separate between technical retry and fixing the cause?",
+  "a": "Bounded retry is for recoverable conditions; permanently wrong authorisation requires diagnosis and remediation.\n\nDefine states, timeouts and the handling of failures with the effects already produced. Do not assume that every failed transition can be repeated without risk. Keep the execution identifiers and the window parameters to avoid accidentally processing a different population.\n\nThe read step receives AccessDenied on every attempt. Waiting with backoff does not change the policy that denies the request."
+ },
+ "course-aws-008": {
+  "q": "Lambda receives the same event after a timeout, and the first attempt has already created the invoice; what identity protects the effect?",
+  "a": "A stable operation key and a durable record coordinated with the destination's effect.\n\nThe retry mechanism depends on the invocation source and configuration. Do not promise a single call merely because the function is serverless. A timeout sometimes leaves the outcome unknown; check the conditional write or the available idempotency mechanism and its retention window.\n\nEvent E7 creates F7, but the response is lost. A new key on retry would turn the same effect into a new candidate."
+ },
+ "course-aws-009": {
+  "q": "A job in a temporary container or EMR cluster keeps the only copy of the result on local disk; what risk must be eliminated?",
+  "a": "Durable storage, checkpoints and the artefacts needed for resumption must be separated from the lifecycle of the temporary compute.\n\nStopping the resource can remove needed local data. Check the volumes, the rights, the image compatibility and how logs are collected. IaC, CloudFormation/CDK or SAM can describe reproducible resources, without automatically turning code and data into a verified result.\n\nThe compute shuts down correctly after success, but the exported file existed only on the node. The success of the process does not mean recoverable delivery."
+ },
+ "course-aws-010": {
+  "q": "A CSV-to-Parquet transformation reduces the time, but changes text IDs and sends sensitive documents to an LLM; what conditions do you check before acceptance?",
+  "a": "You check schema fidelity, data access and the evaluation of the enrichment, separately from the scan gain.\n\nThe columnar format can help access and compression, but does not approve the conversion of identifiers or the sending of data. Keep the contractual schema and the population of exceptions. For an LLM integration, track provenance, data policy and output evaluation; this is not proof of ML training.\n\nIDs 001 and 1 must be kept distinct. A valid JSON response from the model can still be a semantically wrong classification."
+ },
+ "course-aws-011": {
+  "q": "A versioned S3 object was overwritten, but the latest version is the wrong one; what evidence establishes the version to recover?",
+  "a": "You identify a known version and validate it through the manifest, checksum and content before replay.\n\nVersioning keeps variants and may include delete markers; it does not choose the business truth on its own. Permissions, lifecycle and version availability matter. A recovery without validation may reapply the very wrong file or data that has already been consumed.\n\nVersion V2 contains 90 rows, the batch manifest requires 100, and V1 is verified with 100. The name of the latest version is not a sufficient criterion."
+ },
+ "course-aws-012": {
+  "q": "A Glue crawler registered a new schema, but Athena does not see the expected day; what do you separate between catalog, files and partitions?",
+  "a": "You check the metadata, the locations and the visible partitions together with the data and the access identity.\n\nThe technical catalog describes objects and is not a physical copy or a complete validation of the data. Schema discovery can reflect unintended changes in the source. Check the partition update strategy and the difference between technical catalog, business descriptions and lineage.\n\nThe day's file exists under a different prefix from the table location. Re-running the crawler without checking the location does not demonstrate the fix."
+ },
+ "course-aws-013": {
+  "q": "A Redshift join between two large tables moves a lot of data, and the proposed key has only two values; what do you check before choosing the distribution?",
+  "a": "You compare the co-location of the join with the distribution of volume and the strategies available for the workload.\n\nA key that suits a relationship can concentrate rows and cancel the gain from reduced movement. Examine the plan and statistics, including automatic options and the size of the small side. Sorting, distribution and indexing have different roles, and the choice requires measurements.\n\n90% of the rows have the same key value. A small number of distinct values does not promise balanced use of the nodes."
+ },
+ "course-aws-014": {
+  "q": "A DynamoDB application requires a customer's orders in time order; why does the column order in the CSV not define the right key?",
+  "a": "You design the partition key, sort key and indexes according to the required access and the traffic distribution.\n\nA NoSQL schema must start from requests, volumes and entities. A full scan does not become selective just because the result is small. Test the hot customer and the time conventions, then compare the costs and the consistency of the chosen mechanism.\n\nCustomer C1 has millions of orders and the rest have a few. A key that concentrates all of C1's traffic requires an assessment of the limits and of possible sharding."
+ },
+ "course-aws-015": {
+  "q": "A lake uses Parquet and an open table format, but a reader ignores deletes; what contract must be validated for interoperability?",
+  "a": "You check the table protocol and the readers' features, not just the ability to decode the Parquet files.\n\nThe snapshot, the metadata, the evolution and the representation of deletes are part of the table format. Compare the versions and the features actually used, including maintenance and retention. Compression or file organisation does not repair a reader that interprets a different state.\n\nAn old file and a new one are both still in storage. A raw scan of both is not equivalent to reading the current snapshot."
+ },
+ "course-aws-016": {
+  "q": "A system requires nearest neighbours for embeddings, and the team proposes an ANN index without evaluating recall; what trade-off must be measured?",
+  "a": "You compare recall, latency, memory and updates on a representative benchmark before choosing the index.\n\nHNSW and IVF are families of strategies for approximate search, not a promise of the same neighbours as an exact comparison. The dimension and version of the embedding and the distance metric are part of the contract. Choose a service and index supported by the concrete configuration.\n\nA labelled set requires retrieving the relevant documents. A fast response with the wrong documents does not meet the objective on its own."
+ },
+ "course-aws-017": {
+  "q": "DynamoDB TTL is set to 12:00, and the product requires the row to be invisible exactly then; why is expiry not on its own a visibility guarantee?",
+  "a": "TTL removes asynchronously; filtering and the access policy must separately respect the contractual time.\n\nThe TTL timestamp has the format required by the service, and expired items may remain until actual removal. Do not use this mechanism as an exact timer for immediate deletion. For S3 lifecycle, also compare versions, classes, recovery and the retention policy.\n\nAn expired item still appears in a read. A consumer that requires invisibility at the deadline must apply the relevant expiry rule."
+ },
+ "course-aws-018": {
+  "q": "CloudWatch shows the job succeeded, but there are no new events in the last two hours; what signal is missing for the consumer?",
+  "a": "Data freshness and completeness must be monitored separately from process success.\n\nDefine the expected boundary and the mandatory populations. Missing telemetry is not automatically zero violations; treat missing data in metrics explicitly. The alert must have an owner, an interval, context and a proof of controlled triggering.\n\nThe job re-reads yesterday's snapshot with no errors. Exit code 0 does not prove that today's data was delivered."
+ },
+ "course-aws-019": {
+  "q": "An AWS SQL report shows a correct average on the fixture, but the join duplicates some orders; what independent check rules out the coincidence?",
+  "a": "You compare identities, multiplicities and denominators on counterexamples, not just an aggregated total or average.\n\nSQL that runs can change the population through a join, NULLs or a window. Use composite keys and contractual ordering, with cases for ties and gaps. The SQLite models in the application verify the declared logic, without reproducing the Athena or Redshift plan.\n\nA/1 has 10, B/1 has 20, and the correction +2 belongs only to A/1. A join on line_id alone would wrongly apply the same correction to B as well."
+ },
+ "course-aws-020": {
+  "q": "You must explain who changed a configuration and why the application rejected rows; what do you separate between CloudTrail, Config and the application logs?",
+  "a": "API events, configuration history and data diagnosis are different sources of evidence.\n\nChoose the events and resources to track and check coverage and retention. CloudWatch Logs can keep application messages, CloudTrail tracks calls within the configured scope, and Config helps with the history of supported resources. Correlate the identity and the interval without exposing secrets or unnecessary PII.\n\nA role-modification call and a conversion error have causes observable in different sources. A single log is not automatically the inventory of all the facts."
+ },
+ "course-aws-021": {
+  "q": "A serverless offering reduces administration time, but the bill includes scanning, storage and transfer; how do you compare it with a provisioned resource?",
+  "a": "You compare the result, the latency and the full cost of the same workload, with the declared units and periods.\n\nThe serverless label does not mean zero cost outside execution, nor a universal minimum. Attribution to teams requires metadata and report coverage. Include startup, concurrency, scanned volumes, retention and transfer when relevant; the exercise values are relative.\n\nA takes 12 minutes and 48 units, B 8 and 56, C 9 and 36. For the 10-minute limit and minimum cost, C is the choice in the declared model."
+ },
+ "course-aws-022": {
+  "q": "An automated run must be resumed after three days, but it implicitly uses today's date; what parameters protect reproducibility?",
+  "a": "You parameterise the data window and the executed artefact, separately from the launch and attempt time.\n\nThe SDK, scheduler or orchestrator must carry the identity of the batch and the intended boundary. Keep the configuration and the confirmed results, then resume only the necessary work. Automation does not implicitly make the task idempotent and does not validate the transformation on its own.\n\nThe run for 1 November is repaired on 4 November. Using today would change the population instead of repairing the original batch."
+ },
+ "course-aws-023": {
+  "q": "A sample of one hundred rows passes the rules, but a rare segment is corrupt; what conclusion can you support about the whole batch?",
+  "a": "The sample offers limited evidence; critical rules and rare segments require checks with adequate coverage.\n\nDefine the population, the sampling method and the risk of an omitted error. Key, manifest and consistency tests may require exhaustive verification or a distinct guarantee. Monitor the schema and the distribution, keeping the reasons for the rejected rows.\n\nA segment represents 0.1% of the batch and does not appear in the sample. The absence of observed errors does not prove the absence of its corruption."
+ },
+ "course-aws-024": {
+  "q": "The job's role has Allow for reading, but an applicable explicit Deny refuses the request; why is another Allow not the remedy?",
+  "a": "You identify all the applicable policies and the exact boundary that denies the required access.\n\nEvaluation can involve identity, resource, boundaries and organisational policies, depending on the context. An applicable explicit Deny is not overridden just by another Allow. Test the request with the effective role and the exact resource, applying least privilege instead of a general administrator.\n\nThe identity policy allows GetObject, but an applicable restriction denies it. Changing the format from CSV to Parquet does not change this evaluation."
+ },
+ "course-aws-025": {
+  "q": "A role can read the S3 object, but data protected with KMS cannot be decrypted; what additional boundary do you check?",
+  "a": "You also check the authorisation of the key and the encryption context, separately from the permission on the object.\n\nEnvelope encryption separates the data key from its protection by KMS. Access to storage does not automatically imply the required right over the key. In cross-account access, examine both contexts and the relevant policies, without publishing cryptographic material in logs.\n\nGetObject is allowed for the job role, but the decryption operation is denied. More listing rights do not demonstrate the fix."
+ },
+ "course-aws-026": {
+  "q": "The database password rotates in Secrets Manager, but the application keeps the old value in memory; what do you check without exposing the secret?",
+  "a": "You coordinate the refresh, the reconnection and the identity's right to access the required version.\n\nRotation must be integrated with the consumer and the database's capabilities. A container image with an embedded password keeps a copy that is hard to rotate. Log the identifiers and the necessary technical results, not the secret's value; use roles and temporary credentials where the integration supports them.\n\nOld connections may have a different lifecycle from reading the new secret. The test must cover rotation and the relaunch of a scheduled job."
+ },
+ "course-aws-027": {
+  "q": "A job in a private network cannot reach the source, although the IAM role is correct; what checks are independent of the identity policy?",
+  "a": "You check DNS, routing, endpoints and network rules, together with authentication and authorisation.\n\nA permitted role does not create connectivity on its own. Security groups, endpoint policies and the services supported by PrivateLink have distinct scopes. Test the required path and port without arbitrarily opening global access, and keep the evidence of the boundary that refuses the connection.\n\nThe hostname resolves to an address that is unreachable from the subnet. An additional Allow does not change the route and the DNS resolution."
+ },
+ "course-aws-028": {
+  "q": "The policy requires personal data to stay in one region, but the backup and the export go to another; what does the sovereignty audit cover?",
+  "a": "You inventory the copies, the replication and the outputs, not just the region of the main table.\n\nPII discovery and cataloguing help classification, and Lake Formation and other policies govern the supported paths. No single tag or scan demonstrates control of all the copies. Include the accounts, the catalog projects, the configuration changes and the restore procedure.\n\nThe current data is in the permitted region, but an export job and a replica keep the same identities outside the approved boundary."
+ },
  "course-dbra-001": {
   "q": "A notebook can read raw files, but the report requires consistent versions and controlled access; what responsibilities do you separate between Delta, Unity Catalog and compute?",
   "a": "Delta describes the table's transactional state, Unity Catalog governs the objects, and compute executes the operations.\n\nThe presence of files in a bucket does not prove that two reads see the same logical version or that access is restricted. Identify the table and the version read, the authorised identity and the engine that executes the query. Verify each contract separately.\n\nA user can have direct access to files through a cloud role even if they have no SELECT on the catalog; that path requires its own check."
@@ -1415,6 +1527,26 @@
   "q": "The analyst of branch A must see only their own rows and masked emails; what checks show more than the success of the administrator's query?",
   "a": "You test permitted and non-permitted users, the resulting rows and columns, and the alternative paths.\n\nThe policy can depend on group, identity and the object queried. Use fixtures with different branches and distinct sensitive values. Verify both what is allowed and what must be refused, without assuming that an account with broad privileges is representative.\n\nAnalyst A sees sale A1 and a masked email, not sale B1. The administrator is used for administration, not for proving restricted consumption.\n\nA view over the same protected table does not automatically bypass the mask. An exported copy without the policy is a separate object, with its own access and lifecycle."
  },
+ "course-dbra-056": {
+  "q": "The pii-tagged tables must be protected centrally, but a new table has the tag and does not get the expected effect; what conditions do you check besides the label text?",
+  "a": "You check the applicable policy, the tag condition, the columns, the identity and the environment requirements.\n\nA label is an attribute; the effect depends on a defined rule and its scope. Test objects that match and objects that do not match the condition. Keep control over who changes tags, because they can influence authorisation.\n\nThe pii tag on a column must be interpreted by the right policy; the name alone does not create a masking function."
+ },
+ "course-dbra-057": {
+  "q": "You change the type of a column used by reports and exports; why is the lineage graph useful, yet not on its own a guarantee of a complete inventory of consumers?",
+  "a": "Lineage shows the known dependencies; you complete the analysis with extracts and consumers outside its coverage.\n\nCheck the schema, the consumer versions and the contracts of exported data. A manually downloaded file or an external integration may not be fully represented in the graph. The migration plan requires proof of compatibility and a controlled transition period.\n\nThe dashboard appears in lineage, but a monthly process reads the CSV exported to an external location."
+ },
+ "course-dbra-058": {
+  "q": "The MERGE source contains two different versions for the same target key; why must the valid version be defined before the update?",
+  "a": "The match condition does not on its own establish the business ordering of several source versions.\n\nCheck uniqueness at the applied granularity and the ordering rule. Normalise or isolate the conflicts before any effects. A retry of the same ambiguous source does not supply the missing information and may repeat the same error or an unintended result.\n\nInvoice F has seq4=100 and seq5=120; the current-state contract requires seq5. If two seq5 rows differ, the rule requires quarantine."
+ },
+ "course-dbra-059": {
+  "q": "The team asks to rebuild the last 20 days, but the raw source is kept for 7 days and there is no other backup; why is a full refresh not a sufficient solution?",
+  "a": "Re-running the logic does not recreate historical inputs that have already been removed.\n\nInventory the source, the progress, the versions and the retention of each layer. Check whether the remaining data allows the requested result, including updates and deletes. Do not hide a gap in history by publishing a period that was only partly rebuilt as if it were complete.\n\nThe checkpoint shows how far processing got, but it does not automatically contain all the raw files of those 20 days."
+ },
+ "course-dbra-060": {
+  "q": "A new flow has green ingestion, partial validation and an available dashboard, but no proof of retry or restricted access; when do you declare it accepted?",
+  "a": "After evidence of correctness, resumption, access and consumption under the declared conditions.\n\nDefine a fixture with a retransmission, a late correction and an invalid row. Trace the identities across layers, verify the total independently and test an interruption after the write. Consumption must be proved with the real identity and the validated version.\n\nAcceptance includes the final state of the keys, the rejected population and the reason, the result on retry and the refusal of unauthorised access."
+ },
  "course-dbra-061": {
   "q": "Silver must rename customer_code to customer_id and remove the sensitive payload from the output; what do you check besides the fact that select runs?",
   "a": "You check names, types, values and consumers, keeping the authorised raw evidence separate.\n\nThe projection controls which columns you publish, but it does not prove that you chose the right semantic source or that the readers are compatible. Compare the schema and representative rows and confirm that the raw files with the payload do not remain accessible through an uncontrolled path.\n\n```python\nsilver = bronze.selectExpr(\"customer_code AS customer_id\", \"amount\")\n# customer_code=A7, amount=12 trebuie să devină customer_id=A7, amount=12.\n```"
@@ -1430,6 +1562,166 @@
  "course-dbra-064": {
   "q": "A stream-static join assigned a category to a sale; the dimension is corrected later. Why don't you assume the already-processed row is recomputed automatically?",
   "a": "Updating the dimension and reprocessing historical facts are different events.\n\nDefine whether the report requires the current category or the one valid at the time of the sale. For a retroactive correction, check the rebuild mechanism and the available history. Don't treat all join and refresh types as having the same propagation semantics.\n\nSale V1 got category X; after the dimension is corrected to Y, the report's contract decides whether V1 must be redone or kept as historical."
+ },
+ "course-dbrp-001": {
+  "q": "Two jobs import the same revenue function, but the results differ after promotion; how do you separate the artefact difference from the data difference?",
+  "a": "You identify the version actually imported, the configuration and the data boundary for each run.\n\nA reviewed commit does not prove which library the process loaded. Record the wheel version and the resolved configuration, then compare the same inputs. Separate the pure functions from the platform reads and writes so you can reproduce the difference without external effects.\n\nDev imports wheel 2.1, prod has 2.0 in the job environment. On the shared fixture, 2.1 excludes cancellations and 2.0 includes them."
+ },
+ "course-dbrp-002": {
+  "q": "A wheel works on the personal cluster and fails on import in serverless; why do you not start by increasing memory or copying the whole environment?",
+  "a": "You reproduce the dependency conflict in the target environment and pin a compatible set of versions.\n\nKeep the traceback and the package requirements. Serverless, pipeline and job environments may have different mechanisms and restrictions. Test the installation and a minimal import before reading data; a reproducible lock must also be compatible with the chosen runtime.\n\nThe library requires version X of a shared package, but the environment resolves Y. The import fails before the first Spark action."
+ },
+ "course-dbrp-003": {
+  "q": "A numeric classification can be written as a native SQL expression or a Python UDF; what do you compare before introducing a Python process boundary?",
+  "a": "You prefer the native expression when it expresses the rule correctly, and you check the types, the NULLs and the resulting plan.\n\nA UDF may be justified by a library or logic that is not natively supported. Do not infer performance from the language alone: compare serialisation, batches, optimisation and the real cost. Functions governed in Unity Catalog also have their own privilege and environment requirements.\n\nThe rule is amount >= 100, with NULL kept as unknown. CASE WHEN with an explicit branch for NULL offers a small, verifiable model."
+ },
+ "course-dbrp-004": {
+  "q": "A foreachBatch sends invoices to an HTTP endpoint and the driver crashes after the response, before the batch is confirmed; what limits the exactly-once promise?",
+  "a": "The checkpoint does not on its own make the HTTP effect atomic; the destination requires deduplication or an idempotency key.\n\nRe-executing the batch is possible. Establish the identity of the effect, how long the key is retained and the behaviour after a timeout with an unknown outcome. For a transactional write, check the exact integration available; do not extend a sink's guarantee to any external call.\n\nInvoice F7 was accepted, but the local confirmation is missing. A retry with the same key must return the existing effect or be reconciled."
+ },
+ "course-dbrp-005": {
+  "q": "A stateful aggregation has growing latency, and the team proposes only more executors; how do you check whether the problem is state retention?",
+  "a": "You compare the watermark, the state cardinality and the late inputs with the operators and the eviction conditions.\n\nMore compute does not fix state that has no retention boundary. Identify the event time, the windows and the accepted latency. A watermark is not a universal deletion timer, nor a promise that every older row will be evicted in every operator.\n\nThe number of keys in the state store grows daily; the watermark stays stuck because of a delayed stream and the metrics confirm the accumulation."
+ },
+ "course-dbrp-006": {
+  "q": "A pipeline must apply UPDATEs and DELETEs that arrive out of order and keep SCD2 history; what do you define before AUTO CDC?",
+  "a": "You define the key, the source ordering, the DELETE rule and the history intervals according to the contract.\n\nThe API can manage ordered application, but it does not invent the key or the truth for contradictory sequences. Explicitly choose the current state or the history, and check the eligibility of the source, target and runtime. A temporal field with ties may require a composite ordering.\n\nA/seq 3=30 arrives before A/seq 2=20. The correct history must respect the source sequence, with no overlapping intervals."
+ },
+ "course-dbrp-007": {
+  "q": "Three optional branches and one mandatory validation feed the publication; why does a simple All done not express acceptance of the report?",
+  "a": "You separate technical completion from the outcome of the mandatory validation and from the presence of the required data.\n\nControl-flow conditions operate on task states; the business requires evidence such as the manifest and the reconciliation. Model If/Else and For each with compact results and a concurrency budget, keeping cleanup separate from the accepted publication.\n\nThe validation fails, cleanup succeeds, and one optional branch is Excluded. The publication cannot assume completeness from these statuses."
+ },
+ "course-dbrp-008": {
+  "q": "assertDataFrameEqual passes for two results with the same rows, but the consumer requires a strict schema; what distinct check do you keep?",
+  "a": "You test the schema and the comparison conventions explicitly, not just the displayed values.\n\nRow order, numeric tolerance and nullability may have configurable handling in the utility and version used. Define the contract before the assertion. Use a small independent result and test the integration separately from the pure transformation.\n\nA column becomes nullable or the decimal changes its precision. The values of the clean fixture may stay identical, even though the contractual reader is incompatible."
+ },
+ "course-dbrp-009": {
+  "q": "A relational connector starts with a snapshot and continues from the log; what do you check at the boundary so as not to lose transactions or deletes?",
+  "a": "You check the coordination of the snapshot with the log position and the retention needed for recovery.\n\nThe supported connector has specific conditions for the source, privileges and objects. Do not assume that an export followed by an approximate cursor forms the same boundary. Test INSERT, UPDATE, DELETE and an interruption, then reconcile identities and versions.\n\nThe snapshot ends at 12:10, but the CDC cursor starts after an uncovered interval. A final count that is close does not demonstrate continuity."
+ },
+ "course-dbrp-010": {
+  "q": "The consumer needs low-latency reads, but the federated source has daily maintenance; what trade-off do you compare against materialisation?",
+  "a": "You compare the dependence on source availability, freshness and the cost of the governed copy.\n\nFederation does not automatically move the entire operational responsibility to the lakehouse. Examine pushdown, connection limits and the access identity. Materialisation reduces some dependencies at read time, but introduces retention, refresh and copies that must be administered.\n\nA critical remote query fails when the source database is down; a verified snapshot could serve with an accepted delay of 15 minutes."
+ },
+ "course-dbrp-011": {
+  "q": "Two organisations want to compare customers without mutual access to the raw data; why is a table share not on its own a private analysis protocol?",
+  "a": "You define the permitted computation and the accepted outputs, then evaluate Clean Rooms and their requirements.\n\nControlled collaboration requires identities, approved code and control of outputs, not just the transport of data. Check Unity Catalog, OpenSharing, serverless and cloud/region compatibility. Small aggregates can reveal information even if the raw inputs are not directly visible.\n\nA group with a single customer would allow the individual value to be inferred from the published sum; the output rule must address this risk."
+ },
+ "course-dbrp-012": {
+  "q": "The team changes the target of a CDC pipeline from Delta to Iceberg for interoperability; what do you check before promising identical features?",
+  "a": "You check the feature matrix, the versions and the real readers for the target format and configuration.\n\nAn open table format does not guarantee the same APIs, features and protocols in every engine. Inventory update, delete, schema evolution and recovery. Validate external consumers separately, including support for the features enabled.\n\nAn old reader opens simple tables, but does not support the new feature used for changes. Interoperability is not proved by the file extension."
+ },
+ "course-dbrp-013": {
+  "q": "A JSON payload has the field price as a number, text or missing; what do you separate between VARIANT storage and acceptance into the financial model?",
+  "a": "You keep the payload and extract typed columns with explicit rules for missing, NULL and invalid conversion.\n\nVARIANT allows flexible representations, but does not replace the business contract. Distinguish SQL NULL from a null encoded in the document and from an absent path. Tolerant functions may return NULL on conversion, which requires counting and explaining the exceptions.\n\nPrice is 12, “wrong” or absent. A total over the convertible values only must be accompanied by the number of unaccepted rows."
+ },
+ "course-dbrp-014": {
+  "q": "An ai_query enrichment classifies requests, but some rows have an inference error; why does the query finishing not confirm the quality of the classifications?",
+  "a": "You separate execution errors from prediction quality and keep the model version and the output contract.\n\nIf the policy allows partial results, explicitly process the responses with errors and track the unclassified population. Evaluate on labelled examples and control access to the data sent. The model, the prompt and the parameters are part of the provenance of the result.\n\nOf 100 documents, 94 have a result and 6 have an error. The accuracy of the 94 must not be confused with the coverage of the whole batch."
+ },
+ "course-dbrp-015": {
+  "q": "A join between positions and campaigns triples the revenue, but DISTINCT on amount brings back the expected total on the fixture; why do you reject the remedy?",
+  "a": "You fix the cardinality and granularity of the relationship, keeping the identity of every legitimate position.\n\nEqual sums are not equal events. Check the multiplicity on each side and the allocation rule when the relationship is many-to-many. Build a counterexample with two different positions having the same amount to invalidate the accidental remedy.\n\nP1=10 and P2=10 are both legitimate. SUM(DISTINCT amount) would return 10 instead of 20 even after the join is fixed."
+ },
+ "course-dbrp-016": {
+  "q": "Expectations are configured to drop invalid rows, and the report loses a branch; what is missing beyond per-row validity rules?",
+  "a": "You add a completeness check per segment and keep the evidence of the rejected rows.\n\nDrop invalid can satisfy the technical rule and still breach the obligation of complete reporting. Separate observing, dropping and blocking. Define thresholds and per-segment contracts and the moment of publication; a quarantine must be designed as an explicit flow, not assumed from any expectation.\n\nBranch N has 100 valid rows, S has 50 rejected. The total of 100 does not prove that all mandatory branches are represented."
+ },
+ "course-dbrp-017": {
+  "q": "A join between billing and timeline triples a job's consumption; how do you verify the attribution before changing the cluster size?",
+  "a": "You establish the granularity of each source and the single or weighted rule for temporal association.\n\nSystem tables have documented schemas, latencies and retentions. Consumption corrections must be kept with their sign, and the timeline may have several segments per record. Check the key and the number of matches before aggregating; the absence of a recent record does not mean zero.\n\nORIGINAL 10, RETRACTION -10, RESTATEMENT 8 give 8 units. Three timeline matches do not turn the effect into 24."
+ },
+ "course-dbrp-018": {
+  "q": "The job has a final status of success after handling an error branch, but the report is incomplete; what do you separate in alerting?",
+  "a": "You alert separately on the technical outcome, the breach of the data contract and the degradation recovered through retry.\n\nChoose an actionable signal and the identity of the affected batch. Terminal success and the absence of exceptions do not demonstrate the validity of the data. Correlate the job run, the task run, the data and the publication rule; do not infer all failures from a single summary status.\n\nRetry 3 succeeds, but the 30-minute SLO is exceeded. The latency incident exists even if the execution ends successfully."
+ },
+ "course-dbrp-019": {
+  "q": "An event log shows many rejected rows, while the jobs dashboard shows only success; how do you build a reproducible investigation?",
+  "a": "You keep the interval, the pipeline identity and the rule metrics together with the executed configuration.\n\nQuery the appropriate events and APIs with the correct time filter and the semantics of each field. Do not turn progress events into the single count of entities without checking. Tie the observed effect to the rule, the version and the population that produced it.\n\nA rerun produces other events for the same batch. The report must distinguish the attempts from the final published result."
+ },
+ "course-dbrp-020": {
+  "q": "A team wants a cache for repeated reads, but the data and queries change on every run; what evidence does the decision require?",
+  "a": "You measure the real reuse, the materialisation and the memory or disk cost in a representative workload.\n\nDistinguish DataFrame cache, file cache and results. The mechanisms have different reuse and invalidation scopes. A benchmark with a warm cache only in the new variant compares different conditions; after the data changes, also verify the correctness of the result.\n\nA stage is used only once and the cache causes evictions before the next read. The reduced time of an isolated scan does not automatically justify a cache."
+ },
+ "course-dbrp-021": {
+  "q": "A large table has filters on two columns and frequent updates; why do you not choose partitioning on a unique ID to speed up any access?",
+  "a": "You choose the layout by selectivity, size and maintenance, checking feature support.\n\nVery granular partitioning can produce many directories and small files. Compare Liquid Clustering, suitable keys and eligible automatic options against the observed workload. Physical organisation does not change the logical key and does not replace compaction or validation of changes.\n\nA million unique IDs would produce very small groups, while most queries filter on date and customer."
+ },
+ "course-dbrp-022": {
+  "q": "After enabling deletion vectors, writes are shorter but space does not drop immediately; why do you not run VACUUM with zero retention?",
+  "a": "You separate the logical marking of changes from the rewriting of files and the safe removal of history.\n\nDeletion vectors can reduce immediate rewrites for eligible operations; reader and operation support matters. Maintenance and retention must be coordinated with readers, streaming and recovery. Aggressive deletion can remove versions that are still needed.\n\nA lagging reader uses old files that are still within the contractual window. Immediate space saving does not justify breaking the read."
+ },
+ "course-dbrp-023": {
+  "q": "A downstream reads only the new rows, but the Delta source has UPDATE and DELETE; what contract can CDF offer, and what does a simple append not offer?",
+  "a": "You model the changes and the version boundary, including deletes, with a resumable consumer.\n\nChange Data Feed exposes changes according to the feature enabled and the available retention. The consumer must know the change types and the effect rule. Expired history requires a different initialisation; treating modifications as an append can duplicate or keep old values.\n\nF1 goes from 80 to 90, then is deleted. The final state is not the sum 80+90, nor the retention of the last value without the DELETE operation."
+ },
+ "course-dbrp-024": {
+  "q": "Query profile shows many files read, although the result has few rows; what do you check before doubling the compute?",
+  "a": "You inspect the filters, data skipping, the columns read and the distribution of files for the real query.\n\nThe selectivity of the result does not prove that storage could have avoided the scan. Compare the operators and metrics with the access patterns and the available statistics. A layout change must be validated through the same final operation and correctness, not just through a count on a different plan.\n\nThe filter turns the column into an expression that is ineligible for some optimisations; the plan and the bytes read show where to investigate."
+ },
+ "course-dbrp-025": {
+  "q": "An ABAC rule masks the columns labelled PII, but an old export contains emails; what does the current policy demonstrate, and what does it not?",
+  "a": "The policy governs the currently applicable paths; an inventory of copies and negative tests are still necessary.\n\nThe label must be tied to a policy and evaluated with representative identities. Check inheritance, exceptions and the direct paths available. Masking does not automatically recover data that has already been exported and is not equivalent to irreversible anonymisation.\n\nThe analyst reads a masked email from the table, but still has access to a bucket with last month's export."
+ },
+ "course-dbrp-026": {
+  "q": "The deterministic hash of the email is kept for joins between datasets; why do you not automatically call it anonymisation?",
+  "a": "You assess the possibility of linking and re-identification; the hash may remain an identifiable pseudonym.\n\nA predictable domain may allow dictionary attempts, and correlation across datasets keeps the risk. The choice of technique depends on the purpose, the access and the threat model. Separate tokenisation, masking and aggregation from a legal claim about anonymity.\n\nThe same addresses produce the same hashes in two reports. An attacker with a list of candidate addresses can test for matches."
+ },
+ "course-dbrp-027": {
+  "q": "The deletion request is applied in the current table, but there are clones and backup copies; what technical plan requires verification of removal?",
+  "a": "You track all the relevant copies and retentions and document what can be removed and when.\n\nAn operation on the current state does not demonstrate the removal of historical files, exports or materialisations. Correlate the recovery policies with the deletion ones and with any retention obligations. Tests must search for the identity across all the inventoried paths.\n\nThe data no longer appears in gold, but a replay from bronze would bring it back. The rebuild process must also respect the deletions register."
+ },
+ "course-dbrp-028": {
+  "q": "A team adds comments and tags to all tables; why does good discovery not automatically prove correct authorisation?",
+  "a": "You separate descriptive metadata from grants and from the policies that actually use the attributes.\n\nComments and tags help with finding and classifying, but an access rule must be defined and proved separately. Check who can modify the metadata that is relevant to policies. Lineage supports the impact of a change without guaranteeing an inventory of all exports.\n\nThe public tag is a description, and SELECT is still permitted only to one group. The tag name must not be used as proof of the effective rights."
+ },
+ "course-dbrp-029": {
+  "q": "A group has SELECT at catalog level and a user receives a direct REVOKE on a table; why may the user still be able to read?",
+  "a": "You compute the effective rights through groups and inheritance, together with USE and the applicable policies.\n\nRevoking a direct grant does not automatically remove the rights received through other paths. The catalog, schema and object have distinct roles. Test the concrete identity and the complete object, then apply the change at the level that produces the unwanted privilege.\n\nUser U belongs to group G with inherited SELECT. The absence of the direct grant U→table does not mean the absence of access."
+ },
+ "course-dbrp-030": {
+  "q": "The driver gets OOM during collect, and the executors have low utilisation; what change addresses the right boundary?",
+  "a": "You reduce the collected result and keep the processing of the volume in the distributed engine.\n\nIncreasing the number of executors does not automatically increase the driver's capacity. Check the operator, the cardinality of the result and the distributed alternatives. If you only need a total, aggregate before collecting; if the result is large, write it to a suitable destination.\n\nA billion rows are brought into a Python list to compute the sum of a column. The distributed aggregation produces a single result."
+ },
+ "course-dbrp-031": {
+  "q": "After fixing authentication, a repair of the failed task produces a different result from the initial run; what versions must be kept?",
+  "a": "You keep the window parameters, the code, the dependencies and the input boundary for the intentional re-run.\n\nRepairing a run does not automatically keep the source data unchanged, nor does it cancel the effects of tasks that already succeeded. Decide which outputs become invalid and what must be rebuilt. A new rule may require a wider replay than the failed technical task.\n\nTask B now re-reads a changed snapshot, while A keeps yesterday's result. Combining them can breach the same report contract."
+ },
+ "course-dbrp-032": {
+  "q": "Bundle validate succeeds, but the task writes to the wrong catalog after deploy; what proof is missing from the delivery acceptance?",
+  "a": "You verify the resolved configuration, the identity and the target actually used by the delivered run.\n\nConfiguration validation does not demonstrate the result of all operations in the real environment. Keep a proof of the artefact and the target, test the integration with run-as and check the data produced. Separate the rights of whoever delivers from those of whoever executes.\n\nThe target named prod has the variable catalog=test. All the YAML files are valid, yet the destination is contractually wrong."
+ },
+ "course-dbrp-033": {
+  "q": "A fact has two lines with the same product and the order total is repeated on each; what do you model before the financial aggregation?",
+  "a": "You separate the granularity of the line from that of the order and keep the measures at the correct level.\n\nThe product key does not identify the line, and repeating an order total on lines can multiply it. Define additive measures and relationships. In a dimensional model, validate the keys and the intervals before physical optimisation or materialisation.\n\nO1/1 has 200 bani and O1/2 has 150 bani. The total of 350 repeated on both lines must not be summed as 700."
+ },
+ "course-dbrp-034": {
+  "q": "Two dashboards compute different net revenue and are slow; what do you separate between the governed metric definition and the materialisation of the result?",
+  "a": "You centralise the metric semantics and separately choose precomputation with the required refresh rule.\n\nA governed Metric View tracks the reusable definition, while a materialisation tracks the stored computation and its refresh. Check the granularity, the filters and the historical corrections before benchmarking. A shared description does not automatically eliminate divergent local formulas.\n\nReport A excludes cancellations, report B does not. Precomputing both formulas reduces the time, but keeps the contradiction."
+ },
+ "course-dbrp-035": {
+  "q": "A customer's SCD2 history has two valid intervals at the same moment; why do you not fix the join by arbitrarily picking one row?",
+  "a": "You flag the overlap and apply a contractual rule for correcting the history.\n\nThe temporal lookup must return the declared cardinality. Inclusive start and exclusive end remove the duplication at the boundary between correct intervals, but do not repair intervals that genuinely overlap. Keep the evidence of the versions and the affected period.\n\nA has N in [0, 12) and S in [10, 20). Moment 11 has two matches; moment 10 does not become unique just by dropping BETWEEN."
+ },
+ "course-dbrp-036": {
+  "q": "The new variant halves the execution time, but raises the cost per minute and the startup time; how do you decide against the business constraint?",
+  "a": "You compare the end-to-end duration and all the declared cost components, then apply the mandatory limit.\n\nFirst eliminate the options that do not satisfy correctness and latency. Compute consumption under the same convention and period, with startup included if it is billed. The teaching ratio does not represent a commercial rate or a universal rule for Photon or serverless.\n\nA: (10+2) minutes × 4 units/minute = 48; B: (6+2) × 7 = 56; C: (7+2) × 4 = 36. For the 10-minute limit, C is eligible and cheaper than B."
+ },
+ "course-dbrp-037": {
+  "q": "You change the aggregation key of a stateful stream in an existing checkpoint; why must the restart be analysed as a state migration?",
+  "a": "You check state compatibility and prepare a controlled rebuild with a reconciled target and sources.\n\nThe checkpoint keeps the operators' assumptions and the progress. Some changes to the plan or schemas are incompatible, and deleting it may re-read the inputs and duplicate effects. Test the migration on controlled data before touching the state used in production.\n\nThe state is per customer, but the new plan is per customer, currency. An old sum without a currency cannot be split correctly just by renaming the checkpoint."
+ },
+ "course-dbrp-038": {
+  "q": "A gold report has retroactive corrections, but the pipeline only processes newly added rows; what do you check when choosing the object?",
+  "a": "You choose the update semantics that reflect the required corrections and check the cost and freshness.\n\nAn append flow does not implicitly rebuild all the historical aggregates after any change to the source. Compare materialized view and streaming table under the documented conditions, including the eligibility of incremental refresh and the cost of a rebuild. Keep a test with a corrected old day.\n\nDay 1 revenue goes from 100 to 90, and today is day 3. A result that stays at 100 does not meet the contract for historical corrections."
+ },
+ "course-dbrp-039": {
+  "q": "An alert on the median duration stays green, although 1% of customers wait 30 minutes; what distribution must be tied to the SLO?",
+  "a": "You measure the relevant tail of the latency and the promised segments, with a sufficient population of observations.\n\nThe mean and the median can hide the slow cases. Define percentiles, the window and the minimum number of events for interpretation. Separate missing telemetry from zero incidents and keep a diagnostic trail for the specific breach.\n\nOf 1000 reads, 990 take 1 second and 10 take 1800. A median of 1 does not prove that all reads meet the limit."
+ },
+ "course-dbrp-040": {
+  "q": "A code rollback succeeds, but the old reader does not accept the schema already written; what must be included in the delivery recovery?",
+  "a": "Recovery treats the code, the data, the schema and the external effects already produced together.\n\nReverting a commit does not automatically undo a schema migration, an HTTP effect or an enabled protocol. Define the rollback point and the acceptance criteria before the deploy. Sometimes a forward fix or a verified target is safer than reinstalling the old code.\n\nThe region column becomes mandatory, and the old reader cannot resolve the schema. A Git revert does not restore data compatibility on its own."
  },
  "course-dp700-001": {
   "q": "An analyst needs to read a single Fabric item but is given an admin role across the whole workspace; how do you reduce the access without blocking their requirement?",
@@ -1711,6 +2003,154 @@
   "q": "A KQL query counts events per sensor over the last hour but reads a lot of history; what explicit filter do you apply before aggregation and what else do you check?",
   "a": "You filter on the relevant time column before summarize and compare the result and the performance.\n\nReducing the processed population must preserve the requirement's semantics. Use a datetime type and a declared boundary for the benchmark. The example is KQL to analyse, with no local Kusto execution; it does not by itself demonstrate a universal time gain.\n\n```kql\nEvents\n| where event_time >= datetime(2026-11-01T10:00:00Z)\n  and event_time < datetime(2026-11-01T11:00:00Z)\n| summarize n=count() by sensor_id\n```"
  },
+ "course-gcp-001": {
+  "q": "A product requires a result every minute and complete historical corrections, but the source delivers only one snapshot per day; what decision must be clarified before the GCP service?",
+  "a": "You separate the execution frequency from the freshness of the information available and establish an achievable contract with the source.\n\nA streaming service does not create events that the source does not transmit. Define latency, completeness, availability and the correction policy. Also check residency, networking and the operations exposed by the source before comparing Dataflow, batch or an incremental replica.\n\nRe-reading the same daily snapshot every minute changes the job's frequency, without bringing in the source's changes that have not yet been published."
+ },
+ "course-gcp-002": {
+  "q": "A sensitive-data scan identifies emails, but the export and the service account remain too permissive; what do you separate between discovery and control?",
+  "a": "Data classification is inventory evidence, and authorisation and copies must be verified separately.\n\nDLP inspection does not automatically revoke any access and does not remove all the copies. Model the projects, datasets and identities with least privilege. Check exports, backups and regions, and test restricted identities, without treating a descriptive tag as a sufficient policy.\n\nThe email is masked in the report, but a service account can read the raw table and write a copy to a more widely accessible project."
+ },
+ "course-gcp-003": {
+  "q": "A recovery plan has a backup at 11:00 and a log up to 11:50 for an incident at 12:00; what demonstrates that the RPO and RTO are met?",
+  "a": "You compute the recovered boundary and the full time of the restore, replay, verification and cutover.\n\nThe existence of a backup does not demonstrate the objectives. The RPO bounds data loss, and the RTO bounds the time the service is unavailable under the declared convention. Include validation of the consumers and of access; a successful command without reconciliation is not a proven recovery.\n\nRestore 45 minutes, replay 20, verification 15, cutover 5 mean 85 minutes. The 11:50 boundary leaves 10 minutes of loss for the incident at 12:00."
+ },
+ "course-gcp-004": {
+  "q": "You migrate a warehouse to BigQuery and the target has the same count and total, but a different key; what criterion prevents a premature cutover?",
+  "a": "You compare the keys, values and conventions at the same boundary, including changes and deletes.\n\nTransfer and SQL conversion can have technically valid results with different precision, time zone or NULL semantics. Keep the source and the rollback plan until the consumers are verified. Low lag and an equal count do not demonstrate the equivalence of the model and the population.\n\nThe source A=100, B=200, C=300 and the target A=100, B=200, D=300 have a total of 600 and 3 rows; C is missing and D is extra."
+ },
+ "course-gcp-005": {
+  "q": "The team asks for portability between platforms, but the plan copies only the files and ignores the access and transformation rules; what does a portable contract mean?",
+  "a": "Portability includes data, schema, semantics, dependencies and acceptance criteria, not just the file extension.\n\nAn open format helps interoperability, but does not guarantee support for all features or the reproduction of policies. Identify what remains engine-specific and what can be tested independently. Keep the provenance and the evidence of conversion and recovery.\n\nA timestamp becomes local text without a time zone, and a row filter is not recreated in the target. The copied file may be readable, but the product is not equivalent."
+ },
+ "course-gcp-006": {
+  "q": "A Pub/Sub subscriber acknowledges the message before the write and then crashes; what boundary protects the population without doubling the effect?",
+  "a": "You coordinate the acknowledgement with the durable effect and handle redelivery through a stable operation identity.\n\nDelivery guarantees depend on the subscription type and the supported options. Neither message acknowledgement nor a function named exactly-once automatically makes any external service part of the same transaction. Test the loss of the response and concurrency for the same identity.\n\nM7 was delivered twice after an unknown outcome. The destination must be able to distinguish the redelivery of the same effect from a legitimate new event."
+ },
+ "course-gcp-007": {
+  "q": "Events for the same entity arrive out of order and the distribution key is dominant; what trade-off must be designed explicitly?",
+  "a": "You define the business ordering and the distribution of work separately from the observed order of receipt.\n\nMore parallelism does not invent the correct sequence and can change data locality. Use the source key and version for the current state and check the requirements of the transport's ordering options. A hot key can limit throughput even when global resources seem sufficient.\n\nA/seq 3=30 arrives before A/seq 2=20; randomising the key for scaling does not justify replacing version 3 with 2."
+ },
+ "course-gcp-008": {
+  "q": "A Beam pipeline emits a pane with a total of 10 and then one with 15, and the consumer sums 25; what property of the result is missing?",
+  "a": "You define whether the emissions are accumulating or incremental and how the consumer updates the same window.\n\nWindows, watermark, triggers and allowed lateness have distinct roles. The trigger decides when to emit, without defining on its own whether the totals should be added. Choose the accumulation mode and the key of the result, and check an early emission followed by late data.\n\nFor window W, the known total rises from 10 to 15. In the accumulating model, the final state is 15, and the increment would be 5."
+ },
+ "course-gcp-009": {
+  "q": "A Dataflow pipeline's state grows and a delayed stream holds the watermark in place; why is autoscaling not the only remedy?",
+  "a": "You check the operators, the event-time boundary and the contractual retention before adding resources.\n\nIncreasing capacity can help throughput, but does not repair state with no semantic bound. Examine the keys, windows and the progress metric of each stage. Reducing the lateness tolerance can change the result and must be evaluated as a data decision.\n\nThe number of retained keys grows daily and rows with old timestamps keep contributing to windows that never finalise."
+ },
+ "course-gcp-010": {
+  "q": "One team has existing Spark code and another builds Beam logic for continuous events; what do you compare between Dataproc and Dataflow?",
+  "a": "You compare the programming model, the semantics, the operation and the integration of the workload, before the measured cost.\n\nA service's name does not make any operator or library portable. Dataproc and the managed options for Spark can fit existing Spark code, while Dataflow runs supported Beam pipelines. Check the capabilities, dependencies, state and sources, and measure the same result contract.\n\nA pandas UDF that depends on a library is not automatically turned into a ParDo just by changing the deployment destination."
+ },
+ "course-gcp-011": {
+  "q": "One flow coordinates APIs and another has many Airflow DAGs with existing operators; how do you choose Composer or Workflows without a universal rule?",
+  "a": "You choose by graph model, integrations, resumption and administration, keeping the transformations and progress explicit.\n\nThe orchestrator coordinates dependencies and executions, without defining the idempotency of the data on its own. Compare the integration of existing code and the operational requirements of the environment. Retry, backfill and compensation require identifying the effects and the initial window.\n\nA cleanup task can run after a failure, but publication must depend on the manifest and validation, regardless of the orchestrator."
+ },
+ "course-gcp-012": {
+  "q": "A low-code pipeline uses a connector for the enterprise source, but deletes do not appear at the destination; what do you check before promising complete replication?",
+  "a": "You check the connector's capabilities and the source's operations, not just the existence of the connection in the interface.\n\nCloud Data Fusion or another managed integration can reduce connection code, but the cursor, schema and delete contracts remain specific. Keep the raw data and the necessary progress and test the types of changes and an interruption. A cleanup rule does not compensate for an event that the source does not expose.\n\nThe connector reads only the rows that still exist with a new updated_at. A physical DELETE does not automatically appear in the result."
+ },
+ "course-gcp-013": {
+  "q": "The SQL transformations are versioned in Dataform, but the scheduled job produces a different result from the reviewed one; what version and data must be tracked?",
+  "a": "You link the commit, the resolved configuration and the execution to the boundary and identity of the data used.\n\nGit and the dependency graph help delivery, but do not demonstrate that the scheduled run uses the intended artefact and parameters. Test the SQL logic independently, then the integration and the service account's rights. A target named production can still point to a test destination.\n\nThe PR excludes cancelled orders, but the execution uses an old version and a different dataset. Recomputing the formula on a laptop does not repair the delivery on its own."
+ },
+ "course-gcp-014": {
+  "q": "A service account has the necessary roles, but the JDBC connection from the private environment times out; what do you check outside IAM?",
+  "a": "You check DNS resolution, the network path, the ports and the TLS identity of the endpoint.\n\nAuthorisation does not create the route or connectivity on its own. Define the source and destination, the service that actually performs the read and the network rules. Test the required path without opening every port or disabling certificate validation to hide the cause.\n\nThe hostname resolves to an address that is unreachable from the job's environment. The personal session works through a different network and is not proof of the same integration."
+ },
+ "course-gcp-015": {
+  "q": "BigQuery scans a year for a one-day report, and the team adds only LIMIT; what property of the scan must be measured?",
+  "a": "You check the partition filter, the columns read and the organisation of the data, not just the number of rows displayed.\n\nPartitioning and clustering can reduce the data read when the query and the layout allow. Clustering is not the same as a universal B-tree index. Compare the bytes processed and the plan on the same population and separate the waiting time from the compute.\n\nAn aggregate returns a single row even though it read the whole year. LIMIT 1 does not demonstrate that only one day was scanned."
+ },
+ "course-gcp-016": {
+  "q": "One application requires transactions across entities, another reads over key ranges, and another needs a regenerable cache; why do you not choose the same GCP service on volume alone?",
+  "a": "You compare the transactions, consistency, access, distribution and recovery before the cost and scale required.\n\nBigQuery, Spanner, Cloud SQL/AlloyDB, Bigtable, Firestore and Memorystore have different contracts and models. A cache is not automatically the durable source of truth, and a key that is efficient for ranges can be weak for another access pattern. Avoid the promise that every managed service offers the same transactions and the same semantics.\n\nAn atomic transfer between two entities is not the same contract as a time series read by prefix or as sessions that can be reconstructed."
+ },
+ "course-gcp-017": {
+  "q": "A Cloud Storage object changes between listing and processing, and the job uses only the name; what identifies the exact input for the replay?",
+  "a": "You keep the object's generation and the suitable preconditions together with the manifest and the validated content.\n\nThe name can stay the same when the content or metadata changes. Generation and metageneration have distinct scopes. A resumable workflow must identify the intended version and handle conflicts, without assuming that the latest variant is the right one. Retention and lifecycle limit what can still be recovered.\n\nThe manifest indicates g1, but on reading the name returns g2 with a different total. Re-running without the version can change the population without a new code commit."
+ },
+ "course-gcp-018": {
+  "q": "A Bigtable key starts with an increasing timestamp and the writes concentrate; why does the lexical order of the keys matter for the model?",
+  "a": "You design the prefix for access and distribution, avoiding the concentration of sequential writes in a small zone.\n\nThe row key and its ranges are central to reads. A leading timestamp can create a hotspot; moving it or using a distribution strategy must preserve the useful requests. Check the numeric representation in lexical order and do not automatically transfer the model of a relational join onto the key.\n\nThe strings 3 and 20 sort lexically differently from the numbers; 03 and 20 can keep the desired order in a format with an agreed length."
+ },
+ "course-gcp-019": {
+  "q": "A BigLake lake and the governance catalog show all the tables, but the analyst also reads a direct raw copy; what does discovery not demonstrate?",
+  "a": "The inventory and the metadata do not automatically prove control of all the data paths and copies.\n\nDataplex and cataloguing support discovery, classification and administration, in the context of the features used. Check the integration of policies, identities and storage. A federated governance model requires clear responsibilities and contracts, not just a common catalog name.\n\nThe governed report masks email, but an old export from Cloud Storage remains accessible to the same user."
+ },
+ "course-gcp-020": {
+  "q": "The BigQuery dashboard is slow and two reports define revenue differently; what do you separate between BI Engine, materialisation and metric semantics?",
+  "a": "You first unify the definition and the population, then compare the acceleration mechanisms and the freshness of the result.\n\nPrecomputation can quickly keep two contradictory formulas. BI Engine and materialized views have eligibility and costs that are checked on the real queries. Check the plan, the read, the concurrency and the historical corrections, without attributing universal immediate refresh to any materialisation.\n\nReport A excludes cancellations, and B does not. Both run fast after optimisation, but they still do not represent the same measure."
+ },
+ "course-gcp-021": {
+  "q": "The training set uses a feature updated after the prediction time and the offline score is excellent; what leakage must be excluded?",
+  "a": "You build the features point-in-time, using only the information available at the moment of the decision.\n\nEvent time and the moment of availability can differ. A join with today's most recent version can introduce the future into the evaluated history. Define the boundary of each observation and the training/evaluation split, with rules for entities and duplicates, when relevant.\n\nAt time 10 the value 5 was known; correction 9 became available at 12. The prediction at 10 cannot use correction 9 in a realistic evaluation."
+ },
+ "course-gcp-022": {
+  "q": "RAG returns fluently worded answers, but the relevant documents are missing from the top-k; what evaluations must be separated?",
+  "a": "You evaluate document retrieval and answer quality on a reference set, with versions and rights preserved.\n\nEmbeddings, chunking, the index and the prompt can change the result independently. Check relevance, coverage, currency and permissions before calling the answer supported by data. A new embedding model may require recomputation and a compatible index, without automatically mixing the spaces.\n\nThe question has document D as its reference, but the top 5 does not include it. A plausible answer does not prove that retrieval worked."
+ },
+ "course-gcp-023": {
+  "q": "A dataset is shared through a governed mechanism, but the consumer has already exported the result; what effect does revoking current access have?",
+  "a": "Revocation limits future access on the applicable paths, without automatically deleting copies already received.\n\nDefine what is shared, who can query and what outputs are permitted. BigQuery sharing and authorised views must be evaluated with the relevant identities and objects. Copies, materialisations and retained reports have separate lifecycles and obligations.\n\nThe partner loses access to the dataset, but keeps a CSV file legitimately received yesterday. The policy for that file is not demonstrated by REVOKE."
+ },
+ "course-gcp-024": {
+  "q": "The GCP job is green, but data latency rises and a segment no longer appears; what observability complements the execution status?",
+  "a": "You measure the data boundary, the backlog and the completeness on the mandatory populations, with an owner for remediation.\n\nCorrelate the stage metrics, the logs and the executed version to locate the cause. A global total can hide a missing segment, and the median can hide the slow tail. Define the window and the volume of observations and test the alarm with a controlled gap.\n\n99% of events arrive quickly, but a mandatory source is blocked. Its SLO is not demonstrated by the good global average."
+ },
+ "course-gcp-025": {
+  "q": "A BigQuery query is waiting for resources, and the team changes the layout without analysing the queue; what do you separate between slots, scanning and latency?",
+  "a": "You break down the queue and the execution and compare capacity and cost for the representative concurrent workload.\n\nReservations, assignments and billing options have documented conditions. More slots do not automatically fix a wrong formula or an unnecessary read, just as fewer bytes do not eliminate every queue. Compare the same population and final operation, with the cost and priorities explicit.\n\nThe job has 8 minutes in the queue and 2 minutes of execution. Halving the execution gives 9 minutes in total, if the rest stays unchanged."
+ },
+ "course-gcp-026": {
+  "q": "A CI delivery creates the resources correctly, but uses a different service account and dataset from the test; what must be reproducible?",
+  "a": "The executed artefact, configuration and identity must be tied to the same verified definition of the data.\n\nIaC and the delivery pipeline keep the infrastructure and the steps, but acceptance requires integration and a result. Pin the dependencies and separate the environments and secrets. A local test does not prove the real policy, and a successful deploy does not guarantee the correct dataset.\n\nThe target is called prod, but the dataset variable points to test; the service account has rights only there. Syntax validation does not detect the contractual error on its own."
+ },
+ "course-gcp-027": {
+  "q": "Three pipelines each respect their own connection limit, but together they block the source; where is the concurrency budget applied?",
+  "a": "On the shared resource and across all the relevant active executions, not just separately on each pipeline.\n\nIdentify the API, database or storage limits and the priority and retry policy. An orchestrator with parallel tasks does not automatically know all the external traffic. Rate limiting and queues can protect the source, but must be verified against the freshness and population required.\n\nThree jobs each ask for 4 connections, and the source allows 8 in total. 12 does not become eligible just because each job is under 8."
+ },
+ "course-gcp-028": {
+  "q": "An incident is technically fixed, but the source keeps only seven days and the new rule requires six months of replay; what limits the recovery plan?",
+  "a": "The availability of the inputs and the publication contract limit what can be rebuilt, regardless of recreating the resources.\n\nSeparate retry, repair and backfill. Inventory the history, the backups and the confirmed effects and define the acceptance boundary. You may need a separate verified target and a controlled cutover. Do not promise completeness for a period for which the inputs do not exist.\n\nThe new code runs correctly on the last seven days, but the earlier months cannot be reconstructed from that log alone."
+ },
+ "course-snow-001": {
+  "q": "A team proposes copying the tables to separate loading from BI queries; what does the Snowflake architecture already separate?",
+  "a": "You separate the compute of the workloads from the persistent storage, without automatically duplicating the data.\n\nDistinct warehouses can isolate compute resources for access to the authorised data. Database, schema and table are not synonyms for the warehouse. Check the identity and rights for each workload and measure the cost and concurrency under comparable conditions.\n\nIngestion uses WH_LOAD, and BI uses WH_BI for the same permitted tables, with no daily copy introduced just to isolate compute."
+ },
+ "course-snow-002": {
+  "q": "An external table, an Iceberg table and a managed table are all readable through SQL; why does this not demonstrate the same administration?",
+  "a": "You identify who manages the files, the metadata, the policies and the lifecycle of each object.\n\nThe common query interface does not automatically standardise writing, the catalog, retention and feature support. Check the concrete type and the features enabled before designing interoperability or migration. A SELECT test does not validate all the consumers' operations.\n\nThe reader can open Parquet files, but migration also requires interpreting the deletes and the table snapshot."
+ },
+ "course-snow-003": {
+  "q": "A warehouse serves short bursts, but the savings report omits resumption and the other components; how do you choose auto-suspend?",
+  "a": "You compare consumption and latency on the real activity profile, with explicit pricing conventions.\n\nSuspension reduces idle compute, but the frequency of resumption and the local cache can change latency and savings. Do not confuse the warehouse's credits with the account's total cost. Test a representative period and keep the results comparable before changing the policy.\n\nTeaching model: A costs 48 units in 12 minutes, B 56 in 8, C 36 in 9; the limit is 10 minutes. C is the cheapest eligible option, without representing Snowflake rates."
+ },
+ "course-snow-004": {
+  "q": "Individual queries take little time, but users wait a long time before they start; when do you investigate multi-cluster?",
+  "a": "You separate concurrency and queueing from the duration of a single execution and check the configuration's capabilities.\n\nSeveral clusters can help concurrent workloads in supported configurations, without automatically speeding up a single query. Sizing a cluster, the SQL and the data organisation address other bottlenecks. Compare queue time, execution time and credits on the same requests.\n\nThe report shows 8 minutes in the queue and 2 minutes of execution; the total latency is 10 minutes, and most of it precedes execution."
+ },
+ "course-snow-005": {
+  "q": "The job succeeds as administrator and fails when scheduled; what do you check before granting global rights?",
+  "a": "You reproduce the context of the identity, the active roles, the warehouse and the objects actually used.\n\nA role's name does not prove access. Rights on the warehouse, containers and objects have different scopes and are checked on the real path. Keep least privilege and negative tests; an administrative session can hide the dependencies and problems of a scheduled task.\n\nSELECT on the table is present, but the job cannot use the configured warehouse. Another job resolves the unqualified name in a different schema."
+ },
+ "course-snow-006": {
+  "q": "A stage is configured, but the user considers the files to be already the final table; what do you check at load time?",
+  "a": "You separate the location and access to the files from parsing, loading and validation of the published result.\n\nThe stage and the storage integration define access under the supported conditions; the file format describes interpretation. COPY and the error policy influence the loaded population. Test the job's identity and reconcile the files and rows instead of inferring completeness from the existence of the stage.\n\nThe manifest has f1=10, f2=0, f3=8. In the stage there are only f1 and f2: 10 of the 18 rows are delivered, with one confirmed empty file and one missing."
+ },
+ "course-snow-007": {
+  "q": "A CSV contains the separator inside a quoted field and IDs with leading zeros; what must be preserved at load time?",
+  "a": "You configure parsing and types according to the contract, keeping identity and observable exceptions.\n\nQuoting, the separator, the header, the encoding and the NULL representation have different effects. A text split is not a CSV parser. Premature conversion of codes to numbers can merge distinct identities. Use boundary files and check both the resulting fields and the population of rows.\n\nCodes 001 and 1 are distinct; the field `\"Nord;Vest\"` is a single value in a semicolon-separated CSV."
+ },
+ "course-snow-008": {
+  "q": "COPY finishes without an exception after tolerating errors, and the team announces completeness; what evidence is still missing?",
+  "a": "You reconcile the loaded files and rows with the manifest and with the error-acceptance policy.\n\nThe technical status depends on the load options. File history is not universal deduplication of business events and has the documented limits of its tracking. A forced reload must be handled through identity and effect, with evidence after an interruption and redelivery.\n\nOf 100 rows, 98 are accepted and 2 rejected. The product requires all 100 or reported exceptions, not the silent success of the 98."
+ },
+ "course-snow-009": {
+  "q": "Files arrive frequently, but a consumer also requires a row-based stream; what difference do you clarify for Snowpipe?",
+  "a": "You separate file ingestion from the streaming interfaces and choose the path by source and latency.\n\nSnowpipe for files requires a notification or submission path and monitoring of the loads; it is not a synonym for any row-by-row processing. Snowpipe Streaming has a different interface and conditions. For both, complete publication requires reconciliation and handling of redelivery and errors.\n\nThe notification was received for f1, but the manifest also requires f2. The trigger event does not constitute the complete inventory of the batch."
+ },
  "course-snow-010": {
   "q": "A task consumes a stream and updates the target; does a diagnostic SELECT advance the stream's progress on its own?",
   "a": "Distinguish reading the stream from consuming it in a committed DML transaction, and check the boundary of the operation.\n\nThe stream keeps an offset and uses the object's history to track changes; it is not an unlimited independent copy. A plain SELECT does not advance the offset by itself. Applying and advancing are designed around the right transaction; rollback and staleness require explicit checks and monitoring.\n\nThe analyst runs a SELECT for diagnostics; then an INSERT from the stream is committed. The two actions have different effects on progress."
@@ -1786,6 +2226,166 @@
  "course-snow-028": {
   "q": "An optimisation reduces the duration but changes the result, and the comparison uses a different cache; which acceptance test is valid?",
   "a": "You require an equivalent result and declared measurement conditions before comparing performance and cost.\n\nCompare the same data and filters, check the keys and the measures, and record the cache, the concurrency and the consumption components. Use edge cases and a representative distribution. A fast result on a small sample proves neither scaling nor the correctness of the full population.\n\nA and B have count 3 and total 600, but A contains C while B contains D. Equal aggregates do not justify accepting the optimisation."
+ },
+ "course-spark-001": {
+  "q": "A script builds filters and selections without a write or collect; why is the script's time not yet a benchmark of data processing?",
+  "a": "Building the plan does not demonstrate execution of the final operation over the whole population.\n\nSpark uses lazy evaluation for transformations and can optimise the plan before an action. Some read or analysis stages may still have a cost of their own. Measure the requested result, for example the write, and check the plan actually executed.\n\n`df.filter(\"amount > 0\").select(\"id\")` defines a result; writing it and checking the rows are distinct pieces of evidence."
+ },
+ "course-spark-002": {
+  "q": "A job has four executors with two task slots each and twenty partitions; what can you estimate without confusing partitions with executors?",
+  "a": "At most eight tasks can occupy the declared slots at the same time, if there are no other limits.\n\nA partition is the unit of data division for a stage, and a task executes the work of one partition. An executor is a process with resources. The number of partitions does not dictate how many executors exist, and the real distribution may be limited by the scheduler, resources or stages.\n\n20 tasks split across 8 slots need at least 3 waves in the ideal model; durations and skew can lengthen the execution."
+ },
+ "course-spark-003": {
+  "q": "After groupBy a new stage appears with data exchange between processes; what link explains the boundary between stages?",
+  "a": "A dependency that requires redistributing data can create a shuffle boundary between stages.\n\nAn action starts a job with one or more stages. Narrow transformations can be chained without a global exchange, but aggregations and joins may require redistribution. The plan and the chosen strategy decide, so not every method call means a new job or shuffle.\n\nFilter and projection can run in the same stage; grouping on a new key may require an Exchange in the physical plan."
+ },
+ "course-spark-004": {
+  "q": "The executor crashes after a deterministic transformation, and the task is re-executed; why does an external call made inside the transformation remain dangerous?",
+  "a": "Recomputing the data does not guarantee that an external effect executed by the task appears only once.\n\nFault tolerance may re-execute the work of a partition. Functions must respect the contract of repetition; a create call to an external system may be applied before the crash. Separate pure transformations from effects that require idempotency or a transaction.\n\nThe task created invoice F1 in the API and crashed before the Spark result. Re-execution may create the invoice again without a stable key."
+ },
+ "course-spark-005": {
+  "q": "A DataFrame is used by five actions, but the cache has not yet been materialised; what does the performance comparison include?",
+  "a": "You include the first materialisation and the reuse, with the resources and the documented storage level.\n\nMarking for persist does not prove that all partitions were computed and kept. Evictions or lack of memory can change the reuse. Choose the level by recomputation cost and resources, then release the state when it is no longer needed.\n\nThe first reads compute the result; later ones may reuse the available partitions. Warm and cold cache are different conditions."
+ },
+ "course-spark-006": {
+  "q": "A notebook stops the shared SparkSession and other operations fail; what is the responsibility of the session lifecycle?",
+  "a": "The session manages the SQL context and access to execution; stopping it must be coordinated with the active users.\n\nSparkSession is the entry point for DataFrame and SQL, not a new executor for every Python variable. Session isolation and context sharing depend on how it is used. In tests, initialise and close resources in a controlled way, without assuming total independence from two variable names.\n\nTwo references can obtain the existing session through getOrCreate. Closing a shared context can affect both flows."
+ },
+ "course-spark-007": {
+  "q": "A project uses DataFrame, SQL and Structured Streaming in the same application; what choice cannot be deduced from the module name alone?",
+  "a": "The choice of batch or streaming and of API depends on the population and the contract, not on a universal promise of speed.\n\nSpark SQL and DataFrame can express tabular logic through the same optimised engine. Structured Streaming handles incremental inputs and state according to the operators. MLlib and Pandas API on Spark cover other needs, without removing the limits of distribution, memory and compatibility.\n\nA daily aggregation over a full snapshot may be batch; the same formula over continuous events requires progress and a policy for late data."
+ },
+ "course-spark-008": {
+  "q": "Executor memory is under pressure from many objects and garbage collection, but the heap is not the whole memory of the process; what do you delimit?",
+  "a": "You separate heap, off-heap memory and auxiliary processes, tying the diagnosis to the concrete failure log.\n\nData for aggregation, sorting and cache compete for resources, and Python and native buffers may have a cost outside the JVM heap. More heap does not automatically solve overhead or disproportionate partitions. Compare the distribution and the metrics before changing the configuration.\n\nA task with a dominant key processes far more bytes; the log shows memory pressure only at that task."
+ },
+ "course-spark-009": {
+  "q": "You read CSV with inferSchema=true, without an explicit schema, and an ID with leading zeros becomes a number; why does a run without exceptions not prove fidelity?",
+  "a": "You establish the contractual schema and test that the relevant representations of identifiers are preserved.\n\nInference from samples does not know the meaning of an identifier. Specify the header, separator, quoting and the handling of invalid rows. Keep the raw evidence and count the exceptions; a technically permitted conversion can lose information even when all the values look numeric.\n\nIDs 001 and 1 are distinct in the source. A STRING schema preserves them; a numeric conversion can merge them semantically.\n\nIn Spark CSV, inferSchema is false by default. The numeric scenario assumes inference is enabled or a later cast; without these, reading with no explicit schema uses STRING columns."
+ },
+ "course-spark-010": {
+  "q": "A DataFrame is registered as a temp view and the application restarts; why is the view not an automatic substitute for a persistent table?",
+  "a": "A temporary view has a lifecycle tied to the session, and the persistence of data and metadata must be chosen separately.\n\nRegistration allows SQL over the DataFrame plan, without implying durable materialisation in a database. Define the catalog and the destination for persistent objects. On resumption, check the data, the privileges and the schema instead of assuming that the temporary name recreates the history.\n\n```python\nsource.createOrReplaceTempView(\"spark125_input\")\nresult = spark.sql(\"SELECT id, amount FROM spark125_input WHERE amount >= 10\")\n```"
+ },
+ "course-spark-011": {
+  "q": "An append write is resumed after a lost confirmation; why does the save mode alone not provide business idempotency?",
+  "a": "The write mode defines how the destination is handled, but safe repetition requires the identity of the batch and of the effects.\n\nAppend can repeat rows, overwrite can replace more than the intended window, and ignore does not demonstrate the existing content. Establish the scope of the operation and the format's support. Do not deduce the atomicity of all file formats from a common API name.\n\nBatch L1 contains A and B. After a successful write with a lost response, another append can produce A, B, A, B."
+ },
+ "course-spark-012": {
+  "q": "You write Parquet with partitionBy(country), but the DataFrame has a different number of execution partitions; which properties do you separate?",
+  "a": "You separate the organisation of the output directories by column from the division of work into tasks.\n\nRepartition can redistribute the work before the write, and partitionBy defines the storage layout for the chosen format. The number of files depends on both and on the configuration. Do not promise a single file per value from partitionBy alone.\n\nSeveral tasks can write files within the same country value; this value is not the identity of an executor."
+ },
+ "course-spark-013": {
+  "q": "A JDBC client sets lowerBound and upperBound to read only one month; which component must define the population?",
+  "a": "The source predicate defines the population, and the partitioning bounds establish how the read is distributed.\n\nThe JDBC bounds are not on their own a filter for all the rows read. Build an explicit query or predicate for the requested interval and budget the connections across all jobs. Test the boundaries with rows outside the interval.\n\nFor IDs in [100, 200), you check 99, 100, 199, 200. The contractual result contains 100 and 199, regardless of the number of connections."
+ },
+ "course-spark-014": {
+  "q": "A SQL query over files returns data, but the report requires a transactional snapshot; what does a direct Parquet read not demonstrate?",
+  "a": "Reading files does not on its own demonstrate the transactional state of a table format and its version.\n\nA table may include files that no longer belong to the current version, or metadata needed for changes. Use the format's reader and the right version when the contract requires that state. Distinguish JSON, CSV, ORC and Delta files, including the parser options.\n\nThe old file and its replacement are both in the directory. A raw scan of all the files can logically double the rows."
+ },
+ "course-spark-015": {
+  "q": "You filter amount>0 and want to keep the unknown values separate; why does a simple numeric complement not explain the NULLs?",
+  "a": "NULL requires an explicit rule; ordinary comparisons do not automatically turn it into a known true or false.\n\nFiltering keeps the rows whose predicate is true, and unknown is not equivalent to zero. Establish whether the missing value is rejected, quarantined or kept, and use native expressions. Test positive, zero, negative and NULL separately.\n\n```python\nfrom pyspark.sql import functions as F\npositive = source.filter(F.col(\"amount\") > 0)\nunknown = source.filter(F.col(\"amount\").isNull())\n```"
+ },
+ "course-spark-016": {
+  "q": "A left join must keep all customers, but the later filter removes the rows with no match; where do you express the condition?",
+  "a": "You put the match condition in the join when the rows on the left must be kept even without an eligible row on the right.\n\nA WHERE on a column from the right can remove the NULLs introduced by the left join and change the population. Define the match condition and the result acceptance condition separately. Test a customer with no order and a customer with only ineligible orders.\n\n```python\nfrom pyspark.sql import functions as F\na = customers.alias(\"a\")\nb = orders.alias(\"b\")\nresult = a.join(b, (F.col(\"a.id\")==F.col(\"b.customer\")) & (F.col(\"b.state\")==\"paid\"), \"left\")\n```"
+ },
+ "course-spark-017": {
+  "q": "Two batches have the columns id and amount in a different order; what union preserves the meaning and the legitimate retransmissions?",
+  "a": "You align by name and handle deduplication separately from the operation of combining the batches.\n\nA positional union can combine compatible types with inverted meaning. UnionByName aligns the names, but does not invent a contract for missing columns and does not automatically remove duplicate business events. Define the schema and the identity of the batches before aggregation.\n\n```python\nresult = first.unionByName(second)\n```\nfirst: (id=7, amount=9), second: (amount=4, id=8). The correct pairs are (7, 9), (8, 4)."
+ },
+ "course-spark-018": {
+  "q": "The source has two versions of the same key and dropDuplicates on the key sometimes keeps the old value; what rule is missing?",
+  "a": "Deduplicating the latest state requires a contractual ordering and explicit handling of ties.\n\nDropDuplicates is not a specification of the maximum version. Use a window with enough ordering for a deterministic winner and do not hide conflicts at the same sequence. Test reversed arrival and different content at the same identity.\n\n```python\nfrom pyspark.sql import functions as F, Window\nw = Window.partitionBy(\"id\").orderBy(F.col(\"seq\").desc())\nresult = source.withColumn(\"rn\", F.row_number().over(w)).filter(\"rn=1\").drop(\"rn\")\n```\nThe fixture has no conflicts at the same key and sequence."
+ },
+ "course-spark-019": {
+  "q": "An empty array and a NULL array disappear on explode, but the report requires keeping every parent; what semantics do you check?",
+  "a": "You compare explode with explode_outer and the counting of non-null elements separately from the parent population.\n\nExpanding the array changes the granularity. The outer variant can keep parents without an element through a row with a NULL value; that row is not a real element. Also check the multiplication of other measures after expansion.\n\n```python\nfrom pyspark.sql import functions as F\nresult = source.select(\"id\", F.explode_outer(\"items\").alias(\"item\"))\n```\nA:[1, 2], B:[], C:NULL give 4 rows and 2 non-null elements."
+ },
+ "course-spark-020": {
+  "q": "Two transactions on the same day require a running total after each row; why do you need a complete ordering and an explicit frame?",
+  "a": "The ROWS frame and a tie-breaking key establish the per-row running total, including the ties within the day.\n\nA window ordered only by day may treat the tie groups differently from the intended running total. Define whether the result is per row or per value of the ordering. Check the intermediate totals, not just the last common total.\n\n```python\nfrom pyspark.sql import functions as F, Window\nw = Window.orderBy(\"day\", \"id\").rowsBetween(Window.unboundedPreceding, Window.currentRow)\nresult = source.select(\"id\", F.sum(\"amount\").over(w).alias(\"running\"))\n```\n(1, day 1, 10), (2, day 1, 20), (3, day 2, 5) give 10, 30, 35."
+ },
+ "course-spark-021": {
+  "q": "The measurements are 10, NULL, 20, and the report requires the mean of the known values; what denominators and result do you check in Spark SQL?",
+  "a": "You separate the number of all rows from the number of observations and obtain the mean of the known values, 15.\n\nCOUNT(*) includes the rows of the population, whereas COUNT on a column counts its non-null values. AVG applies numeric semantics over the known observations. Explicitly define a different convention if the business requires zero-filling; do not introduce it tacitly.\n\n```python\nsource.createOrReplaceTempView(\"spark125_measure\")\nresult = spark.sql(\"SELECT COUNT(*) AS population, COUNT(v) AS observed, AVG(v) AS mean_observed FROM spark125_measure\")\n```\nThe result is (3, 2, 15)."
+ },
+ "course-spark-022": {
+  "q": "A numeric epoch is expressed in milliseconds, but the function used expects seconds; why is a plausible date not sufficient validation?",
+  "a": "You check the unit and the time zone and test a known instant at the boundary.\n\nAn epoch is a numeric representation of an instant in an agreed unit. Conversion to a date may depend on the session time zone, and losing the time of day can change the reporting day. Use native functions and keep the necessary precision before extracting components.\n\nAn instant close to midnight UTC may belong to a different day in the consumer's time zone; the comparison must declare the time zone."
+ },
+ "course-spark-023": {
+  "q": "Two NULL keys must be considered equal only in this join contract; why does ordinary equality not express the rule?",
+  "a": "You use explicit null-safe equality if matching unknown values is contractual.\n\nNULL does not automatically represent the same unknown entity. Ordinary equality can produce unknown, whereas null-safe equality can match all the NULL rows with one another. Check the multiplicity, because several missing keys on both sides can generate the product of the matches.\n\n```python\nresult = left.alias(\"l\").join(right.alias(\"r\"), left.k.eqNullSafe(right.k), \"inner\")\n```\nThe fixture has a single NULL key on each side; their association is explicitly required."
+ },
+ "course-spark-024": {
+  "q": "You rename a column and remove the raw payload; why is checking only the number of columns too weak?",
+  "a": "You check the required names, order and types, together with the preserved values.\n\nThe projection must preserve the meaning of each column. A swapped rename or a wrong alias can produce an apparently valid schema with a different contract. Test both the schema and a row with distinct values to detect the swap.\n\n```python\nfrom pyspark.sql import functions as F\nresult = source.select(F.col(\"customer_code\").alias(\"customer_id\"), F.col(\"amount\"))\n```\nThe input (A7, 12, payload) must give customer_id=A7, amount=12."
+ },
+ "course-spark-025": {
+  "q": "A report requires the first two transactions by descending amount, with ID as tie-breaker; why is limit without a complete ordering insufficient?",
+  "a": "You define the required total ordering before limit and check the ties on the main value.\n\nA DataFrame does not promise a stable physical order without the relevant operator. Limit can pick different rows after a repartition or a plan change. If the report accepts any representative, say so explicitly; otherwise keep the tie-breaking key and the NULL rule.\n\n```python\nfrom pyspark.sql import functions as F\nresult = source.orderBy(F.col(\"amount\").desc_nulls_last(), F.col(\"id\").asc()).limit(2)\n```"
+ },
+ "course-spark-026": {
+  "q": "You want to distribute a small dictionary and count events in a job with retries; what do you separate between a broadcast variable and an accumulator?",
+  "a": "Broadcast distributes a value for reading, while an accumulator collects contributions, with execution limits to be verified.\n\nDo not treat a local Python variable modified in a task as coherent shared state. A broadcast is not a distributed mutable table. Accumulator contributions and re-executions must be understood in context; for a business measure, use an aggregation of the data with a verifiable contract.\n\nA dictionary of codes is read by tasks; revenue is not computed by incrementing a global Python variable in each task."
+ },
+ "course-spark-027": {
+  "q": "A coalesce reduces many partitions to one before a large write; why does a small number of files not demonstrate an optimisation?",
+  "a": "You compare parallelism, distribution and the cost of the write, in addition to the organisation of the files.\n\nCoalesce can reduce partitions without the full redistribution that repartition provides, but it can concentrate the work. Repartition has a shuffle cost and can help the distribution. The choice depends on volume, keys and destination, not on the rule that fewer files are always better.\n\nA single task writes the whole volume and becomes the limit of the stage, although several slots were previously available."
+ },
+ "course-spark-028": {
+  "q": "AQE is active, but the initial plan shows a sort-merge join; why do you not immediately conclude that adaptive optimisation was ignored?",
+  "a": "You compare the final plan and the execution statistics of the relevant action.\n\nAdaptive Query Execution can change some strategies based on information available at runtime. It does not guarantee the elimination of any skew or the choice of broadcast for any table. The initial plan and the configuration are hypotheses; the final plan and the metrics show what happened.\n\nThe filtered side becomes small at runtime, but the thresholds and eligibility may allow or prevent a change of strategy."
+ },
+ "course-spark-029": {
+  "q": "A task processes 75% of the bytes and takes far longer than the rest; what evidence supports a skew remediation?",
+  "a": "You correlate the distribution by keys with the dominant operator and check a strategy that preserves cardinality.\n\nA slow task is an indication, not a universal explanation. Compare bytes, keys, spill and phase times. Broadcast, salting or separate handling of dominant keys have conditions and risks; faulty salting can duplicate or lose matches.\n\nA NULL key accumulates most of the rows. Replacing it with a single constant string keeps the concentration."
+ },
+ "course-spark-030": {
+  "q": "The job fails with OOM, but the message comes from the driver, not from an executor; how do you choose the right log and remediation?",
+  "a": "You identify the failed process and operator and keep the traceback together with the stage metrics.\n\nDriver logs and executor logs describe different processes. Check the Spark UI and the log links in the environment used, without assuming a universal directory on the master. Collect, an overly large broadcast and disproportionate partitions call for different remediations.\n\nCollect brings millions of rows to a single point, while the executors are relatively idle. Reducing the collected result addresses a different boundary from enlarging the workers."
+ },
+ "course-spark-031": {
+  "q": "The events are continuous, but the result may be updated every two minutes; what does micro-batch define without promising fixed latency?",
+  "a": "Micro-batch incrementally processes the available inputs in successive executions with progress preserved.\n\nThe trigger interval does not guarantee the duration of each batch when resources or inputs exceed capacity. Define freshness, a replayable source and a compatible sink. Streaming does not automatically make any function stateless and does not guarantee the same cost as a batch read.\n\nIf a batch takes 5 minutes, a 2-minute trigger does not automatically produce a completely new result every 2 minutes."
+ },
+ "course-spark-032": {
+  "q": "A consumer sums the messages received from update mode and doubles an aggregate; what output contract must be made explicit?",
+  "a": "Distinguish an updated aggregate row from a numeric delta and from a final append row.\n\nOutput mode determines what result the operator emits in the combination supported by the sink. Update does not automatically mean the difference from the previous value. Complete can rewrite the whole result state. Check support and the window policy before choosing.\n\nThe aggregate for A is 10 and then 15. Summing the two published values would produce 25 instead of the current state, 15."
+ },
+ "course-spark-033": {
+  "q": "A 30-minute watermark is applied to an event-time aggregation, and an event arrives much later; what guarantee must be formulated cautiously?",
+  "a": "Data within the guaranteed interval is protected from late-data eviction; older data may be processed or dropped.\n\nThe guarantee is one-directional and depends on the event-time boundary and the operator. It is not a universal rule of 30 minutes from the time of receipt. The window state and the output mode must allow the policy being tracked.\n\nAn old event may still find available state in one execution and be too old in another; you do not promise complete acceptance outside the tolerance."
+ },
+ "course-spark-034": {
+  "q": "A stream deduplicates by event_id with no retention boundary and the state keeps growing; why is memory not the only decision?",
+  "a": "You define how long retransmissions must be recognised and explicitly accept the effect of a retention boundary.\n\nStateful deduplication keeps the identities the operator needs. The watermark can limit state in the supported combinations, but a retransmission after the identity has been evicted requires a suitable contract. Check the event, the time and the support of the API used.\n\nF1 is resent after seven days, but the policy recognises only a much smaller window. You cannot promise unlimited deduplication."
+ },
+ "course-spark-035": {
+  "q": "A stream with a checkpoint resumes from a source that cannot replay the lost data; why does the progress file not demonstrate complete recovery?",
+  "a": "Recovery requires replayable inputs and sink effects that are compatible with the guarantee being sought.\n\nThe checkpoint keeps progress and state according to the query, but does not create data that no longer exists in the source. Check the availability of the offsets and the compatibility of plan changes. For external effects, the checkpoint is not an automatic shared transaction.\n\nThe socket source is useful for demonstrations, but it is not a substitute for a replayable log for an end-to-end promise."
+ },
+ "course-spark-036": {
+  "q": "A Spark Connect client tries to use df._jdf and SparkContext; why is this code not portable just by changing the connection?",
+  "a": "The Connect client is separate from the driver and uses logical plans, with no direct access to the driver's JVM.\n\nCheck support for the public API in the client and server version. Connect does not automatically expose all the classic APIs, including RDD and SparkContext. The client's local dependencies are not, in themselves, dependencies installed in the server environment.\n\nA DataFrame is built in the IDE and the plan is executed on the server; the private _jdf call is not a guaranteed interoperability interface."
+ },
+ "course-spark-037": {
+  "q": "An application must be launched without depending on the author's laptop; what do you separate between client, cluster and local modes?",
+  "a": "You identify where the driver lives and who manages its lifecycle, resources and connectivity.\n\nDeployment modes do not mean that every executor must be on a particular laptop. In local mode, execution is local for development and testing; in client mode, the driver is in the launching process; cluster mode moves the management of the driver into the relevant infrastructure. Check the support of the manager used.\n\nShutting down the laptop can close the driver of a client launch; a Connect notebook has a client/server separation that must be analysed distinctly."
+ },
+ "course-spark-038": {
+  "q": "A pandas user moves code to Pandas API on Spark and frequently collects into local pandas; where does the memory limit reappear?",
+  "a": "Conversion to local pandas can bring the whole result into the client or driver process and requires a small population.\n\nThe familiar API does not make distributed data identical to a local pandas object. The index, alignment and some operations can introduce a shuffle. Inspect the plan and avoid repeated conversions that lose the distribution, also checking the semantics of ordering.\n\nA distributed computation produces millions of rows; to_pandas for a full display reintroduces a central limit even if the earlier stages scaled."
+ },
+ "course-spark-039": {
+  "q": "A pandas UDF receives batches of values, but the rule must produce one result per row; what do you check before benchmarking?",
+  "a": "You check the UDF type, the cardinality, the schema and the NULL semantics for the contract of that API.\n\nVectorisation and Arrow transport can reduce some costs without removing the Python logic or the batch limits. A grouped map and a scalar UDF do not have the same contract. Use the native expression when it is sufficient and compare the same result in the compatible environment.\n\nA function that receives 3 values and returns 2 does not respect the per-row scalar contract, even if the resulting numbers look correct."
+ },
+ "course-spark-040": {
+  "q": "A Spark SQL filter uses NOT IN over a list containing NULL and surprisingly returns very few rows; what semantics explain the result?",
+  "a": "Three-valued logic can make the predicate unknown; you define the NULL handling explicitly or use a suitable anti-join.\n\nNULL is not an ordinary value of the set. Compare NOT EXISTS or a left anti join with the exact rule for missing keys, without assuming equivalence in all contracts. Test the row that is missing from the known list and the row with a NULL key.\n\nThe excluded list contains A and NULL. A customer B does not automatically become eligible through NOT IN, because the comparison with NULL is not a known false."
  },
  "course-tech-001": {
   "q": "One variant is fast, another is cheap; how do you decide when the statement asks for minimum cost within at most 10 minutes?",
