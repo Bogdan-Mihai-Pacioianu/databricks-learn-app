@@ -4,6 +4,36 @@
   "obiectiv": "Be able to predict, from the configuration, what runs and what does not when a task fails.",
   "explicatie": "A job with several tasks has a question that many leave at the default: what happens to the rest when one fails. The answer is configurable, and the default — \"all dependencies succeeded\" — is suitable only for the main flow.\n\n**Six run conditions.** Three relax the success requirement: at least one succeeded, none failed, all finished. Two invert it: at least one failed, all failed. Plus the default.\n\nThe conditions answer different requirements; only All done ignores the outcome of the dependencies. None failed also requires at least one dependency to have run. The last two are for remediation: they run **only** when something has gone wrong.\n\n**Two states that look the same and are not.** Two common situations in which a task did not run are `Excluded` and `Upstream failed`; they do not exhaust all the possible states. For example, a disabled task has the termination code `Disabled`, and cancelling a dependency can produce `Upstream canceled`. `Excluded` means that the task's own condition was not met — the incident branch when there was no incident. `Upstream failed` means that the dependencies did not satisfy the success requirement.\n\nThe difference propagates: the documentation says that upstream tasks in the `Excluded` state are treated as successful when downstream conditions are evaluated, while those in `Upstream failed` are treated as failures.\n\n**Exclusion propagates along the chain.** If all of a task's dependencies are excluded, it becomes excluded. A conditional branch therefore disappears entirely — which is correct, but has a design consequence: a task that must run regardless cannot depend only on the conditional branch.\n\n**Rerunning.** When a job fails at the tenth task out of twelve, a repair run reruns the failed tasks and the eligible dependent ones; the successful ones are not automatically redone, within the same run in the history. The condition for this to be safe is the idempotency of the rerun tasks.\n\n**Run state.** Also check the terminal tasks and the published data; Succeeded with failures does not mean that every step succeeded.\n\nDistinguish Excluded from an explicitly disabled task: they have different documented rules for subsequent dependencies. Also check Upstream canceled where it is displayed. Repairing a run can use the job's current configuration for the rerun tasks; keep the code version, parameters and targets so as not to combine, uncontrolled, results produced by different configurations."
  },
+ "l-aws-m1-01": {
+  "titlu": "Source, boundary and manifest",
+  "obiectiv": "You reconcile the files loaded by Redshift COPY with the batch manifest.",
+  "explicatie": "Prerequisites: an authorised AWS learning environment, an identity with the required permissions, an explicit region (eu-west-1 in the examples) and the indicated resources already prepared. Accounts, ARNs, buckets and names are placeholders to be replaced. The app does not create cloud resources. A configuration block is not a complete infrastructure; do not paste these commands into a production account. \n\nA COPY manifest lists the files that must be loaded. mandatory=true requires the file to exist, without automatically checking its business checksum or internal completeness. For CSV, IGNOREHEADER 1 skips the header of each file. A DMS snapshot plus CDC solves a different contract from an S3 manifest; you need a coordinated boundary and a log that is available for deletes."
+ },
+ "l-aws-m1-02": {
+  "titlu": "Ordering, repetition and automation",
+  "obiectiv": "You separate per-key ordering from the limited deduplication of the transport.",
+  "explicatie": "Prerequisites: an authorised AWS learning environment, an identity with the required permissions, an explicit region (eu-west-1 in the examples) and the indicated resources already prepared. Accounts, ARNs, buckets and names are placeholders to be replaced. The app does not create cloud resources. A configuration block is not a complete infrastructure; do not paste these commands into a production account. \n\nKinesis Data Streams routes by PartitionKey; ordering holds within a shard, not globally across shards. Producer concurrency and record retries can affect the intended order. SQS FIFO uses MessageGroupId for group ordering and MessageDeduplicationId for send deduplication within the documented five-minute window. Standard queues can deliver messages more than once and in a different order. Even FIFO does not transactionally apply an arbitrary effect on the consumer side."
+ },
+ "l-aws-m1-03": {
+  "titlu": "Schema and storage by access",
+  "obiectiv": "You configure Athena partition projection without confusing it with file discovery.",
+  "explicatie": "Prerequisites: an authorised AWS learning environment, an identity with the required permissions, an explicit region (eu-west-1 in the examples) and the indicated resources already prepared. Accounts, ARNs, buckets and names are placeholders to be replaced. The app does not create cloud resources. A configuration block is not a complete infrastructure; do not paste these commands into a production account. \n\nAthena can project partition locations from table properties. projection.enabled=true uses projection rules, not an automatic listing of all prefixes in S3. For the dt filter, the enum rule in the example allows two values. A Glue crawler and catalogued partitions are different mechanisms; enabling projection does not create files and does not grant S3 permissions."
+ },
+ "l-aws-m2-01": {
+  "titlu": "Format, vector and retention",
+  "obiectiv": "You distinguish Iceberg logical deletion from the asynchronous expiry of DynamoDB TTL.",
+  "explicatie": "Prerequisites: an authorised AWS learning environment, an identity with the required permissions, an explicit region (eu-west-1 in the examples) and the indicated resources already prepared. Accounts, ARNs, buckets and names are placeholders to be replaced. The app does not create cloud resources. A configuration block is not a complete infrastructure; do not paste these commands into a production account. \n\nParquet is a file format; Iceberg adds the logical table state and metadata for operations such as DELETE. In Athena engine version 3, an Iceberg table is not reducible to a listing of Parquet files. DynamoDB TTL is a Number attribute in Unix seconds and is processed asynchronously; an expired item may still be visible until it is removed. S3 retention and snapshot expiry use other mechanisms."
+ },
+ "l-aws-m2-02": {
+  "titlu": "Operating with evidence and denominators",
+  "obiectiv": "You measure consumer lag and the state of the Glue job separately.",
+  "explicatie": "Prerequisites: an authorised AWS learning environment, an identity with the required permissions, an explicit region (eu-west-1 in the examples) and the indicated resources already prepared. Accounts, ARNs, buckets and names are placeholders to be replaced. The app does not create cloud resources. A configuration block is not a complete infrastructure; do not paste these commands into a production account. \n\nGetRecords.IteratorAgeMilliseconds shows the age of the last record returned by GetRecords, in milliseconds; it is not a count of messages. The maximum over an interval and missing samples have different meanings. Glue's JobRunState describes the job's execution, without proving row reconciliation. For a rejection rate, the denominator includes the whole population evaluated.\n\nAt the audit date, the January 2026 window is older than 63 days: the query uses a one-hour interval and period=3600. For one-minute samples, choose a recent window of at most 15 days; between 15 and 63 days, use multiples of 300 seconds. Also choose the region explicitly, otherwise you may query a different resource with the same name."
+ },
+ "l-aws-m2-03": {
+  "titlu": "Authorisation, connectivity and copies",
+  "obiectiv": "You restrict S3 reads through a policy and check KMS and the network separately.",
+  "explicatie": "Prerequisites: an authorised AWS learning environment, an identity with the required permissions, an explicit region (eu-west-1 in the examples) and the indicated resources already prepared. Accounts, ARNs, buckets and names are placeholders to be replaced. The app does not create cloud resources. A configuration block is not a complete infrastructure; do not paste these commands into a production account. \n\nAn identity policy allows certain operations, but effective access also depends on resource policies, KMS, SCPs and any explicit denies. ListBucket applies to the bucket; GetObject applies to objects. s3:prefix restricts listing, without automatically turning every path in the account into an authorised path. A VPC endpoint does not by itself grant permissions on the data. Cross-region replication requires configuration and verification of the boundary."
+ },
  "l-dbra-m1-01": {
   "titlu": "Source, population and execution environment",
   "obiectiv": "You choose ingestion according to the source's real contract.",
@@ -58,6 +88,31 @@
   "titlu": "Ingestion, sharing and source contracts",
   "obiectiv": "You choose the ingestion mechanism according to the source's contract.",
   "explicatie": "Auto Loader tracks files and ingestion progress; Delta Sharing (a term found in materials and exams; the current Databricks documentation presents it as OpenSharing) provides access to shared data; federation queries the external source through a connection and a catalog. These are not three names for the same copying of data. The decision table is local, with no access to services."
+ },
+ "l-dbrp-m1-04": {
+  "titlu": "Validity, completeness and AI inference",
+  "obiectiv": "Preserve the input population when validating ai_query results.",
+  "explicatie": "ai_query calls an eligible endpoint; the response type and errors depend on the endpoint and options. returnType defines the expected shape, not semantic truth. You validate the row count and explicitly classify invalid results; you do not invent a deterministic model response.\n\n**Errors and prerequisites:** with the supported option `failOnError=>false`, the result is a STRUCT with `response` and `errorMessage`. You classify errors per input. The default value true can stop the query. Missing privileges, incorrect endpoint configuration and other non-inference errors can stop the false variant too. You check the supported runtime, the region, the request schema and the CAN QUERY permission; the current documentation does not allow Databricks SQL Classic."
+ },
+ "l-dbrp-m2-01": {
+  "titlu": "Observability with granularity and evidence",
+  "obiectiv": "Count runs from job_run_timeline without counting segments as jobs.",
+  "explicatie": "system.lakeflow.job_run_timeline can split a long run into segments. COUNT(*) counts segments, not jobs; the run key includes workspace_id, job_id and run_id. Repair/retry can produce several terminal states under the same key. MAX(result_state) orders lexically and does not select the latest state in time.\n\nThe example selects the state associated with the most recent observed segment, ordering by period_end_time and period_start_time. named_struct explicitly preserves a NULL result for the most recent segment as well; we do not turn a missing state into success or into an old terminal state. The names observed_start/observed_end/last_observed_state delimit what we know from the window that was read. The full duration of the run, the last result available in the service and the completeness of the published data are different questions.\n\nBefore aggregating, check the uniqueness of the ordering keys per run. If two segments have the same interval boundaries but contradictory states, flag a quality conflict and investigate the source; do not use the state name as an arbitrary tie-breaker. A one-day window can exclude the start or earlier attempts, and telemetry latency can hide recent segments. The query is documentary and requires authorised access to the Databricks system table; the phone does not execute it."
+ },
+ "l-dbrp-m2-02": {
+  "titlu": "Optimisation that preserves the result",
+  "obiectiv": "Verify result equivalence before optimising.",
+  "explicatie": "exceptAll preserves multiplicity and compares columns by position. Check the difference in both directions on the same schema; then compare the plans. Result equivalence alone does not prove a speed-up."
+ },
+ "l-dbrp-m2-03": {
+  "titlu": "Effective access and verifiable deletion",
+  "obiectiv": "Separate the logical deletion from the physical purge of Delta data.",
+  "explicatie": "DELETE changes the logical state; deletion vectors can keep old rows in files. REORG TABLE ... APPLY (PURGE) rewrites the relevant files; VACUUM removes eligible files only after the required retention. Verification with an authorised reader differs from testing permissions."
+ },
+ "l-dbrp-m2-04": {
+  "titlu": "Recovery, model and promotion",
+  "obiectiv": "Validate a restore in a clone before switching the consumer.",
+  "explicatie": "RESTORE creates a new commit of a historical state; it does not rewrite time. SHALLOW CLONE can reference the source's files, so it is not automatically an independent backup. The example requires Delta and an empty sandbox; the history and the necessary files must still be available."
  },
  "l-dp700-m1-01": {
   "titlu": "Permissions, definitions and data: three different contracts",
@@ -118,5 +173,70 @@
   "titlu": "From a green job to evidence about data and cost",
   "obiectiv": "Verify the result, the granularity and the latency before changing resources.",
   "explicatie": "Separate three questions: did the code run, is the data correct, and what consumption do you attribute to this execution? Each requires different evidence. A successful result can hide a failed intermediate task; a recent cost report can be incomplete; a wrong join can multiply a correct quantity.\n\nStart with the identifiers and the window. Compare inputs, outputs and granularity before aggregating metrics. For performance, measure the same final operation and the same workload. For recovery, check partial effects and the compatibility of the data with the code version."
+ },
+ "l-gcp-m1-01": {
+  "titlu": "Contract, migration and recovery",
+  "obiectiv": "You create a BigQuery recovery point before switching over a migration.",
+  "explicatie": "Prerequisites: an authorised learning project and resources, enabled APIs and appropriate permissions. learn138-project, the buckets, IDs and identities are placeholders. BigQuery datasets use EU; processing resources use the declared region, with location compatibility checked separately. The commands are documentation; they are not executed by the phone. \n\nDatastream tracks changes from compatible sources; BigQuery Data Transfer Service moves data through supported transfers, without being a universal CDC. A BigQuery snapshot preserves the state of a table at a point in time, without automatically including pipelines, IAM or external systems. The switchover needs a common boundary: you stop or coordinate writes, drain the CDC, compare keys and aggregates, then switch the consumers. The snapshot must be created while the source and the version are still available."
+ },
+ "l-gcp-m1-02": {
+  "titlu": "Messages, panes and state",
+  "obiectiv": "You compute the population of a Beam window and explain result revisions.",
+  "explicatie": "Prerequisites: an authorised learning project and resources, enabled APIs and appropriate permissions. learn138-project, the buckets, IDs and identities are placeholders. BigQuery datasets use EU; processing resources use the declared region, with location compatibility checked separately. The commands are documentation; they are not executed by the phone. \n\nFixedWindows uses event time. AfterWatermark with early and late firings can produce multiple panes for the same key/window. allowed_lateness=30 allows state to be kept after the end of the window, according to the watermark; it does not add 30 seconds to the event timestamp. ACCUMULATING also sums the contributions already emitted: a sink that adds up all the panes again duplicates data. A Pub/Sub acknowledgement concerns message delivery, not the atomicity of an external effect."
+ },
+ "l-gcp-m1-03": {
+  "titlu": "Engine, orchestrator and provenance",
+  "obiectiv": "You choose between Dataflow, Dataproc and Composer for a concrete requirement.",
+  "explicatie": "Prerequisites: an authorised learning project and resources, enabled APIs and appropriate permissions. learn138-project, the buckets, IDs and identities are placeholders. BigQuery datasets use EU; processing resources use the declared region, with location compatibility checked separately. The commands are documentation; they are not executed by the phone. \n\nDataflow runs Beam pipelines; Dataproc provides environments for Spark/Hadoop and managed modes; Cloud Composer orchestrates Airflow DAGs. Composer does not become a distributed engine for transforming large volumes. For an existing Spark job that uses JVM libraries and the Spark API, Dataproc avoids a rewrite in Beam. Checking the job's state is distinct from checking the data it produced."
+ },
+ "l-gcp-m2-01": {
+  "titlu": "Storage, keys and the cost of reading",
+  "obiectiv": "You restrict BigQuery reads with partitions and choose Bigtable keys by access pattern.",
+  "explicatie": "Prerequisites: an authorised learning project and resources, enabled APIs and appropriate permissions. learn138-project, the buckets, IDs and identities are placeholders. BigQuery datasets use EU; processing resources use the declared region, with location compatibility checked separately. The commands are documentation; they are not executed by the phone. \n\nPARTITION BY day and CLUSTER BY customer_id solve different filters. require_partition_filter requires a predicate eligible for partitioning; a small LIMIT is not a byte budget. Bigtable orders row keys lexicographically: customer#timestamp can locate a customer's history, but a hot prefix can concentrate traffic. A monotonic timestamp at the start of the key can create a write hotspot."
+ },
+ "l-gcp-m2-02": {
+  "titlu": "Consumption, ML and RAG without false conclusions",
+  "obiectiv": "You verify a vector search before using it in a RAG.",
+  "explicatie": "Prerequisites: an authorised learning project and resources, enabled APIs and appropriate permissions. learn138-project, the buckets, IDs and identities are placeholders. BigQuery datasets use EU; processing resources use the declared region, with location compatibility checked separately. The commands are documentation; they are not executed by the phone. \n\nVECTOR_SEARCH compares embeddings with the same dimension and model. Geometric proximity does not prove the truth of the text or the right of access. A RAG keeps the source, version and authorisation filters of the retrieved documents. use_brute_force=true is useful for a small exact reference; an approximate index requires measuring recall against the reference."
+ },
+ "l-spark-m1-01": {
+  "titlu": "Plan, action and resources",
+  "obiectiv": "Link the execution hierarchy to the observed work.",
+  "explicatie": "A DataFrame describes a result, and transformations can be optimised before the action. The job, stage and task are different levels: a stage partition corresponds to the work of one task, without creating a dedicated executor. The declared slots limit the ideal concurrency, but skew and dependencies can dominate the duration. Re-execution after a failure requires transformations that are safe to repeat and does not make external calls transactional. Also keep the session lifecycle separate from the name of a Python variable."
+ },
+ "l-spark-m1-02": {
+  "titlu": "Schema, reading and write scope",
+  "obiectiv": "Preserve the population and the representation on input and output.",
+  "explicatie": "The schema must respect the identity and meaning of the columns. Inference does not know the significant zeros of an ID or the policy for invalid rows. With JDBC, the predicate defines the population and the bounds split the read; the connection budget is shared. On output, save mode alone does not provide business idempotence. The partitionBy layout and the execution partitions are distinct decisions, and the reader of the transactional format must interpret the right state.\n\nCSV mini-example: the line 001,\"Bucharest, RO\" has two fields, not three. A simple split on the comma cuts the city incorrectly; the CSV parser interprets the quoting. With the explicit schema id STRING, city STRING the result is (\"001\",\"Bucharest, RO\"), preserving the significant zeros. If the source format allows newlines inside quoted fields, configure and test multiLine=true for the Spark CSV reader; do not assume that every physical line is always a complete record. This example explains the format and the schema, without claiming to read a cloud file.\n"
+ },
+ "l-spark-m1-03": {
+  "titlu": "SQL and the population contract",
+  "obiectiv": "Interpret NULL, aggregations and session objects.",
+  "explicatie": "A temp view allows SQL over a plan, without automatically representing durable data across sessions. COUNT and AVG must be tied to the known population, and NULL requires three-valued logic. NOT IN with NULL is not the same statement as the absence of a known key. Define the behaviour of missing keys explicitly and verify an anti-join against counterexamples, without removing data to make the query look correct."
+ },
+ "l-spark-m1-04": {
+  "titlu": "Combinations and expansions with multiplicities",
+  "obiectiv": "Verify identity after join, union and explode.",
+  "explicatie": "Define the population that must be preserved before combining. A later filter on the right side of a left join can eliminate the rows without a match. Union by position can swap the meaning of columns with compatible types, and unionByName does not on its own resolve retransmissions. Explode changes the granularity; the outer variant preserves some missing values as NULL, which are not real elements. Compare the key-value pairs and the multiplicity, not just count."
+ },
+ "l-spark-m2-01": {
+  "titlu": "Order, time and determinism",
+  "obiectiv": "Define the winner and the time boundaries.",
+  "explicatie": "The latest version is not a randomly chosen physical row. A ranking window requires a contractual ordering and a treatment of ties. A running total per row requires a frame and a tie-breaker, and top rows differ from top distinct values. Numeric time requires a unit and a time zone before the date is extracted. Use examples with ties and distinct values, so that the schema and the rows can reject an inverted implementation."
+ },
+ "l-spark-m2-02": {
+  "titlu": "Distribution, cache and diagnosis",
+  "obiectiv": "Locate the cost before changing resources.",
+  "explicatie": "The final plan and the metrics are more informative than a fixed rule about the number of partitions. Repartition can redistribute with a shuffle, and coalesce can concentrate the work. AQE has conditional features and does not eliminate every skew. Cache requires reuse and includes the first materialisation. For OOM, identify the process and the operator: a driver that collects and an executor with a large partition call for different hypotheses. Shared variables are not a transactional business ledger."
+ },
+ "l-spark-m2-03": {
+  "titlu": "Streaming, result and recovery",
+  "obiectiv": "Delimit the time tolerance and the effects of the destination.",
+  "explicatie": "Micro-batch keeps incremental progress, but the trigger does not guarantee the end-to-end duration. Output mode defines which result rows are emitted in the combination supported with the sink; a total update is not automatically an additive delta. The watermark gives guarantees in one direction only and in the context of the operator. Deduplication with limited retention does not recognise every future redelivery. The checkpoint requires a replayable source and a compatible sink, without on its own creating expired data or HTTP transactions.\n\nExample of the guarantee for Structured Streaming aggregations compatible with a watermark: the configured delay is 10 minutes, and the most recent processed event time is 10:20. An event at 10:15 is within the 5-minute limit and must not be lost because of lateness under this contract. One at 10:02 is outside the limit; it may or may not be aggregated, so there is no promise that it will necessarily be dropped. The threshold is based on the progress of event time, not on the arrival clock of each row. The watermark configuration must be tied to the time column and the right operator; other filters or errors can exclude rows for different reasons. This is contract reasoning, not an execution of distributed streaming.\n"
+ },
+ "l-spark-m2-04": {
+  "titlu": "Remote client and familiar API",
+  "obiectiv": "You keep process and cardinality limits in mind.",
+  "explicatie": "Spark Connect separates the client from the driver and sends logical plans through supported APIs. Private access to the JVM and SparkContext does not become portable through a new connection. The client, cluster and local modes set different limits for the driver and for administration. Pandas API on Spark keeps the work distributed for supported operations, but collecting locally brings back central memory limits. A pandas UDF has its own cardinality and schema contract, and Arrow does not automatically eliminate groups that are too large."
  }
 }

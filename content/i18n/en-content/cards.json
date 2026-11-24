@@ -659,6 +659,78 @@
   "q": "A job scheduled every fifteen minutes starts taking twenty. What do you configure?",
   "a": "You limit max_concurrent_runs to 1 and check whether the run queue is enabled.\n\nThe limit prevents overlap, but it does not enable waiting by itself. With queueing on, a run can wait for up to 48 hours; without a queue, it can be skipped when the limit is reached. You monitor the delays and decide which windows must be processed. If the duration constantly exceeds the frequency, you also fix the capacity or the schedule."
  },
+ "c157-11fdad79f5": {
+  "q": "What is the DP-750 exam and what does it cover?",
+  "a": "**DP-750 · Implementing Data Engineering Solutions Using Azure Databricks** leads to the **Microsoft Certified: Azure Databricks Data Engineer Associate** certification. It entered beta in March 2026.\n\nThe areas in the study guide, with approximate weightings:\n- setting up the Azure Databricks environment: 15–20%;\n- security and governance of Unity Catalog objects: 15–20%;\n- data preparation and processing: 30–35%;\n- implementing and maintaining pipelines and workloads: 30–35%.\n\nCheck the official guide for the date of the last update and the status (beta or generally available). The weightings above come from consistent secondary sources.\n\n[Official source](https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/dp-750)"
+ },
+ "c157-12cd56d656": {
+  "q": "What domains does the Databricks Certified Associate Developer for Apache Spark cover?",
+  "a": "The reported weightings:\n- Spark architecture: 20%;\n- Spark SQL: 20%;\n- **DataFrame/Dataset API: 30%**;\n- troubleshooting and tuning: 10%;\n- Structured Streaming: 10%;\n- **Spark Connect: 5%**;\n- **pandas API on Spark: 5%**.\n\nThe novelty compared with older versions is the questions about Spark Connect and the pandas API on Spark. The number of questions, the duration and the targeted Spark version are not officially confirmed in the research. Databricks does not offer a practice exam.\n\n[Official source](https://spark.apache.org/docs/latest/spark-connect-overview.html)"
+ },
+ "c157-2041ccd27e": {
+  "q": "What changed fundamentally in Apache Kafka 4.x?",
+  "a": "Kafka 4.0 **removed ZooKeeper**: clusters run only in **KRaft** mode, in which the Kafka controllers manage metadata through an internally replicated log. Old clusters must be migrated to KRaft before upgrading.\n\nTutorials that start ZooKeeper before the broker are for versions 3.x and older.\n\n[Official source](https://kafka.apache.org/blog/2025/03/18/apache-kafka-4.0.0-release-announcement/)"
+ },
+ "c157-2f5b1570f9": {
+  "q": "What changed in 2026 for the Databricks Certified Data Engineer Associate?",
+  "a": "The exam guide dated **4 May 2026** reorganises the domains. The reported weightings:\n- Databricks Intelligence Platform: 6%;\n- ingestion and loading: 21%;\n- transformation and modelling: 22%;\n- **Lakeflow Jobs: 16%**;\n- **CI/CD: 10%**;\n- troubleshooting, monitoring and optimisation: 10%;\n- governance and security: 15%.\n\nThe exam has 45 scored questions, lasts 90 minutes and costs 200 USD.\n\nOrchestration with **Lakeflow Jobs** and **CI/CD** (for example Declarative Automation Bundles, formerly Databricks Asset Bundles) now appear explicitly. For free practice, use **Databricks Free Edition** and the free courses from Databricks Academy.\n\nThe weightings come from consistent secondary sources; check the official PDF before the exam.\n\n[Official source](https://www.databricks.com/learn/free-edition)"
+ },
+ "c157-362c1f191b": {
+  "q": "Can you still take DP-203 (Azure Data Engineer Associate) in 2026?",
+  "a": "**No.** The DP-203 certification, the exam and the renewal assessment were **retired on 31 March 2025**. The instructor-led course DP-203T00 remained available until 31 December 2025.\n\nMicrosoft points to **DP-700** (Fabric Data Engineer Associate), and to **DP-750** for Azure Databricks. The DP-203 materials remain useful for concepts (ADLS, ADF, Synapse), but they no longer lead to a certification.\n\n[Official source](https://learn.microsoft.com/en-us/credentials/certifications/azure-data-engineer/renew)"
+ },
+ "c157-3a0ea1261c": {
+  "q": "What has changed in the open source data quality tools (Soda, Great Expectations)?",
+  "a": "- **Soda Core 4** is now an open source **data contracts** engine. The first public release, 4.0.5, appeared on 28 January 2026, and the v3 documentation is considered outdated.\n- **Great Expectations** has the **GX Core 1.x** API, which differs from the old 0.x. Many examples found through search are still for 0.x.\n\nWhen learning, check the documentation version before copying code.\n\n[Official source](https://github.com/sodadata/soda-core)"
+ },
+ "c157-3d9c6626f1": {
+  "q": "What are the former Delta Live Tables and Databricks Workflows called now?",
+  "a": "- **Lakeflow Spark Declarative Pipelines** (formerly Delta Live Tables / DLT): in June 2025 it became Lakeflow Declarative Pipelines, and since November 2025 it has had its current name; the documentation also uses the short form Lakeflow pipelines. Old code works without migration, but the new Python module is **`pyspark.pipelines`** instead of `dlt`.\n- **Lakeflow Jobs** (formerly Databricks Workflows/Jobs).\n- The open source foundation is **Apache Spark Declarative Pipelines (SDP)**.\n\nIn exams and documentation you may encounter any of the names, so learn to recognise them all.\n\n[Official source](https://docs.databricks.com/gcp/en/resources/product-name-changes)"
+ },
+ "c157-495262499c": {
+  "q": "What do you need to know about the Google Cloud Professional Data Engineer in 2026?",
+  "a": "The exam lasts **2 hours**, has **40–50 questions** and costs **200 USD**. Renewal is done through a short exam (1 hour, 20 questions, 100 USD).\n\nGoogle offers a free form with sample questions. The courses have moved: **Cloud Skills Boost became Google Skills** (skills.google), and the documentation is now at **docs.cloud.google.com**. For free practice use the **BigQuery sandbox**.\n\n[Official source](https://cloud.google.com/learn/certification/data-engineer)"
+ },
+ "c157-4b4668697f": {
+  "q": "What is the Data Engineering Zoomcamp and when does the next cohort start?",
+  "a": "A complete and **free** course from DataTalksClub, with 7 modules and a final project. It covers Docker, Terraform, orchestration (Kestra), ingestion with dlt, BigQuery, dbt with DuckDB, Spark and Kafka.\n\nThe next **live cohort starts in January 2027**. You can also follow it at your own pace, at any time, with free videos and homework, but then the homework is not graded and you do not receive a certificate.\n\n[Official source](https://github.com/DataTalksClub/data-engineering-zoomcamp)"
+ },
+ "c157-52f70e3f0d": {
+  "q": "What version is the Terraform Associate certification, and what open source alternative exists?",
+  "a": "**Terraform Associate 004** tests Terraform 1.12; exam 003 was retired on 8 January 2026. The study path and sample questions are free, while the exam is paid.\n\nTerraform now has a licence that is no longer open source. The open source alternative is **OpenTofu**, under the MPL licence; versions 1.12 and 1.13 appeared in 2026.\n\n[Official source](https://developer.hashicorp.com/terraform/tutorials/certification-004/associate-study-004)"
+ },
+ "c157-561816f623": {
+  "q": "What is the current version of the SnowPro Core exam?",
+  "a": "**COF-C03**, released in English on **16 February 2026**, replaced COF-C02. The Spanish, Korean and Japanese versions appeared on 30 March 2026. The first domain, “AI Data Cloud Features and Architecture”, accounts for approximately 31%.\n\nFor free preparation there are the **Hands-On Essentials** courses, with Credly badges; the first is the Data Warehousing Workshop, of 8–12 hours. There is also the **30-day Snowflake trial**. The Quickstarts guides have moved to snowflake.com/en/developers/guides.\n\n[Official source](https://learn.snowflake.com/en/certifications/snowpro-core-c03)"
+ },
+ "c157-5aa86ce0ed": {
+  "q": "What do you need to change when moving a DAG from Airflow 2 to Airflow 3?",
+  "a": "- **Imports:** the decorators and base classes come from the **Task SDK**, that is `from airflow.sdk import dag, task`.\n- **Access to the metadata database:** tasks no longer have direct access to it, but go through an API. Code that used ORM sessions in tasks must be rewritten.\n- **Datasets** are now called **assets**.\n- **Data-aware scheduling** and **DAG versioning** are new features.\n\nAstronomer has two certifications for Airflow 3: Fundamentals and DAG Authoring. The preparation courses are free, and the exam costs 150 USD. Follow the official upgrade guide.\n\n[Official source](https://airflow.apache.org/docs/apache-airflow/stable/installation/upgrading_to_airflow3.html)"
+ },
+ "c157-6887d68941": {
+  "q": "What versions of Spark, Delta and Iceberg do the official getting-started guides use in 2026?",
+  "a": "- **Spark:** the maintained lines are 4.0, 4.1 and 4.2. From 4.3, feature releases are expected to become quarterly. The announcement for Spark 4.3.0 comes from a secondary source and is not confirmed on the official page.\n- **Iceberg:** the getting-started guide uses Iceberg 1.11 on Spark 4.1.\n- **Delta Lake:** the getting-started guide uses the `delta-spark` 4.0 artifact. The old `delta-core` is for versions 0.x–2.x.\n\nWhen copying examples, match the versions between Spark and the table format.\n\n[Official source](https://spark.apache.org/docs/latest/)"
+ },
+ "c157-92b7226f6a": {
+  "q": "What does pandas 3.0 bring and why does it matter for old code?",
+  "a": "pandas 3.0, released on **21 January 2026**, changes three things:\n- **Copy-on-Write** is enabled by default. A selection no longer modifies the original DataFrame, and chained assignment (`df[c]['x'] = 1`) no longer has any effect; you use `df.loc[c, 'x'] = 1`.\n- The **string type** becomes the default for text columns, instead of `object`.\n- The library requires **Python 3.11+**.\n\nBooks and tutorials written for pandas 1.x/2.x (including the 3rd edition of *Python for Data Analysis*) must be read alongside the 3.0 release notes.\n\n[Official source](https://pandas.pydata.org/docs/whatsnew/v3.0.0.html)"
+ },
+ "c157-a1f61a53d6": {
+  "q": "How is the AWS Certified Data Engineer – Associate (DEA-C01) exam structured?",
+  "a": "**65 questions in 130 minutes**, across four domains:\n- ingestion and transformation: **34%**;\n- data store management: **26%**;\n- operations and support: **22%**;\n- security and governance: **18%**.\n\nThe official guide is on docs.aws.amazon.com. The 150 USD price appears in an AWS FAQ, not on the exam page. Practise with AWS Workshops (Data Engineering Immersion Day) and the AWS free tier.\n\n[Official source](https://docs.aws.amazon.com/aws-certification/latest/data-engineer-associate-01/data-engineer-associate-01.html)"
+ },
+ "c157-b5bf4e5f9b": {
+  "q": "Where can you practise Docker and Kubernetes in the browser for free in 2026?",
+  "a": "- **Play with Docker** and **Play with Kubernetes** have had an unavailability notice since 1 March 2026.\n- **Katacoda** shut down in 2023.\n- The basic Kubernetes tutorial no longer has a browser lab; you run the commands locally with **minikube**.\n\nFree alternatives: **Killercoda** (free account), **iximiuz Labs** and **SadServers** for Linux troubleshooting.\n\n[Official source](https://killercoda.com/playgrounds)"
+ },
+ "c157-c12986d1e3": {
+  "q": "What does the DP-700 exam (Fabric Data Engineer Associate) look like?",
+  "a": "DP-700 measures three areas, each with **30–35%**:\n1. implementing and managing an analytics solution;\n2. ingesting and transforming data;\n3. monitoring and optimising the solution.\n\nIt lasts approximately **100 minutes**, renewal is annual and free, and Microsoft Learn offers a **free practice assessment**. For hands-on practice you can use the **60-day Fabric trial**.\n\n[Official source](https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/dp-700)"
+ },
+ "c157-fdd79e56f8": {
+  "q": "What changed for the Databricks Certified Data Engineer Professional in 2026?",
+  "a": "A new guide, dated **9 October 2026**, would have 9 sections. The reported weightings:\n- code development: 23%;\n- ingestion: 12%;\n- data manipulation: 12%;\n- monitoring and alerting: 10%;\n- cost and performance: 15%;\n- security and compliance: 8%;\n- governance: 5%;\n- troubleshooting and deployment: 10%;\n- modelling: 5%.\n\nOne source indicates 60 questions in 120 minutes.\n\n**Note:** the official exam page still showed the old structure with 10 domains. Check the official guide before planning your study.\n\n[Official source](https://www.databricks.com/learn/free-edition)"
+ },
  "cap-001": {
   "q": "`timestamp` with or without a time zone: what is the difference?",
   "a": "**With time zone** (`TIMESTAMP_LTZ`, `timestamptz`) — represents an **absolute moment**; it is stored normalised to UTC and displayed in the session's time zone.\n\n**Without time zone** (`TIMESTAMP_NTZ`) — just \"what the clock showed\", without saying where. Two identical rows can mean different moments.\n\nThe rule: for events use the time-zone-aware variant; for things tied to a local calendar (a branch's opening time) use the variant without a time zone **plus** a column holding the zone.\n\nSpark reads an ordinary `TIMESTAMP` as an absolute moment, which surprises people coming from SQL Server."
@@ -9831,6 +9903,202 @@
   "q": "How do identity and the time interval limit the legitimate associations between two streams?",
   "a": "A join between events needs identity and a temporal condition, not just the equality of a reusable key. The key and the interval fulfil the rule; the result stays tied to the events that produced the association."
  },
+ "skill129-api-01-debug": {
+  "q": "The team removes duplicates from the pages, but one key was skipped. Why does the fix not repair completeness?",
+  "a": "Deduplication can remove repeats, but it does not recreate the missing key. A stable source or a reconciliation that identifies and recovers the gaps is required."
+ },
+ "skill129-api-01-design": {
+  "q": "The API offers a cursor that expires, and the run may last longer than its lifetime. What do you design for resumption?",
+  "a": "You document the cursor's lifetime and scope, keep the progress and identities, and define reinitialisation or reconciliation. Do not assume that any cursor stays valid indefinitely."
+ },
+ "skill129-api-02-debug": {
+  "q": "Each retry uses a different key and two orders appear. Which identity error explains the defect?",
+  "a": "The application confused the identity of the attempt with the identity of the effect. Reconciliation and tests must cover the effect applied before the response was lost."
+ },
+ "skill129-api-02-design": {
+  "q": "The new endpoint offers no idempotency key, but allows checking the order by business reference. What limit do you communicate?",
+  "a": "You design verification and reconciliation by reference and explain the remaining concurrency windows. Do not promise a guarantee that is absent simply by configuring a backoff."
+ },
+ "skill129-api-03-apply": {
+  "q": "The file is visible and its size has not changed for a minute, but the contract requires the manifest with a fingerprint, which is not yet present. Can you publish its data?",
+  "a": "No, you do not declare it complete. You wait and validate the contractual boundary, the identity and the fingerprint before publishing the consumable product."
+ },
+ "skill129-api-03-debug": {
+  "q": "The signal file exists, but it describes a different version and the fingerprint does not match. Why is the mere presence of the signal not enough?",
+  "a": "The signal does not confirm that content. You check the link between name, version, size and fingerprint according to the contract and isolate the unconfirmed batch."
+ },
+ "skill129-api-03-design": {
+  "q": "The same confirmed file can be retransmitted under a different name. What identity do you use to avoid applying the effect twice?",
+  "a": "You define the identity of the batch and of the content in the ingestion contract, keep the manifest and the result of the application, and verify retransmission without assuming uniqueness by name."
+ },
+ "skill129-api-03-understand": {
+  "q": "Why is a file's size staying unchanged for a short time not, on its own, proof that the supplier has finished publishing?",
+  "a": "The copy may be paused temporarily or resumed. The publication boundary must be defined by contract, with a manifest, a signal or another protocol the supplier can demonstrate."
+ },
+ "skill129-api-04-apply": {
+  "q": "Customer K is physically deleted from the source. The extraction reads only existing rows modified after the watermark, and K stays in the target. What is missing?",
+  "a": "A representation of the deletion or a full reconciliation of existence is missing. A filter on the remaining rows cannot by itself produce the absent event."
+ },
+ "skill129-api-04-debug": {
+  "q": "A deletion log is added, but it expired during a long outage. Why is an old watermark not sufficient for replay?",
+  "a": "The boundary indicates where reading should start, but it does not preserve the removed events. You must identify the gap and rebuild the state from a verified source."
+ },
+ "skill129-api-04-design": {
+  "q": "The source offers a consistent snapshot and a log with a shared boundary, including tombstones. What evidence is required to accept the initialisation?",
+  "a": "You demonstrate that the snapshot and the log leave no gaps, handle the overlap and the order of versions, and verify creation, update and deletion of the same key."
+ },
+ "skill129-bi-01-apply": {
+  "q": "Group A has one error out of two cases, B has zero out of 98. The report asks for the overall rate. Which total do you check?",
+  "a": "The rate is 1 in 100, that is 1%. The 25% average of the rates 50% and 0% would answer a different question about groups with equal weights."
+ },
+ "skill129-bi-01-debug": {
+  "q": "The report rows are correct, but the total is 25%. Why is SUMX over the average of the rows not automatically the fix?",
+  "a": "The definition of the total measure must be respected: you sum the errors and the cases and recompute the ratio. The choice of iterator does not replace this semantic rule."
+ },
+ "skill129-bi-01-design": {
+  "q": "The new consumer explicitly asks for the unweighted average of the rates of the two groups. How do you keep the two products distinct?",
+  "a": "You define and label separately the 25% group average and the 1% overall rate, with the denominator and population of each. Do not silently change the existing measure."
+ },
+ "skill129-bi-01-understand": {
+  "q": "Why is the rate over all observations generally not the unweighted mean of the group rates shown in a report?",
+  "a": "The groups' denominators may differ. The overall rate is rebuilt from the numerator and denominator contributions for the population of the total."
+ },
+ "skill129-bi-02-apply": {
+  "q": "The model reloads seven days, and the supplier corrects an invoice from 60 days ago. The refresh succeeds. What do you check?",
+  "a": "You check that the affected partition is included and rebuild the required interval in a controlled way. You compare the invoice and the dependent measures in the product the consumer sees."
+ },
+ "skill129-bi-02-debug": {
+  "q": "Only the last-refresh time changes, but the old invoice has the same wrong value. What evidence refutes the supposed repair?",
+  "a": "Reconciliation on the invoice identity and its period shows that the affected data was not re-read. Recent execution metadata does not repair the missing population."
+ },
+ "skill129-bi-02-design": {
+  "q": "The source offers a verified log of modified partitions, including retroactive changes. How do you use it in the design?",
+  "a": "You plan the refresh and reconciliation of the indicated intervals, handle gaps in the log, and keep the recovery policy for changes outside retention."
+ },
+ "skill129-bi-03-debug": {
+  "q": "The export is fixed, but a results cache is shared between users with different permissions. Which negative test is missing?",
+  "a": "You prove that the denied user cannot receive another user's result through the cache. You check the isolation and the identity that applies to the derived result."
+ },
+ "skill129-bi-03-design": {
+  "q": "A technical consumer is added without the report users' roles. How do you extend the access design?",
+  "a": "You define its identity, purpose and permitted paths, then probe both access and denial on the source and on derived results. Do not implicitly carry over the roles from the interface."
+ },
+ "skill129-bi-03-understand": {
+  "q": "Why does filtering access in the report not automatically prove that exports and derived caches follow the same policy?",
+  "a": "Each path may use a different identity and a different rule. The policy must be verified for the actual consumer across all relevant representations of the data."
+ },
+ "skill129-bi-04-apply": {
+  "q": "The balance is 100 on Monday and 120 on Tuesday. The report asks for the balance at the close of the period on Tuesday. What value do you publish?",
+  "a": "You publish 120 at the Tuesday boundary, as required. The sum 220 would add two successive states and would not represent the closing balance."
+ },
+ "skill129-bi-04-debug": {
+  "q": "The report total shows 220 because the measure sums all visible days. What contract must be restored before rewriting the formula?",
+  "a": "You restore the state measure and the closing boundary, with the rule for days without observations. The numeric type of the column does not establish its additivity over time."
+ },
+ "skill129-bi-04-design": {
+  "q": "The new report asks for the flows +100 on Monday and +20 on Tuesday. How do you show the change relative to the balance product?",
+  "a": "You sum the contributions over the interval and obtain 120 as a flow. You keep the definitions separate; the coincidence of the value in this example does not make the rules interchangeable."
+ },
+ "skill129-bi-04-understand": {
+  "q": "What distinguishes the balance at the end of a period from the sum of the contributions that changed that balance?",
+  "a": "The balance is a state at a time boundary, whereas the flow describes contributions over an interval. Adding up daily balances is not automatically the balance of the period."
+ },
+ "skill129-capcane-01-apply": {
+  "q": "The supplier sends a local time that, according to the declared rules, occurs twice. There is no offset or disambiguation flag. How do you handle it?",
+  "a": "You mark it ambiguous and ask for the information or the accepted interpretation policy. Do not arbitrarily pick one of the two moments, and do not hide that choice."
+ },
+ "skill129-capcane-01-debug": {
+  "q": "A fixed-offset conversion changes the business day for part of the year. Which assumption of the implementation do you check?",
+  "a": "You check the time zone rules and the date of each event. A constant offset does not automatically reproduce the calendar variations of the local time zone."
+ },
+ "skill129-capcane-01-design": {
+  "q": "The new contract also sends the validated offset for each observation. How do you keep the interpretation auditable?",
+  "a": "You keep the original value, the time zone or offset and the normalised moment, plus the rule used for validation. You test repeated hours and day boundaries."
+ },
+ "skill129-capcane-01-understand": {
+  "q": "Why can a local time without a time zone and without an additional convention fail to identify a unique moment?",
+  "a": "Time zone rules can produce non-existent or repeated times at transitions. Identifying the moment requires the time zone and a policy for handling ambiguity."
+ },
+ "skill129-capcane-02-apply": {
+  "q": "Three Decimal contributions of 0.335 are added before the final rounding to two decimals, with ROUND_HALF_UP. What total do you publish?",
+  "a": "The exact sum is 1.005, and the declared final rounding gives 1.01. You keep the calculation at the required precision until the requested boundary."
+ },
+ "skill129-capcane-02-debug": {
+  "q": "The implementation publishes 1.02 because it rounds each contribution to 0.34. Why does switching to Decimal alone not fix the error?",
+  "a": "The representation may be exact, but the moment of rounding violates the aggregation rule. The test must distinguish rounding per item from rounding the total."
+ },
+ "skill129-capcane-02-design": {
+  "q": "The contract is explicitly changed: each item is rounded HALF_UP before summation. How do you update acceptance?",
+  "a": "You now publish 0.34 + 0.34 + 0.34 = 1.02 and version the policy. The one-cent difference reflects the changed rule, not a loss that must be hidden."
+ },
+ "skill129-capcane-03-debug": {
+  "q": "After the filter was introduced, rows without a status disappeared, although they are not blocked. Which small case refutes the implementation?",
+  "a": "A set with active, blocked and NULL shows that only active passes the simple comparison. You add the explicit rule for unknowns according to the report's requirement."
+ },
+ "skill129-capcane-03-design": {
+  "q": "The new consumer now also requires excluding unknowns, with a separate quality report. What do you keep in the design?",
+  "a": "You express report eligibility and the count of unknown rows separately. Do not turn the missing value into a valid text value to hide the rate of incomplete data."
+ },
+ "skill129-capcane-04-apply": {
+  "q": "The source has A=40 and B=60, the target A=40 and C=60. The count and the sum match. What verdict justifies reconciliation by key?",
+  "a": "You reject the equality and show B missing and C extra. Equal totals do not preserve the identity of the required population."
+ },
+ "skill129-capcane-04-debug": {
+  "q": "The keys are fixed, but B appears twice with 30. The sum per key matches. Which invariant is still violated?",
+  "a": "The contract of one row per key is violated. You check multiplicity, not just the aggregate sum per key, which hides the duplication."
+ },
+ "skill129-capcane-04-design": {
+  "q": "The new product requires aggregation by key and allows multiple identified contributions. How do you tell this legitimate change from a defect?",
+  "a": "You version the grain and check the identities of the contributions, preserving the total on the new key. Do not automatically carry over the row-equality rule from the old product."
+ },
+ "skill129-dbt-01-apply": {
+  "q": "Two rows with the same customer key have different versions in the batch. The contract requires the latest version from the log. What do you prepare before updating the model?",
+  "a": "You deterministically choose the eligible version according to the source's rule and check for one row per key. The configured key alone does not decide which observation is correct."
+ },
+ "skill129-dbt-01-debug": {
+  "q": "The model was updated, but the customer total differs between reruns on the same input. What ambiguity do you look for?",
+  "a": "You look for multiple matches and a choice that depends on physical order. You probe version ties and keep an explicit policy for conflicts."
+ },
+ "skill129-dbt-01-design": {
+  "q": "The customer key no longer identifies the row because the new contract requires one record per customer and product. What do you redesign?",
+  "a": "You review the grain, the matching key, the tests and the migration of the existing result. Do not deduplicate by the old key and lose legitimate products."
+ },
+ "skill129-dbt-02-debug": {
+  "q": "The lateness allowance was raised to seven days, yet a correction from 40 days ago is still missing. What error remains in the fix?",
+  "a": "The enlarged window does not include the affected event and gives no guarantee without a contract on lateness. You look for a change boundary or a repair protocol."
+ },
+ "skill129-dbt-02-design": {
+  "q": "The source now offers a complete change log, with key and version. How does this change the update plan?",
+  "a": "You can select changes by the log boundary and apply them by key version. You keep reconciliation and the recovery strategy for when the log's history expires."
+ },
+ "skill129-dbt-03-apply": {
+  "q": "The target keeps two years, but the available source offers only the last month. Rebuilding the target without another copy is proposed. What do you flag?",
+  "a": "You flag the potential loss of history and probe for a complete source before replacing anything. Do not equate the option to rebuild with the availability of the data it needs."
+ },
+ "skill129-dbt-03-debug": {
+  "q": "The rebuild finishes without errors, but 23 months are missing. Which acceptance test should have rejected the operation?",
+  "a": "A population manifest and per-period reconciliation would have revealed the missing history. Checking only that the command succeeded cannot demonstrate that the data was preserved."
+ },
+ "skill129-dbt-03-design": {
+  "q": "A verified historical copy exists, plus recent changes with a documented boundary. What must still be demonstrated before promotion?",
+  "a": "You demonstrate continuity between the copies, the key and order in which changes are applied, and the result over control intervals, with a tested rollback path."
+ },
+ "skill129-dbt-03-understand": {
+  "q": "Why can a full rebuild of a model not invent history that the source no longer keeps?",
+  "a": "A full refresh re-evaluates the population available through the model. The rebuildable result depends on the source data, its boundary and the exact logic used."
+ },
+ "skill129-dbt-04-apply": {
+  "q": "The snapshot sees address A on Monday and address C on Wednesday. In between, the source had address B on Tuesday, with no other log retained. What history can you demonstrate?",
+  "a": "You can demonstrate the observed states A and C at their respective boundaries. Do not claim to recover version B, which is absent from the observations and the available sources."
+ },
+ "skill129-dbt-04-debug": {
+  "q": "The report attributes address C to Monday's transactions just because it is the latest value. What temporal information is missing?",
+  "a": "The validity interval required for associating the facts must be known, not just the last observed state. You check the effective time and the policy for retroactive data."
+ },
+ "skill129-dbt-04-design": {
+  "q": "The source supplies versions with distinct effective time and modification time. How do you design the audit of the temporal relationship?",
+  "a": "You keep both boundaries and the association rules, test overlaps and retroactive corrections, and explain which temporal perspectives the product can reproduce."
+ },
  "skill129-docker-01-debug": {
   "q": "The scan finds the token in an old layer, even though the file was deleted at the end. What do you correct before republishing?",
   "a": "You revoke the exposed token and rebuild from a source that does not introduce it into a layer; deleting it at the end does not clean artefacts that have already been published."
@@ -9875,9 +10143,93 @@
   "q": "Which checks separate an image's identity from its ability to run in the target environment?",
   "a": "The architecture, the operating system and the required dependencies must be compatible with the target. The fact that the image started in another environment does not demonstrate this compatibility."
  },
+ "skill129-iac-01-apply": {
+  "q": "The plan is waiting on a lock, and the state of the owning execution is unknown. What do you check before force-releasing it?",
+  "a": "You identify the owner, the execution and the backend, and confirm that no legitimate writer is still active. A forced release must not create two concurrent changes."
+ },
+ "skill129-iac-01-debug": {
+  "q": "Two workflows do not block each other, even though they declare the same cloud resource in different states. Why does the local lock not resolve the conflict?",
+  "a": "They do not participate in the same ownership registry. You establish a single owner and reconcile the references before any new change."
+ },
+ "skill129-iac-01-design": {
+  "q": "Emergency access is requested outside the normal workflow. How do you design the return to control without claiming that the lock prevents all drift?",
+  "a": "You keep the intervention log, the owner and the reconciliation of the state with the real resource. You re-evaluate the plan after the intervention and probe the change permissions."
+ },
+ "skill129-iac-02-apply": {
+  "q": "The plan was approved yesterday, but the environment and the relevant variables have changed. What do you do before executing the change?",
+  "a": "You check the plan's conditions, and regenerate and review it when the premises no longer hold. You keep the link between the approved artefact and the applied change."
+ },
+ "skill129-iac-02-debug": {
+  "q": "An operator generates the reviewed plan, then applies a different configuration directly, without that artefact. What evidence was lost?",
+  "a": "The identity of the approved change was lost. You compare the inputs and the artefact actually used, without assuming that any apply reproduces the plan that was read earlier."
+ },
+ "skill129-iac-02-design": {
+  "q": "The team asks for separate approval of destructive changes. What do you check in the promotion protocol?",
+  "a": "You keep the plan and the controlled inputs, classify the operations with impact, and invalidate the approval on relevant changes. You also test rejection of a mismatched artefact."
+ },
+ "skill129-iac-03-apply": {
+  "q": "A secret does not appear in the rendered console, but the plan artefact includes it and is public in CI. What remediation is needed?",
+  "a": "You restrict the artefact and its copies, treat the exposed credential according to the rotation protocol, and check retention. Masking the console does not fix the public copy."
+ },
+ "skill129-iac-03-debug": {
+  "q": "The repository no longer contains the current file, but the Git history keeps the old state. What limit of deletion must be acknowledged?",
+  "a": "Deleting the current state does not revoke access to the historical copy. You inventory the affected copies and credentials and apply exposure remediation, not just clean up the directory."
+ },
+ "skill129-iac-03-design": {
+  "q": "The backend offers encryption, but all users can download any state. Which component of the protection must be designed separately?",
+  "a": "You define authorisation, technical identities, auditing and separation of states. Encryption does not replace the rule that allows decrypted data to be read through the service."
+ },
+ "skill129-iac-04-debug": {
+  "q": "The module code is shared, and changing one parameter modifies both environments through the same state. Which property is missing?",
+  "a": "Separation of change control and of resource ownership is missing. You inventory the addresses and states and repair the boundary without destroying resources that are already managed."
+ },
+ "skill129-iac-04-design": {
+  "q": "Two environments must intentionally share a centrally managed network. How do you avoid dual ownership of it?",
+  "a": "You define a single owner of the network and explicit references for the consumers, with the change contract and impact evidence. Sharing does not require two states that modify it independently."
+ },
+ "skill129-iac-04-understand": {
+  "q": "What must be kept separate between development and production, beyond different values of some variables?",
+  "a": "The state, the identity with permissions, the destinations and the ownership of resources must correspond to the environment. Parameterisation alone does not demonstrate isolation of effects."
+ },
+ "skill129-interviu-01-debug": {
+  "q": "A candidate says 8.64 MB per day for the same data. What simple check exposes the error before any infrastructure is chosen?",
+  "a": "Keep the dimensions of the multiplication and the order of magnitude: 100000 bytes per second for 86400 seconds. The result is in the order of gigabytes, not megabytes."
+ },
  "skill129-interviu-01-understand": {
   "q": "Why must a capacity estimate preserve the units, the period and the assumptions about event size?",
   "a": "The estimate ties a rate to a period and to a representative size. It is a verifiable starting point, not a complete measurement of resources or cost."
+ },
+ "skill129-interviu-02-debug": {
+  "q": "A benchmark meets the five-minute runtime, but the report contains yesterday's data. Which part of the requirement was left unoperationalised?",
+  "a": "The data boundary and the measurement of freshness from the relevant event are missing. The job's duration does not prove that the consumed product is up to date."
+ },
+ "skill129-interviu-02-design": {
+  "q": "A threshold of 15 minutes for 99% of events is approved, with corrections for late ones. What do you define in the acceptance test?",
+  "a": "You define the denominator, the measurement window, the clocks used, the handling of late arrivals and the proof of publication. You also probe events that fall exactly on the boundary."
+ },
+ "skill129-interviu-02-understand": {
+  "q": "What distinguishes a verifiable pipeline requirement from the vague statement that data must be fast and correct?",
+  "a": "The requirement names the population, the output, the time boundary and the acceptance thresholds. Without these reference points, two different solutions can be judged against incompatible objectives."
+ },
+ "skill129-interviu-03-apply": {
+  "q": "The job now takes three hours instead of 20 minutes, and the only new information is that the volume doubled. What do you propose as the first investigation?",
+  "a": "Compare the stages, cardinalities, load distribution, reads and concurrency on the same operation. Do not attribute the regression to volume alone based on two durations."
+ },
+ "skill129-interviu-03-debug": {
+  "q": "A single task is much slower, but it also produces ten times more rows after the join. Which two explanations must be told apart?",
+  "a": "You check the key distribution and the multiplicity of the relationship. The disproportionate duration may reflect either the load of one key, or a larger intermediate result that is legitimate or accidental."
+ },
+ "skill129-interviu-03-understand": {
+  "q": "How do you phrase a capacity explanation when a symptom is known but its cause has not yet been located?",
+  "a": "You separate observation from hypothesis, choose a measurement that can refute the proposed cause, and defer final sizing until the dominant operation is identified."
+ },
+ "skill129-interviu-04-debug": {
+  "q": "The proposed solution meets the latency target, but nobody can explain recovery after a one-day outage. What is missing from the argument?",
+  "a": "Operability is missing: available history, recovery, an owner and restore time. Success under normal conditions does not demonstrate the feasibility of the whole service."
+ },
+ "skill129-interviu-04-understand": {
+  "q": "What must an architectural trade-off contain so that another engineer can evaluate the choice?",
+  "a": "It names the dominant requirement, the eligible alternatives, the benefit, the cost and the condition that would change the decision. A preference for a technology does not replace this comparison."
  },
  "skill129-kafka-01-apply": {
   "q": "Accounts can be processed separately, but an account's operations must be consumed in the order of its journal. What publication contract do you establish?",
@@ -9926,6 +10278,82 @@
  "skill129-kafka-04-design": {
   "q": "The new version adds an explicit unit, and old readers do not use it. How do you design the transition?",
   "a": "You inventory the readers and eligible versions, test both representations and set the boundary for retiring the old one. You do not assume compatibility from the mere addition of the field."
+ },
+ "skill129-kql-01-debug": {
+  "q": "Two observations of D have timestamp 12 and different states. The test assumes that one always appears first. Which assumption must be eliminated?",
+  "a": "The timestamp is not a total order. Do not assume a stable choice of one row on a tie without a rule and an implementation that demonstrates it."
+ },
+ "skill129-kql-01-design": {
+  "q": "The source also offers a unique sequence that decides the order between equal timestamps. How do you design the selection of the latest state?",
+  "a": "You express the full ordering according to the contract and test ties and missing values. You verify that the retained payload belongs exactly to the selected observation."
+ },
+ "skill129-kql-02-debug": {
+  "q": "DISTINCT was applied on all columns, but the three versions differ and the rows remain. Why did the fix not choose the correct relationship?",
+  "a": "DISTINCT does not establish which version is semantically applicable. You must define the key or the temporal rule that selects the required association for that request."
+ },
+ "skill129-kql-02-design": {
+  "q": "The new contract requires all request-version associations and displays unique requests separately. What changes in the report model?",
+  "a": "You keep the grain of the associations and build the measures on their explicit identities. Do not label the number of associations as traffic growth."
+ },
+ "skill129-kql-03-debug": {
+  "q": "The 11:00 event appears in two hourly reports because both ends are inclusive. Which rule fixes the boundary?",
+  "a": "You use a non-overlapping convention, for example half-open intervals, and check events exactly on the limit. Do not fix it by dropping the valid event."
+ },
+ "skill129-kql-03-design": {
+  "q": "The consumer asks for local days, and the logs are in UTC. What do you complete before grouping the rate?",
+  "a": "You define the conversion and the local-day boundaries, applied to both components. You probe the calendar transitions and keep the identification of the measured period."
+ },
+ "skill129-kql-04-apply": {
+  "q": "The exploratory dashboard accepts a declared error, but the same dcount result is proposed for the exact reconciliation of the migration. What do you reject?",
+  "a": "You reject using an estimate as proof of exact equality. You choose to verify the identities and multiplicities required by the migration contract."
+ },
+ "skill129-kql-04-debug": {
+  "q": "Two estimates match on the test batch, and the team declares zero error for any population. Which inference is unjustified?",
+  "a": "Matching on one example does not demonstrate the algorithm's exactness for all cardinalities and distributions. You test within the assumed error range and keep the limit of the method."
+ },
+ "skill129-kql-04-design": {
+  "q": "The product is redefined as trend detection with an explicit tolerance. How do you present the use of the estimate?",
+  "a": "You document the method, the population, the uncertainty and the decision threshold, checking that they are adequate. Do not rename the estimate as an exact number for other uses."
+ },
+ "skill129-obs-01-debug": {
+  "q": "The team moves the last-run time into the freshness metric and the alert turns green. What evidence shows the fix is false?",
+  "a": "You compare the real boundary of the visible events with the consumer's threshold. The process timestamp changed, but the data stayed old."
+ },
+ "skill129-obs-01-design": {
+  "q": "Some sources legitimately send late data, and the product must explain its state. What do you publish alongside the indicator?",
+  "a": "You define the expected population, the missing sources and the completeness status, with the corrections policy. A single temporal maximum does not demonstrate that all sources are current."
+ },
+ "skill129-obs-02-debug": {
+  "q": "The new rule sends hundreds of notifications for the same incident, with no owner. What must be fixed besides the numeric threshold?",
+  "a": "You define deduplication, escalation and the owner's action. The volume of notifications does not prove that the incident is detected and handled effectively."
+ },
+ "skill129-obs-02-design": {
+  "q": "A scheduled dependency has no data at weekends by contract. How do you avoid confusing legitimate absence with an incident?",
+  "a": "The indicator uses the calendar and the deadline of the expected population, with checks on normal days and exceptions. Do not disable absence monitoring globally."
+ },
+ "skill129-obs-03-apply": {
+  "q": "The loader does an append and confirmed half the file before crashing. There is no deduplication. What do you check before a full replay?",
+  "a": "You check the effects already published and define how to repair or recognise them before reapplying. A blind replay could double the confirmed part."
+ },
+ "skill129-obs-03-debug": {
+  "q": "The fix adds MERGE, but the source has two versions for the same key with no ordering rule. What problem is not solved?",
+  "a": "Matching on the key does not semantically choose the version. You fix the identity and the conflict rule, then test the effect of a crash at each relevant boundary."
+ },
+ "skill129-obs-03-design": {
+  "q": "Atomic replacement of a partition from a pinned complete input is proposed, with no incompatible writers. What evidence supports replay?",
+  "a": "You check the same population, atomic publication, write permission and the result after two applications. The guarantee is limited to these premises, not to any pipeline."
+ },
+ "skill129-obs-03-understand": {
+  "q": "What information must be kept so that replay after a failure does not turn a recovery into a second application of the effects?",
+  "a": "The identity of operations, the confirmed boundary and the target's contract must be known. A pinned input does not by itself make every write mode safe."
+ },
+ "skill129-obs-04-debug": {
+  "q": "The new run passes, but a report uses an old cache. Why does the pipeline's green status not close the incident?",
+  "a": "The consumer still receives the wrong result. You check invalidation or refresh of the dependent representations and confirm the product at the boundary actually used."
+ },
+ "skill129-obs-04-design": {
+  "q": "The data has been repaired and verified. How do you design postmortem action tracking without declaring simple human error to be the cause?",
+  "a": "You keep the timeline, the controls that allowed the defect, the owners and the action criteria. You verify the effectiveness of the fixes on a case that would have detected the original problem."
  },
  "spark-001": {
   "q": "RDD vs DataFrame: what is the practical difference?",
