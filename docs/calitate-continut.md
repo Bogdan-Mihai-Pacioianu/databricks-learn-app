@@ -5,7 +5,7 @@ Generat de `tools/qa_content.js` la 2026-11-24.
 | | Număr |
 |---|---:|
 | Erori | 0 |
-| Avertismente | 7 |
+| Avertismente | 3 |
 
 ## Erori
 
@@ -18,13 +18,6 @@ Niciuna.
 - test dp700: corecta / media greșitelor = 1.21 (ținta 0,85–1,15)
 - test sparkcert: corecta / media greșitelor = 1.18 (ținta 0,85–1,15)
 - test examen: corecta / media greșitelor = 1.24 (ținta 0,85–1,15)
-
-### link nefuncțional (4)
-
-- distributed · https://engineering.linkedin.com/distributed-systems/log-what-every-software-engineer-should-know-about-real-time-datas-unifying (502)
-- perf · https://learn.finops.org/finops-for-engineers-introduction (404)
-- iceberg · https://polaris.apache.org/docs/quickstart (404)
-- flink · https://nightlies.apache.org/flink/flink-docs-stable/docs/try-flink/table_api/ (404)
 
 ## Informații
 

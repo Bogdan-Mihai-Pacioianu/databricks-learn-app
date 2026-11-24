@@ -1075,8 +1075,8 @@
     "en": "- Tags alone protect nothing: a policy that uses them is also needed.\n- An ABAC policy inherits down the hierarchy, so check where it is defined.\n- A row filter is still a SQL function; ABAC only decides where it applies."
    },
    "env": {
-    "ro": "Catalog Explorer → obiect → Governed tags / Tags și tab-ul Policies; SQL: `SET TAG ON TABLE`, `CREATE POLICY ... ROW FILTER` sau `COLUMN MASK` cu `MATCH COLUMNS`.",
-    "en": "Catalog Explorer → object → Governed tags / Tags and the Policies tab; SQL: `SET TAG ON TABLE`, `CREATE POLICY ... ROW FILTER` or `COLUMN MASK` with `MATCH COLUMNS`."
+    "ro": "Catalog Explorer → obiect → Governed tags / Tags și tab-ul Policies; SQL: `SET TAG ON TABLE`, `CREATE POLICY p ON SCHEMA s ROW FILTER f TO analysts FOR TABLES MATCH COLUMNS has_tag('geo') AS r USING COLUMNS (r)` sau `COLUMN MASK f TO ... FOR TABLES MATCH COLUMNS ... AS c ON COLUMN c`.",
+    "en": "Catalog Explorer → object → Governed tags / Tags and the Policies tab; SQL: `SET TAG ON TABLE`, `CREATE POLICY p ON SCHEMA s ROW FILTER f TO analysts FOR TABLES MATCH COLUMNS has_tag('geo') AS r USING COLUMNS (r)` or `COLUMN MASK f TO ... FOR TABLES MATCH COLUMNS ... AS c ON COLUMN c`."
    },
    "src": [
     [
@@ -1843,8 +1843,8 @@
     "en": "A managed table stores its data in the Unity Catalog managed location; `DROP TABLE` also removes the data (after a retention window). An external table points to your own storage path; `DROP` removes only the metadata."
    },
    "pit": {
-    "ro": "- Crezi că `DROP` pe extern șterge fișierele: nu, rămân în stocare.\n- Tabelele externe cer un external location și privilegii pe el.\n- Gestionatele recuperabile cu `UNDROP` doar într-o fereastră limitată (aprox. 7 zile).",
-    "en": "- Believing `DROP` on an external table deletes the files: it does not.\n- External tables need an external location and privileges on it.\n- Managed tables can be recovered with `UNDROP` only within a limited window (about 7 days)."
+    "ro": "- Crezi că `DROP` pe extern șterge fișierele: nu, rămân în stocare.\n- Tabelele externe cer un external location și privilegii pe el.\n- Un tabel șters se recuperează cu `UNDROP TABLE` doar în perioada de recuperare (implicit 7 zile, configurabilă pe catalog sau schemă).",
+    "en": "- Believing `DROP` on an external table deletes the files: it does not.\n- External tables need an external location and privileges on it.\n- A dropped table can be recovered with `UNDROP TABLE` only within the recovery period (7 days by default, configurable per catalog or schema)."
    },
    "env": {
     "ro": "SQL: `CREATE TABLE t (...) LOCATION 's3://.../'` pentru extern. `DESCRIBE EXTENDED t` arată `Type` (MANAGED/EXTERNAL). În UI: Catalog Explorer → tabel → Details.",
@@ -2679,8 +2679,8 @@
     "en": "- ABAC policies inherit at catalog/schema level and cover newly tagged objects, unlike manually attached masks.\n- A tag alone protects nothing without a policy.\n- Use governed tags for controlled values."
    },
    "env": {
-    "ro": "SQL: `ALTER TABLE t ALTER COLUMN email SET TAGS ('pii' = 'true')`; politici: `CREATE POLICY ...`. UI: Catalog Explorer → obiect → Tags și Policies.",
-    "en": "SQL: `ALTER TABLE t ALTER COLUMN email SET TAGS ('pii' = 'true')`; policies: `CREATE POLICY ...`. UI: Catalog Explorer → object → Tags and Policies."
+    "ro": "SQL: `ALTER TABLE t ALTER COLUMN email SET TAGS ('pii' = 'true')`; politici: `CREATE POLICY ... TO <principal> FOR TABLES MATCH COLUMNS has_tag('pii') AS c ...` (cer MANAGE pe obiect și EXECUTE pe funcție). UI: Catalog Explorer → obiect → Tags și Policies.",
+    "en": "SQL: `ALTER TABLE t ALTER COLUMN email SET TAGS ('pii' = 'true')`; policies: `CREATE POLICY ... TO <principal> FOR TABLES MATCH COLUMNS has_tag('pii') AS c ...` (needs MANAGE on the object and EXECUTE on the function). UI: Catalog Explorer → object → Tags and Policies."
    },
    "src": [
     [

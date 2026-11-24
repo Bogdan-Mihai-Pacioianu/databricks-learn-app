@@ -134,7 +134,6 @@ https://duckdb.org/docs/stable/data/parquet/overview
 https://en.wikipedia.org/wiki/Data_vault_modeling
 https://en.wikipedia.org/wiki/Database_normalization
 https://en.wikipedia.org/wiki/Slowly_changing_dimension
-https://engineering.linkedin.com/distributed-systems/log-what-every-software-engineer-should-know-about-real-time-datas-unifying
 https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32016R0679
 https://github.com/ByteByteGoHq/system-design-101
 https://github.com/DataExpert-io/data-engineer-handbook
@@ -183,7 +182,6 @@ https://kubernetes.io/docs/concepts/
 https://kubernetes.io/docs/tutorials/kubernetes-basics/
 https://labs.iximiuz.com/
 https://lamport.azurewebsites.net/pubs/time-clocks.pdf
-https://learn.finops.org/finops-for-engineers-introduction
 https://learn.finops.org/introduction-to-finops
 https://learn.getdbt.com/catalog
 https://learn.getdbt.com/courses/dbt-fundamentals
@@ -246,9 +244,9 @@ https://modern-sql.com/
 https://mywiki.wooledge.org/BashGuide
 https://neo4j.com/docs/getting-started/data-modeling/
 https://nightlies.apache.org/flink/flink-docs-stable/docs/concepts/time/
+https://nightlies.apache.org/flink/flink-docs-stable/docs/getting-started/table_api/
 https://nightlies.apache.org/flink/flink-docs-stable/docs/learn-flink/fault_tolerance/
 https://nightlies.apache.org/flink/flink-docs-stable/docs/learn-flink/overview/
-https://nightlies.apache.org/flink/flink-docs-stable/docs/try-flink/table_api/
 https://ocw.mit.edu/courses/18-05-introduction-to-probability-and-statistics-spring-2022/
 https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/
 https://online.stat.psu.edu/stat500/
@@ -272,7 +270,7 @@ https://partner.microsoft.com/en-jo/asset/collection/microsoft-learn-self-guided
 https://pdos.csail.mit.edu/6.824/
 https://pgexercises.com/
 https://play.beam.apache.org/
-https://polaris.apache.org/docs/quickstart
+https://polaris.apache.org/releases/1.0.0/getting-started/
 https://prometheus.io/docs/introduction/overview/
 https://py-pkgs.org/
 https://py.iceberg.apache.org/
@@ -328,6 +326,7 @@ https://www.dbdemos.ai/
 https://www.dremio.com/guides/apache-iceberg-the-definitive-guide/
 https://www.edpb.europa.eu/sme-data-protection-guide/home_en
 https://www.finops.org/framework/
+https://www.finops.org/introduction/what-is-finops/
 https://www.freedesktop.org/software/systemd/man/latest/systemd.timer.html
 https://www.gnu.org/software/bash/manual/
 https://www.gnu.org/software/coreutils/manual/

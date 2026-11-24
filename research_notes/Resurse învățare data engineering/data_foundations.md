@@ -162,7 +162,6 @@ Most rows below are [U] because direct fetching was blocked. Rows tagged [S] or 
 | 8 | MapReduce (OSDI 2004) | https://research.google/pubs/mapreduce-simplified-data-processing-on-large-clusters/ | Google Research | paper | I–A | Free | Modelul de procesare paralelă map/reduce. | U |
 | 9 | Kafka: a Distributed Messaging System for Log Processing (NetDB 2011) | https://www.microsoft.com/en-us/research/wp-content/uploads/2017/09/Kafka.pdf | Kreps, Narkhede, Rao (LinkedIn) | paper | I | Free | Jurnalul distribuit care stă la baza Kafka. | **V200** |
 | 10 | Jepsen: Consistency models | https://jepsen.io/consistency | Jepsen (K. Kingsbury) | reference / blog | I–A | Free | Hartă clară a modelelor de consistență (linearizabil, serializabil...). | U |
-| 11 | Jay Kreps, The Log | https://engineering.linkedin.com/distributed-systems/log-what-every-software-engineer-should-know-about-real-time-datas-unifying | LinkedIn Engineering | blog | I | Free | De ce jurnalul este abstracția centrală pentru date în timp real. | U |
 
 ### Inferences
 - Licenses are clear-cut for PostgreSQL (PostgreSQL License), SQLite (public domain) and the Apache specs (Apache 2.0), all from well-known project licensing. Kimball content is free to read but copyrighted. The app should link to it, not copy it.

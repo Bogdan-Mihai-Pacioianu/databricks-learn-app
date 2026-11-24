@@ -13,8 +13,8 @@
      "en": "Free account: Databricks Free Edition"
     },
     "def": {
-     "ro": "Free Edition este varianta gratuită, fără card, a Databricks, destinată învățării. Primești un workspace real, cu Unity Catalog și compute serverless, dar cu cote zilnice de utilizare.",
-     "en": "Free Edition is the free, no-card version of Databricks built for learning. You get a real workspace with Unity Catalog and serverless compute, but with daily usage quotas."
+     "ro": "Free Edition este varianta gratuită a Databricks, destinată învățării. Primești un workspace real, doar cu compute serverless și cote de utilizare: peste cotă, compute-ul se oprește până a doua zi (în cazuri extreme, până luna următoare).",
+     "en": "Free Edition is the free version of Databricks built for learning. You get a real workspace with serverless compute only and usage quotas: over quota, compute stops until the next day (in extreme cases, until next month)."
     },
     "expl": {
      "ro": "1. Deschide pagina Databricks Free Edition și alege Sign up.\n2. Autentifică-te cu Google, Microsoft sau e-mail.\n3. Așteaptă crearea automată a workspace-ului (câteva minute).\n4. Notează URL-ul de forma `https://<id>.cloud.databricks.com`; îl vei folosi în CLI.\n5. Explorează meniul din stânga: Workspace, Catalog, Jobs & Pipelines, SQL Editor.",
@@ -1070,8 +1070,8 @@
      "en": "Snowflake trial account (30 days)"
     },
     "def": {
-     "ro": "Trial-ul Snowflake oferă 30 de zile și credite gratuite (în mod curent 400 USD) fără angajament. Alegi cloud-ul, regiunea și ediția la înscriere.",
-     "en": "The Snowflake trial gives 30 days and free credits (currently 400 USD) with no commitment. You choose the cloud, region and edition at sign-up."
+     "ro": "Trial-ul Snowflake durează 30 de zile sau până epuizezi creditele gratuite primite (ce se întâmplă întâi) și nu cere date de plată. Alegi cloud-ul, regiunea și ediția la înscriere.",
+     "en": "The Snowflake trial lasts 30 days or until you use up its free credits (whichever comes first) and needs no payment details. You choose the cloud, region and edition at sign-up."
     },
     "expl": {
      "ro": "1. Deschide pagina de trial Snowflake și completează datele.\n2. Alege ediția (Standard sau Enterprise), cloud-ul și regiunea apropiată.\n3. Confirmă e-mailul și setează parola.\n4. Notează URL-ul contului, de forma `https://<org>-<cont>.snowflakecomputing.com`.\n5. Intră în Snowsight și explorează meniul.",
@@ -1172,8 +1172,8 @@
      "en": "1. Install: `pip install snowflake-cli` (or `pipx install snowflake-cli`).\n2. Add a connection: `snow connection add`.\n3. Test: `snow connection test`.\n4. Run SQL: `snow sql -q \"SELECT CURRENT_VERSION()\"`.\n5. List files in a stage: `snow stage list-files @lab_stage`."
     },
     "env": {
-     "ro": "Configurație: `~/.snowflake/config.toml`. Comenzi: `snow connection add`, `snow sql -q \"SHOW WAREHOUSES\"`, `snow sql -f script.sql`. Cont: `account = \"<org>-<cont>\"`.",
-     "en": "Configuration: `~/.snowflake/config.toml`. Commands: `snow connection add`, `snow sql -q \"SHOW WAREHOUSES\"`, `snow sql -f script.sql`. Account: `account = \"<org>-<account>\"`."
+     "ro": "Configurație: `~/.snowflake/config.toml` dacă folderul există, altfel pe Linux `~/.config/snowflake/config.toml` (pe macOS `~/Library/Application Support/snowflake/`); conexiunile în secțiuni `[connections.<nume>]`. Comenzi: `snow connection add`, `snow sql -q \"SHOW WAREHOUSES\"`, `snow sql -f script.sql`. Cont: `account = \"<org>-<cont>\"`.",
+     "en": "Configuration: `~/.snowflake/config.toml` if that folder exists, otherwise on Linux `~/.config/snowflake/config.toml` (on macOS `~/Library/Application Support/snowflake/`); connections go in `[connections.<name>]` sections. Commands: `snow connection add`, `snow sql -q \"SHOW WAREHOUSES\"`, `snow sql -f script.sql`. Account: `account = \"<org>-<account>\"`."
     },
     "pit": {
      "ro": "- Folosești identificatorul de cont greșit (cu `.snowflakecomputing.com`).\n- Parole în `config.toml` cu permisiuni largi: restricționează fișierul sau folosește key-pair.\n- Confunzi `snow` cu `snowsql` (CLI mai vechi, încă folosit).",

@@ -62,7 +62,7 @@ Fiecare tehnologie are documentație oficială gratuită cu un quickstart rulabi
 | 5 | Maintenance (expire snapshots, compaction) | https://iceberg.apache.org/docs/latest/maintenance/ | ASF | official docs | advanced | EN | gratuit | Întreținerea tabelelor: compactare, expirarea snapshot-urilor, orfani. | [C] |
 | 6 | PyIceberg | https://py.iceberg.apache.org/ | ASF | official docs | intermediate | EN | gratuit, Apache-2.0 | Bibliotecă Python pentru Iceberg fără JVM. | [C] |
 | 7 | docker-spark-iceberg (repo imagine quickstart) | https://github.com/databricks/docker-spark-iceberg | Databricks (ex-Tabular) | hands-on lab | beginner | EN | gratuit, open-source | Imaginea și notebook-urile folosite de quickstart-ul oficial. Repo-ul s-a mutat de la tabular-io la databricks. | [I] |
-| 8 | Apache Polaris quickstart (catalog REST Iceberg) | https://polaris.apache.org/docs/quickstart | ASF | hands-on lab | intermediate | EN | gratuit | Rulezi un catalog Iceberg REST open-source local. | [I] |
+| 8 | Apache Polaris quickstart (catalog REST Iceberg) | https://polaris.apache.org/releases/1.0.0/getting-started/ | ASF | hands-on lab | intermediate | EN | gratuit | Rulezi un catalog Iceberg REST open-source local. | [I] |
 | 9 | Apache Iceberg: The Definitive Guide (ediție gratuită Dremio) | https://www.dremio.com/guides/apache-iceberg-the-definitive-guide/ | Dremio / O'Reilly | open book (vendor e-book) | int–adv | EN | gratuit cu formular | Carte completă despre arhitectura Iceberg și utilizarea cu Spark și Flink. | [I] |
 
 **Deck `openlake`: Apache Hudi, interoperabilitate și Unity Catalog OSS**
