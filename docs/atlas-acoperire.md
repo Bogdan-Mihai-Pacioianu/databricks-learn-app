@@ -8,15 +8,15 @@ Generat de `tools/build_atlas.js`. Ținta: ≥ 98% din întrebările din băncil
 |---|---|---|---|---|---|---|---|
 | DP-750 | 4 | 28 | 388 | 388 (100%) | 0 | 0 | 0 |
 | DP-700 | 3 | 10 | 186 | 186 (100%) | 0 | 0 | 0 |
-| Databricks DE Associate | 7 | 22 | 435 | 435 (100%) | 17 | 0 | 0 |
-| Databricks DE Professional | 9 | 27 | 180 | 180 (100%) | 0 | 0 | 0 |
+| Databricks DE Associate | 7 | 22 | 445 | 445 (100%) | 27 | 0 | 0 |
+| Databricks DE Professional | 9 | 27 | 229 | 228 (99.6%) | 48 | 0 | 0 |
 | Spark Developer Associate | 7 | 20 | 273 | 273 (100%) | 0 | 0 | 0 |
 | Tehnica de examen | 4 | 4 | 49 | 49 (100%) | 49 | 0 | 4 |
 | DEA-C01 | 4 | 17 | 146 | 146 (100%) | 0 | 0 | 0 |
 | Google PDE | 5 | 19 | 135 | 135 (100%) | 0 | 0 | 0 |
 | COF-C03 | 5 | 7 | 222 | 222 (100%) | 87 | 0 | 0 |
 
-**Total:** 2014 din 2014 întrebări legate de un concept (100%).
+**Total:** 2072 din 2073 întrebări legate de un concept (100%).
 
 ## Arii tehnice
 

@@ -7153,6 +7153,7 @@
         coverage.appendChild(section);
       });
       act.appendChild(coverage);
+      renderOfficialObjectives168(act, e.id);
     }
     studySection132(body,__t("Antrenament și recapitulare"),"training").appendChild(act);
 
@@ -7174,6 +7175,41 @@
     studyOutline132(body);
     setFootLab(__t("Închide"), true, function () { inchideLaborator(); });
     $("#lab-scroll").scrollTop = 0;
+  }
+
+  /** 2.9.0: obiectivele oficiale din ghidul examenului (SEED.officialObjectives168), cu textul exact din ghid,
+   *  întrebările legate, conceptele din Hartă și sursele din documentație. */
+  function renderOfficialObjectives168(host, examId) {
+    var list = (SEED.officialObjectives168 || []).filter(function (o) { return o.exam === examId; });
+    if (!list.length) return;
+    var en = __t.lang === "en", box = el("details", "unit");
+    box.setAttribute("data-official168", examId);
+    box.appendChild(el("summary", null, __t("Obiectivele oficiale din ghid · ") + list.length));
+    box.appendChild(el("p", "muted", __t("Textul exact din ghidul de examen, cu întrebările legate, conceptele din Hartă și sursele din documentație.")));
+    list.forEach(function (o) {
+      var item = el("details"); item.setAttribute("data-official-objective168", o.id);
+      item.appendChild(el("summary", null, o.num + " · " + (en ? o.official : o.text)));
+      if (!en) item.appendChild(el("p", "muted", __t("Textul din ghid: ") + o.official));
+      var qs = o.questionIds.map(function (id) { return questionById(id); }).filter(Boolean);
+      var run = el("button", "btn mini", __t("Exersează obiectivul · ") + Math.min(qs.length, 15));
+      run.disabled = !qs.length;
+      run.onclick = function () { startRun(qs.slice(0, 15).map(function (q) { return { type: "exam", q: q, exam: examId }; }), { titlu: o.num + " · " + (en ? o.official : o.text) }); };
+      item.appendChild(run);
+      o.from.forEach(function (cid) {
+        var c = atlasConcept163(cid); if (!c) return;
+        var b = el("button", "btn mini ghost", __t("Hartă · ") + tc163(c.t));
+        b.onclick = function () { atlasOpenConcept163(cid); };
+        item.appendChild(b);
+      });
+      if (o.docs.length) {
+        var sv = el("div", "surse"), row = el("div");
+        sv.appendChild(el("div", "surse-et", __t("DOCUMENTAȚIE")));
+        o.docs.forEach(function (d) { var a = el("a", null, d[0]); a.href = d[1]; a.target = "_blank"; a.rel = "noopener noreferrer"; row.appendChild(a); });
+        sv.appendChild(row); item.appendChild(sv);
+      }
+      box.appendChild(item);
+    });
+    host.appendChild(box);
   }
 
   function startCurriculum(deck, level, skillId) {

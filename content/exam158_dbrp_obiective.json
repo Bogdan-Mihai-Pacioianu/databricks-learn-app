@@ -1,0 +1,1080 @@
+[
+ {
+  "exam": "dbrp",
+  "dom": "Scrierea codului de procesare",
+  "src": "https://docs.databricks.com/aws/en/udf/unity-catalog",
+  "q": "O funcție de normalizare trebuie folosită de mai multe echipe, iar accesul la ea trebuie controlat. Ce variantă de UDF alegi?",
+  "ok": "Funcție Unity Catalog + GRANT EXECUTE",
+  "bad": [
+   [
+    "UDF Python înregistrat cu spark.udf.register în notebook",
+    "E un UDF de sesiune: nu e guvernat și nu e partajat între sesiuni."
+   ],
+   [
+    "Funcție Python definită în fiecare notebook care o folosește",
+    "Copiile nu sunt guvernate și se pot desincroniza între echipe."
+   ],
+   [
+    "Fișier .py copiat în workspace-ul fiecărei echipe",
+    "Copierea nu oferă control prin privilegii și nici o versiune unică."
+   ]
+  ],
+  "e": "UDF-urile din Unity Catalog sunt persistate și reutilizabile între sesiuni, iar accesul e guvernat. Pentru a rula funcția, utilizatorul are nevoie de EXECUTE pe funcție și de drepturile de utilizare pe catalog și schemă."
+ },
+ {
+  "exam": "dbrp",
+  "dom": "Scrierea codului de procesare",
+  "src": "https://docs.databricks.com/aws/en/udf/",
+  "q": "Un UDF Python pe rând calculează o valoare din două coloane numerice și încetinește jobul. Logica se poate scrie cu funcții Spark. Ce faci?",
+  "ok": "Rescrii logica cu funcții built-in",
+  "bad": [
+   [
+    "Îl transformi într-un pandas UDF care primește coloanele ca Series",
+    "E mai rapid decât un UDF pe rând, dar datele tot ies din JVM; funcțiile built-in rămân mai eficiente."
+   ],
+   [
+    "Mărești numărul de partiții și păstrezi UDF-ul Python",
+    "Paralelismul nu elimină serializarea fiecărui rând în afara JVM."
+   ],
+   [
+    "Îl muți într-un UDF de sesiune înregistrat la începutul jobului",
+    "Locul definiției nu schimbă costul execuției pe rând."
+   ]
+  ],
+  "e": "Documentația spune că funcțiile built-in și UDF-urile SQL sunt cele mai eficiente opțiuni. UDF-urile Python și pandas trebuie să serializeze datele și să le mute în afara JVM. UDF-urile sunt pentru logica greu de exprimat cu funcțiile Spark."
+ },
+ {
+  "exam": "dbrp",
+  "dom": "Scrierea codului de procesare",
+  "src": "https://docs.databricks.com/aws/en/udf/pandas",
+  "q": "Scrii un UDF Series → Series cu decoratorul @pandas_udf. Ce trebuie să returneze funcția Python?",
+  "ok": "Un pandas Series de aceeași lungime ca intrarea",
+  "bad": [
+   [
+    "O singură valoare scalară pentru tot lotul",
+    "Asta e varianta Series → scalar, folosită pentru agregare."
+   ],
+   [
+    "Un DataFrame Spark cu aceleași coloane",
+    "Funcția lucrează cu pandas pe un lot, nu cu DataFrame-uri Spark."
+   ],
+   [
+    "Un iterator de rânduri Python, câte unul pe înregistrare",
+    "Asta ar însemna procesare pe rând, opusul unui UDF vectorizat."
+   ]
+  ],
+  "e": "Un pandas UDF (vectorizat) folosește Apache Arrow pentru transfer și pandas pentru prelucrare. Spark împarte datele în loturi, apelează funcția pe fiecare lot și concatenează rezultatele. În varianta Series → Series, funcția primește un Series și returnează un Series de aceeași lungime."
+ },
+ {
+  "exam": "dbrp",
+  "dom": "Scrierea codului de procesare",
+  "src": "https://docs.databricks.com/aws/en/dev-tools/cli/reference/jobs-commands",
+  "q": "Un pipeline CI trebuie să pornească un job Lakeflow Jobs existent și să rețină identificatorul rulării. Ce comandă CLI folosești?",
+  "ok": "databricks jobs run-now JOB_ID",
+  "bad": [
+   [
+    "databricks jobs list-runs --job-id JOB_ID",
+    "Listează rulările existente; nu pornește o rulare nouă."
+   ],
+   [
+    "databricks jobs get-run RUN_ID",
+    "Citește metadatele unei rulări care există deja."
+   ],
+   [
+    "databricks bundle validate",
+    "Validează configurația bundle-ului; nu rulează jobul."
+   ]
+  ],
+  "e": "`databricks jobs run-now` pornește jobul și returnează run_id-ul rulării declanșate. Cu run_id poți urmări apoi rularea prin `databricks jobs get-run`."
+ },
+ {
+  "exam": "dbrp",
+  "dom": "Scrierea codului de procesare",
+  "src": "https://docs.databricks.com/aws/en/dev-tools/cli/reference/jobs-commands",
+  "q": "O rulare cu 6 taskuri a eșuat la 2 dintre ele. Din CLI, vrei să rulezi din nou doar taskurile eșuate. Ce folosești?",
+  "ok": "databricks jobs repair-run cu --rerun-all-failed-tasks",
+  "bad": [
+   [
+    "databricks jobs run-now JOB_ID, apoi anulezi taskurile reușite",
+    "Pornește o rulare nouă cu toate taskurile, inclusiv cele reușite."
+   ],
+   [
+    "databricks jobs get-run RUN_ID --include-history",
+    "Doar citește starea rulării."
+   ],
+   [
+    "Ștergi jobul și îl recreezi din UI",
+    "Pierzi istoricul și rulezi totul de la capăt."
+   ]
+  ],
+  "e": "`databricks jobs repair-run` rulează din nou unul sau mai multe taskuri ale unei rulări. Opțiunea --rerun-all-failed-tasks alege taskurile eșuate, iar --rerun-dependent-tasks le include și pe cele dependente."
+ },
+ {
+  "exam": "dbrp",
+  "dom": "Scrierea codului de procesare",
+  "src": "https://docs.databricks.com/aws/en/ldp/streaming-tables",
+  "q": "Fișiere JSON noi sosesc continuu în cloud storage și nu se modifică după ce ajung. Ce obiect alegi pentru stratul bronze într-un pipeline Lakeflow?",
+  "ok": "Un streaming table",
+  "bad": [
+   [
+    "Un materialized view",
+    "E potrivit pentru rezultate precalculate și reîmprospătate, nu pentru ingestia incrementală a fiecărui rând."
+   ],
+   [
+    "Un view temporar",
+    "Nu stochează date și nu ține evidența fișierelor deja procesate."
+   ],
+   [
+    "Un view standard peste directorul de fișiere",
+    "Recitește sursa la fiecare interogare și nu e incremental."
+   ]
+  ],
+  "e": "Streaming tables sunt gândite pentru surse append-only și procesează fiecare rând de intrare o singură dată. Sunt potrivite pentru ingestie, când datele sosesc continuu."
+ },
+ {
+  "exam": "dbrp",
+  "dom": "Scrierea codului de procesare",
+  "src": "https://docs.databricks.com/aws/en/ldp/materialized-views",
+  "q": "Un materialized view rulează pe compute clasic și fiecare update durează mult, deși s-au schimbat puține rânduri. Care e explicația?",
+  "ok": "Pe compute clasic, MV-ul e recalculat complet",
+  "bad": [
+   [
+    "Materialized views nu suportă agregări",
+    "Pot face agregări; problema e modul de reîmprospătare."
+   ],
+   [
+    "Trebuie rulat VACUUM înainte de fiecare refresh",
+    "VACUUM curăță fișiere vechi, nu face refresh-ul incremental."
+   ],
+   [
+    "Streaming tables sunt recalculate complet, iar MV-ul moștenește asta",
+    "Streaming tables procesează fiecare rând o dată; afirmația e inversată."
+   ]
+  ],
+  "e": "Documentația: reîmprospătarea incrementală a unui materialized view cere compute serverless. Pe compute clasic, materialized view-ul e recalculat complet la fiecare update."
+ },
+ {
+  "exam": "dbrp",
+  "dom": "Scrierea codului de procesare",
+  "src": "https://docs.databricks.com/aws/en/ldp/materialized-views",
+  "q": "Bronze vine din Auto Loader; gold e o agregare peste un silver care primește corecturi și ștergeri. Ce combinație alegi?",
+  "ok": "Streaming table bronze, materialized view gold",
+  "bad": [
+   [
+    "Materialized view pentru bronze, streaming table pentru gold",
+    "Inversat: agregarea peste date corectate nu e append-only."
+   ],
+   [
+    "Streaming table pentru ambele straturi",
+    "Un streaming table nu reflectă corecturile din sursă în agregatul gold."
+   ],
+   [
+    "View standard pentru ambele straturi",
+    "Nimic nu e precalculat, iar bronze nu mai e incremental."
+   ]
+  ],
+  "e": "Streaming tables procesează fiecare rând o dată și sunt pentru surse append-only. Materialized views sunt precalculate, se reîmprospătează și reflectă schimbările din sursă, deci se potrivesc la agregatele gold."
+ },
+ {
+  "exam": "dbrp",
+  "dom": "Scrierea codului de procesare",
+  "src": "https://docs.databricks.com/aws/en/structured-streaming/",
+  "q": "O echipă vrea transformări în SQL, iar orchestrarea, checkpoint-urile și recuperarea să nu fie scrise de mână. Ce alege: Lakeflow pipelines sau Structured Streaming orchestrat manual?",
+  "ok": "Lakeflow pipelines (Spark Declarative Pipelines)",
+  "bad": [
+   [
+    "Structured Streaming, cu joburi Lakeflow pentru orchestrare",
+    "Merge, dar checkpoint-urile și orchestrarea rămân în grija echipei."
+   ],
+   [
+    "Un notebook cu spark.read programat zilnic",
+    "E batch complet, fără procesare incrementală și fără recuperare din checkpoint."
+   ],
+   [
+    "COPY INTO rulat la fiecare oră",
+    "Încarcă fișiere, dar nu orchestrează transformările în lanț."
+   ]
+  ],
+  "e": "Documentația Structured Streaming spune că pipeline-urile gestionează orchestrarea, checkpoint-urile și recuperarea, iar tu definești transformările în SQL sau Python."
+ },
+ {
+  "exam": "dbrp",
+  "dom": "Scrierea codului de procesare",
+  "src": "https://docs.databricks.com/aws/en/ldp/concepts/spark-declarative-pipelines",
+  "q": "Ai nevoie de SCD tip 2 cu AUTO CDC. Poți folosi Apache Spark Declarative Pipelines open source sau îți trebuie Lakeflow pipelines?",
+  "ok": "Lakeflow pipelines: AUTO CDC nu există în SDP open source",
+  "bad": [
+   [
+    "SDP open source, care include AUTO CDC",
+    "Documentația spune explicit că AUTO CDC nu e disponibil în SDP."
+   ],
+   [
+    "Orice Spark 4, fiindcă AUTO CDC face parte din Structured Streaming",
+    "AUTO CDC e o funcție a Lakeflow pipelines, nu a Structured Streaming."
+   ],
+   [
+    "Delta Sharing, care aplică istoria SCD la primire",
+    "Delta Sharing partajează date; nu construiește istoric SCD."
+   ]
+  ],
+  "e": "Lakeflow pipelines extind Apache Spark Declarative Pipelines (SDP). AUTO CDC, cu SCD tip 1 și 2, e marcat ca disponibil doar în Lakeflow. Tot doar acolo sunt update flows și sink-urile foreachBatch."
+ },
+ {
+  "exam": "dbrp",
+  "dom": "Scrierea codului de procesare",
+  "src": "https://docs.databricks.com/aws/en/ldp/concepts",
+  "q": "Cum tratează un Lakeflow pipeline o eroare tranzitorie în timpul unui update?",
+  "ok": "Progresiv: task Spark, flow, apoi pipeline",
+  "bad": [
+   [
+    "Se oprește la prima eroare și așteaptă intervenția operatorului",
+    "Pipeline-urile reîncearcă automat erorile tranzitorii."
+   ],
+   [
+    "Doar jobul care îl orchestrează îl poate relua",
+    "Reîncercarea e și în pipeline, pe mai multe niveluri."
+   ],
+   [
+    "Reia procesarea de la ultimul VACUUM",
+    "VACUUM nu e un punct de reluare."
+   ]
+  ],
+  "e": "Documentația conceptelor: pipeline-urile reîncearcă erorile tranzitorii progresiv, de la taskul Spark la flow și apoi la tot pipeline-ul. SDP orchestrează automat și organizează dependențele dintre flow-uri."
+ },
+ {
+  "exam": "dbrp",
+  "dom": "Scrierea codului de procesare",
+  "src": "https://docs.databricks.com/aws/en/jobs/tasks/for-each",
+  "q": "Același notebook trebuie rulat pentru fiecare din cele 40 de țări dintr-o listă, într-un singur job. Ce task de control folosești?",
+  "ok": "For each peste lista de țări",
+  "bad": [
+   [
+    "Un task If/else condition cu 40 de ramuri",
+    "Alege între ramuri; nu repetă un task pentru o listă."
+   ],
+   [
+    "40 de taskuri copiate manual",
+    "Merge, dar e greu de întreținut și nu urmează lista dinamic."
+   ],
+   [
+    "Run if: All done pe un singur task",
+    "Run if decide dacă rulează un task, nu de câte ori."
+   ]
+  ],
+  "e": "Taskul For each rulează un task imbricat în buclă, pentru fiecare valoare din lista de intrări."
+ },
+ {
+  "exam": "dbrp",
+  "dom": "Scrierea codului de procesare",
+  "src": "https://docs.databricks.com/aws/en/jobs/tasks/if-else",
+  "q": "Taskul de publicare trebuie sărit dacă taskul anterior raportează 0 rânduri noi. Ce adaugi în job?",
+  "ok": "Un task If/else înaintea publicării",
+  "bad": [
+   [
+    "Un task For each peste rezultatul anterior",
+    "Repetă un task; nu alege o ramură."
+   ],
+   [
+    "O politică de retry pe publicare",
+    "Reîncearcă după eșec; nu evită rularea."
+   ],
+   [
+    "Un file arrival trigger pe job",
+    "Decide când pornește jobul, nu ce taskuri rulează în interior."
+   ]
+  ],
+  "e": "Taskul If/else adaugă logică booleană în graful de taskuri: ramura aleasă depinde de condiție, iar celelalte taskuri sunt sărite."
+ },
+ {
+  "exam": "dbrp",
+  "dom": "Scrierea codului de procesare",
+  "src": "https://docs.databricks.com/aws/en/jobs/tasks/for-each",
+  "q": "Un task For each primește o listă de 12 regiuni. Ce rulează efectiv pentru fiecare element?",
+  "ok": "Taskul imbricat, o dată pe intrare",
+  "bad": [
+   [
+    "Tot jobul, de la primul task",
+    "For each repetă doar taskul imbricat."
+   ],
+   [
+    "Un singur task care primește lista concatenată",
+    "Asta ar fi o singură rulare, nu o buclă."
+   ],
+   [
+    "Un pipeline nou creat pentru fiecare element",
+    "For each nu creează resurse noi."
+   ]
+  ],
+  "e": "For each rulează taskul imbricat în buclă, câte o dată pentru fiecare valoare de intrare."
+ },
+ {
+  "exam": "dbrp",
+  "dom": "Scrierea codului de procesare",
+  "src": "https://docs.databricks.com/aws/en/compute/serverless/performance-modes",
+  "q": "Un job serverless nocturn nu are un termen strict, iar echipa vrea să consume mai puține DBU. Ce setare schimbi?",
+  "ok": "Dezactivezi Performance optimized: modul standard",
+  "bad": [
+   [
+    "Păstrezi performance-optimized, fiindcă DBU-ul lui e mai ieftin",
+    "Ambele moduri au același preț pe DBU; standard consumă mai puține DBU."
+   ],
+   [
+    "Setezi modul standard doar pe un task din job",
+    "Modul se setează pe job și nu poate diferi între taskuri."
+   ],
+   [
+    "Muți jobul pe compute clasic, singurul cu mod economic",
+    "Serverless are deja modul standard."
+   ]
+  ],
+  "e": "Joburile serverless rulează implicit în modul performance-optimized, cu pornire de obicei sub un minut. În modul standard, pornirea durează de obicei 4–6 minute, dar se consumă mai puține DBU. Rezultatele sunt aceleași, iar prețul pe DBU e identic."
+ },
+ {
+  "exam": "dbrp",
+  "dom": "Scrierea codului de procesare",
+  "src": "https://docs.databricks.com/aws/en/compute/serverless/dependencies",
+  "q": "Un notebook serverless are nevoie de un wheel intern al echipei. Cum îl instalezi?",
+  "ok": "Din volum UC, prin panoul Environment",
+  "bad": [
+   [
+    "Cu un init script pe cluster",
+    "Serverless nu suportă init scripts sau compute policies."
+   ],
+   [
+    "Instalezi PySpark propriu împreună cu wheel-ul",
+    "Documentația avertizează: nu instala PySpark pe serverless."
+   ],
+   [
+    "Printr-o compute policy cu lista de librării",
+    "Serverless nu suportă compute policies."
+   ]
+  ],
+  "e": "Pe serverless, dependențele se adaugă din panoul Environment. Wheel-urile pot sta în workspace files sau în volume Unity Catalog (/Volumes/...). Formatul acceptat e cel dintr-un fișier requirements.txt."
+ },
+ {
+  "exam": "dbrp",
+  "dom": "Scrierea codului de procesare",
+  "src": "https://docs.databricks.com/aws/en/jobs/run-serverless-jobs",
+  "q": "Un task serverless trimite plăți la un API extern și nu are voie să ruleze de două ori. Ce setare verifici?",
+  "ok": "Dezactivezi auto-optimizarea serverless",
+  "bad": [
+   [
+    "Activezi memoria High pentru task",
+    "Schimbă memoria disponibilă, nu reîncercările."
+   ],
+   [
+    "Treci jobul pe performance-optimized",
+    "Modul de performanță nu controlează reîncercările."
+   ],
+   [
+    "Nimic: auto-optimizarea nu reîncearcă taskuri",
+    "Documentația spune că poate include reîncercări suplimentare."
+   ]
+  ],
+  "e": "Auto-optimizarea serverless e activă implicit: optimizează compute-ul și reîncearcă taskurile eșuate. Databricks recomandă s-o lași activă și s-o dezactivezi doar pentru workload-urile care trebuie executate cel mult o dată."
+ },
+ {
+  "exam": "dbrp",
+  "dom": "Ingestie și achiziție",
+  "src": "https://docs.databricks.com/aws/en/ingestion/lakeflow-connect/cdc-overview",
+  "q": "Ce componente creează un conector gestionat Lakeflow Connect pentru SQL Server, în arhitectura standard bazată pe gateway?",
+  "ok": "Gateway clasic + pipeline serverless",
+  "bad": [
+   [
+    "Un gateway serverless și un pipeline pe compute clasic",
+    "Inversat: gateway-ul rulează pe compute clasic, pipeline-ul pe serverless."
+   ],
+   [
+    "Un singur job JDBC programat",
+    "Conectorul gestionat folosește CDC, nu citiri JDBC complete programate."
+   ],
+   [
+    "Un share Delta Sharing creat în baza sursă",
+    "Delta Sharing nu extrage date din SQL Server."
+   ]
+  ],
+  "e": "Gateway-ul de ingestie extrage snapshot-uri, jurnale de schimbări și metadate. Rulează continuu pe compute clasic și pune datele într-un volum de staging. Pipeline-ul de ingestie rulează pe serverless și scrie în streaming tables."
+ },
+ {
+  "exam": "dbrp",
+  "dom": "Ingestie și achiziție",
+  "src": "https://docs.databricks.com/aws/en/ingestion/lakeflow-connect/postgresql-source-setup",
+  "q": "Ce mecanism folosește conectorul Lakeflow Connect pentru PostgreSQL ca să urmărească schimbările din tabele?",
+  "ok": "Replicarea logică, cu pluginul pgoutput",
+  "bad": [
+   [
+    "Change tracking, ca la SQL Server",
+    "Change tracking e mecanismul SQL Server, nu PostgreSQL."
+   ],
+   [
+    "Exporturi CSV zilnice citite cu Auto Loader",
+    "Asta e un flux construit de mână, nu conectorul gestionat."
+   ],
+   [
+    "Triggere pe tabele care scriu într-o coadă",
+    "Conectorul nu cere triggere în baza sursă."
+   ]
+  ],
+  "e": "Conectorul PostgreSQL folosește replicarea logică. Cere PostgreSQL 13 sau mai nou și suportă doar pluginul pgoutput. La data verificării, conectorul era în Public Preview."
+ },
+ {
+  "exam": "dbrp",
+  "dom": "Ingestie și achiziție",
+  "src": "https://docs.databricks.com/aws/en/ingestion/lakeflow-connect/cdc-overview",
+  "q": "Unde ajung datele ingerate de un conector Lakeflow Connect pentru MySQL, PostgreSQL sau SQL Server?",
+  "ok": "În streaming tables din Unity Catalog",
+  "bad": [
+   [
+    "În tabele externe din hive_metastore",
+    "Destinația e guvernată de Unity Catalog."
+   ],
+   [
+    "Direct în materialized views",
+    "Conectorul scrie în streaming tables; MV-urile se construiesc după."
+   ],
+   [
+    "Doar în fișiere din volumul de staging",
+    "Staging-ul e intermediar și se golește automat după 30 de zile."
+   ]
+  ],
+  "e": "Destinațiile sunt streaming tables, adică tabele Delta cu suport pentru procesare incrementală. La prima rulare se ingerează toate datele selectate, apoi doar schimbările."
+ },
+ {
+  "exam": "dbrp",
+  "dom": "Manipularea datelor",
+  "src": "https://docs.databricks.com/aws/en/sql/language-manual/functions/try_parse_json",
+  "q": "Unele payload-uri JSON din bronze sunt invalide. Vrei o coloană VARIANT în care rândurile invalide primesc NULL, fără ca interogarea să cadă. Ce funcție folosești?",
+  "ok": "try_parse_json",
+  "bad": [
+   [
+    "parse_json",
+    "La JSON invalid aruncă MALFORMED_RECORD_IN_PARSING."
+   ],
+   [
+    "variant_get",
+    "Extrage o valoare dintr-un VARIANT existent; nu parsează string-ul."
+   ],
+   [
+    "regexp_extract pe coloana string",
+    "Nu produce o coloană VARIANT."
+   ]
+  ],
+  "e": "try_parse_json returnează NULL când string-ul nu e JSON valid, iar parse_json aruncă eroare. Databricks recomandă VARIANT în locul string-urilor JSON pentru date semi-structurate."
+ },
+ {
+  "exam": "dbrp",
+  "dom": "Manipularea datelor",
+  "src": "https://docs.databricks.com/aws/en/semi-structured/variant",
+  "q": "Coloana raw e de tip VARIANT. Cum extragi prețul din store.bicycle ca DOUBLE?",
+  "ok": "raw:store.bicycle.price::DOUBLE",
+  "bad": [
+   [
+    "raw:Store.Bicycle.price::DOUBLE, fiindcă numele câmpurilor nu țin cont de majuscule",
+    "Numele câmpurilor din VARIANT țin cont de majuscule."
+   ],
+   [
+    "raw::store.bicycle.price",
+    "`::` face conversia de tip; câmpul de nivel 1 se alege cu `:`."
+   ],
+   [
+    "explode(raw) și filtrezi după cheia price",
+    "explode desface tablouri, nu navighează un câmp după cale."
+   ]
+  ],
+  "e": "Cu `:` alegi câmpul de nivel 1, cu `.` sau `[<cheie>]` câmpurile imbricate, iar cu `::` sau cast convertești tipul. Numele câmpurilor țin cont de majuscule."
+ },
+ {
+  "exam": "dbrp",
+  "dom": "Manipularea datelor",
+  "src": "https://docs.databricks.com/aws/en/sql/language-manual/functions/try_variant_get",
+  "q": "Un câmp dintr-un VARIANT există, dar nu se poate converti la tipul cerut. Ce returnează variant_get și ce returnează try_variant_get?",
+  "ok": "variant_get: eroare; try_variant_get: NULL",
+  "bad": [
+   [
+    "variant_get dă NULL; try_variant_get dă eroare",
+    "E invers."
+   ],
+   [
+    "Ambele dau NULL",
+    "variant_get aruncă eroare la o conversie imposibilă."
+   ],
+   [
+    "Ambele dau eroare",
+    "try_variant_get e varianta care returnează NULL."
+   ]
+  ],
+  "e": "variant_get(expr, cale, tip) returnează NULL când obiectul lipsește și aruncă INVALID_VARIANT_CAST când conversia nu e posibilă. try_variant_get returnează NULL și în al doilea caz."
+ },
+ {
+  "exam": "dbrp",
+  "dom": "Monitorizare și alertare",
+  "src": "https://docs.databricks.com/api/jobs/v2/run",
+  "q": "Un script de monitorizare folosește Jobs API ca să listeze rulările unui job. Ce endpoint REST apelează?",
+  "ok": "GET /api/2.2/jobs/runs/list",
+  "bad": [
+   [
+    "POST /api/2.2/jobs/runs/repair",
+    "Repară o rulare; nu le listează."
+   ],
+   [
+    "GET /api/2.2/jobs/get",
+    "Returnează setările jobului, nu rulările lui."
+   ],
+   [
+    "POST /api/2.2/jobs/run-now",
+    "Pornește o rulare nouă."
+   ]
+  ],
+  "e": "Referința Jobs API folosește versiunea 2.2: runs/list listează rulările, runs/get citește o rulare, iar runs/repair o repară."
+ },
+ {
+  "exam": "dbrp",
+  "dom": "Monitorizare și alertare",
+  "src": "https://docs.databricks.com/aws/en/dev-tools/cli/reference/jobs-commands",
+  "q": "Din CLI vrei doar rulările active ale unui job, ordonate de la cea mai recentă. Ce comandă folosești?",
+  "ok": "databricks jobs list-runs --job-id JOB_ID --active-only",
+  "bad": [
+   [
+    "databricks jobs run-now JOB_ID și citești rezultatul",
+    "Pornește o rulare nouă."
+   ],
+   [
+    "databricks jobs repair-run RUN_ID --rerun-dependent-tasks",
+    "Reia taskurile unei rulări eșuate."
+   ],
+   [
+    "databricks bundle run",
+    "Rulează o resursă dintr-un bundle; nu listează rulări."
+   ]
+  ],
+  "e": "`databricks jobs list-runs` listează rulările în ordinea descrescătoare a orei de start. Opțiunile --active-only și --job-id restrâng lista."
+ },
+ {
+  "exam": "dbrp",
+  "dom": "Monitorizare și alertare",
+  "src": "https://docs.databricks.com/api/jobs/v2/run",
+  "q": "Ai run_id-ul unei rulări și vrei detaliile ei prin Jobs API. Ce endpoint folosești?",
+  "ok": "GET /api/2.2/jobs/runs/get",
+  "bad": [
+   [
+    "GET /api/2.2/jobs/runs/list",
+    "Listează rulări; pentru una anume folosești runs/get."
+   ],
+   [
+    "GET /api/2.2/jobs/get",
+    "Returnează definiția jobului."
+   ],
+   [
+    "POST /api/2.2/jobs/runs/repair",
+    "Modifică starea rulării prin reluare."
+   ]
+  ],
+  "e": "runs/get returnează metadatele unei singure rulări. Echivalentul din CLI e `databricks jobs get-run RUN_ID`."
+ },
+ {
+  "exam": "dbrp",
+  "dom": "Monitorizare și alertare",
+  "src": "https://docs.databricks.com/aws/en/ldp/monitor-event-logs",
+  "q": "Vrei numărul de rânduri trecute, eșuate și eliminate de fiecare expectation dintr-un pipeline. De unde iei datele?",
+  "ok": "Event log: flow_progress",
+  "bad": [
+   [
+    "Din system.billing.usage",
+    "Tabelul are consumul, nu metricile de calitate."
+   ],
+   [
+    "Din Spark UI-ul driverului",
+    "Spark UI arată execuția, nu rezultatele expectations."
+   ],
+   [
+    "Din DESCRIBE HISTORY pe tabelul țintă",
+    "Istoricul Delta arată operațiile, nu rezultatele pe expectation."
+   ]
+  ],
+  "e": "Event log-ul pipeline-ului conține audit, verificări de calitate, progres și lineage. Metricile sunt în details:flow_progress.data_quality.expectations (passed_records, failed_records, dropped_records). Interogarea de bază: SELECT * FROM event_log(<pipelineId>)."
+ },
+ {
+  "exam": "dbrp",
+  "dom": "Monitorizare și alertare",
+  "src": "https://docs.databricks.com/aws/en/ldp/monitor-event-logs",
+  "q": "Implicit, cine poate interoga tabelul event log al unui pipeline?",
+  "ok": "Doar utilizatorul run-as",
+  "bad": [
+   [
+    "Oricine are SELECT pe tabelele țintă ale pipeline-ului",
+    "Accesul la date nu dă acces la event log."
+   ],
+   [
+    "Toți utilizatorii contului",
+    "Implicit, accesul e restrâns."
+   ],
+   [
+    "Doar adminii metastore-ului",
+    "Documentația numește utilizatorul run-as."
+   ]
+  ],
+  "e": "Implicit, event log-ul e un tabel Delta ascuns, numit event_log_{pipeline_id}, pe care îl poate interoga doar utilizatorul run-as. Ca să-l folosești și altfel, îl publici într-un tabel Unity Catalog din Advanced settings."
+ },
+ {
+  "exam": "dbrp",
+  "dom": "Monitorizare și alertare",
+  "src": "https://docs.databricks.com/aws/en/ldp/monitor-event-logs",
+  "q": "Echipa de operare vrea event log-ul pipeline-ului ca tabel Unity Catalog cu nume stabil. Ce faci?",
+  "ok": "Publicare din Advanced settings",
+  "bad": [
+   [
+    "Copiezi periodic fișierele lui din DBFS",
+    "Nu e mecanismul documentat; publicarea e o setare a pipeline-ului."
+   ],
+   [
+    "Activezi Change Data Feed pe tabelele țintă",
+    "CDF expune schimbările din date, nu evenimentele pipeline-ului."
+   ],
+   [
+    "Nu se poate: event log-ul există doar în UI",
+    "Event log-ul e un tabel Delta și poate fi publicat."
+   ]
+  ],
+  "e": "În Advanced settings, obiectul event_log are catalog, schema și name. Documentația recomandă și tabelul de sistem pipeline_events (în Beta) pentru interogarea evenimentelor."
+ },
+ {
+  "exam": "dbrp",
+  "dom": "Monitorizare și alertare",
+  "src": "https://docs.databricks.com/aws/en/sql/user/alerts/",
+  "q": "Vrei o notificare când rândurile respinse dintr-o oră trec de 100. Ce mecanism de alertă Databricks folosești?",
+  "ok": "Un alert Databricks SQL programat",
+  "bad": [
+   [
+    "Un materialized view cu agregarea pe oră",
+    "Precalculează rezultatul, dar nu trimite notificări."
+   ],
+   [
+    "Un VACUUM programat",
+    "Curăță fișiere; nu evaluează condiții."
+   ],
+   [
+    "Un table update trigger pe tabelul de respingeri",
+    "Pornește un job; nu evaluează un prag."
+   ]
+  ],
+  "e": "Alertele Databricks SQL rulează interogări programat și notifică atunci când condiția e îndeplinită. Ghidul de examen le numește „Lakehouse alerts”, iar pagina din documentație „Databricks SQL alerts”."
+ },
+ {
+  "exam": "dbrp",
+  "dom": "Monitorizare și alertare",
+  "src": "https://docs.databricks.com/aws/en/sql/user/alerts/",
+  "q": "Ce stări poate avea evaluarea unui alert Databricks SQL?",
+  "ok": "OK, TRIGGERED sau ERROR",
+  "bad": [
+   [
+    "SUCCESS, FAILED sau SKIPPED",
+    "Acestea seamănă cu stările rulărilor de job, nu ale alertelor."
+   ],
+   [
+    "GREEN, YELLOW sau RED",
+    "Nu sunt stările documentate."
+   ],
+   [
+    "PENDING sau DONE",
+    "Nu sunt stările documentate."
+   ]
+  ],
+  "e": "Evaluările se încheie cu OK, TRIGGERED sau ERROR. Istoricul alertei arată rezultatele evaluărilor trecute."
+ },
+ {
+  "exam": "dbrp",
+  "dom": "Monitorizare și alertare",
+  "src": "https://docs.databricks.com/aws/en/sql/user/alerts/",
+  "q": "Alerta trebuie evaluată imediat după ce taskul de încărcare se termină, nu la o oră fixă. Cum o integrezi?",
+  "ok": "Ca task SQL alert în job, după taskul de încărcare",
+  "bad": [
+   [
+    "Programezi alerta la ora la care încărcarea se termină de obicei",
+    "Dacă încărcarea întârzie, alerta citește date incomplete."
+   ],
+   [
+    "Pui condiția într-un expectation ON VIOLATION FAIL UPDATE",
+    "Asta oprește pipeline-ul; nu trimite alerta despre prag."
+   ],
+   [
+    "Pui un file arrival trigger pe tabelul țintă",
+    "File arrival urmărește fișiere într-o locație de storage."
+   ]
+  ],
+  "e": "Alertele pot rula ca taskuri SQL alert în Lakeflow Jobs, deci pot depinde de taskul care încarcă datele."
+ },
+ {
+  "exam": "dbrp",
+  "dom": "Monitorizare și alertare",
+  "src": "https://docs.databricks.com/aws/en/jobs/monitor",
+  "q": "În UI vrei istoricul rulărilor unui job pe fiecare task, cu durata rulărilor și starea rulării. Ce vizualizare folosești?",
+  "ok": "Matrix view din tabul Runs",
+  "bad": [
+   [
+    "Spark UI-ul ultimei rulări a jobului",
+    "Arată o singură execuție Spark, nu istoricul jobului."
+   ],
+   [
+    "Query profile-ul interogării principale",
+    "Analizează o interogare, nu rulările jobului."
+   ],
+   [
+    "Event log-ul unui pipeline",
+    "Acoperă pipeline-uri, nu taskurile jobului."
+   ]
+  ],
+  "e": "Matrix view arată istoricul rulărilor jobului, inclusiv pe fiecare task. Rândul Run total duration arată durata totală și starea rulării."
+ },
+ {
+  "exam": "dbrp",
+  "dom": "Monitorizare și alertare",
+  "src": "https://docs.databricks.com/aws/en/jobs/monitor",
+  "q": "Cât timp păstrează Databricks istoricul și starea rulării joburilor în UI, și unde cauți dacă ai nevoie de mai mult?",
+  "ok": "60 de zile; apoi system.lakeflow",
+  "bad": [
+   [
+    "7 zile; după aceea nu mai există",
+    "Documentația spune 60 de zile."
+   ],
+   [
+    "Nelimitat, direct în tabul Runs al jobului",
+    "Istoricul din UI e limitat la 60 de zile."
+   ],
+   [
+    "30 de zile, apoi în Spark UI",
+    "Spark UI nu păstrează istoricul joburilor."
+   ]
+  ],
+  "e": "Databricks păstrează istoricul rulărilor timp de până la 60 de zile. Dacă ai acces la schema system.lakeflow, poți interoga înregistrările rulărilor."
+ },
+ {
+  "exam": "dbrp",
+  "dom": "Cost și performanță",
+  "src": "https://docs.databricks.com/aws/en/optimizations/predictive-optimization",
+  "q": "Ce rulează automat predictive optimization pe tabelele Unity Catalog managed?",
+  "ok": "OPTIMIZE, VACUUM și ANALYZE",
+  "bad": [
+   [
+    "Doar VACUUM, o dată pe săptămână",
+    "Acoperă și OPTIMIZE și ANALYZE."
+   ],
+   [
+    "OPTIMIZE și pe tabelele externe",
+    "Predictive optimization nu rulează pe tabele externe."
+   ],
+   [
+    "RESTORE la ultima versiune bună",
+    "Nu face restaurări."
+   ]
+  ],
+  "e": "Predictive optimization rulează automat OPTIMIZE, VACUUM și ANALYZE pe tabelele Unity Catalog managed. E activ implicit și acceptă doar tabele managed."
+ },
+ {
+  "exam": "dbrp",
+  "dom": "Cost și performanță",
+  "src": "https://docs.databricks.com/aws/en/optimizations/predictive-optimization",
+  "q": "O echipă programează manual OPTIMIZE și VACUUM pe 300 de tabele externe. Ce schimbare permite predictive optimization să preia această mentenanță?",
+  "ok": "Conversia în tabele managed",
+  "bad": [
+   [
+    "Activarea Change Data Feed pe fiecare tabel",
+    "CDF nu schimbă tipul tabelului."
+   ],
+   [
+    "Adăugarea PARTITIONED BY",
+    "Partiționarea nu face un tabel eligibil."
+   ],
+   [
+    "Rularea ZORDER o dată pe zi",
+    "Rămâne mentenanță manuală, pe tabele externe."
+   ]
+  ],
+  "e": "Predictive optimization nu rulează pe tabele externe; acceptă doar tabele Unity Catalog managed. Conversia se face cu ALTER TABLE ... SET MANAGED."
+ },
+ {
+  "exam": "dbrp",
+  "dom": "Cost și performanță",
+  "src": "https://docs.databricks.com/aws/en/tables/clustering",
+  "q": "Vrei ca Databricks să aleagă singur cheile de liquid clustering cu CLUSTER BY AUTO. Ce trebuie să fie activ?",
+  "ok": "Predictive optimization",
+  "bad": [
+   [
+    "Partiționarea pe coloana de dată",
+    "Liquid clustering nu e compatibil cu partiționarea."
+   ],
+   [
+    "Un ZORDER inițial pe tabel",
+    "Liquid clustering nu e compatibil cu ZORDER."
+   ],
+   [
+    "Conversia tabelului în tabel extern",
+    "Predictive optimization merge doar pe tabele managed."
+   ]
+  ],
+  "e": "Pentru alegerea automată a cheilor, CLUSTER BY AUTO are nevoie de predictive optimization. Liquid clustering e incremental, iar cheile se pot schimba fără rescrierea datelor existente."
+ },
+ {
+  "exam": "dbrp",
+  "dom": "Securitate și conformitate",
+  "src": "https://docs.databricks.com/aws/en/data-governance/unity-catalog/abac/policies",
+  "q": "Coloanele cu tag-ul pii = ssn apar în sute de tabele dintr-un catalog. Cum aplici aceeași mască ABAC peste tot?",
+  "ok": "Politică ABAC pe catalog, după tag",
+  "bad": [
+   [
+    "ALTER COLUMN ... SET MASK pe fiecare tabel",
+    "Merge, dar trebuie repetat pe fiecare tabel și nu acoperă automat tabelele noi."
+   ],
+   [
+    "Un view dinamic pentru fiecare tabel",
+    "Multiplică obiectele de întreținut."
+   ],
+   [
+    "DENY SELECT pe coloană pentru alți utilizatori",
+    "DENY nu e suportat în Unity Catalog."
+   ]
+  ],
+  "e": "O politică ABAC se evaluează pe toate tabelele descendente obiectului la care e atașată. MATCH COLUMNS has_tag_value('pii', 'ssn') găsește coloanele după governed tags, iar COLUMN MASK aplică funcția de mascare."
+ },
+ {
+  "exam": "dbrp",
+  "dom": "Securitate și conformitate",
+  "src": "https://docs.databricks.com/aws/en/data-governance/unity-catalog/abac/policies",
+  "q": "La ce nivel recomandă Databricks să atașezi politicile ABAC?",
+  "ok": "La cel mai înalt nivel aplicabil",
+  "bad": [
+   [
+    "Separat, pe fiecare tabel",
+    "Pierzi avantajul aplicării centralizate."
+   ],
+   [
+    "Întotdeauna pe metastore, unde sunt GA",
+    "Politicile pe metastore sunt în Beta."
+   ],
+   [
+    "Pe fiecare coloană, cu ALTER COLUMN",
+    "Asta e o mască pe tabel, nu o politică ABAC."
+   ]
+  ],
+  "e": "Databricks recomandă atașarea politicilor la cel mai înalt nivel aplicabil. Politica se aplică pe toate tabelele (și view-urile) descendente. Crearea cere Databricks Runtime 16.4+ sau serverless."
+ },
+ {
+  "exam": "dbrp",
+  "dom": "Securitate și conformitate",
+  "src": "https://docs.databricks.com/aws/en/data-governance/unity-catalog/abac/policies",
+  "q": "Într-o politică ABAC, ce condiție folosești în MATCH COLUMNS pentru coloanele cu tag-ul pii și valoarea ssn?",
+  "ok": "has_tag_value('pii', 'ssn')",
+  "bad": [
+   [
+    "hasTagValue('pii', 'ssn')",
+    "Numele funcției documentate e has_tag_value."
+   ],
+   [
+    "has_tag('ssn')",
+    "Verifică existența unui tag numit ssn, nu valoarea tag-ului pii."
+   ],
+   [
+    "is_account_group_member('pii')",
+    "Verifică apartenența la un grup, nu tag-ul coloanei."
+   ]
+  ],
+  "e": "Condițiile politicilor folosesc has_tag('nume') și has_tag_value('nume', 'valoare'). Funcția de mascare trebuie să fie un UDF Unity Catalog pe care ai EXECUTE, sau o funcție SQL definită inline."
+ },
+ {
+  "exam": "dbrp",
+  "dom": "Securitate și conformitate",
+  "src": "https://docs.databricks.com/aws/en/data-governance/unity-catalog/data-classification",
+  "q": "Vrei să descoperi automat coloanele cu PII din tabelele unui catalog. Ce funcție Unity Catalog folosești?",
+  "ok": "Data Classification (tag-uri class.*)",
+  "bad": [
+   [
+    "Expectations definite în fiecare pipeline",
+    "Validează reguli scrise de tine; nu descoperă PII."
+   ],
+   [
+    "Query profile pe tabelele din catalog",
+    "Analizează performanța unei interogări."
+   ],
+   [
+    "Lineage-ul coloanelor din catalog",
+    "Arată de unde vin datele, nu dacă sunt sensibile."
+   ]
+  ],
+  "e": "Data Classification folosește un agent care clasifică și etichetează automat tabelele, cu tag-uri din spațiul class.*. Cere compute serverless și ownership sau MANAGE pe catalog."
+ },
+ {
+  "exam": "dbrp",
+  "dom": "Securitate și conformitate",
+  "src": "https://docs.databricks.com/aws/en/data-governance/unity-catalog/data-classification",
+  "q": "După clasificarea datelor sensibile (PII), cum aplici mascarea consecvent în workload-urile batch și streaming?",
+  "ok": "Cu politici ABAC bazate pe tag-urile clasificării",
+  "bad": [
+   [
+    "Cu copii mascate ale fiecărui tabel",
+    "Dublezi datele și controalele se pot desincroniza."
+   ],
+   [
+    "Dezactivând auto-tagging-ul, ca să controlezi manual",
+    "Oprește tag-urile viitoare; nu aplică nicio mască."
+   ],
+   [
+    "Rulând VACUUM după fiecare încărcare",
+    "VACUUM nu maschează date."
+   ]
+  ],
+  "e": "Documentația Data Classification recomandă controale de guvernanță prin ABAC, pe baza rezultatelor clasificării. Politicile se aplică la citire, oricare ar fi workload-ul."
+ },
+ {
+  "exam": "dbrp",
+  "dom": "Securitate și conformitate",
+  "src": "https://docs.databricks.com/aws/en/data-governance/unity-catalog/data-classification",
+  "q": "Dezactivezi auto-tagging-ul în Data Classification pentru PII. Ce se întâmplă cu tag-urile deja aplicate?",
+  "ok": "Rămân; doar cele viitoare se opresc",
+  "bad": [
+   [
+    "Sunt șterse imediat din toate tabelele",
+    "Documentația spune că tag-urile existente nu sunt eliminate."
+   ],
+   [
+    "Sunt mutate automat pe view-uri",
+    "Nu există o astfel de mutare."
+   ],
+   [
+    "Devin tag-uri guvernate noi",
+    "Dezactivarea nu creează tag-uri."
+   ]
+  ],
+  "e": "Dezactivarea auto-tagging-ului oprește tag-urile viitoare, dar tag-urile existente nu sunt eliminate."
+ },
+ {
+  "exam": "dbrp",
+  "dom": "Guvernanță",
+  "src": "https://docs.databricks.com/aws/en/data-governance/unity-catalog/access-control/permissions-concepts",
+  "q": "Un grup are USE CATALOG, USE SCHEMA și SELECT pe schema sales. Mâine apare un tabel nou în sales. Îl poate citi grupul, după modelul de moștenire?",
+  "ok": "Da: moștenirea acoperă obiectele viitoare",
+  "bad": [
+   [
+    "Trebuie GRANT SELECT pe fiecare tabel nou",
+    "Privilegiul pe container se aplică automat copiilor."
+   ],
+   [
+    "Doar tabelele existente la momentul GRANT-ului",
+    "Moștenirea include și obiectele viitoare."
+   ],
+   [
+    "Doar dacă grupul e owner pe tabel",
+    "Citirea nu cere ownership."
+   ]
+  ],
+  "e": "Un privilegiu acordat pe un obiect container se aplică automat tuturor obiectelor copil, curente și viitoare. Ca să citești un tabel ai nevoie și de USE CATALOG și USE SCHEMA, nu doar de SELECT."
+ },
+ {
+  "exam": "dbrp",
+  "dom": "Guvernanță",
+  "src": "https://docs.databricks.com/aws/en/data-governance/unity-catalog/access-control/permissions-concepts",
+  "q": "Ana e owner pe catalogul finance. Devine prin moștenire owner și pe tabelele din el?",
+  "ok": "Nu: ownership-ul nu se moștenește în jos",
+  "bad": [
+   [
+    "Da, ownership-ul trece la toate obiectele copil",
+    "Documentația spune că ownership-ul nu se moștenește."
+   ],
+   [
+    "Da, dar doar pentru tabelele managed",
+    "Regula nu depinde de tipul tabelului."
+   ],
+   [
+    "Doar dacă are și MANAGE pe metastore",
+    "Privilegiile pe metastore nu se moștenesc nici ele."
+   ]
+  ],
+  "e": "În Unity Catalog, ownership-ul nu se moștenește în jos. Privilegiile acordate pe un catalog, în schimb, se aplică schemelor și tabelelor din el."
+ },
+ {
+  "exam": "dbrp",
+  "dom": "Guvernanță",
+  "src": "https://docs.databricks.com/aws/en/data-governance/unity-catalog/access-control/permissions-concepts",
+  "q": "Un privilegiu acordat pe metastore se moștenește la cataloagele și tabelele din el?",
+  "ok": "Nu, nu se moștenesc",
+  "bad": [
+   [
+    "Da, ca orice privilegiu acordat pe un container",
+    "Metastore-ul e excepția documentată."
+   ],
+   [
+    "Da, dar doar pentru SELECT",
+    "Nicio excepție pe tip de privilegiu."
+   ],
+   [
+    "Doar pentru cataloagele create după GRANT",
+    "Moștenirea nu se aplică deloc aici."
+   ]
+  ],
+  "e": "Privilegiile pe cataloage și scheme se moștenesc în jos. Privilegiile acordate pe metastore nu se moștenesc la obiectele copil."
+ },
+ {
+  "exam": "dbrp",
+  "dom": "Depanare și livrare",
+  "src": "https://docs.databricks.com/aws/en/repos/ci-cd-techniques-with-repos",
+  "q": "Cum ar trebui actualizat Git folder-ul de producție?",
+  "ok": "Doar automat, la merge în branch-ul de deploy",
+  "bad": [
+   [
+    "Manual, de cine a terminat o modificare",
+    "Producția trebuie actualizată numai prin automatizare."
+   ],
+   [
+    "Fiecare dezvoltator face pull în el",
+    "Mai mulți oameni care actualizează producția fac starea imprevizibilă."
+   ],
+   [
+    "Prin editare directă în workspace",
+    "Modificările ocolesc Git și review-ul."
+   ]
+  ],
+  "e": "Documentația spune că folderele Git de producție trebuie actualizate numai prin automatizare, când PR-urile sunt îmbinate în branch-urile de deploy. Sincronizarea se poate face din CI extern sau dintr-un job programat."
+ },
+ {
+  "exam": "dbrp",
+  "dom": "Depanare și livrare",
+  "src": "https://docs.databricks.com/aws/en/repos/ci-cd-techniques-with-repos",
+  "q": "Ce acces dai majorității utilizatorilor pe un Git folder de producție?",
+  "ok": "Doar de rulare (run-only)",
+  "bad": [
+   [
+    "Can Edit, ca să poată repara rapid",
+    "Editarea directă ocolește fluxul Git."
+   ],
+   [
+    "Can Manage",
+    "Permite schimbarea permisiunilor și a conținutului."
+   ],
+   [
+    "Ownership pentru fiecare echipă",
+    "Fragmentează controlul producției."
+   ]
+  ],
+  "e": "Documentația recomandă acces de tip run-only pentru majoritatea utilizatorilor pe folderele Git de producție."
+ },
+ {
+  "exam": "dbrp",
+  "dom": "Depanare și livrare",
+  "src": "https://docs.databricks.com/aws/en/repos/ci-cd-techniques-with-repos",
+  "q": "Un job programat sincronizează Git folder-ul de producție cu un branch. Ce apel din SDK-ul Python folosește documentația Databricks pentru această sincronizare?",
+  "ok": "w.repos.update(..., branch=\"<branch>\")",
+  "bad": [
+   [
+    "w.jobs.run_now(...)",
+    "Pornește un job; nu actualizează folderul Git."
+   ],
+   [
+    "w.repos.create(...) la fiecare rulare",
+    "Creează un folder nou în loc să-l actualizeze pe cel existent."
+   ],
+   [
+    "w.workspace.import_(...) pentru fiecare fișier",
+    "Ocolește Git și importă fișiere individual."
+   ]
+  ],
+  "e": "Exemplul din documentație folosește w.repos.update cu parametrul branch. Pentru împachetarea și deploy-ul fluxurilor CI/CD, Databricks recomandă Declarative Automation Bundles."
+ }
+]
