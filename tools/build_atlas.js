@@ -203,3 +203,17 @@ report.certs.filter(r => r.empty.length).forEach(r => L.push(`  - ${r.cod}: ${r.
 fs.writeFileSync(path.join(ROOT, "docs", "atlas-acoperire.md"), L.join("\n") + "\n");
 console.log(`atlas163.js: ${(out.length / 1024).toFixed(0)} KB · ${Object.keys(concepts).length} concepte · legături automate nesigure ${weakLeft.length} · titluri fără engleză ${enMissing} · întrebări legate ${pct}% · termeni inaccesibili ${orphanTerms.length} · decks fără arie ${missingDecks.length}`);
 if (pct < 98 || orphanTerms.length || missingDecks.length) process.exitCode = 1;
+// 2.9.0: aceeași regulă ca în tools/test_atlas.js (E3), verificată aici, fără browser, ca să pice la construire,
+// nu abia în testul Playwright: în capitolele cu mai multe concepte, fiecare întrebare are o legătură revizuită
+// în content/atlas_overrides.json („questions”: { qid: conceptId }), nu doar una automată.
+const autoMulti = [];
+certs.forEach(cert => cert.ch.forEach(ch => { if ((ch.c || []).length > 1) ch.c.forEach(id => (concepts[id].qa || []).forEach(q => autoMulti.push(q + " → " + id))); }));
+const autoAll = Object.values(concepts).reduce((n, c) => n + (c.qa || []).length, 0);
+if (autoMulti.length) {
+  console.error(`EȘEC: ${autoMulti.length} legături automate nerevizuite în capitole cu mai multe concepte. ` +
+    "Adaugă-le în content/atlas_overrides.json → questions (propunerea automată e după săgeată):");
+  autoMulti.slice(0, 40).forEach(x => console.error("  " + x));
+  if (autoMulti.length > 40) console.error(`  … încă ${autoMulti.length - 40}`);
+  process.exitCode = 1;
+}
+if (autoAll >= 300) { console.error(`EȘEC: prea multe legături automate (${autoAll}); limita din test_atlas.js e 300.`); process.exitCode = 1; }
