@@ -46,6 +46,32 @@ DataEng Learn: o aplicație Android offline, în limba română, pentru învăț
 - APK-ul nu mai stă în repo: îl construiește și îl semnează GitHub la fiecare versiune nouă (vezi „Semnarea APK-ului”). Se descarcă din pagina de Releases.
 - `app/AndroidManifest.xml`: manifestul binar cu versiunea 1.53.0; `tools/build_apk.py` îl folosește în locul celui din APK-ul original.
 
+## Obiectivele oficiale Databricks
+
+Pentru Databricks DE Associate și DE Professional, programa din aplicație urmează acum obiectivele din ghidurile oficiale, nu teme parafrazate:
+- **Associate:** 33 de obiective, din ghidul actualizat pe 6 august 2026.
+- **Professional:** 45 de obiective, din ghidul din 9 octombrie 2026.
+
+Ce vezi la fiecare obiectiv:
+- numărul secțiunii și al obiectivului (de exemplu 1.7), un rezumat în română și **textul exact din ghid**;
+- acoperirea (Direct, Parțial), cu ce mai lipsește;
+- lecțiile și exercițiile temei vechi asociate, întrebările din bancă potrivite cu obiectivul și, unde există, linkuri spre pagini docs.databricks.com verificate pe 30.11.2026.
+
+Fișierele:
+- `content/objectives163.json`: obiectivele, cu temele vechi asociate (`from`), expresia de potrivire a întrebărilor (`kw`) și sursele;
+- `tools/build_objectives.py`: validează fișierul și generează `app/assets/objectives163.js` și raportul `docs/obiective-oficiale.md`;
+- `tools/patch_objectives.py`: încarcă fișierul generat după `enrich157.js` și afișează textul din ghid și documentația.
+
+**Întrebări noi pentru DE Professional:** 49, în `content/exam158_dbrp_obiective.json`, câte 2–4 pentru cele 17 obiective care aveau sub 3 întrebări. Fiecare are o sursă docs.databricks.com verificată pe 1.12.2026 și o explicație pentru fiecare variantă greșită. Varianta corectă e cea mai lungă într-o singură întrebare și cea mai scurtă în 11.
+
+**Întrebări noi pentru DE Associate:** 10, în `content/exam158_dbra_obiective.json`, pentru obiectivele 2.6 (alegerea metodei de ingestie), 3.1 (curățarea bronze → silver) și 6.1 (tendințele din istoricul rulărilor). Sursele sunt verificate pe 1.12.2026. Varianta corectă e cea mai lungă în 3 întrebări și cea mai scurtă în 3.
+
+Acum toate cele 78 de obiective (33 Associate și 45 Professional) au acoperire directă.
+
+**Domeniile întrebărilor:** `domainMoves` din `content/objectives163.json` mută 4 întrebări Professional în secțiunea din ghid: una despre AUTO CDC la secțiunea 1 și trei despre Change Data Feed la secțiunea 5. Mutarea se face prin `examQuestionDomainOverrides`, mecanismul pe care îl folosește deja progresul pe domenii. Raportul calculează domeniul ca `app.js` și listează întrebările mutate.
+
+**Limita:** întrebările sunt alese după cuvinte cheie, deci acoperirea e o estimare. Raportul arată și câte întrebări tratează un obiectiv, dar sunt încadrate în aplicație la alt domeniu decât în ghid.
+
 ## Recapitulare din greșeli și pregătire pentru examene (1.53.0)
 
 ### Recapitulare din greșeli
@@ -491,6 +517,8 @@ node tools/build_atelier.js content/atelier159.json content/atelier_mental160.js
 python tools/build_enrich.py content app/assets
 python tools/build_resources.py "research_notes/Resurse învățare data engineering" app/assets
 node tools/build_dictionary.js app/assets
+python3 tools/patch_objectives.py app/assets
+python3 tools/build_objectives.py content app/assets docs
 ```
 
 ## Dicționarul termenilor
