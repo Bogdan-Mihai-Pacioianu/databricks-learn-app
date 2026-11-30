@@ -6718,7 +6718,7 @@
       var coverage = el("details", "unit"); coverage.appendChild(el("summary", null, "Programa și materialele asociate · " + objectives.length + " obiective"));
       coverage.appendChild(el("p", "muted", "Asocieri tematice către materialele din aplicație. Pentru subobiective și schimbări recente, verifică sursa oficială. Documentația externă necesită internet; lecțiile și exercițiile sunt offline."));
       objectives.forEach(function (objective) {
-        var section = el("details"); section.appendChild(el("summary", null, objective.text));
+        var section = el("details"); section.appendChild(el("summary", null, objective.text)); objectiveOfficial163(section, objective);
         objective.competencies.forEach(function (id) {
           var skill = (SEED.competencies || []).filter(function (c) { return c.id === id; })[0];
           if (!skill) return;
@@ -6752,6 +6752,7 @@
     $("#lab-scroll").scrollTop = 0;
   }
 
+  function objectiveOfficial163(host,o){if(!o || !o.official)return;var p=el("p","muted","Textul din ghid: "+o.official);p.setAttribute("data-objective-official163",o.id);host.appendChild(p);if(o.docs && o.docs.length){var line=el("div","surse");line.appendChild(el("div","surse-et","DOCUMENTAȚIE"));var row=el("div");o.docs.forEach(function(d){var a=el("a",null,d[0]);a.href=d[1];a.target="_blank";a.rel="noopener noreferrer";row.appendChild(a);});line.appendChild(row);host.appendChild(line);}}
   function startCurriculum(deck, level, skillId) {
     var skills = (SEED.competencies || []).filter(function (s) { return s.deck === deck && (!skillId || s.id === skillId); });
     if (!skillId) {
@@ -7783,7 +7784,7 @@
     host.appendChild(el("h3",null,"Module pe domeniile examenului"));
     modules.forEach(function(m){var details=el("details","unit");details.setAttribute("data-domain-module",m.id);details.appendChild(el("summary",null,m.nume+" · "+(m.pondere || "pondere neconfirmată")));
       details.addEventListener("toggle",function(){if(!details.open || details.getAttribute("data-loaded"))return;details.setAttribute("data-loaded","true");details.appendChild(el("p","muted",m.source));
-        (SEED.objectives || []).filter(function(o){return o.exam===id && o.domainIndex===m.domainIndex;}).forEach(function(o){var box=el("details","unit");box.setAttribute("data-objective",o.id);box.appendChild(el("summary",null,({direct:"Direct",partial:"Parțial",missing:"Lipsă"}[o.coverage] || o.coverage)+" · "+o.text));
+        (SEED.objectives || []).filter(function(o){return o.exam===id && o.domainIndex===m.domainIndex;}).forEach(function(o){var box=el("details","unit");box.setAttribute("data-objective",o.id);box.appendChild(el("summary",null,({direct:"Direct",partial:"Parțial",missing:"Lipsă"}[o.coverage] || o.coverage)+" · "+o.text));objectiveOfficial163(box,o);
           if(o.missing && o.missing.length)box.appendChild(el("p","muted","De completat: "+o.missing.join("; ")));
           [["lessonIds","lesson","Lecție"],["exerciseIds","exercise","Atelier"],["questionIds","question","Întrebare scrisă"]].forEach(function(group){(o[group[0]] || []).forEach(function(resource){var material=materialById(group[1],resource);var b=el("button","btn secondary",group[2]+" · "+(material?materialTitle(group[1],material):"Material indisponibil"));b.onclick=function(){openRelatedExplanation(group[1],resource);};box.appendChild(b);});});details.appendChild(box);
         });

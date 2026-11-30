@@ -1,0 +1,222 @@
+[
+ {
+  "exam": "dbra",
+  "dom": "Ingestie și încărcare",
+  "src": "https://docs.databricks.com/aws/en/ingestion/lakeflow-connect/",
+  "q": "Vrei ingestie incrementală din Salesforce în tabele guvernate de Unity Catalog, fără să scrii cod de extracție. Alegi Auto Loader, COPY INTO sau Lakeflow Connect?",
+  "ok": "Un conector gestionat Lakeflow Connect pentru Salesforce",
+  "bad": [
+   [
+    "Auto Loader peste exporturi CSV pe care le programezi tu din Salesforce",
+    "Funcționează doar după ce construiești și întreții extracția din Salesforce."
+   ],
+   [
+    "COPY INTO din exporturi zilnice puse în cloud storage",
+    "Și aici extracția din aplicația SaaS rămâne în grija ta."
+   ],
+   [
+    "Lakehouse Federation, ca să obții o copie incrementală",
+    "Federation interoghează sursa fără s-o copieze; nu e ingestie."
+   ]
+  ],
+  "e": "Lakeflow Connect are conectori gestionați pentru aplicații SaaS (de exemplu Salesforce) și baze de date. Aceștia creează pipeline-uri de ingestie guvernate de Unity Catalog. Documentația recomandă să pornești de la nivelul cel mai gestionat; SQL și Spark API rămân pentru cazurile în care îți trebuie mai mult control."
+ },
+ {
+  "exam": "dbra",
+  "dom": "Ingestie și încărcare",
+  "src": "https://docs.databricks.com/aws/en/ingestion/cloud-object-storage/auto-loader/",
+  "q": "Milioane de fișiere pe oră sosesc în S3 și vrei ingestie incrementală aproape în timp real. Alegi Auto Loader sau COPY INTO?",
+  "ok": "Auto Loader, în modul file notification cu file events",
+  "bad": [
+   [
+    "COPY INTO rulat în buclă la fiecare minut",
+    "E idempotent, dar documentația recomandă Auto Loader pentru ingestia incrementală la această scară."
+   ],
+   [
+    "Un conector gestionat Lakeflow Connect pentru baze de date",
+    "Conectorii de baze de date fac CDC din SQL Server, MySQL sau PostgreSQL, nu din fișiere S3."
+   ],
+   [
+    "Încărcarea fișierelor prin interfața Add data",
+    "E pentru fișiere încărcate manual, nu pentru un flux continuu."
+   ]
+  ],
+  "e": "Pagina Auto Loader descrie ingestie aproape în timp real, de milioane de fișiere pe oră, și recomandă Auto Loader pentru ingestia incrementală. Recomandă și modul file notification cu file events pentru majoritatea workload-urilor."
+ },
+ {
+  "exam": "dbra",
+  "dom": "Ingestie și încărcare",
+  "src": "https://docs.databricks.com/aws/en/ingestion/cloud-object-storage/copy-into/",
+  "q": "Un analist SQL vrea ingestie incrementală din cloud storage și ar alege COPY INTO în loc de Auto Loader în Python. Ce recomandă pagina COPY INTO utilizatorilor SQL?",
+  "ok": "Streaming tables, create cu CREATE STREAMING TABLE",
+  "bad": [
+   [
+    "Un job JDBC care citește direct din bucket",
+    "JDBC e pentru baze de date, nu pentru fișiere din cloud storage."
+   ],
+   [
+    "Lakehouse Federation peste bucket",
+    "Federation se conectează la sisteme externe de baze de date, nu ingerează fișiere."
+   ],
+   [
+    "Încărcarea manuală a fiecărui fișier nou prin Add data",
+    "Nu e incrementală și nu se automatizează."
+   ]
+  ],
+  "e": "Pagina COPY INTO recomandă streaming tables pentru utilizatorii SQL, iar pagina de ingestie le numește alternativa recomandată pentru COPY INTO. Exemplele SQL de ingestie incrementală din cloud storage folosesc CREATE STREAMING TABLE. COPY INTO rămâne retriabil și idempotent."
+ },
+ {
+  "exam": "dbra",
+  "dom": "Ingestie și încărcare",
+  "src": "https://docs.databricks.com/aws/en/partner-connect/",
+  "q": "Echipa folosește deja Fivetran pentru ingestie și vrea să-l conecteze rapid la workspace. Ce funcție Databricks folosești?",
+  "ok": "Partner Connect, din categoria Data Ingestion",
+  "bad": [
+   [
+    "Auto Loader configurat pe contul Fivetran",
+    "Auto Loader citește fișiere din cloud storage; nu conectează un instrument partener."
+   ],
+   [
+    "Un conector gestionat Lakeflow Connect pentru SQL Server",
+    "Rezolvă ingestia din SQL Server, nu integrarea cu Fivetran."
+   ],
+   [
+    "COPY INTO dintr-un export Fivetran",
+    "Ocolește integrarea și cere exporturi intermediare."
+   ]
+  ],
+  "e": "Partner Connect creează conturi de probă la parteneri tehnologici selectați, de exemplu Fivetran. Pentru partener pregătește un SQL warehouse, un service principal și un token. Cere planul Premium sau mai sus."
+ },
+ {
+  "exam": "dbra",
+  "dom": "Transformare și modelare",
+  "src": "https://docs.databricks.com/aws/en/sql/language-manual/functions/try_cast",
+  "q": "În bronze, amount e string și conține uneori 'n/a'. La scrierea în silver vrei NULL pentru aceste valori, fără ca interogarea să cadă. Ce expresie folosești?",
+  "ok": "try_cast(amount AS DECIMAL(10,2))",
+  "bad": [
+   [
+    "cast(amount AS DECIMAL(10,2)) cu ANSI mode activ",
+    "Cu ANSI activ, cast aruncă CAST_INVALID_INPUT pe 'n/a'."
+   ],
+   [
+    "coalesce(amount, 0) aplicat pe coloana string",
+    "Înlocuiește doar NULL-urile; nu convertește tipul și nu tratează 'n/a'."
+   ],
+   [
+    "nullif(amount, 0) aplicat pe coloana string",
+    "Returnează NULL doar când valoarea e egală cu 0."
+   ]
+  ],
+  "e": "try_cast returnează NULL în loc de eroare pentru date invalide sau valori în afara domeniului, de exemplu try_cast('a' AS INT) e NULL. Cu ANSI mode, care e activ implicit în Databricks Runtime 17.0+, cast aruncă CAST_INVALID_INPUT."
+ },
+ {
+  "exam": "dbra",
+  "dom": "Transformare și modelare",
+  "src": "https://docs.databricks.com/aws/en/sql/language-manual/functions/coalesce",
+  "q": "Coloana country din bronze are NULL-uri, iar în silver vrei valoarea 'UNKNOWN' în locul lor. Ce expresie folosești?",
+  "ok": "coalesce(country, 'UNKNOWN') la scrierea în silver",
+  "bad": [
+   [
+    "nullif(country, 'UNKNOWN') în stratul silver",
+    "Face invers: transformă 'UNKNOWN' în NULL."
+   ],
+   [
+    "try_cast(country AS STRING) în stratul silver",
+    "Conversia nu înlocuiește NULL-urile."
+   ],
+   [
+    "count(country) grupat după country",
+    "E o agregare și ignoră NULL-urile; nu le înlocuiește."
+   ]
+  ],
+  "e": "coalesce returnează primul argument diferit de NULL, evaluând de la stânga la dreapta. Dacă toate argumentele sunt NULL, rezultatul e NULL. nvl(expr1, expr2) e sinonim pentru coalesce cu două argumente."
+ },
+ {
+  "exam": "dbra",
+  "dom": "Transformare și modelare",
+  "src": "https://docs.databricks.com/aws/en/sql/language-manual/functions/nullif",
+  "q": "Sursa folosește string gol pentru orașele lipsă. La trecerea din bronze în silver vrei NULL real în coloana city. Ce expresie folosești?",
+  "ok": "nullif(trim(city), '') la scrierea în silver",
+  "bad": [
+   [
+    "coalesce(city, '') pentru fiecare rând",
+    "Face invers: transformă NULL în string gol."
+   ],
+   [
+    "try_cast(city AS INT) pentru fiecare rând",
+    "Ar transforma în NULL toate orașele, nu doar valorile goale."
+   ],
+   [
+    "nvl(city, '') pentru fiecare rând",
+    "nvl e sinonim cu coalesce cu două argumente, deci face tot invers."
+   ]
+  ],
+  "e": "nullif(expr1, expr2) returnează NULL când expr1 e egal cu expr2 și expr1 în rest. trim elimină spațiile, ca '   ' să fie tratat la fel ca ''."
+ },
+ {
+  "exam": "dbra",
+  "dom": "Depanare, monitorizare, optimizare",
+  "src": "https://docs.databricks.com/aws/en/jobs/monitor",
+  "q": "Jobul nocturn pare tot mai lent. În UI-ul Lakeflow Jobs, unde compari durata rulărilor recente cu cea a rulărilor anterioare?",
+  "ok": "Matrix view din tabul Runs al jobului",
+  "bad": [
+   [
+    "În Spark UI-ul ultimei rulări a jobului",
+    "Arată execuția Spark a unei singure rulări, nu tendința rulărilor."
+   ],
+   [
+    "În event log-ul unui pipeline din job",
+    "Acoperă evenimentele pipeline-ului, nu istoricul rulărilor jobului."
+   ],
+   [
+    "În query profile-ul interogării principale",
+    "Analizează o interogare, nu o serie de rulări."
+   ]
+  ],
+  "e": "Matrix view arată istoricul rulărilor jobului: înălțimea barelor indică durata rulării, iar rândul Run total duration arată durata totală. Matrix view afișează și un avertisment când o rulare depășește timpul de finalizare așteptat. Istoricul din UI se păstrează până la 60 de zile."
+ },
+ {
+  "exam": "dbra",
+  "dom": "Depanare, monitorizare, optimizare",
+  "src": "https://docs.databricks.com/aws/en/admin/system-tables/jobs",
+  "q": "Vrei media și p95 pentru durata rulărilor unui job pe ultimele 6 luni, dar UI-ul păstrează istoricul rulărilor doar 60 de zile. Ce sursă folosești?",
+  "ok": "Tabelele de sistem din schema system.lakeflow",
+  "bad": [
+   [
+    "Tabul Runs, cu filtrul de dată extins",
+    "UI-ul păstrează istoricul doar 60 de zile."
+   ],
+   [
+    "DESCRIBE HISTORY pe tabelul scris de job",
+    "Arată operațiile Delta pe tabel, nu rulările jobului."
+   ],
+   [
+    "Spark UI, salvat după fiecare rulare",
+    "Nu e o sursă interogabilă pentru istoricul rulărilor."
+   ]
+  ],
+  "e": "Tabelele de sistem pentru joburi sunt în schema system.lakeflow: jobs, job_tasks, job_run_timeline, job_task_run_timeline. Retenția gratuită e de 395 de zile. Documentația are o interogare exemplu cu media, p90 și p95 ale timpului de rulare pe job."
+ },
+ {
+  "exam": "dbra",
+  "dom": "Depanare, monitorizare, optimizare",
+  "src": "https://docs.databricks.com/aws/en/admin/system-tables/jobs",
+  "q": "Pentru un job multi-task vrei durata rulărilor pe fiecare task, din tabelele de sistem. Ce tabel folosești?",
+  "ok": "system.lakeflow.job_task_run_timeline",
+  "bad": [
+   [
+    "Coloana run_duration_seconds din job_run_timeline",
+    "E populată doar pentru joburile legacy cu un singur task."
+   ],
+   [
+    "system.lakeflow.jobs, cu definiția fiecărui job",
+    "Păstrează definițiile joburilor (SCD2), nu duratele rulărilor."
+   ],
+   [
+    "system.billing.usage, filtrat după job_id",
+    "Conține consumul, nu momentele de start și de sfârșit ale taskurilor."
+   ]
+  ],
+  "e": "Documentația spune că pentru rulările multi-task sau non-legacy se folosește job_task_run_timeline. Durata se calculează din period_start_time și period_end_time. Înregistrările apar de obicei în cel mult o oră."
+ }
+]
