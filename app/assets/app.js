@@ -8920,7 +8920,7 @@
   function courses145Api(){
     if(!window.Courses145 || !SEED.courses145)return null;
     if(!courses145Instance)courses145Instance=window.Courses145.create({
-      state:function(){return state;},renderMd:renderMd,save:function(now){save(now!==false);},closeModal:closeModal,
+      state:function(){return state;},renderMd:renderMd,mdInline:mdInline,save:function(now){save(now!==false);},closeModal:closeModal,
       enter:function(){if(ui.activeFlow!=="course145")preserveParent129(sessionSnapshot());L=null;labCur=null;pyCur=null;ui.activeFlow="course145";closeModal();$("#study").hidden=true;$("#lesson").hidden=true;$("#lab").hidden=false;$("#nav").hidden=true;$("#lab-fb").hidden=true;$("#lab-scroll").onscroll=null;$("#lab-scroll").scrollTop=0;},
       footer:setFootLab,leave:courses145Leave,personal:function(host,id){libraryControls(host,"lesson",id);},
       gradedPractice:function(id){ui.activeFlow=null;$("#lab-scroll").onscroll=null;$("#lab").hidden=true;$("#nav").hidden=false;learnTab=id==="sql"?"sql":"py";show("learn");if(id==="spark"){var spark=$("#spark-practice-list");if(spark){var back=$(".course-return147"),summary=spark.querySelector("summary");if(back&&summary)summary.insertAdjacentElement("afterend",back);spark.open=true;spark.tabIndex=-1;spark.style.scrollMarginTop=__t("calc(var(--sat, 0px) + 12px)");requestAnimationFrame(function(){spark.scrollIntoView({block:"start"});spark.focus({preventScroll:true});});}}},

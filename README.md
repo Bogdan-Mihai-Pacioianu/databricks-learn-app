@@ -46,6 +46,20 @@ DataEng Learn: o aplicație Android offline, în limba română, pentru învăț
 - APK-ul nu mai stă în repo: îl construiește și îl semnează GitHub la fiecare versiune nouă (vezi „Semnarea APK-ului”). Se descarcă din pagina de Releases.
 - `app/AndroidManifest.xml`: manifestul binar cu versiunea 1.55.0; `tools/build_apk.py` îl folosește în locul celui din APK-ul original.
 
+## Cursul „Databricks în practică” (2.10.0, în lucru)
+
+- **Ce e:** un curs nou în catalogul de cursuri (Învață → Cursuri), cu Valul 1 din planul de conținut: 9 lecții în 5 module și 9 capitole (ingestie cu COPY INTO și Auto Loader, tabele Delta, Lakeflow Spark Declarative Pipelines cu expectations și AUTO CDC, Lakeflow Jobs, Unity Catalog).
+- **Organizarea:** modul → capitol → lecție. Cuprinsul arată progresul pe fiecare modul. Firimiturile din lecție arată modulul și capitolul.
+- **Trei feluri de a parcurge o lecție:**
+  - citire: explicație, detalii și exemplu lucrat, ca la celelalte cursuri;
+  - **mod ghidat pas cu pas**: un pas pe ecran, cu o grilă de verificare; pasul următor se deblochează doar după răspunsul corect, iar ultimul pas duce la exersare;
+  - **tutorial de laborator** în Databricks Free Edition, cu pași bifați (evidența cursantului, nu o verificare automată).
+- **Exersarea alternează grile și exerciții de cod:** fiecare lecție are 4 itemi (grilă, cod, grilă, cod). La cod se completează spațiile din SQL, Python sau YAML; verificarea pe telefon ignoră majusculele și spațiile. „Exersează modulul” și „Exersează tot cursul” pornesc sesiuni de 8 itemi, tot alternate, cu greșelile și itemii noi primii.
+- **Sursa:** `content/courses172.json`. `node tools/build_courses172.js` validează pachetul și generează `app/assets/courses172.js`, încărcat după `courses145-data.js`. Construirea se oprește dacă un item nu alternează, o grilă nu are explicație la fiecare variantă, marcajele `[[n]]` nu corespund spațiilor sau dacă varianta corectă e cea mai lungă sau cea mai scurtă în peste 35% din grile.
+- **Interfața:** `app/assets/course172.js` și `course172.css`, legate în `courses145.js` (cuprinsul, ordinea lecțiilor, lecția). Progresul stă în `state.courses145.c172` și intră în backup.
+- **Engleza:** textele interfeței sunt traduse în `content/i18n/en-ui.json`; conținutul lecțiilor e încă doar în română.
+- **Test:** `tools/test_courses172.js`.
+
 ## Obiectivele oficiale Databricks (2.9.0)
 
 - **Ce e:** pe paginile examenelor Databricks DE Associate (33) și DE Professional (45), secțiunea „Obiectivele oficiale din ghid” (`renderOfficialObjectives168` în `app.js`). La fiecare obiectiv apar textul exact din ghid, rezumatul în română, „Exersează obiectivul” (până la 15 întrebări legate), conceptele din Hartă și sursele docs.databricks.com.
