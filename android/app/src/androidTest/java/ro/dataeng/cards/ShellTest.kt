@@ -24,7 +24,8 @@ import java.util.concurrent.TimeUnit
  * - progresul scris de pagină prin Android.save ajunge în SharedPreferences „decards”/„state”
  *   și e citit din nou la repornire (același loc ca în shell-ul vechi, deci actualizarea îl păstrează);
  * - butonul Înapoi de pe un ecran intern revine la Azi, fără să închidă aplicația;
- * - memento-ul: fără notificare când azi n-a rămas nimic, cu numărul rămas altfel.
+ * - memento-ul: fără notificare când azi n-a rămas nimic, cu numărul rămas altfel;
+ * - 2.10.1: dacă procesul WebView se oprește, aplicația reîncarcă pagina și nu se închide.
  */
 @RunWith(AndroidJUnit4::class)
 class ShellTest {
@@ -84,11 +85,36 @@ class ShellTest {
             js(s, toStats)
             val before = js(s, "window.DECARDS.ui.screen")
             s.onActivity { a -> a.onBackPressedDispatcher.onBackPressed() }
-            Thread.sleep(1500)
-            assertEquals("ecran înainte: $before; diagnostic: $diag", "\"home\"", js(s, "window.DECARDS.ui.screen"))
+            // Înapoi e asincron (evaluateJavascript): așteaptă ecranul Azi, cel mult 30 s.
+            val screen = waitFor(s, "window.DECARDS && window.DECARDS.ui.screen", "\"home\"", 30_000)
+            assertEquals("ecran înainte: $before; diagnostic: $diag", "\"home\"", screen)
             var finishing = true
             s.onActivity { a -> finishing = a.isFinishing }
             assertFalse("Înapoi de pe un ecran intern nu trebuie să închidă aplicația", finishing)
+        }
+    }
+
+    /** Repetă [code] până întoarce [want] sau trece [ms]; întoarce ultimul rezultat. */
+    private fun waitFor(scenario: ActivityScenario<MainActivity>, code: String, want: String, ms: Long): String {
+        val end = System.currentTimeMillis() + ms
+        var last = js(scenario, code)
+        while (last != want && System.currentTimeMillis() < end) { Thread.sleep(500); last = js(scenario, code) }
+        return last
+    }
+
+    @Test
+    fun procesulWebViewOpritReincarcaPagina() {
+        ActivityScenario.launch(MainActivity::class.java).use { s ->
+            waitReady(s)
+            js(s, "(function(){var D=window.DECARDS;D.state.settings.setup=true;D.state.learn.xp=55;D.save(true);return 1})()")
+            // oprește procesul de randare, ca la lipsa de memorie (chrome://crash e suportat de WebView pentru teste)
+            s.onActivity { a -> a.web.loadUrl("chrome://crash") }
+            Thread.sleep(3000)
+            waitReady(s)
+            var finishing = true
+            s.onActivity { a -> finishing = a.isFinishing }
+            assertFalse("oprirea procesului WebView nu trebuie să închidă aplicația", finishing)
+            assertEquals("progresul salvat trebuie să rămână după reîncărcare", "55", js(s, "window.DECARDS.state.learn.xp"))
         }
     }
 

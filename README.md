@@ -82,7 +82,8 @@ DataEng Learn: o aplicație Android offline, în limba română, pentru învăț
   - marginile ecranului se trimit prin `window.__setInsets`, ca înainte.
 - **Nou:**
   - fișierele se servesc prin `WebViewAssetLoader` (`https://appassets.androidplatform.net/assets/`), deci `PYLAB.call()` rulează Python într-un Web Worker, oprit la 8 s;
-  - Înapoi pe `OnBackPressedCallback`, care cheamă `window.onBackPressed()`;
+  - Înapoi pe `OnBackPressedCallback`, care cheamă `window.onBackPressed()`. Din 2.10.1 aplicația se închide doar când pagina răspunde explicit „nimic de închis” (`0`), nu și când pagina nu răspunde;
+  - dacă procesul WebView se oprește (de exemplu din lipsă de memorie), `onRenderProcessGone` reîncarcă pagina în loc ca Android să închidă aplicația; după mai mult de 3 opriri într-un minut aplicația se închide cu un mesaj;
   - memento zilnic cu WorkManager (`Android.setReminder(minutul zilei | -1)`, `Android.reminderInfo()`), cu notificare și permisiunea `POST_NOTIFICATIONS` pe Android 13+.
 - **Construire:**
   - local: `cd android && ./gradlew assembleRelease -PappVersionName=… -PappVersionCode=…`;
