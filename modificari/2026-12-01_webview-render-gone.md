@@ -21,3 +21,8 @@ Testul pe emulator `inapoiRevineLaAzi` a picat intermitent după Valul 3 și a �
 ## Verificare
 - Proiectul Android nu se poate construi local (lipsește SDK-ul); construirea și testele pe emulator rulează în CI, în joburile `android` și `android-test`.
 - În CI pe PR #8: construirea Android trece, iar pe emulator rulează 4 teste (3 vechi și cel nou), fără niciun eșec.
+
+## Corectură după prima rulare a release-ului 2.10.1
+- **Ce a picat:** primul CI pe commitul de versiune a picat în testul nou, `procesulWebViewOpritReincarcaPagina`, cu „JS fără răspuns”. Aplicația nu era de vină: după oprirea procesului, activitatea se recreează asincron. Testul întreba pagina prea devreme, prin activitatea veche, al cărei WebView era deja distrus. Pe PR-ul #8 fusese destul de rapid ca să treacă.
+- **Reparat:** testul așteaptă întâi noua instanță a activității (cel mult 60 s, cu „Activity has been destroyed” tolerat în intervalul dintre instanțe) și abia apoi întreabă pagina.
+- **Filtrul logcat:** nu mai include „ro.dataeng”. Potrivea liniile de dezinstalare a pachetului de la sfârșitul rulării, iar acestea împingeau afară liniile utile.

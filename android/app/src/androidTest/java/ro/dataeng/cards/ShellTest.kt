@@ -108,8 +108,19 @@ class ShellTest {
             waitReady(s)
             js(s, "(function(){var D=window.DECARDS;D.state.settings.setup=true;D.state.learn.xp=55;D.save(true);return 1})()")
             // oprește procesul de randare, ca la lipsa de memorie (chrome://crash e suportat de WebView pentru teste)
-            s.onActivity { a -> a.web.loadUrl("chrome://crash") }
-            Thread.sleep(3000)
+            var old: MainActivity? = null
+            s.onActivity { a -> old = a; a.web.loadUrl("chrome://crash") }
+            // Activitatea se recreează asincron. Până atunci, WebView-ul vechi e distrus și nu mai răspunde,
+            // deci așteptăm întâi noua instanță și abia apoi întrebăm pagina.
+            val end = System.currentTimeMillis() + 60_000
+            var current: MainActivity? = old
+            while (System.currentTimeMillis() < end) {
+                // între distrugerea celei vechi și crearea celei noi, onActivity aruncă „Activity has been destroyed”
+                try { s.onActivity { a -> current = a } } catch (e: RuntimeException) { current = old }
+                if (current !== old && current?.isFinishing == false) break
+                Thread.sleep(500)
+            }
+            assertTrue("activitatea nu a fost recreată după oprirea procesului WebView", current !== old)
             waitReady(s)
             var finishing = true
             s.onActivity { a -> finishing = a.isFinishing }
