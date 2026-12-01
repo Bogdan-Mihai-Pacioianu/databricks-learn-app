@@ -110,7 +110,7 @@ jobs:
           disable-animations: true
           # 2.10.1: la eșec, logcat-ul aplicației și al WebView-ului (procesul de randare, memorie, excepții),
           # ca un test intermitent să arate cauza. Fiecare rând din script rulează separat, deci totul e pe un rând.
-          script: adb logcat -c; cd android && chmod +x gradlew && ./gradlew --no-daemon connectedDebugAndroidTest || { echo "::group::logcat (filtrat)"; adb logcat -d -v time | grep -iE "DataEngLearn|chromium|cr_|webview|render|lowmemory|lmkd|AndroidRuntime|FATAL|ro\.dataeng" | tail -400; echo "::endgroup::"; exit 1; }
+          script: adb logcat -c; cd android && chmod +x gradlew && ./gradlew --no-daemon connectedDebugAndroidTest || { echo "::group::logcat (filtrat)"; adb logcat -d -v time | grep -iE "DataEngLearn|chromium|cr_|webview|render|lowmemory|lmkd|AndroidRuntime|FATAL|TestRunner" | grep -viE "package ?removed|deletePackage|PackageInfo|Remove (settings|all networks)" | tail -400; echo "::endgroup::"; exit 1; }
 
   release:
     # Construiește, semnează și publică APK-ul doar după ce suita și construirea Android au trecut, doar la push pe ramura de lucru.
