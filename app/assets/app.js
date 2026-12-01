@@ -1688,18 +1688,6 @@
     var date=$("#today-date139");if(date && date.dateTime!==dayKey()){renderHome();save(true);return true;}return false;
   }
 
-  function adventureIcon135(id){
-    var paths={understand:"M11 13H8V10H5V5H9V8H11V4H15V1H20V6H17V9H13V18H18V21H6V18H11Z",apply:__t("M1 20L8 5L12 12L16 3L23 20H1ZM6 17H18L15 11L12 16L8 10Z"),debug:__t("M4 3H20V7H22V17H20V21H4V17H2V7H4ZM8 7V10H11V7ZM13 7V10H16V7ZM8 13V17H16V13Z"),design:__t("M2 21V9H5V4H9V9H15V4H19V9H22V21H15V16H9V21ZM5 11V14H8V11ZM16 11V14H19V11Z"),cert:__t("M7 2H17V5H22V11H19V14H16V17H14V19H18V22H6V19H10V17H8V14H5V11H2V5H7ZM4 7V10H7V7ZM17 7V10H20V7Z")};
-    var svg=document.createElementNS("http://www.w3.org/2000/svg","svg");svg.setAttribute("viewBox","0 0 24 24");svg.setAttribute("aria-hidden","true");svg.setAttribute("shape-rendering","crispEdges");var path=document.createElementNS(svg.namespaceURI,"path");path.setAttribute("d",paths[id]);svg.appendChild(path);return svg;
-  }
-  function renderAdventure135(root){
-    var hero=el("section","adventure-hero135");hero.setAttribute("aria-label",__t("Lumea de studiu"));
-    var image=el("img","adventure-art135");image.src="adventure-world135.png";image.alt="";image.setAttribute("aria-hidden","true");image.decoding="async";hero.appendChild(image);
-    var hud=el("div","adventure-hud135");hud.appendChild(el("span",null,"★ "+xpAzi()+__t(" XP azi")));hud.appendChild(el("span",null,state.streak.count+__t(" zile în serie")));hud.appendChild(el("span",null,"OFFLINE"));hero.appendChild(hud);hero.appendChild(el("div","adventure-caption135",__t("O lume de concepte. O sesiune pe rând.")));root.appendChild(hero);
-    var road=el("nav","adventure-road135");road.setAttribute("aria-label",__t("Alege nivelul de studiu"));
-    [["understand",__t("Înțelege"),"#92e6b4"],["apply",__t("Aplică"),"#85cfff"],["debug",__t("Depanează"),"#c2a3ff"],["design",__t("Proiectează"),"#ffd166"],["cert",__t("Examene"),"#a0c5ff"]].forEach(function(pair){var b=el("button","adventure-stage135");b.setAttribute("data-adventure-stage135",pair[0]);b.style.setProperty("--stage-color",pair[2]);var medal=el("span","stage-medallion135");medal.appendChild(adventureIcon135(pair[0]));b.appendChild(medal);b.appendChild(el("span",null,pair[1]));b.setAttribute("aria-label",pair[0]==="cert"?__t("Deschide certificările"):__t("Deschide traseele · ")+pair[1]);b.onclick=function(){if(pair[0]!=="cert")state.settings.pathLevel135=pair[0];learnTab=pair[0]==="cert"?"cert":"paths";save(true);show("learn");};road.appendChild(b);});root.appendChild(road);
-    var labs=el("div","adventure-labs135");labs.appendChild(el("p",null,__t("Laboratoare locale · încearcă, verifică, înțelege")));[["sql","SQL"],["py",__t("Python")]].forEach(function(pair){var b=el("button","btn secondary",pair[1]);b.setAttribute("data-adventure-lab135",pair[0]);b.onclick=function(){if(pair[0]==="sql"){var x=labNext() || SEED.lab.exercises[0];if(x)openLab(x.id);}else{var x=pyNext() || pyAll()[0];if(x)openPyLab(x.id);}};labs.appendChild(b);});root.appendChild(labs);
-  }
 
   /**
    * Ecranul „Azi” se termina dupa doua butoane, iar restul era gol. Aici arătăm
@@ -1812,20 +1800,6 @@
     p.appendChild(el("span", "pill-l", label));
     p.appendChild(el("span", "pill-v", val));
     return p;
-  }
-  function cnt(kind, n) {
-    var c = el("span", "cnt c-" + kind, String(n));
-    c.title = kind;
-    return c;
-  }
-  function nextDueText(now) {
-    var cards = activeCards(null), best = null;
-    for (var i = 0; i < cards.length; i++) {
-      var s = sched(cards[i].id);
-      if (s.st !== "new" && s.due > now && (best === null || s.due < best)) best = s.due;
-    }
-    if (best === null) return "";
-    return __t("Următorul card peste ") + fmtIvl(best - now) + ".";
   }
 
   // ---------------------------------------------------------------- UI: sesiune
@@ -2612,10 +2586,6 @@
       var line=el("p","muted");line.appendChild(a);box.appendChild(line);
     });
     host.appendChild(box);
-  }
-  function termOriginText(term){
-    var o=term.origin || {};
-    return [o.concept,o.technology,o.context,o.note].concat((o.expansions || []).map(function(x){return x.short+" "+x.full;})).join(" ");
   }
   function appendTermDetails(host,term,originShown){
     if(!originShown)appendTermOrigin(host,term);
@@ -3859,7 +3829,7 @@
       f.appendChild(s); form.appendChild(f); return s;
     }
     var decks = allDecks().filter(function (d) { return termsOfDeck(d.id).length; });
-    var setSel = field(__t("Ce termeni"), "practice-set156", PRACTICE_SETS156, cfg.set, function (v) { cfg.set = v; });
+    field(__t("Ce termeni"), "practice-set156", PRACTICE_SETS156, cfg.set, function (v) { cfg.set = v; });
     var setHelp = el("p", "muted practice-help156"); form.appendChild(setHelp);
     field(__t("Domeniu"), "practice-deck156", [["", __t("Domeniile active")]].concat(decks.map(function (d) { return [d.id, d.name]; })), cfg.deck, function (v) { cfg.deck = v; });
     field(__t("Tip de exercițiu"), "practice-type156", PRACTICE_TYPES156, cfg.type, function (v) { cfg.type = v; });
@@ -4045,10 +4015,9 @@
 
   /** Construiește lecția: termenii noi se prezintă întâi, apoi grile, apoi perechi. */
   function buildLesson(deckId, idx) {
-    var unit = null, lesson = null;
+    var lesson = null;
     learnUnits().forEach(function (u) {
       if (u.deck.id !== deckId) return;
-      unit = u;
       u.lessons.forEach(function (l) { if (l.idx === idx) lesson = l; });
     });
     if (!lesson) return null;
@@ -8920,7 +8889,7 @@
   function courses145Api(){
     if(!window.Courses145 || !SEED.courses145)return null;
     if(!courses145Instance)courses145Instance=window.Courses145.create({
-      state:function(){return state;},renderMd:renderMd,save:function(now){save(now!==false);},closeModal:closeModal,
+      state:function(){return state;},renderMd:renderMd,mdInline:mdInline,save:function(now){save(now!==false);},closeModal:closeModal,
       enter:function(){if(ui.activeFlow!=="course145")preserveParent129(sessionSnapshot());L=null;labCur=null;pyCur=null;ui.activeFlow="course145";closeModal();$("#study").hidden=true;$("#lesson").hidden=true;$("#lab").hidden=false;$("#nav").hidden=true;$("#lab-fb").hidden=true;$("#lab-scroll").onscroll=null;$("#lab-scroll").scrollTop=0;},
       footer:setFootLab,leave:courses145Leave,personal:function(host,id){libraryControls(host,"lesson",id);},
       gradedPractice:function(id){ui.activeFlow=null;$("#lab-scroll").onscroll=null;$("#lab").hidden=true;$("#nav").hidden=false;learnTab=id==="sql"?"sql":"py";show("learn");if(id==="spark"){var spark=$("#spark-practice-list");if(spark){var back=$(".course-return147"),summary=spark.querySelector("summary");if(back&&summary)summary.insertAdjacentElement("afterend",back);spark.open=true;spark.tabIndex=-1;spark.style.scrollMarginTop=__t("calc(var(--sat, 0px) + 12px)");requestAnimationFrame(function(){spark.scrollIntoView({block:"start"});spark.focus({preventScroll:true});});}}},

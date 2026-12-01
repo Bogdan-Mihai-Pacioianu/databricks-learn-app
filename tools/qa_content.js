@@ -6,7 +6,7 @@ const fs = require("fs"), path = require("path");
 const dir = path.resolve(process.argv[2] || "app/assets"), reportPath = process.argv[3];
 global.window = {};
 const load = f => { const p = path.join(dir, f); if (fs.existsSync(p)) (0, eval)(fs.readFileSync(p, "utf8")); };
-["cards.js", "balance161.js", "enrich157.js", "fixes164.js", "courses145-data.js", "atelier159.js", "resources156.js"].forEach(load);
+["cards.js", "balance161.js", "enrich157.js", "fixes164.js", "courses145-data.js", "courses172.js", "atelier159.js", "resources156.js"].forEach(load);
 const S = window.SEED, A = window.ATELIER159 || { exercises: [], cards: [], skills: [] }, R = window.RESOURCES156 || { decks: {} };
 const errors = [], warns = [], info = [];
 const err = (check, msg) => errors.push([check, msg]), warn = (check, msg) => warns.push([check, msg]);

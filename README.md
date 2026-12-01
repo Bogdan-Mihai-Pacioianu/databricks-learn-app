@@ -44,7 +44,24 @@ DataEng Learn: o aplicație Android offline, în limba română, pentru învăț
 - `content/seed/cards.js`: conținutul de bază complet (31 MB). `tools/split_seed.py` îl împarte în `app/assets/cards.js` (încărcat la pornire) și `app/assets/seed-lazy162.js` (graful căutării comune și arhiva de întrebări vechi, încărcate după primul ecran). `tools/legacy/patch_lazy.py` face aplicația să aștepte graful acolo unde e nevoie de el.
 - `tools/test_terms.js`: test Playwright pentru exercițiile noi.
 - APK-ul nu mai stă în repo: îl construiește și îl semnează GitHub la fiecare versiune nouă (vezi „Semnarea APK-ului”). Se descarcă din pagina de Releases.
-- `app/AndroidManifest.xml`: manifestul binar cu versiunea 1.55.0; `tools/build_apk.py` îl folosește în locul celui din APK-ul original.
+- `app/AndroidManifest.xml`: manifestul binar cu versiunea aplicației; `tools/build_apk.py` îl folosește în locul celui din APK-ul original. Versiunea se schimbă cu `python3 tools/set_version.py app/AndroidManifest.xml <X.Y.Z> <versionCode>`, care actualizează și `android/gradle.properties`.
+
+## Cursul „Databricks în practică” (2.10.0)
+
+- **Ce e:** un curs nou în catalogul de cursuri (Învață → Cursuri), cu toate cele trei valuri din planul de conținut: 26 de lecții în 8 module și 26 de capitole.
+  - Valul 1: ingestie cu COPY INTO și Auto Loader, tabele Delta, Lakeflow Spark Declarative Pipelines cu expectations și AUTO CDC, Lakeflow Jobs, Unity Catalog.
+  - Valul 2: istoricul Delta (time travel, RESTORE, CLONE), Change Data Feed, liquid clustering și deletion vectors, filtre pe rânduri și măști, ABAC și lineage, Declarative Automation Bundles, CI/CD, tabele de sistem, compute.
+  - Valul 3: JSON și VARIANT; Lakeflow Connect, Lakehouse Federation și OpenSharing; flows și reîmprospătarea completă; event log-ul pipeline-ului; pipeline declarativ sau Structured Streaming; alerte SQL și monitorizarea calității; `foreachBatch` idempotent și `transformWithState`; funcții AI și Databricks Connect.
+- **Organizarea:** modul → capitol → lecție. Cuprinsul arată progresul pe fiecare modul. Firimiturile din lecție arată modulul și capitolul.
+- **Trei feluri de a parcurge o lecție:**
+  - citire: explicație, detalii și exemplu lucrat, ca la celelalte cursuri;
+  - **mod ghidat pas cu pas**: un pas pe ecran, cu o grilă de verificare; pasul următor se deblochează doar după răspunsul corect, iar ultimul pas duce la exersare;
+  - **tutorial de laborator** în Databricks Free Edition, cu pași bifați (evidența cursantului, nu o verificare automată).
+- **Exersarea alternează grile și exerciții de cod:** fiecare lecție are 4 itemi (grilă, cod, grilă, cod). La cod se completează spațiile din SQL, Python sau YAML; verificarea pe telefon ignoră majusculele și spațiile. „Exersează modulul” și „Exersează tot cursul” pornesc sesiuni de 8 itemi, tot alternate, cu greșelile și itemii noi primii.
+- **Sursa:** `content/courses172.json`. `node tools/build_courses172.js` validează pachetul și generează `app/assets/courses172.js`, încărcat după `courses145-data.js`. Construirea se oprește dacă un item nu alternează, o grilă nu are explicație la fiecare variantă, marcajele `[[n]]` nu corespund spațiilor sau dacă varianta corectă e cea mai lungă sau cea mai scurtă în peste 35% din grile.
+- **Interfața:** `app/assets/course172.js` și `course172.css`, legate în `courses145.js` (cuprinsul, ordinea lecțiilor, lecția). Progresul stă în `state.courses145.c172` și intră în backup.
+- **Engleza:** textele interfeței sunt traduse în `content/i18n/en-ui.json`; conținutul lecțiilor e încă doar în română.
+- **Test:** `tools/test_courses172.js` deschide toate lecțiile și verifică structura, lățimea de 412 px și faptul că fiecare spațiu de completat se vede în blocul de cod.
 
 ## Obiectivele oficiale Databricks (2.9.0)
 
@@ -65,7 +82,8 @@ DataEng Learn: o aplicație Android offline, în limba română, pentru învăț
   - marginile ecranului se trimit prin `window.__setInsets`, ca înainte.
 - **Nou:**
   - fișierele se servesc prin `WebViewAssetLoader` (`https://appassets.androidplatform.net/assets/`), deci `PYLAB.call()` rulează Python într-un Web Worker, oprit la 8 s;
-  - Înapoi pe `OnBackPressedCallback`, care cheamă `window.onBackPressed()`;
+  - Înapoi pe `OnBackPressedCallback`, care cheamă `window.onBackPressed()`. Din 2.10.1 aplicația se închide doar când pagina răspunde explicit „nimic de închis” (`0`), nu și când pagina nu răspunde;
+  - dacă procesul WebView se oprește (de exemplu din lipsă de memorie), `onRenderProcessGone` reîncarcă pagina în loc ca Android să închidă aplicația; după mai mult de 3 opriri într-un minut aplicația se închide cu un mesaj;
   - memento zilnic cu WorkManager (`Android.setReminder(minutul zilei | -1)`, `Android.reminderInfo()`), cu notificare și permisiunea `POST_NOTIFICATIONS` pe Android 13+.
 - **Construire:**
   - local: `cd android && ./gradlew assembleRelease -PappVersionName=… -PappVersionCode=…`;
@@ -186,7 +204,7 @@ Din această versiune, `app/assets/app.js` e sursa de adevăr și se editează d
 - **Fișier eliminat:** o imagine nefolosită de 2,7 MB.
 
 **Calitate și release**
-- **ESLint** (`eslint.config.mjs`): verifică variabile nedeclarate, chei duplicate și cod de neatins. Rulează în suită și în CI.
+- **ESLint** (`eslint.config.mjs`): verifică variabile nedeclarate, chei duplicate, cod de neatins și, din 2.10.0, funcții și variabile declarate, dar nefolosite (`no-unused-vars`). Rulează în suită și în CI.
 - **Fișierele generate:** CI verifică dacă `cards.js`, `seed-lazy162.js`, `balance161.js` și `fixes164.js` corespund surselor.
 - **Release:** e un job în `qa.yml` (`needs: qa`) și pornește numai după ce trece toată suita. `release.yml` a fost șters.
 - **Teste noi:** `tools/test_persistence.js` rulează pe profilul Galaxy S26 Ultra din `tools/device.js` (412 px lățime CSS, atingere, densitate mare). Verifică:
@@ -699,7 +717,7 @@ Android acceptă o actualizare doar dacă e semnată cu aceeași cheie ca aplica
 
 - **Certificatul public** e în `app/signing-cert.pem` (SHA-256 `DF:86:E8:22:…:74:1D`).
 - **Cheia privată** e secretul `APK_SIGNING_KEY` al repo-ului (Settings → Secrets and variables → Actions) și o copie de rezervă păstrată de proprietar. Nu se pune niciodată în repo.
-- **Release-ul:** când versiunea din `app/AndroidManifest.xml` se schimbă, `.github/workflows/release.yml`:
+- **Release-ul:** când versiunea din `app/AndroidManifest.xml` se schimbă, jobul `release` din `.github/workflows/qa.yml` (pornește doar după `qa`, `android` și `android-test`, la push pe `claude/etapa-d-private-repo-fo4avo`):
   - construiește APK-ul din `app/`;
   - îl semnează cu secretul;
   - verifică cu `apksigner` că certificatul e cel din `app/signing-cert.pem`;

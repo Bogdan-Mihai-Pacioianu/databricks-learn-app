@@ -43,7 +43,8 @@ jobs:
           python3 tools/build_i18n.py app/assets
           node tools/build_atlas.js app/assets
           node tools/i18n_content.js build app/assets
-          git diff --stat --exit-code app/assets/cards.js app/assets/seed-lazy162.js app/assets/balance161.js app/assets/fixes164.js app/assets/i18n-en164.js app/assets/atlas163.js docs/atlas-acoperire.md app/assets/i18n-en-content167.js
+          node tools/build_courses172.js content/courses172.json app/assets
+          git diff --stat --exit-code app/assets/courses172.js app/assets/cards.js app/assets/seed-lazy162.js app/assets/balance161.js app/assets/fixes164.js app/assets/i18n-en164.js app/assets/atlas163.js docs/atlas-acoperire.md app/assets/i18n-en-content167.js
       - name: Rulează toate verificările
         run: bash tools/run_all_tests.sh app/assets qa-reports
       - name: Publică rapoartele
@@ -107,7 +108,16 @@ jobs:
           arch: x86_64
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -memory 4096
           disable-animations: true
-          script: cd android && chmod +x gradlew && ./gradlew --no-daemon connectedDebugAndroidTest
+          # 2.10.1: la eșec, logcat-ul aplicației și al WebView-ului (procesul de randare, memorie, excepții),
+          # ca un test intermitent să arate cauza. Fiecare rând din script rulează separat, deci totul e pe un rând.
+          script: adb logcat -c; cd android && chmod +x gradlew && ./gradlew --no-daemon connectedDebugAndroidTest || { echo "::group::logcat (filtrat)"; adb logcat -d -v time | grep -iE "DataEngLearn|chromium|cr_|webview|render|lowmemory|lmkd|AndroidRuntime|FATAL|TestRunner" | grep -viE "package ?removed|deletePackage|PackageInfo|Remove (settings|all networks)" | tail -400; echo "::endgroup::"; adb logcat -d -b all -v threadtime > $GITHUB_WORKSPACE/logcat-complet.txt; exit 1; }
+      - name: Logcat complet (la eșec)
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: logcat-emulator
+          path: logcat-complet.txt
+          if-no-files-found: ignore
 
   release:
     # Construiește, semnează și publică APK-ul doar după ce suita și construirea Android au trecut, doar la push pe ramura de lucru.
