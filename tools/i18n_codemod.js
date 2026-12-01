@@ -6,7 +6,7 @@
 const fs = require("fs"), path = require("path"), espree = require("espree");
 const DIR = path.join(__dirname, "..", "app", "assets");
 // career142.js și practice141.js sunt conținut (se traduc cu conținutul, etapa D4); py.js conține cod Python în șiruri.
-const FILES = ["app.js", "courses145.js", "discovery129.js", "glossary133.js"];
+const FILES = ["app.js", "courses145.js", "course172.js", "discovery129.js", "glossary133.js"];
 const RO = /[ăâîșțĂÂÎȘȚşţ]/;
 const RO_WORD = /(^|[^\w-])(din|de|cu|si|sau|pentru|la|nu|rezolvate|rezolvat|scenarii|intrebari|lectii|zile|zi|carduri|termeni|ore|minute|repetat|corecte|gresite|vezi|deschide|inchide)(?=$|[^\w-])/;
 const SKIP_CALLS = /^(querySelector|querySelectorAll|getElementById|closest|matches|addEventListener|removeEventListener|getAttribute|removeAttribute|hasAttribute|toggleAttribute|indexOf|lastIndexOf|includes|startsWith|endsWith|split|match|test|search|getItem|setItem|removeItem|add|remove|toggle|contains|createElement|createElementNS|postMessage|require|dayKey)$/;
