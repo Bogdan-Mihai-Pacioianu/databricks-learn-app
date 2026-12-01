@@ -44,9 +44,9 @@ DataEng Learn: o aplicație Android offline, în limba română, pentru învăț
 - `content/seed/cards.js`: conținutul de bază complet (31 MB). `tools/split_seed.py` îl împarte în `app/assets/cards.js` (încărcat la pornire) și `app/assets/seed-lazy162.js` (graful căutării comune și arhiva de întrebări vechi, încărcate după primul ecran). `tools/legacy/patch_lazy.py` face aplicația să aștepte graful acolo unde e nevoie de el.
 - `tools/test_terms.js`: test Playwright pentru exercițiile noi.
 - APK-ul nu mai stă în repo: îl construiește și îl semnează GitHub la fiecare versiune nouă (vezi „Semnarea APK-ului”). Se descarcă din pagina de Releases.
-- `app/AndroidManifest.xml`: manifestul binar cu versiunea 1.55.0; `tools/build_apk.py` îl folosește în locul celui din APK-ul original.
+- `app/AndroidManifest.xml`: manifestul binar cu versiunea aplicației; `tools/build_apk.py` îl folosește în locul celui din APK-ul original. Versiunea se schimbă cu `python3 tools/set_version.py app/AndroidManifest.xml <X.Y.Z> <versionCode>`, care actualizează și `android/gradle.properties`.
 
-## Cursul „Databricks în practică” (2.10.0, în lucru)
+## Cursul „Databricks în practică” (2.10.0)
 
 - **Ce e:** un curs nou în catalogul de cursuri (Învață → Cursuri), cu toate cele trei valuri din planul de conținut: 26 de lecții în 8 module și 26 de capitole.
   - Valul 1: ingestie cu COPY INTO și Auto Loader, tabele Delta, Lakeflow Spark Declarative Pipelines cu expectations și AUTO CDC, Lakeflow Jobs, Unity Catalog.
