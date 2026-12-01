@@ -4,12 +4,12 @@
   "note": "Sursa cursului „Databricks în practică” (Valul 1 din planul de conținut). Câmpurile-text pot fi șir sau listă de rânduri (unite cu \\n la construire). tools/build_courses172.js validează pachetul și generează app/assets/courses172.js.",
   "course": {
     "id": "databricks172",
-    "name": "Databricks în practică · ingestie, pipeline-uri, joburi și acces",
+    "name": "Databricks în practică · de la ingestie la producție",
     "status": "active",
     "deckIds": [],
     "certIds": [],
     "intro": [
-      "Cursul te duce de la un fișier încărcat într-un volum până la un pipeline declarativ cu reguli de calitate, un job cu ramificații și drepturi de acces corecte în Unity Catalog. Este organizat pe **module → capitole → lecții**.",
+      "Cursul te duce de la un fișier încărcat într-un volum până la un proiect în producție: pipeline declarativ cu reguli de calitate, joburi cu ramificații, drepturi și politici în Unity Catalog, livrare din CI și controlul costului. Este organizat pe **module → capitole → lecții**.",
       "",
       "Fiecare lecție se poate parcurge în trei feluri:",
       "- **citire**: explicația, detaliile și exemplul lucrat;",
@@ -67,6 +67,27 @@
             "unitIds": [
               "u172-c1-tables"
             ]
+          },
+          {
+            "id": "c172-history",
+            "title": "Capitolul 4 · Istoric, time travel și recuperare",
+            "unitIds": [
+              "u172-c2-history"
+            ]
+          },
+          {
+            "id": "c172-cdf",
+            "title": "Capitolul 5 · Change Data Feed: schimbările la nivel de rând",
+            "unitIds": [
+              "u172-c3-cdf"
+            ]
+          },
+          {
+            "id": "c172-layout",
+            "title": "Capitolul 6 · Layoutul tabelelor și mentenanța automată",
+            "unitIds": [
+              "u172-c4-layout"
+            ]
           }
         ]
       },
@@ -77,21 +98,21 @@
         "chapters": [
           {
             "id": "c172-first-pipeline",
-            "title": "Capitolul 4 · Primul pipeline declarativ",
+            "title": "Capitolul 7 · Primul pipeline declarativ",
             "unitIds": [
               "u172-a1-first-pipeline"
             ]
           },
           {
             "id": "c172-quality",
-            "title": "Capitolul 5 · Calitatea datelor cu expectations",
+            "title": "Capitolul 8 · Calitatea datelor cu expectations",
             "unitIds": [
               "u172-a2-expectations"
             ]
           },
           {
             "id": "c172-cdc",
-            "title": "Capitolul 6 · Schimbări și istoric cu AUTO CDC",
+            "title": "Capitolul 9 · Schimbări și istoric cu AUTO CDC",
             "unitIds": [
               "u172-a3-auto-cdc"
             ]
@@ -105,14 +126,14 @@
         "chapters": [
           {
             "id": "c172-tasks",
-            "title": "Capitolul 7 · Taskuri, parametri și task values",
+            "title": "Capitolul 10 · Taskuri, parametri și task values",
             "unitIds": [
               "u172-d1-job-parameters"
             ]
           },
           {
             "id": "c172-control",
-            "title": "Capitolul 8 · If/else, For each, retry și repair",
+            "title": "Capitolul 11 · If/else, For each, retry și repair",
             "unitIds": [
               "u172-d2-control-flow"
             ]
@@ -126,9 +147,65 @@
         "chapters": [
           {
             "id": "c172-privileges",
-            "title": "Capitolul 9 · Ierarhia și moștenirea privilegiilor",
+            "title": "Capitolul 12 · Ierarhia și moștenirea privilegiilor",
             "unitIds": [
               "u172-e1-privileges"
+            ]
+          },
+          {
+            "id": "c172-filters",
+            "title": "Capitolul 13 · Filtre pe rânduri și măști pe coloane",
+            "unitIds": [
+              "u172-e2-filters"
+            ]
+          },
+          {
+            "id": "c172-abac",
+            "title": "Capitolul 14 · Etichete, politici ABAC, lineage și audit",
+            "unitIds": [
+              "u172-e3-abac"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "m172-delivery",
+        "title": "Modulul 6 · Livrare: bundles și CI/CD",
+        "goal": "Descrii proiectul în fișiere, îl implementezi identic în dev și prod și îl livrezi din CI, cu teste și identitate de serviciu.",
+        "chapters": [
+          {
+            "id": "c172-bundles",
+            "title": "Capitolul 15 · Declarative Automation Bundles",
+            "unitIds": [
+              "u172-d3-bundles"
+            ]
+          },
+          {
+            "id": "c172-cicd",
+            "title": "Capitolul 16 · CI/CD: teste, Git și identitate de serviciu",
+            "unitIds": [
+              "u172-d4-cicd"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "m172-ops",
+        "title": "Modulul 7 · Cost, observabilitate și compute",
+        "goal": "Afli cât costă și cum merge fiecare job, alegi compute-ul potrivit și recunoști erorile obișnuite.",
+        "chapters": [
+          {
+            "id": "c172-system-tables",
+            "title": "Capitolul 17 · Tabele de sistem: cost și rulări",
+            "unitIds": [
+              "u172-f1-system-tables"
+            ]
+          },
+          {
+            "id": "c172-compute",
+            "title": "Capitolul 18 · Alegerea și depanarea compute-ului",
+            "unitIds": [
+              "u172-f2-compute"
             ]
           }
         ]
@@ -1262,7 +1339,7 @@
         "În Python, acțiunile sunt decoratorii `@dp.expect`, `@dp.expect_or_drop` și `@dp.expect_or_fail`; pentru mai multe reguli odată există `@dp.expect_all`, `@dp.expect_all_or_drop` și `@dp.expect_all_or_fail`."
       ],
       "workedExample": {
-        "context": "`orders_bronze` din capitolul 4 primește și rândurile `(NULL, RO, 4.00)` și `(5, RO, -2.00)`.",
+        "context": "`orders_bronze` din capitolul 7 primește și rândurile `(NULL, RO, 4.00)` și `(5, RO, -2.00)`.",
         "language": "sql",
         "code": [
           "CREATE OR REFRESH STREAMING TABLE orders_silver (",
@@ -1358,7 +1435,7 @@
         }
       ],
       "lab": {
-        "intro": "Extinzi pipeline-ul `orders_pipeline` din capitolul 4.",
+        "intro": "Extinzi pipeline-ul `orders_pipeline` din capitolul 7.",
         "steps": [
           {
             "text": "Încarcă în volum fișierul `orders_3.csv`.",
@@ -2097,7 +2174,7 @@
         }
       ],
       "lab": {
-        "intro": "Extinzi jobul din capitolul 7.",
+        "intro": "Extinzi jobul din capitolul 10.",
         "steps": [
           {
             "text": "Creează notebook-ul `publish_region` cu codul de mai jos.",
@@ -2453,6 +2530,2237 @@
         [
           "Referința privilegiilor",
           "https://docs.databricks.com/aws/en/data-governance/unity-catalog/access-control/privileges-reference"
+        ]
+      ]
+    },
+    {
+      "id": "u172-c2-history",
+      "level": "mid",
+      "title": "Istoricul tabelului: DESCRIBE HISTORY, time travel, RESTORE și CLONE",
+      "objective": "Să citești istoricul unui tabel Delta, să interoghezi o versiune veche, să revii la ea cu `RESTORE` și să explici cum limitează VACUUM aceste operații.",
+      "understand": [
+        "Fiecare scriere într-un tabel Delta creează o **versiune** nouă. `DESCRIBE HISTORY` arată versiunile, cu operația, utilizatorul, momentul și metricile (de exemplu numărul de rânduri scrise).",
+        "",
+        "Cu **time travel** citești tabelul așa cum era la o versiune sau la un moment: `SELECT * FROM t VERSION AS OF 3` sau `TIMESTAMP AS OF '2026-11-30'`. Cu `RESTORE TABLE t TO VERSION AS OF 3` readuci tabelul la acea stare; restaurarea e și ea o versiune nouă, deci se poate anula.",
+        "",
+        "**VACUUM** șterge fișierele de date care nu mai sunt folosite de versiunea curentă și sunt mai vechi decât pragul de retenție (implicit 7 zile). După VACUUM nu mai poți călători în timp la versiunile ale căror fișiere au fost șterse."
+      ],
+      "detail": [
+        "Două praguri diferite:",
+        "- istoricul (`DESCRIBE HISTORY`) e păstrat după `delta.logRetentionDuration`, implicit 30 de zile;",
+        "- time travel depinde de fișierele de date, păstrate după `delta.deletedFileRetentionDuration`, implicit 7 zile. Documentația recomandă să te bazezi doar pe ultimele 7 zile, dacă nu ai mărit ambele setări.",
+        "",
+        "Istoricul tabelului nu e o arhivă pe termen lung. Pentru copii folosești **CLONE**:",
+        "- `DEEP CLONE` copiază datele și metadatele: copia e independentă de sursă;",
+        "- `SHALLOW CLONE` copiază doar metadatele și citește fișierele sursei. E ieftină, potrivită pentru teste, dar depinde de fișierele sursei.",
+        "",
+        "Pe tabelele gestionate cu predictive optimization, VACUUM rulează automat; nu trebuie programat de mână."
+      ],
+      "workedExample": {
+        "context": "Pe tabelul `orders_copy` din capitolul 3, cineva șterge din greșeală comenzile din RO.",
+        "language": "sql",
+        "code": [
+          "DELETE FROM workspace.default.orders_copy WHERE region = 'RO';",
+          "",
+          "DESCRIBE HISTORY workspace.default.orders_copy;",
+          "-- versiunea cea mai nouă: DELETE, cu numOutputRows... în operationMetrics",
+          "",
+          "SELECT count(*) FROM workspace.default.orders_copy VERSION AS OF 1;",
+          "",
+          "RESTORE TABLE workspace.default.orders_copy TO VERSION AS OF 1;"
+        ],
+        "expected": "Interogarea cu `VERSION AS OF 1` arată rândurile de dinainte de ștergere. După `RESTORE`, tabelul are din nou comenzile din RO, iar istoricul are o versiune nouă cu operația RESTORE.",
+        "explanation": "`RESTORE` nu șterge versiunile intermediare: adaugă o versiune care readuce starea veche. Funcționează cât timp fișierele versiunii 1 nu au fost șterse de VACUUM."
+      },
+      "steps": [
+        {
+          "title": "Fiecare scriere e o versiune",
+          "text": "`DESCRIBE HISTORY` arată versiunile tabelului: ce operație, cine, când și cu ce metrici. E primul loc în care cauți când un tabel s-a schimbat neașteptat.",
+          "check": {
+            "q": "Un raport arată mai puține rânduri decât ieri. Ce rulezi întâi ca să afli ce s-a schimbat în tabel?",
+            "o": [
+              "`VACUUM` pe tabel, ca să vezi ce fișiere s-au schimbat",
+              "`DESCRIBE HISTORY` pe tabel",
+              "`OPTIMIZE` pe tabel",
+              "`SHOW GRANTS` pe tabel"
+            ],
+            "correct": 1,
+            "e": [
+              "VACUUM șterge fișiere vechi și poate elimina tocmai dovezile.",
+              "Corect: istoricul arată operațiile și metricile lor.",
+              "OPTIMIZE compactează fișiere; nu explică schimbarea.",
+              "Drepturile nu arată ce s-a scris în tabel."
+            ]
+          }
+        },
+        {
+          "title": "Citești trecutul",
+          "text": "`VERSION AS OF n` sau `TIMESTAMP AS OF '...'` citesc tabelul la o stare anterioară, fără să-l modifice.",
+          "check": {
+            "q": "Ce face `SELECT * FROM t VERSION AS OF 3`?",
+            "o": [
+              "Readuce tabelul la versiunea 3",
+              "Citește tabelul la versiunea 3, fără să-l schimbe",
+              "Șterge versiunile mai noi decât 3 și păstrează doar istoricul vechi",
+              "Creează o copie a versiunii 3"
+            ],
+            "correct": 1,
+            "e": [
+              "Asta face RESTORE.",
+              "Corect: e doar o citire.",
+              "Nicio interogare SELECT nu șterge versiuni.",
+              "Copia se face cu CLONE."
+            ]
+          }
+        },
+        {
+          "title": "Revii cu RESTORE",
+          "text": "`RESTORE TABLE t TO VERSION AS OF n` readuce starea versiunii n ca o versiune nouă. Poți anula și restaurarea, revenind la versiunea dinaintea ei.",
+          "check": {
+            "q": "Tabelul are versiunile 0–5. Rulezi `RESTORE ... TO VERSION AS OF 2`. Ce versiune nouă apare?",
+            "o": [
+              "Nicio versiune: tabelul revine la 2",
+              "Versiunea 6, cu starea versiunii 2",
+              "Versiunea 2 e suprascrisă",
+              "Versiunile 3–5 dispar din istoric"
+            ],
+            "correct": 1,
+            "e": [
+              "RESTORE e și el o scriere, deci creează o versiune.",
+              "Corect.",
+              "Versiunile vechi nu se modifică.",
+              "Istoricul păstrează versiunile 3–5."
+            ]
+          }
+        },
+        {
+          "title": "Limita: VACUUM",
+          "text": "VACUUM șterge fișierele nefolosite mai vechi decât retenția (implicit 7 zile). După el, versiunile care depindeau de acele fișiere nu mai pot fi citite sau restaurate.",
+          "check": {
+            "q": "Ai rulat VACUUM cu retenția implicită. Poți reveni la o versiune de acum 20 de zile?",
+            "o": [
+              "Da, pentru că istoricul tabelului păstrează versiunile 30 de zile",
+              "Probabil nu: fișierele ei au fost șterse după 7 zile",
+              "Da, dacă tabelul e gestionat",
+              "Da, cu `DESCRIBE HISTORY`"
+            ],
+            "correct": 1,
+            "e": [
+              "Istoricul arată versiunea, dar datele ei pot lipsi.",
+              "Corect: time travel depinde de fișierele de date.",
+              "Tipul tabelului nu păstrează fișierele șterse.",
+              "Istoricul nu readuce date."
+            ]
+          }
+        }
+      ],
+      "lab": {
+        "intro": "Lucrezi în SQL editor, pe tabelul `orders_copy` creat în capitolul 3.",
+        "steps": [
+          {
+            "text": "Rulează `DESCRIBE HISTORY workspace.default.orders_copy;` și notează ultima versiune."
+          },
+          {
+            "text": "Șterge comenzile din RO: `DELETE FROM workspace.default.orders_copy WHERE region = 'RO';`."
+          },
+          {
+            "text": "Rulează din nou `DESCRIBE HISTORY` și citește în `operationMetrics` câte rânduri au fost șterse."
+          },
+          {
+            "text": "Numără rândurile la versiunea dinaintea ștergerii, cu `VERSION AS OF`."
+          },
+          {
+            "text": "Rulează `RESTORE TABLE ... TO VERSION AS OF` cu acea versiune și verifică numărul de rânduri."
+          },
+          {
+            "text": "Creează o copie de test: `CREATE TABLE workspace.default.orders_test SHALLOW CLONE workspace.default.orders_copy;` și șterge un rând din copie. Verifică faptul că tabelul sursă nu s-a schimbat."
+          }
+        ],
+        "verify": "După RESTORE, `orders_copy` are același număr de rânduri ca înainte de ștergere, iar istoricul arată DELETE și apoi RESTORE. Ștergerea din `orders_test` nu afectează sursa."
+      },
+      "drills": [
+        {
+          "id": "d172-c2-1",
+          "type": "mcq",
+          "q": "Prin ce diferă un `SHALLOW CLONE` de un `DEEP CLONE`?",
+          "o": [
+            "Shallow copiază datele, iar deep copiază doar metadatele tabelului",
+            "Shallow copiază doar metadatele și folosește fișierele sursei",
+            "Nu diferă, sunt sinonime",
+            "Shallow funcționează doar pe tabele externe"
+          ],
+          "correct": 1,
+          "e": [
+            "E invers: deep copiază și datele.",
+            "Corect: e ieftină, dar depinde de fișierele sursei.",
+            "Diferă prin ce se copiază.",
+            "Nu există o astfel de restricție."
+          ]
+        },
+        {
+          "id": "d172-c2-2",
+          "type": "code",
+          "language": "sql",
+          "prompt": "Completează: citești tabelul la versiunea 4, apoi îl readuci la acea stare.",
+          "code": "SELECT count(*) FROM workspace.default.orders_copy [[1]] 4;\n\n[[2]] TABLE workspace.default.orders_copy TO VERSION AS OF 4;",
+          "blanks": [
+            {
+              "answers": [
+                "VERSION AS OF"
+              ],
+              "hint": "Trei cuvinte: citirea la o versiune."
+            },
+            {
+              "answers": [
+                "RESTORE"
+              ],
+              "hint": "Comanda care readuce o stare veche."
+            }
+          ],
+          "explanation": "`VERSION AS OF` doar citește trecutul; `RESTORE` scrie o versiune nouă cu starea veche."
+        },
+        {
+          "id": "d172-c2-3",
+          "type": "mcq",
+          "q": "De ce nu e istoricul Delta o soluție de arhivare pe ani?",
+          "o": [
+            "Pentru că `DESCRIBE HISTORY` nu arată operațiile",
+            "Fișierele versiunilor vechi dispar după retenție și VACUUM",
+            "Pentru că time travel funcționează doar pe tabelele externe din catalog",
+            "Pentru că RESTORE șterge istoricul"
+          ],
+          "correct": 1,
+          "e": [
+            "Istoricul arată operațiile.",
+            "Corect: pentru păstrare lungă faci copii, de exemplu cu DEEP CLONE.",
+            "Time travel merge și pe tabele gestionate.",
+            "RESTORE adaugă o versiune; nu șterge istoricul."
+          ]
+        },
+        {
+          "id": "d172-c2-4",
+          "type": "code",
+          "language": "sql",
+          "prompt": "Completează: o copie independentă pentru arhivă și una ieftină pentru teste.",
+          "code": "CREATE TABLE workspace.default.orders_archive [[1]] CLONE workspace.default.orders_copy;\nCREATE TABLE workspace.default.orders_test [[2]] CLONE workspace.default.orders_copy;",
+          "blanks": [
+            {
+              "answers": [
+                "DEEP"
+              ],
+              "hint": "Copiază și datele."
+            },
+            {
+              "answers": [
+                "SHALLOW"
+              ],
+              "hint": "Copiază doar metadatele."
+            }
+          ],
+          "explanation": "Arhiva are nevoie de date proprii (DEEP). Pentru teste ajunge o copie care citește fișierele sursei (SHALLOW)."
+        }
+      ],
+      "sources": [
+        [
+          "Istoricul tabelului și time travel",
+          "https://docs.databricks.com/aws/en/tables/history"
+        ],
+        [
+          "RESTORE",
+          "https://docs.databricks.com/aws/en/sql/language-manual/delta-restore"
+        ],
+        [
+          "VACUUM",
+          "https://docs.databricks.com/aws/en/sql/language-manual/delta-vacuum"
+        ],
+        [
+          "CLONE",
+          "https://docs.databricks.com/aws/en/tables/operations/clone"
+        ]
+      ]
+    },
+    {
+      "id": "u172-c3-cdf",
+      "level": "mid",
+      "title": "Change Data Feed: ce s-a schimbat, rând cu rând",
+      "objective": "Să citești schimbările unui tabel cu `table_changes` și `readChangeFeed`, să interpretezi `_change_type` și să folosești schimbările ca sursă incrementală în aval.",
+      "understand": [
+        "**Change Data Feed** (CDF) îți dă, pentru fiecare versiune a tabelului, rândurile inserate, actualizate sau șterse. Așa poți propaga doar schimbările spre tabelele din aval, în loc să recitești tot.",
+        "",
+        "Fiecare rând din feed are trei coloane în plus:",
+        "- `_change_type`: `insert`, `update_preimage` (valoarea de dinainte), `update_postimage` (valoarea de după) sau `delete`;",
+        "- `_commit_version`: versiunea care conține schimbarea;",
+        "- `_commit_timestamp`: momentul commit-ului.",
+        "",
+        "Citești feed-ul în SQL cu `table_changes('tabel', versiune_start [, versiune_final])`, iar în Python cu opțiunea `readChangeFeed`, în batch sau în streaming."
+      ],
+      "detail": [
+        "Databricks are două variante:",
+        "- **CDF clasic** (legacy): îl activezi pe tabel cu `ALTER TABLE t SET TBLPROPERTIES ('delta.enableChangeDataFeed' = 'true')`; schimbările se scriu la fiecare operație, de la activare încolo;",
+        "- **CDF automat**: calculat la citire din row tracking, fără configurare pe tabel, pe tabelele gestionate care îndeplinesc cerințele (Databricks Runtime 19+ și row tracking activat).",
+        "",
+        "Ambele se citesc cu aceleași API-uri. Nu le poți folosi pe amândouă în același timp pe un tabel.",
+        "",
+        "Schimbările sunt păstrate doar o perioadă: urmează retenția tabelului, iar VACUUM șterge fișierele de schimbări vechi. Un consumator care rămâne prea mult în urmă nu mai poate citi versiunile pierdute.",
+        "",
+        "La o actualizare primești **două** rânduri: preimage și postimage. Pentru starea nouă filtrezi `_change_type IN ('insert', 'update_postimage')`."
+      ],
+      "workedExample": {
+        "context": "Activezi CDF pe `orders_copy`, apoi faci o actualizare și o ștergere.",
+        "language": "sql",
+        "code": [
+          "ALTER TABLE workspace.default.orders_copy",
+          "  SET TBLPROPERTIES ('delta.enableChangeDataFeed' = 'true');",
+          "-- presupunem că activarea a creat versiunea 5",
+          "",
+          "UPDATE workspace.default.orders_copy SET amount = 15.00 WHERE order_id = 1;",
+          "DELETE FROM workspace.default.orders_copy WHERE order_id = 2;",
+          "",
+          "SELECT order_id, amount, _change_type, _commit_version",
+          "FROM table_changes('workspace.default.orders_copy', 6)",
+          "ORDER BY _commit_version, _change_type;"
+        ],
+        "expected": "Versiunea 6: un rând `update_preimage` (comanda 1, suma veche) și un rând `update_postimage` (comanda 1, 15.00). Versiunea 7: un rând `delete` pentru comanda 2.",
+        "explanation": "Pornești de la versiunea de după activare. Actualizarea apare ca pereche preimage/postimage, iar ștergerea păstrează valorile rândului șters."
+      },
+      "steps": [
+        {
+          "title": "Ce îți dă feed-ul",
+          "text": "CDF îți dă rândurile schimbate la fiecare versiune, cu tipul schimbării, versiunea și momentul commit-ului.",
+          "check": {
+            "q": "La ce folosești CDF într-un pipeline?",
+            "o": [
+              "Ca să compactezi fișierele mici",
+              "Ca să propagi doar schimbările spre tabelele din aval",
+              "Ca să dai drepturi pe rânduri",
+              "Ca să înlocuiești checkpoint-ul unui flux care citește tabelul din aval"
+            ],
+            "correct": 1,
+            "e": [
+              "Compactarea o face OPTIMIZE.",
+              "Corect: procesare incrementală, fără recitirea întregului tabel.",
+              "Drepturile pe rânduri sunt filtre de rând.",
+              "Un flux care citește feed-ul are tot nevoie de checkpoint."
+            ]
+          }
+        },
+        {
+          "title": "Tipurile de schimbare",
+          "text": "`_change_type` are patru valori: `insert`, `update_preimage`, `update_postimage`, `delete`. O actualizare produce două rânduri: înainte și după.",
+          "check": {
+            "q": "Un UPDATE modifică o comandă. Câte rânduri apar în feed pentru ea?",
+            "o": [
+              "Unul, cu valoarea nouă",
+              "Două: preimage și postimage",
+              "Trei: delete, insert și update",
+              "Niciunul, doar INSERT apare în feed"
+            ],
+            "correct": 1,
+            "e": [
+              "Valoarea veche apare și ea.",
+              "Corect.",
+              "Nu există un tip „update” separat.",
+              "Actualizările și ștergerile apar și ele."
+            ]
+          }
+        },
+        {
+          "title": "Activarea și cele două variante",
+          "text": "CDF clasic se activează pe tabel cu proprietatea `delta.enableChangeDataFeed`. CDF automat nu cere configurare, dar are nevoie de row tracking și de un runtime recent.",
+          "check": {
+            "q": "Activezi CDF clasic azi, pe un tabel cu 10 versiuni. Ce schimbări poți citi?",
+            "o": [
+              "Toate, inclusiv cele de dinainte de activare, de la versiunea 0",
+              "Doar cele de după activare",
+              "Doar ultima versiune",
+              "Niciuna până după VACUUM"
+            ],
+            "correct": 1,
+            "e": [
+              "CDF clasic nu reconstituie schimbările de dinainte de activare.",
+              "Corect: schimbările se scriu de la activare încolo.",
+              "Poți citi toate versiunile de după activare.",
+              "VACUUM șterge, nu creează schimbări."
+            ]
+          }
+        },
+        {
+          "title": "Retenția",
+          "text": "Schimbările sunt păstrate doar o perioadă. Un consumator care rămâne prea mult în urmă pierde versiunile șterse de retenție și VACUUM.",
+          "check": {
+            "q": "Un job care citește feed-ul a fost oprit trei săptămâni. Ce riști la repornire?",
+            "o": [
+              "Nimic, feed-ul păstrează totul",
+              "Ca versiunile de care are nevoie să nu mai existe",
+              "Ca feed-ul să se reactiveze automat",
+              "Ca tabelul să revină la versiunea de acum trei săptămâni"
+            ],
+            "correct": 1,
+            "e": [
+              "Feed-ul urmează retenția tabelului.",
+              "Corect: atunci reconstruiești ținta din tabelul curent.",
+              "Activarea nu se pierde.",
+              "Citirea feed-ului nu modifică tabelul."
+            ]
+          }
+        }
+      ],
+      "lab": {
+        "intro": "Continui pe `orders_copy`, în SQL editor.",
+        "steps": [
+          {
+            "text": "Activează CDF clasic cu `ALTER TABLE ... SET TBLPROPERTIES ('delta.enableChangeDataFeed' = 'true')` și notează versiunea din `DESCRIBE HISTORY`."
+          },
+          {
+            "text": "Rulează UPDATE-ul și DELETE-ul din exemplul lucrat."
+          },
+          {
+            "text": "Citește schimbările cu `table_changes`, pornind de la versiunea de după activare."
+          },
+          {
+            "text": "Filtrează doar starea nouă: `WHERE _change_type IN ('insert', 'update_postimage')`."
+          },
+          {
+            "text": "Opțional, într-un notebook Python: citește același feed cu `spark.read.option('readChangeFeed', 'true').option('startingVersion', <versiune>).table('workspace.default.orders_copy')`."
+          }
+        ],
+        "verify": "Vezi trei rânduri: preimage și postimage pentru comanda 1 și delete pentru comanda 2, fiecare cu versiunea lui."
+      },
+      "drills": [
+        {
+          "id": "d172-c3-1",
+          "type": "mcq",
+          "q": "Vrei să propagi în aval doar starea nouă a rândurilor. Ce tipuri de schimbare păstrezi?",
+          "o": [
+            "`update_preimage` și `delete`",
+            "`insert` și `update_postimage`",
+            "Doar `insert`",
+            "Toate patru, fără niciun filtru pe `_change_type`"
+          ],
+          "correct": 1,
+          "e": [
+            "Acestea arată starea veche sau dispariția rândului.",
+            "Corect; ștergerile le tratezi separat.",
+            "Ai pierde actualizările.",
+            "Ai dubla rândurile actualizate."
+          ]
+        },
+        {
+          "id": "d172-c3-2",
+          "type": "code",
+          "language": "sql",
+          "prompt": "Completează: activezi CDF clasic, apoi citești schimbările de la versiunea 6.",
+          "code": "ALTER TABLE workspace.default.orders_copy\n  SET TBLPROPERTIES ('delta.[[1]]' = 'true');\n\nSELECT * FROM [[2]]('workspace.default.orders_copy', 6);",
+          "blanks": [
+            {
+              "answers": [
+                "enableChangeDataFeed"
+              ],
+              "hint": "Proprietatea care activează feed-ul clasic."
+            },
+            {
+              "answers": [
+                "table_changes"
+              ],
+              "hint": "Funcția SQL care citește feed-ul."
+            }
+          ],
+          "explanation": "`delta.enableChangeDataFeed` activează CDF clasic; `table_changes(tabel, start)` întoarce schimbările de la versiunea dată."
+        },
+        {
+          "id": "d172-c3-3",
+          "type": "mcq",
+          "q": "Ce coloană din feed îți spune în ce versiune a apărut o schimbare?",
+          "o": [
+            "`_change_type`",
+            "`_commit_version`",
+            "`_rescued_data`",
+            "`__START_AT` și `__END_AT`"
+          ],
+          "correct": 1,
+          "e": [
+            "Spune tipul schimbării.",
+            "Corect.",
+            "Ține de Auto Loader.",
+            "Ține de SCD 2 în AUTO CDC."
+          ]
+        },
+        {
+          "id": "d172-c3-4",
+          "type": "code",
+          "language": "python",
+          "prompt": "Completează: citești feed-ul în streaming, ca sursă pentru un tabel din aval.",
+          "code": "changes = (spark.readStream\n    .option([[1]], 'true')\n    .table('workspace.default.orders_copy'))\nlatest = changes.where(\"_change_type IN ('insert', '[[2]]')\")",
+          "blanks": [
+            {
+              "answers": [
+                "'readChangeFeed'"
+              ],
+              "hint": "Opțiunea care cere feed-ul, ca șir."
+            },
+            {
+              "answers": [
+                "update_postimage"
+              ],
+              "hint": "Valoarea de după actualizare."
+            }
+          ],
+          "explanation": "`readChangeFeed` transformă citirea tabelului în citirea schimbărilor; `update_postimage` e starea de după actualizare."
+        }
+      ],
+      "sources": [
+        [
+          "Change data feed",
+          "https://docs.databricks.com/aws/en/tables/features/change-data-feed"
+        ],
+        [
+          "table_changes",
+          "https://docs.databricks.com/aws/en/sql/language-manual/functions/table_changes"
+        ]
+      ]
+    },
+    {
+      "id": "u172-c4-layout",
+      "level": "senior",
+      "title": "Liquid clustering, deletion vectors și predictive optimization",
+      "objective": "Să alegi layoutul unui tabel (liquid clustering în locul partiționării și ZORDER), să explici ce fac deletion vectors și ce automatizează predictive optimization.",
+      "understand": [
+        "**Liquid clustering** organizează datele după cheile de clustering, ca interogările care filtrează pe ele să sară peste fișiere. Înlocuiește partiționarea și ZORDER. Spre deosebire de partiționare, poți schimba cheile fără să rescrii datele existente.",
+        "",
+        "Declari cheile la creare (`CLUSTER BY (col1, col2)`) sau ulterior (`ALTER TABLE t CLUSTER BY (...)`). Cu `CLUSTER BY AUTO`, Databricks alege cheile după tiparul interogărilor. Poți avea cel mult patru chei.",
+        "",
+        "**Deletion vectors** fac DELETE, UPDATE și MERGE mai rapide: în loc să rescrie tot fișierul Parquet pentru un rând, marchează rândul ca modificat în metadate. Citirile aplică marcajele. Fișierele se rescriu fizic mai târziu, la OPTIMIZE sau cu `REORG TABLE ... APPLY (PURGE)`.",
+        "",
+        "**Predictive optimization** rulează automat OPTIMIZE, VACUUM și ANALYZE pe tabelele gestionate din Unity Catalog."
+      ],
+      "detail": [
+        "Cum alegi cheile de clustering: coloanele după care se filtrează cel mai des. Pe tabele mici (sub 10 TB), mai multe chei pot încetini filtrarea pe o singură coloană; nu adăuga chei „pentru orice eventualitate”.",
+        "",
+        "Clustering-ul nu se aplică automat datelor scrise înainte de activare. Ca să le reorganizezi, rulezi `OPTIMIZE t FULL`. După ce schimbi cheile, rulezi OPTIMIZE.",
+        "",
+        "Un tabel partiționat se poate converti: `ALTER TABLE t REPLACE PARTITIONED BY WITH CLUSTER BY AUTO` (în runtime-urile noi).",
+        "",
+        "Deletion vectors înseamnă că, după o ștergere GDPR, rândul nu mai e vizibil, dar fișierul vechi există încă. Ștergerea fizică cere rescrierea fișierelor (`REORG ... APPLY (PURGE)`) și apoi VACUUM."
+      ],
+      "workedExample": {
+        "context": "Tabelul de evenimente se interoghează aproape mereu după dată și client.",
+        "language": "sql",
+        "code": [
+          "CREATE OR REPLACE TABLE workspace.default.events (",
+          "  event_date  DATE,",
+          "  customer_id INT,",
+          "  kind        STRING,",
+          "  amount      DECIMAL(10,2)",
+          ") CLUSTER BY (event_date, customer_id);",
+          "",
+          "-- tiparul interogărilor se schimbă: lași Databricks să aleagă",
+          "ALTER TABLE workspace.default.events CLUSTER BY AUTO;",
+          "",
+          "-- după o ștergere pentru dreptul la uitare",
+          "DELETE FROM workspace.default.events WHERE customer_id = 42;",
+          "REORG TABLE workspace.default.events APPLY (PURGE);"
+        ],
+        "expected": "`DESCRIBE DETAIL` arată cheile de clustering. DELETE-ul e rapid, pentru că marchează rândurile cu deletion vectors; REORG rescrie fișierele afectate, iar fișierele vechi dispar după VACUUM și retenție.",
+        "explanation": "Clustering-ul se poate schimba fără rescrierea datelor existente. Ștergerea logică devine fizică doar după rescrierea fișierelor și VACUUM."
+      },
+      "steps": [
+        {
+          "title": "Clustering în loc de partiții",
+          "text": "Liquid clustering grupează datele după chei, ca filtrele să sară peste fișiere. Cheile se pot schimba fără rescrierea datelor existente.",
+          "check": {
+            "q": "Prin ce e liquid clustering mai flexibil decât partiționarea?",
+            "o": [
+              "Nu mai are nevoie de fișiere Parquet",
+              "Poți schimba cheile fără să rescrii datele existente",
+              "Acceptă un număr nelimitat de chei",
+              "Nu mai are nevoie de OPTIMIZE niciodată, nici după schimbarea cheilor"
+            ],
+            "correct": 1,
+            "e": [
+              "Datele rămân în Parquet.",
+              "Corect.",
+              "Limita e de patru chei.",
+              "OPTIMIZE reorganizează datele; predictive optimization îl poate rula automat."
+            ]
+          }
+        },
+        {
+          "title": "Alegi cheile",
+          "text": "Alegi coloanele după care filtrezi des, cel mult patru. Cu `CLUSTER BY AUTO`, Databricks le alege după interogări.",
+          "check": {
+            "q": "Un tabel de 200 GB se filtrează aproape mereu după `event_date`. Câte chei pui?",
+            "o": [
+              "Patru, ca să acoperi toate filtrele posibile",
+              "Puține, începând cu `event_date`",
+              "Niciuna: clustering-ul e doar pentru tabele mari",
+              "Toate coloanele tabelului"
+            ],
+            "correct": 1,
+            "e": [
+              "Pe tabele mici, cheile în plus pot încetini filtrul pe o singură coloană.",
+              "Corect.",
+              "Clustering-ul ajută și pe tabele medii.",
+              "Limita e de patru chei."
+            ]
+          }
+        },
+        {
+          "title": "Deletion vectors",
+          "text": "Un DELETE marchează rândurile în metadate în loc să rescrie fișierul întreg. Rescrierea fizică vine la OPTIMIZE sau cu `REORG ... APPLY (PURGE)`.",
+          "check": {
+            "q": "După un DELETE pe un tabel cu deletion vectors, unde mai există datele rândului șters?",
+            "o": [
+              "Nicăieri: deletion vectors le-au șters imediat din fișierul Parquet",
+              "În fișierul Parquet vechi, până la rescriere și VACUUM",
+              "Doar în `_rescued_data`",
+              "În istoricul jobului"
+            ],
+            "correct": 1,
+            "e": [
+              "Exact asta evită deletion vectors.",
+              "Corect: rândul e ascuns la citire, dar fișierul există încă.",
+              "Ține de Auto Loader.",
+              "Jobul nu păstrează date."
+            ]
+          }
+        },
+        {
+          "title": "Mentenanța automată",
+          "text": "Predictive optimization rulează OPTIMIZE, VACUUM și ANALYZE pe tabelele gestionate din Unity Catalog, fără joburi de mentenanță scrise de mână.",
+          "check": {
+            "q": "Pe ce tabele lucrează predictive optimization?",
+            "o": [
+              "Pe orice fișier dintr-un volum, indiferent de format",
+              "Pe tabelele gestionate din Unity Catalog",
+              "Doar pe tabelele externe",
+              "Doar pe view-uri"
+            ],
+            "correct": 1,
+            "e": [
+              "Volumele țin fișiere, nu tabele.",
+              "Corect.",
+              "E făcut pentru tabelele gestionate.",
+              "View-urile nu au fișiere proprii."
+            ]
+          }
+        }
+      ],
+      "lab": {
+        "intro": "Lucrezi în SQL editor. Tabelele mici din Free Edition nu arată câștiguri de viteză; urmărești configurația și efectele.",
+        "steps": [
+          {
+            "text": "Creează tabelul `events` din exemplul lucrat și inserează câteva rânduri."
+          },
+          {
+            "text": "Rulează `DESCRIBE DETAIL workspace.default.events;` și găsește coloana cu cheile de clustering."
+          },
+          {
+            "text": "Schimbă la `CLUSTER BY AUTO` și rulează din nou `DESCRIBE DETAIL`."
+          },
+          {
+            "text": "Șterge un client cu DELETE, apoi rulează `DESCRIBE HISTORY` și uită-te la metricile operației."
+          },
+          {
+            "text": "Rulează `REORG TABLE workspace.default.events APPLY (PURGE);` și observă operația nouă în istoric."
+          }
+        ],
+        "verify": "Istoricul arată CREATE, ALTER (clustering), DELETE și REORG. `DESCRIBE DETAIL` arată cheile de clustering înainte de AUTO."
+      },
+      "drills": [
+        {
+          "id": "d172-c4-1",
+          "type": "mcq",
+          "q": "Ai activat liquid clustering pe un tabel cu date vechi. Ce faci ca să reorganizezi și datele scrise înainte?",
+          "o": [
+            "Nimic, se reorganizează automat la activare",
+            "`OPTIMIZE` cu `FULL`",
+            "`VACUUM` cu retenție 0",
+            "Recreezi tabelul cu DROP și CREATE"
+          ],
+          "correct": 1,
+          "e": [
+            "Datele scrise înainte nu sunt reorganizate implicit.",
+            "Corect: forțează reorganizarea datelor existente.",
+            "VACUUM șterge fișiere; nu reorganizează și ar strica time travel.",
+            "Ai pierde istoricul și drepturile."
+          ]
+        },
+        {
+          "id": "d172-c4-2",
+          "type": "code",
+          "language": "sql",
+          "prompt": "Completează: tabelul e grupat după dată și client, apoi lași Databricks să aleagă cheile.",
+          "code": "CREATE OR REPLACE TABLE workspace.default.events (\n  event_date DATE, customer_id INT, amount DECIMAL(10,2)\n) [[1]] (event_date, customer_id);\n\nALTER TABLE workspace.default.events CLUSTER BY [[2]];",
+          "blanks": [
+            {
+              "answers": [
+                "CLUSTER BY"
+              ],
+              "hint": "Clauza pentru liquid clustering."
+            },
+            {
+              "answers": [
+                "AUTO"
+              ],
+              "hint": "Cheile alese automat."
+            }
+          ],
+          "explanation": "`CLUSTER BY (...)` declară cheile; `CLUSTER BY AUTO` lasă Databricks să le aleagă după interogări."
+        },
+        {
+          "id": "d172-c4-3",
+          "type": "mcq",
+          "q": "Ce operații rulează predictive optimization pe tabelele gestionate?",
+          "o": [
+            "`MERGE`, `UPDATE` și `DELETE` pe rândurile modificate",
+            "`OPTIMIZE`, `VACUUM` și `ANALYZE`",
+            "`GRANT` și `REVOKE`",
+            "`RESTORE` și `CLONE`"
+          ],
+          "correct": 1,
+          "e": [
+            "Acestea sunt scrieri ale utilizatorului.",
+            "Corect.",
+            "Drepturile nu țin de mentenanță.",
+            "Acestea sunt operații de recuperare și copiere."
+          ]
+        },
+        {
+          "id": "d172-c4-4",
+          "type": "code",
+          "language": "sql",
+          "prompt": "Completează: după o ștergere GDPR, rescrii fișierele care conțin rândurile marcate.",
+          "code": "DELETE FROM workspace.default.events WHERE customer_id = 42;\n[[1]] TABLE workspace.default.events APPLY ([[2]]);",
+          "blanks": [
+            {
+              "answers": [
+                "REORG"
+              ],
+              "hint": "Comanda care rescrie fișierele."
+            },
+            {
+              "answers": [
+                "PURGE"
+              ],
+              "hint": "Elimină rândurile marcate cu deletion vectors."
+            }
+          ],
+          "explanation": "`REORG TABLE ... APPLY (PURGE)` rescrie fișierele cu rânduri marcate. Fișierele vechi dispar abia după retenție și VACUUM."
+        }
+      ],
+      "sources": [
+        [
+          "Liquid clustering",
+          "https://docs.databricks.com/aws/en/tables/clustering"
+        ],
+        [
+          "Deletion vectors",
+          "https://docs.databricks.com/aws/en/tables/features/deletion-vectors"
+        ],
+        [
+          "Predictive optimization",
+          "https://docs.databricks.com/aws/en/optimizations/predictive-optimization"
+        ]
+      ]
+    },
+    {
+      "id": "u172-e2-filters",
+      "level": "mid",
+      "title": "Filtre pe rânduri și măști pe coloane",
+      "objective": "Să restrângi rândurile vizibile cu un filtru de rând și să ascunzi o coloană sensibilă cu o mască, ambele pe baza grupului utilizatorului, și să alegi între ele, dynamic views și ABAC.",
+      "understand": [
+        "Un **filtru de rând** e o funcție SQL care întoarce BOOLEAN. O legi de tabel cu `ALTER TABLE t SET ROW FILTER funcție ON (coloane)`. Rândurile pentru care funcția întoarce fals nu apar în rezultate.",
+        "",
+        "O **mască de coloană** e o funcție SQL care primește valoarea coloanei și întoarce ce vede utilizatorul. O legi cu `ALTER TABLE t ALTER COLUMN c SET MASK funcție`. Fiecare coloană poate avea o singură mască.",
+        "",
+        "În funcții folosești de obicei `is_account_group_member('grup')`, ca rezultatul să depindă de grupul celui care interoghează."
+      ],
+      "detail": [
+        "Filtrele și măștile la nivel de tabel sunt administrate de proprietarul tabelului și se aplică doar acelui tabel. Pentru reguli consecvente pe multe tabele folosești **politici ABAC** (capitolul următor).",
+        "",
+        "Un **dynamic view** face ceva asemănător, dar printr-un view: utilizatorii primesc acces la view, nu la tabel. E potrivit când vrei să expui o versiune transformată sau combinată a datelor.",
+        "",
+        "Atenție la tipul parametrului: dacă funcția așteaptă INT, iar coloana e STRING, valorile care nu se pot converti devin NULL. Un filtru care întoarce adevărat pentru NULL ajunge să arate toate rândurile. Declară tipul parametrului la fel ca al coloanei."
+      ],
+      "workedExample": {
+        "context": "Tabelul `workspace.sales.customers` are `region` și `email`. Grupul `sales_ro` vede doar România; doar grupul `admins` vede emailurile.",
+        "language": "sql",
+        "code": [
+          "CREATE OR REPLACE FUNCTION workspace.sales.region_filter(region STRING)",
+          "  RETURNS BOOLEAN",
+          "  RETURN is_account_group_member('admins') OR region = 'RO';",
+          "ALTER TABLE workspace.sales.customers",
+          "  SET ROW FILTER workspace.sales.region_filter ON (region);",
+          "",
+          "CREATE OR REPLACE FUNCTION workspace.sales.email_mask(email STRING)",
+          "  RETURNS STRING",
+          "  RETURN CASE WHEN is_account_group_member('admins') THEN email ELSE '***' END;",
+          "ALTER TABLE workspace.sales.customers",
+          "  ALTER COLUMN email SET MASK workspace.sales.email_mask;"
+        ],
+        "expected": "Un membru al `sales_ro` care nu e în `admins` vede doar rândurile cu `region = 'RO'`, iar în coloana `email` vede `***`. Un membru al `admins` vede toate rândurile și emailurile.",
+        "explanation": "Filtrul și masca se evaluează la fiecare interogare, pentru utilizatorul care o rulează. Tabelul rămâne unul singur."
+      },
+      "steps": [
+        {
+          "title": "Filtrul de rând",
+          "text": "O funcție care întoarce BOOLEAN, legată de tabel cu `SET ROW FILTER ... ON (coloane)`. Rândurile cu rezultat fals dispar din rezultate.",
+          "check": {
+            "q": "Ce tip întoarce funcția unui filtru de rând?",
+            "o": [
+              "STRING",
+              "BOOLEAN",
+              "Tipul coloanei filtrate",
+              "Un tabel"
+            ],
+            "correct": 1,
+            "e": [
+              "STRING e pentru măști pe coloane text.",
+              "Corect.",
+              "Asta e regula pentru măști.",
+              "Funcțiile tabelare nu se folosesc aici."
+            ]
+          }
+        },
+        {
+          "title": "Masca de coloană",
+          "text": "O funcție care primește valoarea coloanei și întoarce ce se afișează, legată cu `ALTER COLUMN c SET MASK`. O coloană are cel mult o mască.",
+          "check": {
+            "q": "Ce vede un utilizator care nu e în `admins`, cu masca din exemplu?",
+            "o": [
+              "Emailul real",
+              "`***`",
+              "NULL în toate coloanele",
+              "O eroare de permisiuni"
+            ],
+            "correct": 1,
+            "e": [
+              "Doar `admins` vede valoarea reală.",
+              "Corect.",
+              "Masca se aplică doar coloanei `email`.",
+              "Masca nu blochează interogarea; înlocuiește valoarea."
+            ]
+          }
+        },
+        {
+          "title": "Regula după grup",
+          "text": "`is_account_group_member('grup')` face ca același tabel să arate altceva fiecărui grup, fără copii ale datelor.",
+          "check": {
+            "q": "De ce e mai bun un filtru de rând decât câte o copie a tabelului pentru fiecare regiune?",
+            "o": [
+              "E mai rapid la scriere",
+              "Datele rămân într-un singur loc, iar regula se aplică la fiecare citire",
+              "Copiile nu se pot crea în Unity Catalog",
+              "Filtrul șterge definitiv din tabel rândurile celorlalte regiuni, la prima citire"
+            ],
+            "correct": 1,
+            "e": [
+              "Avantajul e la guvernanță, nu la scriere.",
+              "Corect: nu ai copii de sincronizat și de securizat.",
+              "Copiile se pot crea, dar sunt greu de ținut în acord.",
+              "Filtrul nu șterge nimic; doar ascunde la citire."
+            ]
+          }
+        },
+        {
+          "title": "Tabel, view sau politică",
+          "text": "Filtrul și masca sunt pe un tabel. Un dynamic view expune o versiune transformată. O politică ABAC aplică aceeași regulă pe multe tabele.",
+          "check": {
+            "q": "Ai 200 de tabele cu emailuri, marcate cu aceeași etichetă. Ce folosești ca să le mascheze pe toate?",
+            "o": [
+              "Câte o mască pe fiecare tabel",
+              "O politică ABAC bazată pe etichetă",
+              "Câte un dynamic view pe fiecare tabel",
+              "Un singur filtru de rând"
+            ],
+            "correct": 1,
+            "e": [
+              "Merge, dar e greu de întreținut la 200 de tabele.",
+              "Corect: capitolul următor.",
+              "Tot câte un obiect pe tabel, de întreținut.",
+              "Un filtru de rând nu maschează coloane."
+            ]
+          }
+        }
+      ],
+      "lab": {
+        "intro": "În Free Edition ești probabil singur în grupuri, așa că testezi regula cu grupul `account users` și cu un grup care nu te conține.",
+        "steps": [
+          {
+            "text": "Creează tabelul de test.",
+            "language": "sql",
+            "code": "CREATE OR REPLACE TABLE workspace.sales.customers AS\nSELECT * FROM VALUES (1, 'RO', 'ana@example.test'), (2, 'DE', 'jan@example.test') AS t(id, region, email);"
+          },
+          {
+            "text": "Creează funcțiile și leagă filtrul și masca din exemplul lucrat."
+          },
+          {
+            "text": "Rulează `SELECT * FROM workspace.sales.customers;`. Dacă nu ești în `admins`, vezi doar rândul RO, cu emailul mascat."
+          },
+          {
+            "text": "Schimbă în ambele funcții `'admins'` cu `'account users'` și rulează din nou: acum vezi tot."
+          },
+          {
+            "text": "Scoate regulile: `ALTER TABLE workspace.sales.customers DROP ROW FILTER;` și `ALTER TABLE workspace.sales.customers ALTER COLUMN email DROP MASK;`."
+          }
+        ],
+        "verify": "Rezultatul interogării se schimbă după grupul folosit în funcții, fără nicio copie a tabelului."
+      },
+      "drills": [
+        {
+          "id": "d172-e2-1",
+          "type": "mcq",
+          "q": "Filtrul primește parametrul `dept INT`, dar coloana `department` e STRING cu valori ca 'exec'. Funcția întoarce adevărat pentru NULL. Ce se întâmplă?",
+          "o": [
+            "Interogarea eșuează cu eroare de tip",
+            "Valorile devin NULL la conversie, deci se văd toate rândurile",
+            "Nu se vede niciun rând",
+            "Filtrul e ignorat pentru administratori și aplicat corect tuturor celorlalți"
+          ],
+          "correct": 1,
+          "e": [
+            "Conversia eșuată nu dă eroare, ci NULL.",
+            "Corect: tipul parametrului trebuie să fie al coloanei.",
+            "Ar fi invers: filtrul întoarce adevărat.",
+            "Problema afectează pe toată lumea."
+          ]
+        },
+        {
+          "id": "d172-e2-2",
+          "type": "code",
+          "language": "sql",
+          "prompt": "Completează: legi filtrul de coloana `region` și masca de coloana `email`.",
+          "code": "ALTER TABLE workspace.sales.customers\n  SET [[1]] workspace.sales.region_filter ON (region);\n\nALTER TABLE workspace.sales.customers\n  ALTER COLUMN email SET [[2]] workspace.sales.email_mask;",
+          "blanks": [
+            {
+              "answers": [
+                "ROW FILTER"
+              ],
+              "hint": "Două cuvinte: filtrul de rând."
+            },
+            {
+              "answers": [
+                "MASK"
+              ],
+              "hint": "Masca de coloană."
+            }
+          ],
+          "explanation": "`SET ROW FILTER ... ON (coloane)` leagă filtrul; `ALTER COLUMN ... SET MASK` leagă masca."
+        },
+        {
+          "id": "d172-e2-3",
+          "type": "mcq",
+          "q": "Când alegi un dynamic view în locul unui filtru pe tabel?",
+          "o": [
+            "Când vrei ca utilizatorii să nu vadă deloc tabelul și nici structura lui",
+            "Când expui o versiune transformată sau combinată a datelor",
+            "Când tabelul are deletion vectors",
+            "Niciodată: view-urile nu pot filtra"
+          ],
+          "correct": 1,
+          "e": [
+            "Și filtrul ascunde rânduri; diferența e la ce expui.",
+            "Corect.",
+            "Deletion vectors nu au legătură.",
+            "View-urile pot filtra cu `is_account_group_member`."
+          ]
+        },
+        {
+          "id": "d172-e2-4",
+          "type": "code",
+          "language": "sql",
+          "prompt": "Completează masca: doar grupul `admins` vede emailul.",
+          "code": "CREATE OR REPLACE FUNCTION workspace.sales.email_mask(email STRING)\n  RETURNS STRING\n  RETURN CASE WHEN [[1]]('admins') THEN email ELSE '***' END;",
+          "blanks": [
+            {
+              "answers": [
+                "is_account_group_member"
+              ],
+              "hint": "Funcția care verifică apartenența la grup."
+            }
+          ],
+          "explanation": "`is_account_group_member` se evaluează pentru utilizatorul care rulează interogarea."
+        }
+      ],
+      "sources": [
+        [
+          "Filtre de rând și măști de coloană",
+          "https://docs.databricks.com/aws/en/data-governance/unity-catalog/filters-and-masks"
+        ],
+        [
+          "CREATE FUNCTION",
+          "https://docs.databricks.com/aws/en/sql/language-manual/sql-ref-syntax-ddl-create-function"
+        ]
+      ]
+    },
+    {
+      "id": "u172-e3-abac",
+      "level": "senior",
+      "title": "Etichete, politici ABAC, lineage și audit",
+      "objective": "Să etichetezi tabele și coloane, să scrii o politică ABAC care maschează toate coloanele cu o anumită etichetă și să găsești, cu lineage și audit, cine folosește datele.",
+      "understand": [
+        "**Etichetele** (tags) descriu obiectele: `ALTER TABLE t SET TAGS ('sensitivity' = 'high')` sau, pe coloană, `ALTER TABLE t ALTER COLUMN email SET TAGS ('pii' = 'email')`. **Governed tags** sunt etichete definite central, cu valori permise și cu drepturi asupra cui le poate aplica.",
+        "",
+        "O **politică ABAC** (controlul accesului pe atribute) aplică un filtru de rând sau o mască pe toate tabelele dintr-un catalog sau schemă care au anumite etichete. Regula se scrie o dată; tabelele noi etichetate o primesc automat.",
+        "",
+        "**Lineage** arată de unde vin și unde ajung datele, până la nivel de coloană. **Audit log-ul** (`system.access.audit`) arată cine a făcut ce."
+      ],
+      "detail": [
+        "Sintaxa unei politici de mascare:",
+        "```sql",
+        "CREATE POLICY nume ON SCHEMA catalog.schema",
+        "COLUMN MASK funcție TO grup [EXCEPT grup]",
+        "FOR TABLES",
+        "MATCH COLUMNS has_tag_value('pii', 'email') AS c",
+        "ON COLUMN c;",
+        "```",
+        "`MATCH COLUMNS` alege coloanele după etichete (`has_tag`, `has_tag_value`), iar `WHEN` poate limita tabelele, tot după etichete. Ca să creezi o politică ai nevoie de MANAGE pe obiectul la care o atașezi (sau să fii proprietar) și de EXECUTE pe funcție. Politicile cer serverless sau un runtime recent.",
+        "",
+        "Comentariile (`COMMENT ON TABLE`) și etichetele fac datele ușor de găsit în Catalog Explorer.",
+        "",
+        "Lineage-ul se vede în Catalog Explorer și în tabelele de sistem `system.access.table_lineage` și `system.access.column_lineage`."
+      ],
+      "workedExample": {
+        "context": "Toate coloanele cu emailuri din schema `workspace.sales` primesc eticheta `pii = email` și trebuie mascate pentru toți, cu excepția grupului `admins`.",
+        "language": "sql",
+        "code": [
+          "ALTER TABLE workspace.sales.customers",
+          "  ALTER COLUMN email SET TAGS ('pii' = 'email');",
+          "",
+          "CREATE OR REPLACE FUNCTION workspace.sales.mask_text(v STRING)",
+          "  RETURNS STRING RETURN '***';",
+          "",
+          "CREATE POLICY mask_emails ON SCHEMA workspace.sales",
+          "COLUMN MASK workspace.sales.mask_text",
+          "TO `account users` EXCEPT `admins`",
+          "FOR TABLES",
+          "MATCH COLUMNS has_tag_value('pii', 'email') AS e",
+          "ON COLUMN e;"
+        ],
+        "expected": "Orice tabel din `workspace.sales` cu o coloană etichetată `pii = email` arată `***` în acea coloană pentru toți utilizatorii, mai puțin membrii `admins`. Un tabel nou, etichetat la fel, e mascat fără altă politică.",
+        "explanation": "Regula e legată de etichetă, nu de tabel. Ca să protejezi un tabel nou, ajunge să-i etichetezi coloana. Dacă eticheta e guvernată, trebuie să existe deja în cont."
+      },
+      "steps": [
+        {
+          "title": "Etichete",
+          "text": "Etichetele descriu tabele și coloane (de exemplu `pii = email`). Governed tags au valori permise și drepturi asupra cui le aplică.",
+          "check": {
+            "q": "Ce comandă pune eticheta `pii = email` pe coloana `email`?",
+            "o": [
+              "`COMMENT ON COLUMN workspace.sales.customers.email IS 'pii = email'`",
+              "`ALTER TABLE t ALTER COLUMN email SET TAGS ('pii' = 'email')`",
+              "`GRANT pii ON COLUMN email`",
+              "`ALTER TABLE t SET ROW FILTER pii`"
+            ],
+            "correct": 1,
+            "e": [
+              "Un comentariu e text liber, nu o etichetă.",
+              "Corect.",
+              "GRANT dă drepturi, nu etichete.",
+              "Asta leagă un filtru de rând."
+            ]
+          }
+        },
+        {
+          "title": "O regulă, multe tabele",
+          "text": "O politică ABAC atașată unei scheme se aplică tuturor tabelelor din ea care au etichetele cerute, inclusiv celor create mai târziu.",
+          "check": {
+            "q": "Mâine apare în schemă un tabel nou, cu o coloană etichetată `pii = email`. Ce faci ca să fie mascată?",
+            "o": [
+              "Adaugi o mască separată pe noul tabel, apoi o legi de coloana `email`",
+              "Nimic: politica de pe schemă se aplică după etichetă",
+              "Recreezi politica",
+              "Îl muți în altă schemă"
+            ],
+            "correct": 1,
+            "e": [
+              "Nu e nevoie; exact asta evită ABAC.",
+              "Corect.",
+              "Politica existentă îl acoperă deja.",
+              "Mutarea l-ar scoate de sub politică."
+            ]
+          }
+        },
+        {
+          "title": "Cine poate crea politica",
+          "text": "Ai nevoie de MANAGE pe obiectul la care atașezi politica (sau să fii proprietar) și de EXECUTE pe funcția de filtrare sau mascare.",
+          "check": {
+            "q": "Ai MANAGE pe schemă, dar politica nu se creează. Ce îți lipsește cel mai probabil?",
+            "o": [
+              "`SELECT` pe toate tabelele",
+              "`EXECUTE` pe funcția de mascare",
+              "`MODIFY` pe schemă",
+              "Proprietatea asupra catalogului"
+            ],
+            "correct": 1,
+            "e": [
+              "Nu e cerut pentru crearea politicii.",
+              "Corect.",
+              "Nu e o cerință pentru politici.",
+              "MANAGE pe schemă e suficient pentru o politică pe schemă."
+            ]
+          }
+        },
+        {
+          "title": "Lineage și audit",
+          "text": "Lineage-ul arată de unde vin și unde ajung datele, până la coloană. Audit log-ul arată cine a citit sau a modificat un obiect.",
+          "check": {
+            "q": "Vrei să știi ce rapoarte se strică dacă ștergi coloana `email`. Unde te uiți?",
+            "o": [
+              "În `DESCRIBE HISTORY`, la operațiile de citire ale coloanei",
+              "În lineage-ul la nivel de coloană",
+              "În `SHOW GRANTS`",
+              "În `_rescued_data`"
+            ],
+            "correct": 1,
+            "e": [
+              "Istoricul arată scrierile în tabel, nu consumatorii.",
+              "Corect.",
+              "Drepturile nu arată cine folosește coloana.",
+              "Ține de Auto Loader."
+            ]
+          }
+        }
+      ],
+      "lab": {
+        "intro": "Politicile ABAC cer drepturi de administrare. În Free Edition ești proprietarul catalogului `workspace`; dacă vreo comandă nu e disponibilă în contul tău, notează mesajul și treci mai departe.",
+        "steps": [
+          {
+            "text": "Pune eticheta `pii = email` pe coloana `email` din `workspace.sales.customers` (lecția precedentă) și verifică-o în Catalog Explorer."
+          },
+          {
+            "text": "Adaugă un comentariu: `COMMENT ON TABLE workspace.sales.customers IS 'Clienți de test pentru curs';`."
+          },
+          {
+            "text": "Creează funcția și politica din exemplul lucrat, apoi rulează `SELECT * FROM workspace.sales.customers;`."
+          },
+          {
+            "text": "Creează un tabel nou în aceeași schemă, cu o coloană etichetată la fel, și verifică faptul că e mascat fără altă politică."
+          },
+          {
+            "text": "În Catalog Explorer, deschide tabelul și tabul Lineage. Apoi, dacă ai acces la tabelele de sistem, interoghează `system.access.table_lineage` pentru tabelul tău."
+          }
+        ],
+        "verify": "Coloanele etichetate sunt mascate în ambele tabele. Lineage-ul arată de unde provine tabelul `customers`."
+      },
+      "drills": [
+        {
+          "id": "d172-e3-1",
+          "type": "mcq",
+          "q": "Ce avantaj are o politică ABAC față de măștile puse tabel cu tabel?",
+          "o": [
+            "Rulează mai repede la fiecare interogare, pentru că nu mai evaluează funcții",
+            "Regula scrisă o dată acoperă și tabelele noi etichetate",
+            "Nu mai are nevoie de funcții SQL",
+            "Funcționează fără Unity Catalog"
+          ],
+          "correct": 1,
+          "e": [
+            "Avantajul e la administrare, nu la viteză.",
+            "Corect.",
+            "Politica folosește tot o funcție.",
+            "ABAC e o funcție Unity Catalog."
+          ]
+        },
+        {
+          "id": "d172-e3-2",
+          "type": "code",
+          "language": "sql",
+          "prompt": "Completează politica: maschează coloanele etichetate `pii = email` din schema `sales`.",
+          "code": "CREATE POLICY mask_emails ON SCHEMA workspace.sales\nCOLUMN MASK workspace.sales.mask_text\nTO `account users` EXCEPT `admins`\nFOR TABLES\n[[1]] has_tag_value('pii', 'email') AS e\nON COLUMN [[2]];",
+          "blanks": [
+            {
+              "answers": [
+                "MATCH COLUMNS"
+              ],
+              "hint": "Clauza care alege coloanele după etichete."
+            },
+            {
+              "answers": [
+                "e"
+              ],
+              "hint": "Aliasul dat coloanelor potrivite."
+            }
+          ],
+          "explanation": "`MATCH COLUMNS` alege coloanele după etichetă și le dă un alias; `ON COLUMN` spune pe care alias se aplică masca."
+        },
+        {
+          "id": "d172-e3-3",
+          "type": "mcq",
+          "q": "Unde afli cine a citit un tabel sensibil săptămâna trecută?",
+          "o": [
+            "În `DESCRIBE HISTORY` al tabelului",
+            "În tabelul de sistem `system.access.audit`",
+            "În lineage-ul tabelului",
+            "În etichetele tabelului"
+          ],
+          "correct": 1,
+          "e": [
+            "Istoricul tabelului arată scrierile, nu citirile.",
+            "Corect: audit log-ul înregistrează acțiunile utilizatorilor.",
+            "Lineage-ul arată fluxul datelor, nu fiecare citire.",
+            "Etichetele descriu tabelul."
+          ]
+        },
+        {
+          "id": "d172-e3-4",
+          "type": "code",
+          "language": "sql",
+          "prompt": "Completează: etichetezi tabelul ca sensibil și coloana `email` ca date personale.",
+          "code": "ALTER TABLE workspace.sales.customers [[1]] ('sensitivity' = 'high');\nALTER TABLE workspace.sales.customers\n  ALTER COLUMN email SET TAGS ('[[2]]' = 'email');",
+          "blanks": [
+            {
+              "answers": [
+                "SET TAGS"
+              ],
+              "hint": "Două cuvinte: pune etichete."
+            },
+            {
+              "answers": [
+                "pii"
+              ],
+              "hint": "Cheia etichetei pentru date personale din exemplu."
+            }
+          ],
+          "explanation": "Aceeași construcție `SET TAGS` se folosește pe tabel și pe coloană; politica caută apoi cheia și valoarea."
+        }
+      ],
+      "sources": [
+        [
+          "ABAC în Unity Catalog",
+          "https://docs.databricks.com/aws/en/data-governance/unity-catalog/abac/"
+        ],
+        [
+          "Politici ABAC",
+          "https://docs.databricks.com/aws/en/data-governance/unity-catalog/abac/policies"
+        ],
+        [
+          "Lineage",
+          "https://docs.databricks.com/aws/en/data-governance/unity-catalog/data-lineage"
+        ]
+      ]
+    },
+    {
+      "id": "u172-d3-bundles",
+      "level": "mid",
+      "title": "Declarative Automation Bundles: același proiect în dev și în prod",
+      "objective": "Să descrii un job într-un bundle, cu variabile și targeturi dev și prod, să-l validezi, să-l implementezi și să-l rulezi din Databricks CLI, și să explici ce schimbă modul development.",
+      "understand": [
+        "Un **bundle** (Declarative Automation Bundles, fost Databricks Asset Bundles) descrie în fișiere YAML resursele unui proiect: joburi, pipeline-uri și altele, împreună cu codul lor. Fișierul principal e `databricks.yml`.",
+        "",
+        "**Targeturile** (`targets`) sunt mediile în care implementezi același proiect, de exemplu `dev` și `prod`. Fiecare poate suprascrie setări, de exemplu catalogul sau workspace-ul.",
+        "",
+        "**Variabilele** se declară în `variables` și se folosesc cu `${var.nume}`. Valoarea poate veni din target, dintr-o valoare implicită sau din linia de comandă, cu `--var=\"nume=valoare\"`.",
+        "",
+        "Ciclul de lucru din CLI: `databricks bundle validate`, `databricks bundle deploy -t dev`, `databricks bundle run -t dev <job>`."
+      ],
+      "detail": [
+        "**Modul development** (`mode: development` pe target) e pentru lucrul individual. La deploy:",
+        "- pune prefixul `[dev <utilizator>]` în fața numelor resurselor, ca fiecare dezvoltator să aibă copiile lui;",
+        "- **oprește programările și declanșatoarele** joburilor;",
+        "- marchează pipeline-urile ca development și permite rulări concurente.",
+        "",
+        "**Modul production** (`mode: production`) verifică:",
+        "- că pipeline-urile nu sunt în development;",
+        "- că branch-ul Git curent e cel declarat în target (`git: branch: main`), dacă l-ai declarat.",
+        "",
+        "Databricks recomandă ca deploy-urile de producție să ruleze ca **service principal** (`run_as`).",
+        "",
+        "Pornești un proiect nou cu `databricks bundle init`, care generează structura dintr-un șablon."
+      ],
+      "workedExample": {
+        "context": "Fișierul `databricks.yml` al proiectului de comenzi; catalogul diferă între medii.",
+        "language": "yaml",
+        "code": [
+          "bundle:",
+          "  name: orders",
+          "",
+          "variables:",
+          "  catalog:",
+          "    default: workspace",
+          "",
+          "resources:",
+          "  jobs:",
+          "    orders_daily:",
+          "      name: orders_daily",
+          "      tasks:",
+          "        - task_key: ingest",
+          "          notebook_task:",
+          "            notebook_path: ./src/ingest.ipynb",
+          "            base_parameters: {catalog: '${var.catalog}'}",
+          "",
+          "targets:",
+          "  dev:",
+          "    mode: development",
+          "    default: true",
+          "  prod:",
+          "    mode: production",
+          "    variables:",
+          "      catalog: prod",
+          "    git:",
+          "      branch: main"
+        ],
+        "expected": "`databricks bundle deploy -t dev` creează jobul `[dev <utilizator>] orders_daily`, cu programarea oprită și `catalog = workspace`. Același deploy cu `-t prod` creează `orders_daily` cu `catalog = prod` și eșuează dacă nu ești pe branch-ul `main`.",
+        "explanation": "Codul și definiția jobului sunt aceleași; doar targetul schimbă numele, catalogul și verificările."
+      },
+      "steps": [
+        {
+          "title": "Proiectul în fișiere",
+          "text": "Un bundle descrie în YAML joburile și pipeline-urile proiectului, alături de cod. Fișierul principal e `databricks.yml`.",
+          "check": {
+            "q": "Ce avantaj are un job descris într-un bundle față de unul creat de mână în interfață?",
+            "o": [
+              "Rulează mai repede",
+              "E versionat în Git și se implementează identic în mai multe medii",
+              "Nu mai are nevoie de compute: rulează direct din fișierele YAML din Git",
+              "Nu mai are nevoie de drepturi"
+            ],
+            "correct": 1,
+            "e": [
+              "Viteza de rulare e aceeași.",
+              "Corect.",
+              "Compute-ul rămâne necesar.",
+              "Drepturile se aplică la fel."
+            ]
+          }
+        },
+        {
+          "title": "Targeturi și variabile",
+          "text": "`targets` descriu mediile. Variabilele (`${var.catalog}`) iau valori diferite în fiecare target sau din `--var`.",
+          "check": {
+            "q": "Cum folosești variabila `catalog` într-o setare a jobului?",
+            "o": [
+              "`{{catalog}}`",
+              "`${var.catalog}`",
+              "`$catalog`",
+              "`{{job.parameters.catalog}}`"
+            ],
+            "correct": 1,
+            "e": [
+              "Nu e sintaxa bundle-urilor.",
+              "Corect.",
+              "Nu e sintaxa bundle-urilor.",
+              "Asta e o referință dinamică din Jobs, nu o variabilă de bundle."
+            ]
+          }
+        },
+        {
+          "title": "Modul development",
+          "text": "Pune prefixul `[dev <utilizator>]` în numele resurselor, oprește programările și permite rulări concurente.",
+          "check": {
+            "q": "Ai implementat jobul în `dev`, iar el are o programare zilnică. Ce se întâmplă cu programarea?",
+            "o": [
+              "Rulează zilnic, ca în producție",
+              "E oprită în modul development",
+              "E ștearsă din definiție",
+              "Rulează din oră în oră"
+            ],
+            "correct": 1,
+            "e": [
+              "Modul development oprește programările.",
+              "Corect: o pornești explicit, dacă ai nevoie.",
+              "Definiția rămâne; doar e oprită.",
+              "Modul nu schimbă frecvența."
+            ]
+          }
+        },
+        {
+          "title": "Validare, deploy, rulare",
+          "text": "`databricks bundle validate` verifică configurația; `deploy -t <target>` creează sau actualizează resursele; `run -t <target> <resursă>` le pornește.",
+          "check": {
+            "q": "Ce comandă rulezi întâi după ce ai modificat `databricks.yml`?",
+            "o": [
+              "`databricks bundle run`",
+              "`databricks bundle validate`",
+              "`databricks bundle destroy`",
+              "`databricks bundle init`"
+            ],
+            "correct": 1,
+            "e": [
+              "Rulezi după ce ai implementat.",
+              "Corect: prinde erorile de configurație înainte de deploy.",
+              "Ar șterge resursele implementate.",
+              "Creează un proiect nou."
+            ]
+          }
+        }
+      ],
+      "lab": {
+        "intro": "Ai nevoie de Databricks CLI pe calculator, autentificat la workspace-ul tău Free Edition (`databricks auth login`).",
+        "steps": [
+          {
+            "text": "Creează un proiect din șablon: `databricks bundle init default-python` și alege numele `orders`."
+          },
+          {
+            "text": "Deschide `databricks.yml` și găsește `targets` și `resources`. Adaugă variabila `catalog` din exemplul lucrat."
+          },
+          {
+            "text": "Rulează `databricks bundle validate` și corectează erorile, dacă apar."
+          },
+          {
+            "text": "Rulează `databricks bundle deploy -t dev` și verifică în Jobs & Pipelines numele jobului cu prefixul `[dev ...]`."
+          },
+          {
+            "text": "Rulează `databricks bundle run -t dev` cu numele jobului și urmărește rularea în interfață."
+          },
+          {
+            "text": "Rulează `databricks bundle validate -t dev --var=\"catalog=altul\"` și observă valoarea în rezumat."
+          }
+        ],
+        "verify": "Jobul apare în workspace cu prefixul de dezvoltare și programarea oprită, iar rularea pornită din CLI se vede în istoricul jobului."
+      },
+      "drills": [
+        {
+          "id": "d172-d3-1",
+          "type": "mcq",
+          "q": "Ce verifică modul production la deploy, dacă targetul declară `git: branch: main`?",
+          "o": [
+            "Că jobul are o programare",
+            "Că branch-ul Git curent e `main`",
+            "Că toate testele unitare trec",
+            "Că nu există alte targeturi"
+          ],
+          "correct": 1,
+          "e": [
+            "Programarea nu e verificată.",
+            "Corect; verificarea se poate ocoli cu `--force`.",
+            "Testele le rulezi separat, în CI.",
+            "Pot exista oricâte targeturi."
+          ]
+        },
+        {
+          "id": "d172-d3-2",
+          "type": "code",
+          "language": "yaml",
+          "prompt": "Completează: targetul `dev` e pentru dezvoltare, iar catalogul vine din variabilă.",
+          "code": "resources:\n  jobs:\n    orders_daily:\n      tasks:\n        - task_key: ingest\n          notebook_task:\n            notebook_path: ./src/ingest.ipynb\n            base_parameters: {catalog: '${[[1]].catalog}'}\n\ntargets:\n  dev:\n    mode: [[2]]",
+          "blanks": [
+            {
+              "answers": [
+                "var"
+              ],
+              "hint": "Prefixul variabilelor de bundle."
+            },
+            {
+              "answers": [
+                "development"
+              ],
+              "hint": "Modul pentru lucrul individual."
+            }
+          ],
+          "explanation": "Variabilele se referă cu `${var.nume}`; `mode: development` aplică prefixul, oprește programările și permite rulări concurente."
+        },
+        {
+          "id": "d172-d3-3",
+          "type": "mcq",
+          "q": "Doi dezvoltatori implementează același bundle în `dev`, pe același workspace. De ce nu își suprascriu joburile?",
+          "o": [
+            "Pentru că deploy-ul celui de-al doilea e blocat până termină primul dezvoltator",
+            "Pentru că modul development pune numele utilizatorului în prefix",
+            "Pentru că fiecare are alt catalog implicit",
+            "Pentru că joburile din dev nu se salvează"
+          ],
+          "correct": 1,
+          "e": [
+            "Modul development chiar dezactivează blocarea deploy-ului.",
+            "Corect: fiecare primește copiile lui.",
+            "Catalogul nu schimbă numele joburilor.",
+            "Joburile din dev sunt create în workspace."
+          ]
+        },
+        {
+          "id": "d172-d3-4",
+          "type": "code",
+          "language": "text",
+          "prompt": "Completează comenzile CLI: implementezi în `dev`, apoi pornești jobul.",
+          "code": "databricks bundle validate\ndatabricks bundle [[1]] -t dev\ndatabricks bundle [[2]] -t dev orders_daily",
+          "blanks": [
+            {
+              "answers": [
+                "deploy"
+              ],
+              "hint": "Creează sau actualizează resursele."
+            },
+            {
+              "answers": [
+                "run"
+              ],
+              "hint": "Pornește jobul."
+            }
+          ],
+          "explanation": "`validate` → `deploy` → `run`: verifici, implementezi, apoi pornești resursa din targetul ales."
+        }
+      ],
+      "sources": [
+        [
+          "Declarative Automation Bundles",
+          "https://docs.databricks.com/aws/en/dev-tools/bundles/"
+        ],
+        [
+          "Variabile",
+          "https://docs.databricks.com/aws/en/dev-tools/bundles/variables"
+        ],
+        [
+          "Moduri de deploy",
+          "https://docs.databricks.com/aws/en/dev-tools/bundles/deployment-modes"
+        ],
+        [
+          "Comenzile bundle din CLI",
+          "https://docs.databricks.com/aws/en/dev-tools/cli/bundle-commands"
+        ]
+      ]
+    },
+    {
+      "id": "u172-d4-cicd",
+      "level": "senior",
+      "title": "CI/CD: teste PySpark, Git folders și deploy ca service principal",
+      "objective": "Să scrii un test pentru o transformare PySpark cu `assertDataFrameEqual`, să explici fluxul Git folders → pull request → CI → deploy și să configurezi autentificarea CI cu un service principal prin OAuth.",
+      "understand": [
+        "Un flux CI/CD pentru Databricks are de obicei patru pași:",
+        "1. dezvolți într-un **Git folder** (fostele Repos), pe un branch, și faci commit și push din workspace;",
+        "2. deschizi un **pull request**;",
+        "3. **CI** rulează testele și `databricks bundle validate`;",
+        "4. după merge, CI rulează `databricks bundle deploy -t prod`, autentificat ca **service principal**.",
+        "",
+        "Testele verifică transformările ca funcții: primesc un DataFrame și întorc un DataFrame. `pyspark.testing` are `assertDataFrameEqual` (compară conținutul, implicit fără să țină cont de ordinea rândurilor) și `assertSchemaEqual`."
+      ],
+      "detail": [
+        "Scrie transformările ca funcții pure, ca să le poți testa pe date mici. `DataFrame.transform(funcție)` le înlănțuie în pipeline.",
+        "",
+        "Pentru autentificarea CI folosești **OAuth M2M** cu un service principal. Setezi în secretele sistemului de CI variabilele:",
+        "- `DATABRICKS_HOST`: adresa workspace-ului;",
+        "- `DATABRICKS_CLIENT_ID` și `DATABRICKS_CLIENT_SECRET`: identitatea service principal-ului.",
+        "",
+        "CLI-ul le citește automat. Nu folosi tokenul personal al unui om: deploy-ul ar depinde de contul lui.",
+        "",
+        "În target-ul de producție, `run_as` cu service principal-ul face ca joburile să ruleze cu identitatea lui, nu cu a celui care a făcut deploy-ul."
+      ],
+      "workedExample": {
+        "context": "Funcția `total_by_region` din proiect și testul ei, rulate într-un notebook sau cu pytest și Databricks Connect.",
+        "language": "python",
+        "code": [
+          "from pyspark.sql import functions as F",
+          "from pyspark.testing import assertDataFrameEqual",
+          "",
+          "def total_by_region(df):",
+          "    return df.groupBy('region').agg(F.sum('amount').alias('total'))",
+          "",
+          "def test_total_by_region():",
+          "    src = spark.createDataFrame(",
+          "        [(1, 'RO', 12.0), (2, 'DE', 8.0), (3, 'RO', 5.5)],",
+          "        'order_id INT, region STRING, amount DOUBLE')",
+          "    expected = spark.createDataFrame(",
+          "        [('DE', 8.0), ('RO', 17.5)], 'region STRING, total DOUBLE')",
+          "    assertDataFrameEqual(total_by_region(src), expected)",
+          "",
+          "test_total_by_region()"
+        ],
+        "expected": "Testul trece fără mesaj, deși ordinea rândurilor diferă. Dacă schimbi 17.5 în 17.0, `assertDataFrameEqual` aruncă o eroare care arată rândurile diferite.",
+        "explanation": "Funcția se testează pe trei rânduri, independent de tabelele reale. Același test rulează în CI înaintea deploy-ului."
+      },
+      "steps": [
+        {
+          "title": "Fluxul complet",
+          "text": "Git folder → pull request → CI (teste și validare) → merge → deploy în producție ca service principal.",
+          "check": {
+            "q": "În ce pas rulezi `databricks bundle deploy -t prod`?",
+            "o": [
+              "Din Git folder, la fiecare commit",
+              "În CI, după merge, autentificat ca service principal",
+              "Manual, de pe laptopul unui dezvoltator, după ce testele trec local",
+              "Înaintea testelor"
+            ],
+            "correct": 1,
+            "e": [
+              "Un commit pe un branch nu ajunge direct în producție.",
+              "Corect.",
+              "Ar lega producția de contul unei persoane.",
+              "Testele trebuie să treacă înainte."
+            ]
+          }
+        },
+        {
+          "title": "Transformări testabile",
+          "text": "Scrii transformarea ca funcție DataFrame → DataFrame și o testezi pe date mici, cu `assertDataFrameEqual`.",
+          "check": {
+            "q": "Ce face implicit `assertDataFrameEqual` cu ordinea rândurilor?",
+            "o": [
+              "Cere aceeași ordine",
+              "Nu ține cont de ea",
+              "Sortează după prima coloană și cere egalitate",
+              "Ignoră și valorile"
+            ],
+            "correct": 1,
+            "e": [
+              "Implicit nu cere aceeași ordine.",
+              "Corect: rezultatele Spark nu au o ordine garantată.",
+              "Nu sortează după o coloană anume.",
+              "Valorile sunt comparate."
+            ]
+          }
+        },
+        {
+          "title": "Identitatea din CI",
+          "text": "CI-ul se autentifică cu un service principal prin OAuth M2M: `DATABRICKS_HOST`, `DATABRICKS_CLIENT_ID` și `DATABRICKS_CLIENT_SECRET`, păstrate ca secrete.",
+          "check": {
+            "q": "De ce nu folosești în CI tokenul personal al unui dezvoltator?",
+            "o": [
+              "Pentru că tokenurile personale nu funcționează deloc cu Databricks CLI în CI",
+              "Pentru că deploy-ul ar depinde de contul și drepturile unei persoane",
+              "Pentru că OAuth e mai rapid",
+              "Pentru că tokenul nu poate fi secret"
+            ],
+            "correct": 1,
+            "e": [
+              "Funcționează, dar nu e potrivit pentru automatizare.",
+              "Corect: plecarea sau schimbarea rolului acelei persoane ar strica deploy-ul.",
+              "Viteza nu e motivul.",
+              "Poate fi secret; problema e identitatea."
+            ]
+          }
+        },
+        {
+          "title": "Cine rulează jobul",
+          "text": "`run_as` în targetul de producție face ca joburile să ruleze cu identitatea service principal-ului.",
+          "check": {
+            "q": "Un job de producție rulează cu identitatea celui care a făcut ultimul deploy. Ce schimbi?",
+            "o": [
+              "Nimic, e comportamentul dorit",
+              "Setezi `run_as` la un service principal în targetul `prod`",
+              "Treci targetul pe `mode: development`",
+              "Dai drepturi de admin tuturor, ca jobul să meargă indiferent cine face deploy-ul"
+            ],
+            "correct": 1,
+            "e": [
+              "Drepturile jobului s-ar schimba la fiecare deploy.",
+              "Corect.",
+              "Modul development nu e pentru producție.",
+              "Ar încălca principiul celui mai mic privilegiu."
+            ]
+          }
+        }
+      ],
+      "lab": {
+        "intro": "Testul îl rulezi într-un notebook Python din Free Edition. Pașii de CI sunt opționali și cer un repository Git propriu.",
+        "steps": [
+          {
+            "text": "Într-un notebook, rulează codul din exemplul lucrat și verifică faptul că testul trece."
+          },
+          {
+            "text": "Schimbă valoarea așteptată pentru RO în 17.0 și citește mesajul de eroare."
+          },
+          {
+            "text": "Adaugă un test pentru schemă: `from pyspark.testing import assertSchemaEqual` și compară `total_by_region(src).schema` cu `expected.schema`."
+          },
+          {
+            "text": "Opțional: creează un Git folder legat de repository-ul tău (Workspace → Create → Git folder), mută funcția și testul acolo și fă commit din interfață."
+          },
+          {
+            "text": "Opțional: în CI-ul repository-ului, adaugă pașii `databricks bundle validate` și `databricks bundle deploy -t dev`, cu variabilele `DATABRICKS_HOST`, `DATABRICKS_CLIENT_ID`, `DATABRICKS_CLIENT_SECRET` din secrete."
+          }
+        ],
+        "verify": "Testul trece cu valorile corecte și eșuează, cu rândurile diferite afișate, când schimbi rezultatul așteptat."
+      },
+      "drills": [
+        {
+          "id": "d172-d4-1",
+          "type": "mcq",
+          "q": "Ce variabile citește Databricks CLI pentru autentificarea OAuth M2M a unui service principal la nivel de workspace?",
+          "o": [
+            "`DATABRICKS_TOKEN` și `DATABRICKS_USER`",
+            "`DATABRICKS_HOST`, `DATABRICKS_CLIENT_ID`, `DATABRICKS_CLIENT_SECRET`",
+            "`SPARK_HOME` și `JAVA_HOME`",
+            "`GIT_BRANCH` și `GIT_TOKEN`"
+          ],
+          "correct": 1,
+          "e": [
+            "Acestea nu descriu OAuth M2M.",
+            "Corect.",
+            "Țin de instalarea Spark locală.",
+            "Țin de Git, nu de Databricks."
+          ]
+        },
+        {
+          "id": "d172-d4-2",
+          "type": "code",
+          "language": "python",
+          "prompt": "Completează testul: compari rezultatul cu așteptarea, fără să conteze ordinea rândurilor.",
+          "code": "from pyspark.testing import [[1]]\n\nresult = src.[[2]](total_by_region)\nassertDataFrameEqual(result, expected)",
+          "blanks": [
+            {
+              "answers": [
+                "assertDataFrameEqual"
+              ],
+              "hint": "Funcția de comparare din pyspark.testing."
+            },
+            {
+              "answers": [
+                "transform"
+              ],
+              "hint": "Metoda DataFrame care aplică o funcție."
+            }
+          ],
+          "explanation": "`DataFrame.transform(f)` aplică funcția pe DataFrame; `assertDataFrameEqual` compară conținutul."
+        },
+        {
+          "id": "d172-d4-3",
+          "type": "mcq",
+          "q": "Unde dezvolți codul în workspace ca să-l poți versiona cu branch-uri și pull requesturi?",
+          "o": [
+            "Într-un volum Unity Catalog",
+            "Într-un Git folder",
+            "În `system.access.audit`",
+            "Într-un SQL warehouse"
+          ],
+          "correct": 1,
+          "e": [
+            "Volumele țin fișiere de date, nu cod versionat.",
+            "Corect: Git folders (fostele Repos).",
+            "E un tabel de audit.",
+            "E compute pentru SQL."
+          ]
+        },
+        {
+          "id": "d172-d4-4",
+          "type": "code",
+          "language": "yaml",
+          "prompt": "Completează targetul de producție: verifică branch-ul și rulează joburile ca service principal.",
+          "code": "targets:\n  prod:\n    mode: [[1]]\n    git:\n      branch: main\n    [[2]]:\n      service_principal_name: 00000000-0000-0000-0000-000000000000",
+          "blanks": [
+            {
+              "answers": [
+                "production"
+              ],
+              "hint": "Modul pentru producție."
+            },
+            {
+              "answers": [
+                "run_as"
+              ],
+              "hint": "Identitatea cu care rulează joburile."
+            }
+          ],
+          "explanation": "`mode: production` verifică branch-ul și pipeline-urile; `run_as` cu `service_principal_name` stabilește identitatea joburilor."
+        }
+      ],
+      "sources": [
+        [
+          "CI/CD pe Databricks",
+          "https://docs.databricks.com/aws/en/dev-tools/ci-cd"
+        ],
+        [
+          "CI/CD cu Git folders",
+          "https://docs.databricks.com/aws/en/repos/ci-cd"
+        ],
+        [
+          "OAuth M2M",
+          "https://docs.databricks.com/aws/en/dev-tools/auth/oauth-m2m"
+        ],
+        [
+          "Moduri de deploy",
+          "https://docs.databricks.com/aws/en/dev-tools/bundles/deployment-modes"
+        ]
+      ]
+    },
+    {
+      "id": "u172-f1-system-tables",
+      "level": "mid",
+      "title": "Tabele de sistem: costul și istoricul joburilor",
+      "objective": "Să afli din tabelele de sistem câte DBU a consumat un job și cât a costat la prețul de listă, și să găsești rulările eșuate din ultimele zile.",
+      "understand": [
+        "**Tabelele de sistem** sunt tabele gestionate de Databricks, în catalogul `system`, cu date operaționale despre cont. Câteva importante:",
+        "- `system.billing.usage`: consumul facturabil, cu `usage_quantity` (de obicei DBU), `sku_name`, `usage_date`, `custom_tags` și `usage_metadata` (de exemplu `job_id`);",
+        "- `system.billing.list_prices`: prețurile de listă pe SKU, în timp;",
+        "- `system.lakeflow.jobs`, `system.lakeflow.job_run_timeline`: joburile și rulările lor, cu `result_state`;",
+        "- `system.access.audit`: evenimentele de audit;",
+        "- `system.query.history`: interogările rulate pe SQL warehouse și pe serverless.",
+        "",
+        "Accesul la ele se dă explicit (USE și SELECT pe schemele `system`)."
+      ],
+      "detail": [
+        "Costul de listă se calculează cu un join între consum și prețuri, pe `sku_name`, cu prețul valabil la momentul consumului: `usage_end_time >= price_start_time` și (`price_end_time` e NULL sau `usage_end_time < price_end_time`). Prețul de listă e în `pricing.effective_list.default`.",
+        "",
+        "`custom_tags` din consum vin din etichetele puse pe compute și pe joburi. Cu ele atribui costul pe echipe sau proiecte.",
+        "",
+        "Câteva tabele de joburi sunt de tip SCD 2: un job modificat apare de mai multe ori. Pentru starea curentă iei ultimul rând pe `job_id`, după `change_time`.",
+        "",
+        "Datele nu sunt în timp real: înregistrările de joburi apar de obicei în aproximativ o oră."
+      ],
+      "workedExample": {
+        "context": "Costul de listă pe job, în ultimele 30 de zile.",
+        "language": "sql",
+        "code": [
+          "SELECT u.usage_metadata.job_id AS job_id,",
+          "       SUM(u.usage_quantity) AS dbus,",
+          "       SUM(u.usage_quantity * p.pricing.effective_list.default) AS list_cost",
+          "FROM system.billing.usage u",
+          "JOIN system.billing.list_prices p",
+          "  ON p.sku_name = u.sku_name",
+          " AND u.usage_end_time >= p.price_start_time",
+          " AND (p.price_end_time IS NULL OR u.usage_end_time < p.price_end_time)",
+          "WHERE u.usage_metadata.job_id IS NOT NULL",
+          "  AND u.usage_date >= current_date() - INTERVAL 30 DAYS",
+          "GROUP BY 1",
+          "ORDER BY list_cost DESC;"
+        ],
+        "expected": "Câte un rând pe job, cu DBU consumate și costul la prețul de listă, cel mai scump primul.",
+        "explanation": "Prețul se alege după intervalul de valabilitate, ca un consum vechi să nu fie calculat la prețul de azi. Costul real poate diferi de cel de listă, după contract."
+      },
+      "steps": [
+        {
+          "title": "Catalogul system",
+          "text": "Tabelele de sistem stau în catalogul `system`: billing, lakeflow, access, query și altele. Accesul se dă explicit.",
+          "check": {
+            "q": "În ce tabel găsești consumul facturabil?",
+            "o": [
+              "`system.access.audit`",
+              "`system.billing.usage`",
+              "`system.lakeflow.jobs`",
+              "`information_schema.tables`"
+            ],
+            "correct": 1,
+            "e": [
+              "Conține evenimente de audit.",
+              "Corect.",
+              "Conține definițiile joburilor.",
+              "Conține metadatele tabelelor."
+            ]
+          }
+        },
+        {
+          "title": "Din DBU în bani",
+          "text": "Costul de listă: join cu `system.billing.list_prices` pe `sku_name`, cu prețul valabil la momentul consumului.",
+          "check": {
+            "q": "De ce pui în join și condițiile pe `price_start_time` și `price_end_time`?",
+            "o": [
+              "Ca interogarea să ruleze mai repede",
+              "Ca fiecare consum să primească prețul valabil atunci",
+              "Pentru că `sku_name` nu e unic în consum și join-ul ar dubla rândurile",
+              "Ca să elimini joburile oprite"
+            ],
+            "correct": 1,
+            "e": [
+              "Scopul e corectitudinea, nu viteza.",
+              "Corect: prețurile se schimbă în timp.",
+              "Problema e că un SKU are mai multe prețuri în timp.",
+              "Nu au legătură cu starea joburilor."
+            ]
+          }
+        },
+        {
+          "title": "Atribuirea costului",
+          "text": "`custom_tags` din consum vin din etichetele de pe compute și joburi. Cu ele împarți costul pe echipe sau proiecte.",
+          "check": {
+            "q": "Vrei costul pe echipă. Ce faci înainte să interoghezi?",
+            "o": [
+              "Pui etichete (de exemplu `team`) pe joburi și compute",
+              "Dai fiecărei echipe alt catalog",
+              "Rulezi VACUUM pe `system.billing.usage`",
+              "Activezi CDF pe tabelele echipelor"
+            ],
+            "correct": 0,
+            "e": [
+              "Corect: etichetele ajung în `custom_tags`.",
+              "Catalogul nu apare în consumul facturabil.",
+              "Tabelele de sistem nu se administrează de tine.",
+              "CDF nu are legătură cu costul."
+            ]
+          }
+        },
+        {
+          "title": "Rulările joburilor",
+          "text": "`system.lakeflow.job_run_timeline` are rulările, cu `result_state`. Datele apar cu o întârziere de ordinul unei ore.",
+          "check": {
+            "q": "Un job a eșuat acum cinci minute și nu apare încă în `job_run_timeline`. De ce?",
+            "o": [
+              "Rulările eșuate nu se înregistrează",
+              "Înregistrările apar de obicei în aproximativ o oră",
+              "Ai nevoie de CDF pe tabel",
+              "Jobul trebuie implementat dintr-un bundle ca rulările să apară în tabel"
+            ],
+            "correct": 1,
+            "e": [
+              "Se înregistrează și cele eșuate.",
+              "Corect: pentru alertare imediată folosești notificările jobului.",
+              "Tabelele de sistem nu cer CDF.",
+              "Modul de creare a jobului nu contează."
+            ]
+          }
+        }
+      ],
+      "lab": {
+        "intro": "În Free Edition, accesul la tabelele de sistem poate fi limitat. Dacă o interogare nu are acces, notează mesajul și citește structura tabelului în documentație.",
+        "steps": [
+          {
+            "text": "În Catalog Explorer, deschide catalogul `system` și vezi ce scheme poți citi."
+          },
+          {
+            "text": "Rulează `SELECT usage_date, sku_name, SUM(usage_quantity) FROM system.billing.usage GROUP BY ALL ORDER BY usage_date DESC LIMIT 20;`."
+          },
+          {
+            "text": "Rulează interogarea din exemplul lucrat și compară joburile tale din capitolele 10–11."
+          },
+          {
+            "text": "Caută rulările eșuate.",
+            "language": "sql",
+            "code": "SELECT job_id, run_id, period_end_time, result_state\nFROM system.lakeflow.job_run_timeline\nWHERE result_state IS NOT NULL AND result_state <> 'SUCCEEDED'\n  AND period_end_time >= current_date() - INTERVAL 7 DAYS\nORDER BY period_end_time DESC;"
+          },
+          {
+            "text": "Pune eticheta `team = curs` pe jobul din capitolul 10, rulează-l, iar a doua zi caută consumul după `custom_tags['team']`."
+          }
+        ],
+        "verify": "Ai un tabel cu consumul pe job și o listă de rulări eșuate. Rularea forțată să eșueze în capitolul 11 apare în rezultat."
+      },
+      "drills": [
+        {
+          "id": "d172-f1-1",
+          "type": "mcq",
+          "q": "Ce coloană din `system.billing.usage` îți permite să împarți costul pe echipe?",
+          "o": [
+            "`usage_quantity`",
+            "`custom_tags`",
+            "`sku_name`",
+            "`usage_date`"
+          ],
+          "correct": 1,
+          "e": [
+            "E cantitatea consumată.",
+            "Corect: conține etichetele de pe compute și joburi.",
+            "Arată produsul facturat.",
+            "Arată ziua consumului."
+          ]
+        },
+        {
+          "id": "d172-f1-2",
+          "type": "code",
+          "language": "sql",
+          "prompt": "Completează join-ul care alege prețul valabil la momentul consumului.",
+          "code": "FROM system.billing.usage u\nJOIN system.billing.[[1]] p\n  ON p.sku_name = u.[[2]]\n AND u.usage_end_time >= p.price_start_time\n AND (p.price_end_time IS NULL OR u.usage_end_time < p.price_end_time)",
+          "blanks": [
+            {
+              "answers": [
+                "list_prices"
+              ],
+              "hint": "Tabelul cu prețurile de listă."
+            },
+            {
+              "answers": [
+                "sku_name"
+              ],
+              "hint": "Coloana după care se potrivesc prețurile."
+            }
+          ],
+          "explanation": "Prețurile sunt pe SKU și au interval de valabilitate; condițiile pe timp aleg prețul corect."
+        },
+        {
+          "id": "d172-f1-3",
+          "type": "mcq",
+          "q": "În ce schemă sunt tabelele de sistem pentru joburi și pipeline-uri?",
+          "o": [
+            "`system.billing`",
+            "`system.lakeflow`",
+            "`system.access`",
+            "`system.compute`"
+          ],
+          "correct": 1,
+          "e": [
+            "Conține consumul și prețurile.",
+            "Corect.",
+            "Conține audit și lineage.",
+            "Conține informații despre clustere."
+          ]
+        },
+        {
+          "id": "d172-f1-4",
+          "type": "code",
+          "language": "sql",
+          "prompt": "Completează: DBU pe job în ultimele 30 de zile.",
+          "code": "SELECT u.[[1]].job_id AS job_id, SUM(u.[[2]]) AS dbus\nFROM system.billing.usage u\nWHERE u.usage_date >= current_date() - INTERVAL 30 DAYS\nGROUP BY 1;",
+          "blanks": [
+            {
+              "answers": [
+                "usage_metadata"
+              ],
+              "hint": "Structura cu id-urile resurselor."
+            },
+            {
+              "answers": [
+                "usage_quantity"
+              ],
+              "hint": "Cantitatea consumată."
+            }
+          ],
+          "explanation": "`usage_metadata.job_id` leagă consumul de job, iar `usage_quantity` e cantitatea (de obicei DBU)."
+        }
+      ],
+      "sources": [
+        [
+          "Tabele de sistem",
+          "https://docs.databricks.com/aws/en/admin/system-tables/"
+        ],
+        [
+          "Consumul facturabil",
+          "https://docs.databricks.com/aws/en/admin/system-tables/billing"
+        ],
+        [
+          "Tabelele pentru joburi",
+          "https://docs.databricks.com/aws/en/admin/system-tables/jobs"
+        ],
+        [
+          "Exemple de interogări de cost",
+          "https://docs.databricks.com/aws/en/admin/usage/system-tables"
+        ]
+      ]
+    },
+    {
+      "id": "u172-f2-compute",
+      "level": "mid",
+      "title": "Compute: serverless, moduri de performanță, dependențe și erori de memorie",
+      "objective": "Să alegi tipul de compute pentru un workload, să alegi modul de performanță serverless după termen și cost, să fixezi dependențele și să recunoști cauzele obișnuite ale erorilor de memorie.",
+      "understand": [
+        "Tipurile principale de compute:",
+        "- **serverless** pentru notebook-uri, joburi și pipeline-uri: pornește repede, e administrat de Databricks și se plătește pe consum;",
+        "- **job compute** clasic: un cluster creat pentru un job și oprit după el;",
+        "- **all-purpose compute**: un cluster pentru lucru interactiv, partajat;",
+        "- **SQL warehouse**: pentru interogări SQL și dashboarduri.",
+        "",
+        "Joburile și pipeline-urile serverless au două **moduri de performanță**:",
+        "- **performance-optimized** (implicit): pornire rapidă, pentru lucrări urgente;",
+        "- **standard**: pornire tipică de 4–6 minute, cu mai puține DBU, potrivit pentru joburi programate.",
+        "",
+        "Modul nu se aplică notebook-urilor interactive."
+      ],
+      "detail": [
+        "**Dependențele pe serverless**: nu există init scripts. Bibliotecile se instalează prin mediul serverless (environment). Fixează versiunile (`pandas==2.2.3`), altfel pachetul poate fi rezolvat diferit la o versiune nouă de mediu.",
+        "",
+        "**Conflictele de biblioteci** pe compute clasic: pagina Libraries a compute-ului arată instalările eșuate. Fixează versiunile și evită să instalezi peste bibliotecile din runtime.",
+        "",
+        "**Erorile de memorie (OOM)**:",
+        "- pe **driver**: aduci prea multe date local, de exemplu cu `collect()` sau `toPandas()` pe un tabel mare. Scrie rezultatul într-un tabel sau agregă înainte;",
+        "- pe **executori**: de obicei skew (o cheie cu foarte multe rânduri) sau partiții prea mari, vizibile ca spill în Spark UI.",
+        "",
+        "Serverless folosește Spark Connect: dă nume unice view-urilor temporare, ca să nu se ciocnească între sesiuni."
+      ],
+      "workedExample": {
+        "context": "Un job zilnic de raportare, programat la 06:00, cu termen la 08:00, rulat pe serverless.",
+        "language": "yaml",
+        "code": [
+          "resources:",
+          "  jobs:",
+          "    daily_report:",
+          "      name: daily_report",
+          "      performance_target: STANDARD",
+          "      environments:",
+          "        - environment_key: default",
+          "          spec:",
+          "            environment_version: '4'",
+          "            dependencies:",
+          "              - pandas==2.2.3",
+          "      tasks:",
+          "        - task_key: report",
+          "          environment_key: default",
+          "          spark_python_task: {python_file: ./src/report.py}"
+        ],
+        "expected": "Jobul rulează pe serverless în modul standard: pornește mai lent, dar consumă mai puține DBU. Versiunea pandas e aceeași la fiecare rulare.",
+        "explanation": "Cu două ore de rezervă, câteva minute de pornire nu contează, iar costul scade. Dependența fixată face rulările reproductibile."
+      },
+      "steps": [
+        {
+          "title": "Tipul de compute",
+          "text": "Serverless pentru notebook-uri, joburi și pipeline-uri; job compute pentru joburi pe clustere clasice; all-purpose pentru lucru interactiv; SQL warehouse pentru SQL și dashboarduri.",
+          "check": {
+            "q": "Un dashboard cu interogări SQL e deschis de 50 de analiști. Ce compute folosește?",
+            "o": [
+              "Un job compute",
+              "Un SQL warehouse",
+              "Un all-purpose cluster personal",
+              "Compute-ul unui pipeline"
+            ],
+            "correct": 1,
+            "e": [
+              "Job compute e creat pentru un job și oprit după el.",
+              "Corect.",
+              "Un cluster personal nu e pentru consum partajat.",
+              "Pipeline-ul are compute-ul lui, pentru procesare."
+            ]
+          }
+        },
+        {
+          "title": "Modul de performanță",
+          "text": "Performance-optimized (implicit) pornește repede. Standard pornește în 4–6 minute, dar consumă mai puține DBU.",
+          "check": {
+            "q": "Un job programat noaptea are termen peste trei ore. Ce mod alegi?",
+            "o": [
+              "Performance-optimized, ca să termine cât mai repede",
+              "Standard, pentru cost mai mic",
+              "Niciunul: modul se aplică doar notebook-urilor",
+              "Un all-purpose cluster pornit permanent"
+            ],
+            "correct": 1,
+            "e": [
+              "Viteza de pornire nu contează cu atâta rezervă.",
+              "Corect.",
+              "Modul se aplică joburilor și pipeline-urilor, nu notebook-urilor interactive.",
+              "Ar costa și când nu rulează nimic."
+            ]
+          }
+        },
+        {
+          "title": "Dependențe fixate",
+          "text": "Pe serverless nu ai init scripts; declari bibliotecile în mediu, cu versiuni fixate.",
+          "check": {
+            "q": "Un job serverless a început să dea erori după actualizarea mediului, fără schimbări de cod. Cauza probabilă?",
+            "o": [
+              "Clusterul are prea puțină memorie",
+              "O bibliotecă fără versiune fixată s-a rezolvat la altă versiune",
+              "Lipsește un init script",
+              "Tabelul are deletion vectors"
+            ],
+            "correct": 1,
+            "e": [
+              "Simptomul apare fără schimbări de date sau cod.",
+              "Corect: fixează versiunile.",
+              "Serverless nu folosește init scripts.",
+              "Deletion vectors nu schimbă bibliotecile."
+            ]
+          }
+        },
+        {
+          "title": "Erorile de memorie",
+          "text": "OOM pe driver: aduci prea multe date local (`collect`, `toPandas`). OOM pe executori: skew sau partiții prea mari, vizibile ca spill.",
+          "check": {
+            "q": "Jobul cade cu OOM pe driver la `df.toPandas()` pe un tabel de 50 GB. Ce schimbi?",
+            "o": [
+              "Mărești numărul de executori, ca driverul să primească datele mai repede",
+              "Scrii rezultatul într-un tabel sau agregi înainte de a-l aduce local",
+              "Rulezi OPTIMIZE pe tabel",
+              "Treci pe modul standard"
+            ],
+            "correct": 1,
+            "e": [
+              "Datele ajung tot pe driver.",
+              "Corect.",
+              "Layoutul nu micșorează ce aduci pe driver.",
+              "Modul de performanță nu schimbă memoria driverului."
+            ]
+          }
+        }
+      ],
+      "lab": {
+        "intro": "Lucrezi într-un notebook serverless din Free Edition.",
+        "steps": [
+          {
+            "text": "Deschide panoul Environment al notebook-ului și adaugă dependența `pandas==2.2.3`."
+          },
+          {
+            "text": "Rulează `import pandas; print(pandas.__version__)` și verifică versiunea."
+          },
+          {
+            "text": "Creează un DataFrame mare: `df = spark.range(0, 50_000_000)`. Rulează `df.count()`, apoi `df.groupBy((df.id % 10).alias('k')).count().toPandas()`: agregarea aduce local doar 10 rânduri."
+          },
+          {
+            "text": "Creează un view temporar cu nume unic: `import uuid; df.createOrReplaceTempView('nums_' + uuid.uuid4().hex)`. Pe serverless (Spark Connect), numele unice evită ciocnirile între sesiuni."
+          },
+          {
+            "text": "În jobul din capitolul 10, deschide setările de compute serverless și găsește setarea pentru modul de performanță."
+          }
+        ],
+        "verify": "Versiunea pandas e cea fixată, agregarea întoarce 10 rânduri fără probleme de memorie, iar în setările jobului vezi cele două moduri de performanță."
+      },
+      "drills": [
+        {
+          "id": "d172-f2-1",
+          "type": "mcq",
+          "q": "Un pipeline urgent trebuie să pornească imediat ce sosesc datele. Ce mod de performanță serverless alegi?",
+          "o": [
+            "Standard, pentru că e mai ieftin",
+            "Performance-optimized",
+            "Nu contează: modurile pornesc la fel de repede",
+            "Niciunul: pipeline-urile nu au moduri"
+          ],
+          "correct": 1,
+          "e": [
+            "Pornirea de 4–6 minute poate încălca termenul.",
+            "Corect.",
+            "Diferența e tocmai timpul de pornire.",
+            "Modurile se aplică și pipeline-urilor."
+          ]
+        },
+        {
+          "id": "d172-f2-2",
+          "type": "code",
+          "language": "yaml",
+          "prompt": "Completează: jobul rulează în modul standard, cu pandas fixat.",
+          "code": "resources:\n  jobs:\n    daily_report:\n      performance_target: [[1]]\n      environments:\n        - environment_key: default\n          spec:\n            environment_version: '4'\n            [[2]]:\n              - pandas==2.2.3",
+          "blanks": [
+            {
+              "answers": [
+                "STANDARD"
+              ],
+              "hint": "Modul mai ieftin."
+            },
+            {
+              "answers": [
+                "dependencies"
+              ],
+              "hint": "Lista bibliotecilor din mediu."
+            }
+          ],
+          "explanation": "`performance_target: STANDARD` alege modul mai ieftin; `dependencies` declară bibliotecile cu versiuni fixate."
+        },
+        {
+          "id": "d172-f2-3",
+          "type": "mcq",
+          "q": "Spark UI arată spill mare pe câteva taskuri, iar restul se termină repede. Cauza probabilă a OOM pe executori?",
+          "o": [
+            "Driverul are prea puțină memorie pentru rezultatele taskurilor",
+            "Skew: câteva chei au foarte multe rânduri",
+            "Lipsesc etichetele de cost",
+            "Tabelul nu are CDF"
+          ],
+          "correct": 1,
+          "e": [
+            "Problema e pe executori, nu pe driver.",
+            "Corect: datele sunt distribuite inegal.",
+            "Etichetele nu influențează execuția.",
+            "CDF nu are legătură cu memoria."
+          ]
+        },
+        {
+          "id": "d172-f2-4",
+          "type": "code",
+          "language": "python",
+          "prompt": "Completează: în loc să aduci tot tabelul pe driver, agregi și scrii rezultatul într-un tabel.",
+          "code": "summary = df.groupBy('region').[[1]]('amount')\nsummary.write.mode('overwrite').[[2]]('workspace.default.region_summary')",
+          "blanks": [
+            {
+              "answers": [
+                "sum"
+              ],
+              "hint": "Agregarea sumei pe grup."
+            },
+            {
+              "answers": [
+                "saveAsTable"
+              ],
+              "hint": "Metoda care scrie un tabel."
+            }
+          ],
+          "explanation": "Agregarea micșorează datele pe cluster, iar `saveAsTable` scrie rezultatul fără să treacă prin memoria driverului."
+        }
+      ],
+      "sources": [
+        [
+          "Serverless compute",
+          "https://docs.databricks.com/aws/en/compute/serverless/"
+        ],
+        [
+          "Recomandări pentru serverless",
+          "https://docs.databricks.com/aws/en/compute/serverless/best-practices"
+        ],
+        [
+          "Depanarea compute-ului",
+          "https://docs.databricks.com/aws/en/compute/troubleshooting/"
         ]
       ]
     }

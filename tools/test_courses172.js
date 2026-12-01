@@ -1,4 +1,4 @@
-// Test Playwright pentru cursul „Databricks în practică” (2.10.0), pe profilul Galaxy S26 Ultra.
+// Test Playwright pentru cursul „Databricks în practică” (2.10.0; Valul 2 în 2.11.0), pe profilul Galaxy S26 Ultra.
 //   node tools/test_courses172.js app/assets
 // Verifică: cuprinsul pe module → capitole → lecții, modul ghidat pas cu pas (pasul următor se deblochează doar
 // după răspunsul corect), tutorialul de laborator cu bife păstrate, exersarea care alternează grile și cod,
@@ -19,7 +19,7 @@ const path = require("path"), device = require("./device.js");
   const overflow = () => p.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   const foot = () => p.evaluate(() => { const g = document.querySelector("#lab-go"); return { text: g.textContent, disabled: g.disabled }; });
 
-  // 1. Cuprinsul: 5 module, 9 capitole, 9 lecții, în ordinea module → capitole.
+  // 1. Cuprinsul: 7 module, 18 capitole, 18 lecții, în ordinea module → capitole.
   const outline = await p.evaluate(() => {
     const api = window.DECARDS.courses145, c = api.courseFor("databricks172");
     if (!c) return null;
@@ -35,9 +35,9 @@ const path = require("path"), device = require("./device.js");
   });
   console.log("cuprins:", JSON.stringify(outline && { modules: outline.modules, chapters: outline.chapters, lessons: outline.lessons.length }));
   if (!outline) { fail("cursul databricks172 lipsește"); await b.close(); return; }
-  if (outline.modules !== 5 || outline.chapters !== 9 || outline.lessons.length !== 9) fail("cuprinsul trebuie să aibă 5 module, 9 capitole și 9 lecții");
+  if (outline.modules !== 7 || outline.chapters !== 18 || outline.lessons.length !== 18) fail("cuprinsul trebuie să aibă 7 module, 18 capitole și 18 lecții");
   if (JSON.stringify(outline.lessons) !== JSON.stringify(outline.order)) fail("lecțiile nu sunt în ordinea module → capitole");
-  if (!outline.inCatalog || outline.lessonsIndexed !== 9) fail("lecțiile nu sunt în catalog sau în lista de lecții (căutare)");
+  if (!outline.inCatalog || outline.lessonsIndexed !== 18) fail("lecțiile nu sunt în catalog sau în lista de lecții (căutare)");
   if (await overflow() > 1) fail("cuprinsul depășește lățimea de 412 px");
 
   // 2. Lecția: firimituri cu modul și capitol, cele trei moduri, laboratorul, exersarea alternată.
@@ -56,6 +56,23 @@ const path = require("path"), device = require("./device.js");
   if (await overflow() > 1) fail("lecția depășește lățimea de 412 px");
   await p.locator('[data-course-section="lab"] input[type=checkbox]').nth(0).check();
   await p.locator('[data-course-section="lab"] input[type=checkbox]').nth(2).check();
+
+  // 2b. Toate lecțiile se deschid cu modurile, laboratorul și exersarea alternată, fără depășire la 412 px.
+  for (const id of outline.order) {
+    const r = await p.evaluate(id => {
+      window.DECARDS.courses145.open("databricks172", id);
+      return { modes: document.querySelectorAll(".lesson-modes172 button").length, lab: document.querySelectorAll('[data-course-section="lab"] li').length,
+        types: [...document.querySelectorAll('[data-course-section="practice"] [data-drill-type172]')].map(x => x.dataset.drillType172).join(","),
+        blanks: document.querySelectorAll('[data-course-section="practice"] input.blank172').length,
+        // fiecare spațiu de completat se vede fără derulare orizontală în blocul de cod
+        hidden: [...document.querySelectorAll('[data-course-section="practice"] input.blank172')].filter(i => {
+          const pre = i.closest("pre").getBoundingClientRect(), r = i.getBoundingClientRect(); return r.right > pre.right + 1 || r.left < pre.left - 1; }).length };
+    }, id);
+    if (r.hidden) fail("lecția " + id + ": " + r.hidden + " spații de completat ies din blocul de cod");
+    if (r.modes !== 3 || r.lab < 3 || r.types !== "mcq,code,mcq,code" || r.blanks < 2) fail("lecția " + id + " nu are structura completă: " + JSON.stringify(r));
+    if (await overflow() > 1) fail("lecția " + id + " depășește lățimea de 412 px");
+  }
+  await p.evaluate(() => window.DECARDS.courses145.open("databricks172", "u172-b1-copy-into"));
 
   // 3. Grila: răspunsul greșit e marcat și explicat; se înregistrează.
   const mcq = p.locator('[data-drill172="d172-b1-1"]');

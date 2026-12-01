@@ -41,4 +41,5 @@ Limite, decizii amânate, capcane pentru următoarea modificare.
 | 2026-11-30 | [Obiectivele oficiale pe main (PR #2)](2026-11-30_obiective-oficiale-pe-main.md) | fără versiune nouă | înlocuit de v2.9.0 |
 | 2026-12-01 | [v2.9.0: obiectivele oficiale Databricks](2026-12-01_v2.9.0-obiective-oficiale.md) | 2.9.0 | publicat |
 | 2026-12-01 | [`main` adus la zi cu v2.9.0](2026-12-01_sincronizare-main.md) | fără versiune nouă | gata |
-| 2026-12-01 | [Cursul „Databricks în practică” (Valul 1)](2026-12-01_curs-databricks-in-practica.md) | fără versiune nouă | în lucru |
+| 2026-12-01 | [Cursul „Databricks în practică” (Valul 1)](2026-12-01_curs-databricks-in-practica.md) | fără versiune nouă | gata |
+| 2026-12-01 | [Cursul „Databricks în practică” (Valul 2)](2026-12-01_curs-databricks-valul-2.md) | fără versiune nouă | în lucru |
