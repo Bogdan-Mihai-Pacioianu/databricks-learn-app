@@ -1,6 +1,6 @@
 # Obiectivele oficiale Databricks, făcute peste `main` (PR #2)
 
-- **Stare:** înlocuit de [v2.9.0](2026-12-01_v2.9.0-obiective-oficiale.md). PR-ul #2 urmează să fie închis.
+- **Stare:** înlocuit de [v2.9.0](2026-12-01_v2.9.0-obiective-oficiale.md). PR-ul #2 a fost îmbinat în `main`, care nu e branch-ul de release.
 - **Versiune:** fără versiune nouă
 - **Branch și PR:** `content/obiective-oficiale-databricks` → `main`, https://github.com/Bogdan-Mihai-Pacioianu/databricks-learn-app/pull/2
 - **Data:** 2026-11-30 – 2026-12-01
