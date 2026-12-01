@@ -46,6 +46,15 @@ DataEng Learn: o aplicație Android offline, în limba română, pentru învăț
 - APK-ul nu mai stă în repo: îl construiește și îl semnează GitHub la fiecare versiune nouă (vezi „Semnarea APK-ului”). Se descarcă din pagina de Releases.
 - `app/AndroidManifest.xml`: manifestul binar cu versiunea 1.55.0; `tools/build_apk.py` îl folosește în locul celui din APK-ul original.
 
+## Obiectivele oficiale Databricks (2.9.0)
+
+- **Ce e:** pe paginile examenelor Databricks DE Associate (33) și DE Professional (45), secțiunea „Obiectivele oficiale din ghid” (`renderOfficialObjectives168` în `app.js`). La fiecare obiectiv apar textul exact din ghid, rezumatul în română, „Exersează obiectivul” (până la 15 întrebări legate), conceptele din Hartă și sursele docs.databricks.com.
+- **Strat separat:** datele sunt în `SEED.officialObjectives168`. `SEED.objectives` (conceptele din Hartă) și `content/atlas_overrides.json` rămân neschimbate.
+- **Surse:** `content/objectives168.json` (obiective, concepte asociate `from`, expresiile `kw` pentru întrebări, surse). `tools/build_objectives.py content app/assets docs` generează `app/assets/objectives168.js` (încărcat după `fixes164.js`) și raportul `docs/obiective-oficiale.md`.
+- **Întrebări noi:** `content/exam158_dbrp_obiective.json` (49) și `content/exam158_dbra_obiective.json` (10), construite de `tools/build_enrich.py` și traduse în `content/i18n/en-content/questions.json`.
+- **Istoric:** `modificari/` are câte un fișier pentru fiecare modificare.
+- **Harta:** fiecare întrebare nouă dintr-un capitol cu mai multe concepte are nevoie de o legătură revizuită în `content/atlas_overrides.json` → `questions`. Din 2.9.0, `node tools/build_atlas.js app/assets` iese cu eroare și listează întrebările nelegate, cu conceptul propus automat.
+
 ## Aplicația Android din Android Studio (2.0.0)
 
 - **Proiectul:** `android/`, cu Gradle 8.14.3 (wrapper inclus), AGP 8.11, Kotlin, minSdk 24, targetSdk 36. Se deschide direct în Android Studio (File → Open → `android/`). Conținutul web nu se copiază: `sourceSets.main.assets` arată spre `../app/assets`.

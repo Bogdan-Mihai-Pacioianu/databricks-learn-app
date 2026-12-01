@@ -55479,5 +55479,1244 @@
    }
   ],
   "e": "The computations needed to reduce the volume run on the cluster; only the sufficiently small result is collected for visualisation.\n\n**Why:** Only the small result, 24 rows, needs to be brought into pandas."
+ },
+ "t158-dbrp-bf2079e791": {
+  "q": "A normalization function must be used by several teams, and access to it must be controlled. Which kind of UDF do you choose?",
+  "o": [
+   {
+    "t": "Unity Catalog function + GRANT EXECUTE"
+   },
+   {
+    "t": "Python UDF registered with spark.udf.register in the notebook",
+    "w": "It is a session UDF: it is not governed and not shared across sessions."
+   },
+   {
+    "t": "Python function defined in every notebook that uses it",
+    "w": "The copies are not governed and can drift apart between teams."
+   },
+   {
+    "t": ".py file copied into each team's workspace",
+    "w": "Copying gives neither privilege-based control nor a single version."
+   }
+  ],
+  "e": "Unity Catalog UDFs are persisted and reusable across sessions, and access is governed. To run the function, a user needs EXECUTE on the function and the usage privileges on the catalog and schema."
+ },
+ "t158-dbrp-3e5e189bc0": {
+  "q": "A row-at-a-time Python UDF computes a value from two numeric columns and slows the job down. The logic can be written with Spark functions. What do you do?",
+  "o": [
+   {
+    "t": "Rewrite the logic with built-in functions"
+   },
+   {
+    "t": "Turn it into a pandas UDF that receives the columns as Series",
+    "w": "It is faster than a row-at-a-time UDF, but the data still leaves the JVM; built-in functions remain more efficient."
+   },
+   {
+    "t": "Increase the number of partitions and keep the Python UDF",
+    "w": "Parallelism does not remove the serialization of every row out of the JVM."
+   },
+   {
+    "t": "Move it into a session UDF registered at the start of the job",
+    "w": "Where the function is defined does not change the cost of row-by-row execution."
+   }
+  ],
+  "e": "The documentation says built-in functions and SQL UDFs are the most efficient options. Python and pandas UDFs must serialize the data and move it out of the JVM. UDFs are for logic that is hard to express with Spark functions."
+ },
+ "t158-dbrp-c0a0c89028": {
+  "q": "You write a Series → Series UDF with the @pandas_udf decorator. What must the Python function return?",
+  "o": [
+   {
+    "t": "A pandas Series of the same length as the input"
+   },
+   {
+    "t": "A single scalar value for the whole batch",
+    "w": "That is the Series → scalar variant, used for aggregation."
+   },
+   {
+    "t": "A Spark DataFrame with the same columns",
+    "w": "The function works with pandas on a batch, not with Spark DataFrames."
+   },
+   {
+    "t": "An iterator of Python rows, one per record",
+    "w": "That would mean row-by-row processing, the opposite of a vectorized UDF."
+   }
+  ],
+  "e": "A pandas (vectorized) UDF uses Apache Arrow for transfer and pandas for processing. Spark splits the data into batches, calls the function on each batch and concatenates the results. In the Series → Series variant, the function takes a Series and returns a Series of the same length."
+ },
+ "t158-dbrp-a6ddd4318b": {
+  "q": "A CI pipeline must start an existing Lakeflow Jobs job and keep the run identifier. Which CLI command do you use?",
+  "o": [
+   {
+    "t": "databricks jobs run-now JOB_ID"
+   },
+   {
+    "t": "databricks jobs list-runs --job-id JOB_ID",
+    "w": "It lists existing runs; it does not start a new run."
+   },
+   {
+    "t": "databricks jobs get-run RUN_ID",
+    "w": "It reads the metadata of a run that already exists."
+   },
+   {
+    "t": "databricks bundle validate",
+    "w": "It validates the bundle configuration; it does not run the job."
+   }
+  ],
+  "e": "`databricks jobs run-now` starts the job and returns the run_id of the triggered run. With the run_id you can then follow the run through `databricks jobs get-run`."
+ },
+ "t158-dbrp-3daf1aa79e": {
+  "q": "A run with 6 tasks failed on 2 of them. From the CLI, you want to rerun only the failed tasks. What do you use?",
+  "o": [
+   {
+    "t": "databricks jobs repair-run with --rerun-all-failed-tasks"
+   },
+   {
+    "t": "databricks jobs run-now JOB_ID, then cancel the successful tasks",
+    "w": "It starts a new run with all tasks, including the successful ones."
+   },
+   {
+    "t": "databricks jobs get-run RUN_ID --include-history",
+    "w": "It only reads the state of the run."
+   },
+   {
+    "t": "Delete the job and recreate it from the UI",
+    "w": "You lose the history and rerun everything from scratch."
+   }
+  ],
+  "e": "`databricks jobs repair-run` reruns one or more tasks of a run. The --rerun-all-failed-tasks option selects the failed tasks, and --rerun-dependent-tasks also includes the dependent ones."
+ },
+ "t158-dbrp-3d8540faeb": {
+  "q": "New JSON files arrive continuously in cloud storage and do not change after they land. Which object do you choose for the bronze layer in a Lakeflow pipeline?",
+  "o": [
+   {
+    "t": "A streaming table"
+   },
+   {
+    "t": "A materialized view",
+    "w": "It suits precomputed, refreshed results, not incremental ingestion of every row."
+   },
+   {
+    "t": "A temporary view",
+    "w": "It stores no data and does not track the files already processed."
+   },
+   {
+    "t": "A standard view over the file directory",
+    "w": "It rereads the source on every query and is not incremental."
+   }
+  ],
+  "e": "Streaming tables are designed for append-only sources and process each input row only once. They suit ingestion, when data arrives continuously."
+ },
+ "t158-dbrp-12fbf36071": {
+  "q": "A materialized view runs on classic compute and every update takes long, even though few rows changed. What is the explanation?",
+  "o": [
+   {
+    "t": "On classic compute, the MV is fully recomputed"
+   },
+   {
+    "t": "Materialized views do not support aggregations",
+    "w": "They can aggregate; the problem is how they refresh."
+   },
+   {
+    "t": "VACUUM must run before every refresh",
+    "w": "VACUUM cleans old files; it does not make the refresh incremental."
+   },
+   {
+    "t": "Streaming tables are fully recomputed, and the MV inherits that",
+    "w": "Streaming tables process each row once; the statement is reversed."
+   }
+  ],
+  "e": "Documentation: incremental refresh of a materialized view requires serverless compute. On classic compute, the materialized view is fully recomputed on every update."
+ },
+ "t158-dbrp-f1aad77941": {
+  "q": "Bronze comes from Auto Loader; gold is an aggregation over a silver table that receives corrections and deletes. Which combination do you choose?",
+  "o": [
+   {
+    "t": "Streaming table bronze, materialized view gold"
+   },
+   {
+    "t": "Materialized view for bronze, streaming table for gold",
+    "w": "Reversed: an aggregation over corrected data is not append-only."
+   },
+   {
+    "t": "Streaming table for both layers",
+    "w": "A streaming table does not reflect source corrections in the gold aggregate."
+   },
+   {
+    "t": "Standard view for both layers",
+    "w": "Nothing is precomputed, and bronze is no longer incremental."
+   }
+  ],
+  "e": "Streaming tables process each row once and are for append-only sources. Materialized views are precomputed, refreshed, and reflect changes in the source, so they fit gold aggregates."
+ },
+ "t158-dbrp-ab13e29139": {
+  "q": "A team wants transformations in SQL, and orchestration, checkpoints and recovery not written by hand. What should it choose: Lakeflow pipelines or manually orchestrated Structured Streaming?",
+  "o": [
+   {
+    "t": "Lakeflow pipelines (Spark Declarative Pipelines)"
+   },
+   {
+    "t": "Structured Streaming, with Lakeflow jobs for orchestration",
+    "w": "It works, but checkpoints and orchestration stay with the team."
+   },
+   {
+    "t": "A notebook with spark.read scheduled daily",
+    "w": "It is a full batch, with no incremental processing and no checkpoint recovery."
+   },
+   {
+    "t": "COPY INTO run every hour",
+    "w": "It loads files, but does not orchestrate chained transformations."
+   }
+  ],
+  "e": "The Structured Streaming documentation says pipelines manage orchestration, checkpoints and recovery, while you define the transformations in SQL or Python."
+ },
+ "t158-dbrp-146839e0bb": {
+  "q": "You need SCD type 2 with AUTO CDC. Can you use open-source Apache Spark Declarative Pipelines, or do you need Lakeflow pipelines?",
+  "o": [
+   {
+    "t": "Lakeflow pipelines: AUTO CDC is not in open-source SDP"
+   },
+   {
+    "t": "Open-source SDP, which includes AUTO CDC",
+    "w": "The documentation states explicitly that AUTO CDC is not available in SDP."
+   },
+   {
+    "t": "Any Spark 4, because AUTO CDC is part of Structured Streaming",
+    "w": "AUTO CDC is a Lakeflow pipelines feature, not a Structured Streaming one."
+   },
+   {
+    "t": "Delta Sharing, which applies SCD history on receipt",
+    "w": "Delta Sharing shares data; it does not build SCD history."
+   }
+  ],
+  "e": "Lakeflow pipelines extend Apache Spark Declarative Pipelines (SDP). AUTO CDC, with SCD type 1 and 2, is marked as available only in Lakeflow. The same holds for update flows and foreachBatch sinks."
+ },
+ "t158-dbrp-0173e30c39": {
+  "q": "How does a Lakeflow pipeline handle a transient error during an update?",
+  "o": [
+   {
+    "t": "Progressively: Spark task, flow, then pipeline"
+   },
+   {
+    "t": "It stops at the first error and waits for an operator",
+    "w": "Pipelines retry transient errors automatically."
+   },
+   {
+    "t": "Only the job that orchestrates it can resume it",
+    "w": "Retries also happen inside the pipeline, at several levels."
+   },
+   {
+    "t": "It resumes processing from the last VACUUM",
+    "w": "VACUUM is not a resume point."
+   }
+  ],
+  "e": "Concepts documentation: pipelines retry transient errors progressively, from the Spark task to the flow and then the whole pipeline. SDP orchestrates automatically and organizes the dependencies between flows."
+ },
+ "t158-dbrp-a63249ce66": {
+  "q": "The same notebook must run for each of the 40 countries in a list, inside a single job. Which control task do you use?",
+  "o": [
+   {
+    "t": "For each over the list of countries"
+   },
+   {
+    "t": "An If/else condition task with 40 branches",
+    "w": "It chooses between branches; it does not repeat a task over a list."
+   },
+   {
+    "t": "40 manually copied tasks",
+    "w": "It works, but it is hard to maintain and does not follow the list dynamically."
+   },
+   {
+    "t": "Run if: All done on a single task",
+    "w": "Run if decides whether a task runs, not how many times."
+   }
+  ],
+  "e": "The For each task runs a nested task in a loop, once for each value in the list of inputs."
+ },
+ "t158-dbrp-b8088e51bc": {
+  "q": "The publish task must be skipped if the previous task reports 0 new rows. What do you add to the job?",
+  "o": [
+   {
+    "t": "An If/else task before publishing"
+   },
+   {
+    "t": "A For each task over the previous result",
+    "w": "It repeats a task; it does not choose a branch."
+   },
+   {
+    "t": "A retry policy on publishing",
+    "w": "It retries after a failure; it does not avoid running."
+   },
+   {
+    "t": "A file arrival trigger on the job",
+    "w": "It decides when the job starts, not which tasks run inside it."
+   }
+  ],
+  "e": "The If/else task adds boolean logic to the task graph: the branch taken depends on the condition, and the other tasks are skipped."
+ },
+ "t158-dbrp-326d460fe3": {
+  "q": "A For each task receives a list of 12 regions. What actually runs for each element?",
+  "o": [
+   {
+    "t": "The nested task, once per input"
+   },
+   {
+    "t": "The whole job, from the first task",
+    "w": "For each repeats only the nested task."
+   },
+   {
+    "t": "A single task that receives the concatenated list",
+    "w": "That would be a single run, not a loop."
+   },
+   {
+    "t": "A new pipeline created for each element",
+    "w": "For each does not create new resources."
+   }
+  ],
+  "e": "For each runs the nested task in a loop, once for each input value."
+ },
+ "t158-dbrp-0c1fa91b71": {
+  "q": "A nightly serverless job has no strict deadline, and the team wants to consume fewer DBUs. Which setting do you change?",
+  "o": [
+   {
+    "t": "Turn off Performance optimized: standard mode"
+   },
+   {
+    "t": "Keep performance-optimized, because its DBU is cheaper",
+    "w": "Both modes have the same price per DBU; standard consumes fewer DBUs."
+   },
+   {
+    "t": "Set standard mode on just one task of the job",
+    "w": "The mode is set per job and cannot differ between tasks."
+   },
+   {
+    "t": "Move the job to classic compute, the only one with an economy mode",
+    "w": "Serverless already has the standard mode."
+   }
+  ],
+  "e": "Serverless jobs run in performance-optimized mode by default, usually starting in under a minute. In standard mode, startup usually takes 4–6 minutes, but fewer DBUs are consumed. The results are the same, and the price per DBU is identical."
+ },
+ "t158-dbrp-9cf944199c": {
+  "q": "A serverless notebook needs an internal wheel built by the team. How do you install it?",
+  "o": [
+   {
+    "t": "From a UC volume, through the Environment panel"
+   },
+   {
+    "t": "With an init script on the cluster",
+    "w": "Serverless does not support init scripts or compute policies."
+   },
+   {
+    "t": "Install your own PySpark together with the wheel",
+    "w": "The documentation warns: do not install PySpark on serverless."
+   },
+   {
+    "t": "Through a compute policy with the list of libraries",
+    "w": "Serverless does not support compute policies."
+   }
+  ],
+  "e": "On serverless, dependencies are added from the Environment panel. Wheels can be in workspace files or in Unity Catalog volumes (/Volumes/...). The accepted format is that of a requirements.txt file."
+ },
+ "t158-dbrp-dac52b354b": {
+  "q": "A serverless task sends payments to an external API and must not run twice. Which setting do you check?",
+  "o": [
+   {
+    "t": "Turn off serverless auto-optimization"
+   },
+   {
+    "t": "Enable High memory for the task",
+    "w": "It changes the available memory, not the retries."
+   },
+   {
+    "t": "Switch the job to performance-optimized",
+    "w": "The performance mode does not control retries."
+   },
+   {
+    "t": "Nothing: auto-optimization does not retry tasks",
+    "w": "The documentation says it may include additional retries."
+   }
+  ],
+  "e": "Serverless auto-optimization is on by default: it optimizes the compute and retries failed tasks. Databricks recommends leaving it on and turning it off only for workloads that must run at most once."
+ },
+ "t158-dbrp-749274b37b": {
+  "q": "Which components does a Lakeflow Connect managed connector for SQL Server create, in the standard gateway-based architecture?",
+  "o": [
+   {
+    "t": "Classic gateway + serverless pipeline"
+   },
+   {
+    "t": "A serverless gateway and a pipeline on classic compute",
+    "w": "Reversed: the gateway runs on classic compute, the pipeline on serverless."
+   },
+   {
+    "t": "A single scheduled JDBC job",
+    "w": "The managed connector uses CDC, not full scheduled JDBC reads."
+   },
+   {
+    "t": "A Delta Sharing share created in the source database",
+    "w": "Delta Sharing does not extract data from SQL Server."
+   }
+  ],
+  "e": "The ingestion gateway extracts snapshots, change logs and metadata. It runs continuously on classic compute and stages the data in a volume. The ingestion pipeline runs on serverless and writes to streaming tables."
+ },
+ "t158-dbrp-4213b89bba": {
+  "q": "Which mechanism does the Lakeflow Connect connector for PostgreSQL use to track changes in the tables?",
+  "o": [
+   {
+    "t": "Logical replication, with the pgoutput plugin"
+   },
+   {
+    "t": "Change tracking, as with SQL Server",
+    "w": "Change tracking is the SQL Server mechanism, not PostgreSQL's."
+   },
+   {
+    "t": "Daily CSV exports read with Auto Loader",
+    "w": "That is a hand-built flow, not the managed connector."
+   },
+   {
+    "t": "Triggers on tables that write to a queue",
+    "w": "The connector does not require triggers in the source database."
+   }
+  ],
+  "e": "The PostgreSQL connector uses logical replication. It requires PostgreSQL 13 or later and supports only the pgoutput plugin. At the time of checking, the connector was in Public Preview."
+ },
+ "t158-dbrp-157e672de1": {
+  "q": "Where does the data ingested by a Lakeflow Connect connector for MySQL, PostgreSQL or SQL Server end up?",
+  "o": [
+   {
+    "t": "In streaming tables in Unity Catalog"
+   },
+   {
+    "t": "In external tables in hive_metastore",
+    "w": "The destination is governed by Unity Catalog."
+   },
+   {
+    "t": "Directly in materialized views",
+    "w": "The connector writes to streaming tables; MVs are built afterwards."
+   },
+   {
+    "t": "Only in files in the staging volume",
+    "w": "Staging is intermediate and is purged automatically after 30 days."
+   }
+  ],
+  "e": "The destinations are streaming tables, which are Delta tables with support for incremental processing. The first run ingests all the selected data, then only the changes."
+ },
+ "t158-dbrp-6d57702561": {
+  "q": "Some JSON payloads in bronze are invalid. You want a VARIANT column where invalid rows get NULL, without the query failing. Which function do you use?",
+  "o": [
+   {
+    "t": "try_parse_json"
+   },
+   {
+    "t": "parse_json",
+    "w": "On invalid JSON it raises MALFORMED_RECORD_IN_PARSING."
+   },
+   {
+    "t": "variant_get",
+    "w": "It extracts a value from an existing VARIANT; it does not parse the string."
+   },
+   {
+    "t": "regexp_extract on the string column",
+    "w": "It does not produce a VARIANT column."
+   }
+  ],
+  "e": "try_parse_json returns NULL when the string is not valid JSON, while parse_json raises an error. Databricks recommends VARIANT over JSON strings for semi-structured data."
+ },
+ "t158-dbrp-a6f9ad1485": {
+  "q": "The raw column is of type VARIANT. How do you extract the price from store.bicycle as DOUBLE?",
+  "o": [
+   {
+    "t": "raw:store.bicycle.price::DOUBLE"
+   },
+   {
+    "t": "raw:Store.Bicycle.price::DOUBLE, because field names are case-insensitive",
+    "w": "VARIANT field names are case-sensitive."
+   },
+   {
+    "t": "raw::store.bicycle.price",
+    "w": "`::` casts the type; the top-level field is selected with `:`."
+   },
+   {
+    "t": "explode(raw) and filter on the price key",
+    "w": "explode unpacks arrays; it does not navigate a field by path."
+   }
+  ],
+  "e": "`:` selects the top-level field, `.` or `[<key>]` selects nested fields, and `::` or cast converts the type. Field names are case-sensitive."
+ },
+ "t158-dbrp-11cb4af232": {
+  "q": "A field in a VARIANT exists but cannot be cast to the requested type. What do variant_get and try_variant_get return?",
+  "o": [
+   {
+    "t": "variant_get: error; try_variant_get: NULL"
+   },
+   {
+    "t": "variant_get returns NULL; try_variant_get raises an error",
+    "w": "It is the other way around."
+   },
+   {
+    "t": "Both return NULL",
+    "w": "variant_get raises an error on an impossible cast."
+   },
+   {
+    "t": "Both raise an error",
+    "w": "try_variant_get is the variant that returns NULL."
+   }
+  ],
+  "e": "variant_get(expr, path, type) returns NULL when the object is missing and raises INVALID_VARIANT_CAST when the cast is not possible. try_variant_get returns NULL in the second case too."
+ },
+ "t158-dbrp-2741b6a23b": {
+  "q": "A monitoring script uses the Jobs API to list the runs of a job. Which REST endpoint does it call?",
+  "o": [
+   {
+    "t": "GET /api/2.2/jobs/runs/list"
+   },
+   {
+    "t": "POST /api/2.2/jobs/runs/repair",
+    "w": "It repairs a run; it does not list runs."
+   },
+   {
+    "t": "GET /api/2.2/jobs/get",
+    "w": "It returns the job settings, not its runs."
+   },
+   {
+    "t": "POST /api/2.2/jobs/run-now",
+    "w": "It starts a new run."
+   }
+  ],
+  "e": "The Jobs API reference uses version 2.2: runs/list lists runs, runs/get reads a run, and runs/repair repairs it."
+ },
+ "t158-dbrp-0179d816a2": {
+  "q": "From the CLI you want only the active runs of a job, newest first. Which command do you use?",
+  "o": [
+   {
+    "t": "databricks jobs list-runs --job-id JOB_ID --active-only"
+   },
+   {
+    "t": "databricks jobs run-now JOB_ID and read the result",
+    "w": "It starts a new run."
+   },
+   {
+    "t": "databricks jobs repair-run RUN_ID --rerun-dependent-tasks",
+    "w": "It reruns the tasks of a failed run."
+   },
+   {
+    "t": "databricks bundle run",
+    "w": "It runs a resource from a bundle; it does not list runs."
+   }
+  ],
+  "e": "`databricks jobs list-runs` lists runs in descending order of start time. The --active-only and --job-id options narrow the list."
+ },
+ "t158-dbrp-b9d45fe588": {
+  "q": "You have the run_id of a run and want its details through the Jobs API. Which endpoint do you use?",
+  "o": [
+   {
+    "t": "GET /api/2.2/jobs/runs/get"
+   },
+   {
+    "t": "GET /api/2.2/jobs/runs/list",
+    "w": "It lists runs; for a specific one you use runs/get."
+   },
+   {
+    "t": "GET /api/2.2/jobs/get",
+    "w": "It returns the job definition."
+   },
+   {
+    "t": "POST /api/2.2/jobs/runs/repair",
+    "w": "It changes the run state by rerunning it."
+   }
+  ],
+  "e": "runs/get returns the metadata of a single run. The CLI equivalent is `databricks jobs get-run RUN_ID`."
+ },
+ "t158-dbrp-34a07f18f8": {
+  "q": "You want the number of records passed, failed and dropped by each expectation in a pipeline. Where do you get the data?",
+  "o": [
+   {
+    "t": "Event log: flow_progress"
+   },
+   {
+    "t": "From system.billing.usage",
+    "w": "The table holds usage, not quality metrics."
+   },
+   {
+    "t": "From the driver's Spark UI",
+    "w": "The Spark UI shows execution, not expectation results."
+   },
+   {
+    "t": "From DESCRIBE HISTORY on the target table",
+    "w": "Delta history shows operations, not results per expectation."
+   }
+  ],
+  "e": "The pipeline event log holds audit logs, data quality checks, progress and lineage. The metrics are in details:flow_progress.data_quality.expectations (passed_records, failed_records, dropped_records). Base query: SELECT * FROM event_log(<pipelineId>)."
+ },
+ "t158-dbrp-e6c21e6624": {
+  "q": "By default, who can query a pipeline's event log table?",
+  "o": [
+   {
+    "t": "Only the run-as user"
+   },
+   {
+    "t": "Anyone with SELECT on the pipeline's target tables",
+    "w": "Access to the data does not give access to the event log."
+   },
+   {
+    "t": "All users of the account",
+    "w": "By default, access is restricted."
+   },
+   {
+    "t": "Only metastore admins",
+    "w": "The documentation names the run-as user."
+   }
+  ],
+  "e": "By default, the event log is a hidden Delta table named event_log_{pipeline_id}, which only the run-as user can query. To use it otherwise, you publish it to a Unity Catalog table from Advanced settings."
+ },
+ "t158-dbrp-86779013c0": {
+  "q": "The operations team wants the pipeline event log as a Unity Catalog table with a stable name. What do you do?",
+  "o": [
+   {
+    "t": "Publish it from Advanced settings"
+   },
+   {
+    "t": "Periodically copy its files from DBFS",
+    "w": "It is not the documented mechanism; publishing is a pipeline setting."
+   },
+   {
+    "t": "Enable Change Data Feed on the target tables",
+    "w": "CDF exposes changes in the data, not pipeline events."
+   },
+   {
+    "t": "It cannot be done: the event log exists only in the UI",
+    "w": "The event log is a Delta table and can be published."
+   }
+  ],
+  "e": "In Advanced settings, the event_log object has catalog, schema and name. The documentation also recommends the pipeline_events system table (in Beta) for querying events."
+ },
+ "t158-dbrp-003d4ecade": {
+  "q": "You want a notification when rejected rows in one hour exceed 100. Which Databricks alert mechanism do you use?",
+  "o": [
+   {
+    "t": "A scheduled Databricks SQL alert"
+   },
+   {
+    "t": "A materialized view with the hourly aggregation",
+    "w": "It precomputes the result but sends no notifications."
+   },
+   {
+    "t": "A scheduled VACUUM",
+    "w": "It cleans files; it evaluates no conditions."
+   },
+   {
+    "t": "A table update trigger on the rejections table",
+    "w": "It starts a job; it does not evaluate a threshold."
+   }
+  ],
+  "e": "Databricks SQL alerts run queries on a schedule and notify when the condition is met. The exam guide calls them “Lakehouse alerts”, while the documentation page says “Databricks SQL alerts”."
+ },
+ "t158-dbrp-852b52d13f": {
+  "q": "Which states can the evaluation of a Databricks SQL alert have?",
+  "o": [
+   {
+    "t": "OK, TRIGGERED or ERROR"
+   },
+   {
+    "t": "SUCCESS, FAILED or SKIPPED",
+    "w": "These resemble job run states, not alert states."
+   },
+   {
+    "t": "GREEN, YELLOW or RED",
+    "w": "These are not the documented states."
+   },
+   {
+    "t": "PENDING or DONE",
+    "w": "These are not the documented states."
+   }
+  ],
+  "e": "Evaluations resolve to OK, TRIGGERED or ERROR. The alert history shows the results of past evaluations."
+ },
+ "t158-dbrp-60ee0b1508": {
+  "q": "The alert must be evaluated right after the load task finishes, not at a fixed time. How do you integrate it?",
+  "o": [
+   {
+    "t": "As a SQL alert task in the job, after the load task"
+   },
+   {
+    "t": "Schedule the alert at the time the load usually finishes",
+    "w": "If the load is late, the alert reads incomplete data."
+   },
+   {
+    "t": "Put the condition in an expectation ON VIOLATION FAIL UPDATE",
+    "w": "That stops the pipeline; it does not send the threshold alert."
+   },
+   {
+    "t": "Put a file arrival trigger on the target table",
+    "w": "File arrival watches files in a storage location."
+   }
+  ],
+  "e": "Alerts can run as SQL alert tasks in Lakeflow Jobs, so they can depend on the task that loads the data."
+ },
+ "t158-dbrp-7ea5dfc95f": {
+  "q": "In the UI you want the run history of a job for each task, with run durations and run state. Which view do you use?",
+  "o": [
+   {
+    "t": "Matrix view in the Runs tab"
+   },
+   {
+    "t": "The Spark UI of the job's last run",
+    "w": "It shows a single Spark execution, not the job history."
+   },
+   {
+    "t": "The query profile of the main query",
+    "w": "It analyzes one query, not the job's runs."
+   },
+   {
+    "t": "The event log of a pipeline",
+    "w": "It covers pipelines, not the job's tasks."
+   }
+  ],
+  "e": "The matrix view shows the job's run history, including each task. The Run total duration row shows the total duration and the run state."
+ },
+ "t158-dbrp-5ffa9197f4": {
+  "q": "How long does Databricks keep the history and state of job runs in the UI, and where do you look if you need more?",
+  "o": [
+   {
+    "t": "60 days; then system.lakeflow"
+   },
+   {
+    "t": "7 days; after that it is gone",
+    "w": "The documentation says 60 days."
+   },
+   {
+    "t": "Unlimited, directly in the job's Runs tab",
+    "w": "The UI history is limited to 60 days."
+   },
+   {
+    "t": "30 days, then in the Spark UI",
+    "w": "The Spark UI does not keep job history."
+   }
+  ],
+  "e": "Databricks keeps the run history for up to 60 days. If you have access to the system.lakeflow schema, you can query the run records."
+ },
+ "t158-dbrp-38a8ec12cb": {
+  "q": "What does predictive optimization run automatically on Unity Catalog managed tables?",
+  "o": [
+   {
+    "t": "OPTIMIZE, VACUUM and ANALYZE"
+   },
+   {
+    "t": "Only VACUUM, once a week",
+    "w": "It also covers OPTIMIZE and ANALYZE."
+   },
+   {
+    "t": "OPTIMIZE on external tables too",
+    "w": "Predictive optimization does not run on external tables."
+   },
+   {
+    "t": "RESTORE to the last good version",
+    "w": "It does not restore tables."
+   }
+  ],
+  "e": "Predictive optimization automatically runs OPTIMIZE, VACUUM and ANALYZE on Unity Catalog managed tables. It is enabled by default and supports only managed tables."
+ },
+ "t158-dbrp-ef04a65c3d": {
+  "q": "A team manually schedules OPTIMIZE and VACUUM on 300 external tables. Which change lets predictive optimization take over this maintenance?",
+  "o": [
+   {
+    "t": "Converting them to managed tables"
+   },
+   {
+    "t": "Enabling Change Data Feed on each table",
+    "w": "CDF does not change the table type."
+   },
+   {
+    "t": "Adding PARTITIONED BY",
+    "w": "Partitioning does not make a table eligible."
+   },
+   {
+    "t": "Running ZORDER once a day",
+    "w": "It is still manual maintenance, on external tables."
+   }
+  ],
+  "e": "Predictive optimization does not run on external tables; it supports only Unity Catalog managed tables. The conversion is done with ALTER TABLE ... SET MANAGED."
+ },
+ "t158-dbrp-f111a2a97d": {
+  "q": "You want Databricks to pick the liquid clustering keys itself with CLUSTER BY AUTO. What must be enabled?",
+  "o": [
+   {
+    "t": "Predictive optimization"
+   },
+   {
+    "t": "Partitioning on the date column",
+    "w": "Liquid clustering is not compatible with partitioning."
+   },
+   {
+    "t": "An initial ZORDER on the table",
+    "w": "Liquid clustering is not compatible with ZORDER."
+   },
+   {
+    "t": "Converting the table to an external table",
+    "w": "Predictive optimization works only on managed tables."
+   }
+  ],
+  "e": "For automatic key selection, CLUSTER BY AUTO requires predictive optimization. Liquid clustering is incremental, and the keys can change without rewriting existing data."
+ },
+ "t158-dbrp-a58a93b2e8": {
+  "q": "Columns tagged pii = ssn appear in hundreds of tables in a catalog. How do you apply the same ABAC mask everywhere?",
+  "o": [
+   {
+    "t": "ABAC policy on the catalog, by tag"
+   },
+   {
+    "t": "ALTER COLUMN ... SET MASK on every table",
+    "w": "It works, but must be repeated on every table and does not cover new tables automatically."
+   },
+   {
+    "t": "A dynamic view for every table",
+    "w": "It multiplies the objects to maintain."
+   },
+   {
+    "t": "DENY SELECT on the column for other users",
+    "w": "DENY is not supported in Unity Catalog."
+   }
+  ],
+  "e": "An ABAC policy is evaluated on all tables descending from the object it is attached to. MATCH COLUMNS has_tag_value('pii', 'ssn') finds the columns by governed tags, and COLUMN MASK applies the masking function."
+ },
+ "t158-dbrp-8b255cb9cc": {
+  "q": "At which level does Databricks recommend attaching ABAC policies?",
+  "o": [
+   {
+    "t": "At the highest applicable level"
+   },
+   {
+    "t": "Separately, on each table",
+    "w": "You lose the benefit of central enforcement."
+   },
+   {
+    "t": "Always on the metastore, where they are GA",
+    "w": "Metastore-level policies are in Beta."
+   },
+   {
+    "t": "On each column, with ALTER COLUMN",
+    "w": "That is a table mask, not an ABAC policy."
+   }
+  ],
+  "e": "Databricks recommends attaching policies at the highest applicable level. The policy applies to all descendant tables (and views). Creating it requires Databricks Runtime 16.4+ or serverless."
+ },
+ "t158-dbrp-72f96a47b2": {
+  "q": "In an ABAC policy, which condition do you use in MATCH COLUMNS for columns with the pii tag and the value ssn?",
+  "o": [
+   {
+    "t": "has_tag_value('pii', 'ssn')"
+   },
+   {
+    "t": "hasTagValue('pii', 'ssn')",
+    "w": "The documented function name is has_tag_value."
+   },
+   {
+    "t": "has_tag('ssn')",
+    "w": "It checks for a tag named ssn, not the value of the pii tag."
+   },
+   {
+    "t": "is_account_group_member('pii')",
+    "w": "It checks group membership, not the column tag."
+   }
+  ],
+  "e": "Policy conditions use has_tag('name') and has_tag_value('name', 'value'). The masking function must be a Unity Catalog UDF on which you have EXECUTE, or a SQL function defined inline."
+ },
+ "t158-dbrp-63cfc99689": {
+  "q": "You want to automatically discover PII columns in a catalog's tables. Which Unity Catalog feature do you use?",
+  "o": [
+   {
+    "t": "Data Classification (class.* tags)"
+   },
+   {
+    "t": "Expectations defined in each pipeline",
+    "w": "They validate rules you write; they do not discover PII."
+   },
+   {
+    "t": "Query profile on the catalog's tables",
+    "w": "It analyzes the performance of a query."
+   },
+   {
+    "t": "Column lineage in the catalog",
+    "w": "It shows where data comes from, not whether it is sensitive."
+   }
+  ],
+  "e": "Data Classification uses an agent that automatically classifies and tags tables, with tags in the class.* namespace. It requires serverless compute and ownership of, or MANAGE on, the catalog."
+ },
+ "t158-dbrp-56cc7763e2": {
+  "q": "After classifying sensitive data (PII), how do you apply masking consistently across batch and streaming workloads?",
+  "o": [
+   {
+    "t": "With ABAC policies based on the classification tags"
+   },
+   {
+    "t": "With masked copies of every table",
+    "w": "You duplicate data, and the controls can drift apart."
+   },
+   {
+    "t": "By disabling auto-tagging, to control it manually",
+    "w": "It stops future tags; it applies no mask."
+   },
+   {
+    "t": "By running VACUUM after every load",
+    "w": "VACUUM does not mask data."
+   }
+  ],
+  "e": "The Data Classification documentation recommends governance controls through ABAC, based on the classification results. Policies apply at read time, whatever the workload."
+ },
+ "t158-dbrp-6d3839e575": {
+  "q": "You disable auto-tagging in Data Classification for PII. What happens to the tags already applied?",
+  "o": [
+   {
+    "t": "They stay; only future ones stop"
+   },
+   {
+    "t": "They are deleted immediately from all tables",
+    "w": "The documentation says existing tags are not removed."
+   },
+   {
+    "t": "They are moved automatically to views",
+    "w": "There is no such move."
+   },
+   {
+    "t": "They become new governed tags",
+    "w": "Disabling creates no tags."
+   }
+  ],
+  "e": "Disabling auto-tagging stops future tags, but existing tags are not removed."
+ },
+ "t158-dbrp-c514b6e2f9": {
+  "q": "A group has USE CATALOG, USE SCHEMA and SELECT on the sales schema. Tomorrow a new table appears in sales. Can the group read it, according to the inheritance model?",
+  "o": [
+   {
+    "t": "Yes: inheritance covers future objects"
+   },
+   {
+    "t": "GRANT SELECT is needed on every new table",
+    "w": "A privilege on a container applies automatically to its children."
+   },
+   {
+    "t": "Only the tables existing at the time of the GRANT",
+    "w": "Inheritance also includes future objects."
+   },
+   {
+    "t": "Only if the group owns the table",
+    "w": "Reading does not require ownership."
+   }
+  ],
+  "e": "A privilege granted on a container object applies automatically to all child objects, current and future. To read a table you also need USE CATALOG and USE SCHEMA, not just SELECT."
+ },
+ "t158-dbrp-b0c71c9a1c": {
+  "q": "Ana owns the finance catalog. Does she, through inheritance, also become owner of the tables in it?",
+  "o": [
+   {
+    "t": "No: ownership is not inherited downward"
+   },
+   {
+    "t": "Yes, ownership passes to all child objects",
+    "w": "The documentation says ownership is not inherited."
+   },
+   {
+    "t": "Yes, but only for managed tables",
+    "w": "The rule does not depend on the table type."
+   },
+   {
+    "t": "Only if she also has MANAGE on the metastore",
+    "w": "Metastore privileges are not inherited either."
+   }
+  ],
+  "e": "In Unity Catalog, ownership is not inherited downward. Privileges granted on a catalog, on the other hand, apply to the schemas and tables in it."
+ },
+ "t158-dbrp-113c62387e": {
+  "q": "Is a privilege granted on the metastore inherited by the catalogs and tables in it?",
+  "o": [
+   {
+    "t": "No, they are not inherited"
+   },
+   {
+    "t": "Yes, like any privilege granted on a container",
+    "w": "The metastore is the documented exception."
+   },
+   {
+    "t": "Yes, but only for SELECT",
+    "w": "There is no exception by privilege type."
+   },
+   {
+    "t": "Only for catalogs created after the GRANT",
+    "w": "Inheritance does not apply here at all."
+   }
+  ],
+  "e": "Privileges on catalogs and schemas are inherited downward. Privileges granted on the metastore are not inherited by child objects."
+ },
+ "t158-dbrp-4bf0d52cc1": {
+  "q": "How should the production Git folder be updated?",
+  "o": [
+   {
+    "t": "Only automatically, on merge into the deploy branch"
+   },
+   {
+    "t": "Manually, by whoever finished a change",
+    "w": "Production must be updated only through automation."
+   },
+   {
+    "t": "Each developer pulls into it",
+    "w": "Several people updating production makes its state unpredictable."
+   },
+   {
+    "t": "By editing directly in the workspace",
+    "w": "The changes bypass Git and review."
+   }
+  ],
+  "e": "The documentation says production Git folders should be updated only by automation, when PRs are merged into deployment branches. Syncing can be done from external CI or a scheduled job."
+ },
+ "t158-dbrp-11547f74bf": {
+  "q": "What access do you give most users on a production Git folder?",
+  "o": [
+   {
+    "t": "Run-only access"
+   },
+   {
+    "t": "Can Edit, so they can fix things quickly",
+    "w": "Direct editing bypasses the Git flow."
+   },
+   {
+    "t": "Can Manage",
+    "w": "It allows changing permissions and content."
+   },
+   {
+    "t": "Ownership for each team",
+    "w": "It fragments control of production."
+   }
+  ],
+  "e": "The documentation recommends run-only access for most users on production Git folders."
+ },
+ "t158-dbra-8ae1122086": {
+  "q": "You want incremental ingestion from Salesforce into Unity Catalog-governed tables without writing extraction code. Do you choose Auto Loader, COPY INTO or Lakeflow Connect?",
+  "o": [
+   {
+    "t": "A Lakeflow Connect managed connector for Salesforce"
+   },
+   {
+    "t": "Auto Loader over CSV exports you schedule yourself from Salesforce",
+    "w": "It works only after you build and maintain the extraction from Salesforce."
+   },
+   {
+    "t": "COPY INTO from daily exports placed in cloud storage",
+    "w": "Here too, the extraction from the SaaS app stays with you."
+   },
+   {
+    "t": "Lakehouse Federation, to get an incremental copy",
+    "w": "Federation queries the source without copying it; it is not ingestion."
+   }
+  ],
+  "e": "Lakeflow Connect has managed connectors for SaaS applications (for example Salesforce) and databases. They create ingestion pipelines governed by Unity Catalog. The documentation recommends starting with the most managed layer; the SQL and Spark APIs are for cases where you need more control."
+ },
+ "t158-dbra-ee50a63231": {
+  "q": "Millions of files per hour arrive in S3, and you want near real-time incremental ingestion. Do you choose Auto Loader or COPY INTO?",
+  "o": [
+   {
+    "t": "Auto Loader, in file notification mode with file events"
+   },
+   {
+    "t": "COPY INTO run in a loop every minute",
+    "w": "It is idempotent, but the documentation recommends Auto Loader for incremental ingestion at this scale."
+   },
+   {
+    "t": "A Lakeflow Connect managed connector for databases",
+    "w": "Database connectors do CDC from SQL Server, MySQL or PostgreSQL, not from S3 files."
+   },
+   {
+    "t": "Uploading the files through the Add data UI",
+    "w": "It is for manually uploaded files, not for a continuous flow."
+   }
+  ],
+  "e": "The Auto Loader page describes near real-time ingestion of millions of files per hour and recommends Auto Loader for incremental ingestion. It also recommends file notification mode with file events for most workloads."
+ },
+ "t158-dbra-ef8d9b512b": {
+  "q": "A SQL analyst wants incremental ingestion from cloud storage and would choose COPY INTO instead of Auto Loader in Python. What does the COPY INTO page recommend to SQL users?",
+  "o": [
+   {
+    "t": "Streaming tables, created with CREATE STREAMING TABLE"
+   },
+   {
+    "t": "A JDBC job that reads directly from the bucket",
+    "w": "JDBC is for databases, not for files in cloud storage."
+   },
+   {
+    "t": "Lakehouse Federation over the bucket",
+    "w": "Federation connects to external database systems; it does not ingest files."
+   },
+   {
+    "t": "Manually uploading each new file through Add data",
+    "w": "It is not incremental and cannot be automated."
+   }
+  ],
+  "e": "The COPY INTO page recommends streaming tables for SQL users, and the ingestion page calls them the recommended alternative to COPY INTO. SQL examples of incremental ingestion from cloud storage use CREATE STREAMING TABLE. COPY INTO remains retriable and idempotent."
+ },
+ "t158-dbra-a6598d3aef": {
+  "q": "The team already uses Fivetran for ingestion and wants to connect it quickly to the workspace. Which Databricks feature do you use?",
+  "o": [
+   {
+    "t": "Partner Connect, from the Data Ingestion category"
+   },
+   {
+    "t": "Auto Loader configured on the Fivetran account",
+    "w": "Auto Loader reads files from cloud storage; it does not connect a partner tool."
+   },
+   {
+    "t": "A Lakeflow Connect managed connector for SQL Server",
+    "w": "It solves ingestion from SQL Server, not the Fivetran integration."
+   },
+   {
+    "t": "COPY INTO from a Fivetran export",
+    "w": "It bypasses the integration and requires intermediate exports."
+   }
+  ],
+  "e": "Partner Connect creates trial accounts with select technology partners, for example Fivetran. It provisions a SQL warehouse, a service principal and a token for the partner. It requires the Premium plan or above."
+ },
+ "t158-dbra-5d6afd2463": {
+  "q": "In bronze, amount is a string and sometimes contains 'n/a'. When writing to silver you want NULL for those values, without the query failing. Which expression do you use?",
+  "o": [
+   {
+    "t": "try_cast(amount AS DECIMAL(10,2))"
+   },
+   {
+    "t": "cast(amount AS DECIMAL(10,2)) with ANSI mode on",
+    "w": "With ANSI on, cast raises CAST_INVALID_INPUT on 'n/a'."
+   },
+   {
+    "t": "coalesce(amount, 0) applied to the string column",
+    "w": "It only replaces NULLs; it does not convert the type or handle 'n/a'."
+   },
+   {
+    "t": "nullif(amount, 0) applied to the string column",
+    "w": "It returns NULL only when the value equals 0."
+   }
+  ],
+  "e": "try_cast returns NULL instead of an error for invalid data or out-of-range values, for example try_cast('a' AS INT) is NULL. With ANSI mode, which is on by default in Databricks Runtime 17.0+, cast raises CAST_INVALID_INPUT."
+ },
+ "t158-dbra-c4c8359b6e": {
+  "q": "The country column in bronze has NULLs, and in silver you want the value 'UNKNOWN' instead. Which expression do you use?",
+  "o": [
+   {
+    "t": "coalesce(country, 'UNKNOWN') when writing to silver"
+   },
+   {
+    "t": "nullif(country, 'UNKNOWN') in the silver layer",
+    "w": "It does the opposite: turns 'UNKNOWN' into NULL."
+   },
+   {
+    "t": "try_cast(country AS STRING) in the silver layer",
+    "w": "The cast does not replace NULLs."
+   },
+   {
+    "t": "count(country) grouped by country",
+    "w": "It is an aggregation and ignores NULLs; it does not replace them."
+   }
+  ],
+  "e": "coalesce returns the first non-NULL argument, evaluating left to right. If all arguments are NULL, the result is NULL. nvl(expr1, expr2) is a synonym for coalesce with two arguments."
+ },
+ "t158-dbra-ddd2e8d40a": {
+  "q": "The source uses an empty string for missing cities. When moving from bronze to silver you want a real NULL in the city column. Which expression do you use?",
+  "o": [
+   {
+    "t": "nullif(trim(city), '') when writing to silver"
+   },
+   {
+    "t": "coalesce(city, '') for every row",
+    "w": "It does the opposite: turns NULL into an empty string."
+   },
+   {
+    "t": "try_cast(city AS INT) for every row",
+    "w": "It would turn all cities into NULL, not just the empty values."
+   },
+   {
+    "t": "nvl(city, '') for every row",
+    "w": "nvl is a synonym for coalesce with two arguments, so it also does the opposite."
+   }
+  ],
+  "e": "nullif(expr1, expr2) returns NULL when expr1 equals expr2, and expr1 otherwise. trim removes spaces, so '   ' is treated the same as ''."
+ },
+ "t158-dbra-bb9b5498d8": {
+  "q": "The nightly job seems to be getting slower. In the Lakeflow Jobs UI, where do you compare the duration of recent runs with earlier runs?",
+  "o": [
+   {
+    "t": "Matrix view in the job's Runs tab"
+   },
+   {
+    "t": "In the Spark UI of the job's last run",
+    "w": "It shows the Spark execution of a single run, not the trend of runs."
+   },
+   {
+    "t": "In the event log of a pipeline in the job",
+    "w": "It covers pipeline events, not the job's run history."
+   },
+   {
+    "t": "In the query profile of the main query",
+    "w": "It analyzes one query, not a series of runs."
+   }
+  ],
+  "e": "The matrix view shows the job's run history: bar height indicates run duration, and the Run total duration row shows the total duration. The matrix view also shows a warning when a run exceeds the expected completion time. The UI keeps history for up to 60 days."
+ },
+ "t158-dbra-f7ccb7566c": {
+  "q": "You want the mean and p95 of a job's run duration over the last 6 months, but the UI keeps run history for only 60 days. Which source do you use?",
+  "o": [
+   {
+    "t": "The system tables in the system.lakeflow schema"
+   },
+   {
+    "t": "The Runs tab, with an extended date filter",
+    "w": "The UI keeps history for only 60 days."
+   },
+   {
+    "t": "DESCRIBE HISTORY on the table the job writes",
+    "w": "It shows the Delta operations on the table, not the job's runs."
+   },
+   {
+    "t": "The Spark UI, saved after each run",
+    "w": "It is not a queryable source for run history."
+   }
+  ],
+  "e": "The job system tables are in the system.lakeflow schema: jobs, job_tasks, job_run_timeline, job_task_run_timeline. Free retention is 395 days. The documentation has an example query with the mean, p90 and p95 of run time per job."
+ },
+ "t158-dbra-732c7372c9": {
+  "q": "For a multi-task job you want the run duration of each task, from the system tables. Which table do you use?",
+  "o": [
+   {
+    "t": "system.lakeflow.job_task_run_timeline"
+   },
+   {
+    "t": "The run_duration_seconds column in job_run_timeline",
+    "w": "It is populated only for legacy single-task jobs."
+   },
+   {
+    "t": "system.lakeflow.jobs, with each job's definition",
+    "w": "It keeps job definitions (SCD2), not run durations."
+   },
+   {
+    "t": "system.billing.usage, filtered by job_id",
+    "w": "It holds usage, not the start and end times of tasks."
+   }
+  ],
+  "e": "The documentation says to use job_task_run_timeline for multi-task or non-legacy runs. Duration is computed from period_start_time and period_end_time. Records usually appear within an hour."
+ },
+ "t158-dbrp-7f089e3673": {
+  "q": "A scheduled job syncs the production Git folder with a branch. Which Python SDK call does the Databricks documentation use for this sync?",
+  "o": [
+   {
+    "t": "w.repos.update(..., branch=\"<branch>\")"
+   },
+   {
+    "t": "w.jobs.run_now(...)",
+    "w": "It starts a job; it does not update the Git folder."
+   },
+   {
+    "t": "w.repos.create(...) on every run",
+    "w": "It creates a new folder instead of updating the existing one."
+   },
+   {
+    "t": "w.workspace.import_(...) for each file",
+    "w": "It bypasses Git and imports files one by one."
+   }
+  ],
+  "e": "The documentation example uses w.repos.update with the branch parameter. For packaging and deploying CI/CD workflows, Databricks recommends Declarative Automation Bundles."
  }
 }
