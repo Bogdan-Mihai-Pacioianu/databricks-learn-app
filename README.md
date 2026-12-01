@@ -48,7 +48,9 @@ DataEng Learn: o aplicație Android offline, în limba română, pentru învăț
 
 ## Cursul „Databricks în practică” (2.10.0, în lucru)
 
-- **Ce e:** un curs nou în catalogul de cursuri (Învață → Cursuri), cu Valul 1 din planul de conținut: 9 lecții în 5 module și 9 capitole (ingestie cu COPY INTO și Auto Loader, tabele Delta, Lakeflow Spark Declarative Pipelines cu expectations și AUTO CDC, Lakeflow Jobs, Unity Catalog).
+- **Ce e:** un curs nou în catalogul de cursuri (Învață → Cursuri), cu valurile 1 și 2 din planul de conținut: 18 lecții în 7 module și 18 capitole.
+  - Valul 1: ingestie cu COPY INTO și Auto Loader, tabele Delta, Lakeflow Spark Declarative Pipelines cu expectations și AUTO CDC, Lakeflow Jobs, Unity Catalog.
+  - Valul 2: istoricul Delta (time travel, RESTORE, CLONE), Change Data Feed, liquid clustering și deletion vectors, filtre pe rânduri și măști, ABAC și lineage, Declarative Automation Bundles, CI/CD, tabele de sistem, compute.
 - **Organizarea:** modul → capitol → lecție. Cuprinsul arată progresul pe fiecare modul. Firimiturile din lecție arată modulul și capitolul.
 - **Trei feluri de a parcurge o lecție:**
   - citire: explicație, detalii și exemplu lucrat, ca la celelalte cursuri;
@@ -58,7 +60,7 @@ DataEng Learn: o aplicație Android offline, în limba română, pentru învăț
 - **Sursa:** `content/courses172.json`. `node tools/build_courses172.js` validează pachetul și generează `app/assets/courses172.js`, încărcat după `courses145-data.js`. Construirea se oprește dacă un item nu alternează, o grilă nu are explicație la fiecare variantă, marcajele `[[n]]` nu corespund spațiilor sau dacă varianta corectă e cea mai lungă sau cea mai scurtă în peste 35% din grile.
 - **Interfața:** `app/assets/course172.js` și `course172.css`, legate în `courses145.js` (cuprinsul, ordinea lecțiilor, lecția). Progresul stă în `state.courses145.c172` și intră în backup.
 - **Engleza:** textele interfeței sunt traduse în `content/i18n/en-ui.json`; conținutul lecțiilor e încă doar în română.
-- **Test:** `tools/test_courses172.js`.
+- **Test:** `tools/test_courses172.js` deschide toate lecțiile și verifică structura, lățimea de 412 px și faptul că fiecare spațiu de completat se vede în blocul de cod.
 
 ## Obiectivele oficiale Databricks (2.9.0)
 
