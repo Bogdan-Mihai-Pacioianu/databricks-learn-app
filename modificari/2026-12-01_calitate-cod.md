@@ -1,8 +1,8 @@
 # Calitatea codului: cod mort, fișiere nefolosite și o regulă ESLint nouă
 
-- **Stare:** în lucru
+- **Stare:** în lucru (PR deschis)
 - **Versiune:** fără versiune nouă
-- **Branch și PR:** `refactor/calitate-cod` → `claude/etapa-d-private-repo-fo4avo`
+- **Branch și PR:** `refactor/calitate-cod` → `claude/etapa-d-private-repo-fo4avo`, https://github.com/Bogdan-Mihai-Pacioianu/databricks-learn-app/pull/7
 - **Data:** 2026-12-01
 
 ## De ce
