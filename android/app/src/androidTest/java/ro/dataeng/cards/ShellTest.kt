@@ -73,10 +73,19 @@ class ShellTest {
     fun inapoiRevineLaAzi() {
         ActivityScenario.launch(MainActivity::class.java).use { s ->
             waitReady(s)
-            js(s, "(function(){var D=window.DECARDS;D.state.settings.setup=true;var su=document.getElementById('setup');if(su)su.hidden=true;D.show('stats');return 1})()")
+            val toStats = "(function(){var D=window.DECARDS;D.state.settings.setup=true;var su=document.getElementById('setup');if(su)su.hidden=true;D.show('stats');return 1})()"
+            // Diagnostic: aceeași funcție pe care o cheamă MainActivity la Înapoi, cu eroarea și starea ecranelor,
+            // ca un eșec să spună de ce aplicația s-ar fi închis (onBackPressed a întors 0 sau a aruncat).
+            val probe = "(function(){var ids=['setup','editor','modal','lab','lesson','study'],v={};ids.forEach(function(i){var e=document.getElementById(i);v[i]=e?(e.hidden?0:1):'-'});" +
+                "var r;try{r=window.onBackPressed?window.onBackPressed():'lipsește'}catch(e){r='EROARE '+e}" +
+                "return JSON.stringify({back:r,screen:window.DECARDS&&window.DECARDS.ui.screen,visible:v})})()"
+            js(s, toStats)
+            val diag = js(s, probe)
+            js(s, toStats)
+            val before = js(s, "window.DECARDS.ui.screen")
             s.onActivity { a -> a.onBackPressedDispatcher.onBackPressed() }
             Thread.sleep(1500)
-            assertEquals("\"home\"", js(s, "window.DECARDS.ui.screen"))
+            assertEquals("ecran înainte: $before; diagnostic: $diag", "\"home\"", js(s, "window.DECARDS.ui.screen"))
             var finishing = true
             s.onActivity { a -> finishing = a.isFinishing }
             assertFalse("Înapoi de pe un ecran intern nu trebuie să închidă aplicația", finishing)
