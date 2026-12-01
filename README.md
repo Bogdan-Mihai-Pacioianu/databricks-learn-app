@@ -48,9 +48,10 @@ DataEng Learn: o aplicație Android offline, în limba română, pentru învăț
 
 ## Cursul „Databricks în practică” (2.10.0, în lucru)
 
-- **Ce e:** un curs nou în catalogul de cursuri (Învață → Cursuri), cu valurile 1 și 2 din planul de conținut: 18 lecții în 7 module și 18 capitole.
+- **Ce e:** un curs nou în catalogul de cursuri (Învață → Cursuri), cu toate cele trei valuri din planul de conținut: 26 de lecții în 8 module și 26 de capitole.
   - Valul 1: ingestie cu COPY INTO și Auto Loader, tabele Delta, Lakeflow Spark Declarative Pipelines cu expectations și AUTO CDC, Lakeflow Jobs, Unity Catalog.
   - Valul 2: istoricul Delta (time travel, RESTORE, CLONE), Change Data Feed, liquid clustering și deletion vectors, filtre pe rânduri și măști, ABAC și lineage, Declarative Automation Bundles, CI/CD, tabele de sistem, compute.
+  - Valul 3: JSON și VARIANT; Lakeflow Connect, Lakehouse Federation și OpenSharing; flows și reîmprospătarea completă; event log-ul pipeline-ului; pipeline declarativ sau Structured Streaming; alerte SQL și monitorizarea calității; `foreachBatch` idempotent și `transformWithState`; funcții AI și Databricks Connect.
 - **Organizarea:** modul → capitol → lecție. Cuprinsul arată progresul pe fiecare modul. Firimiturile din lecție arată modulul și capitolul.
 - **Trei feluri de a parcurge o lecție:**
   - citire: explicație, detalii și exemplu lucrat, ca la celelalte cursuri;

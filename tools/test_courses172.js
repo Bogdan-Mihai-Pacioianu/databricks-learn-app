@@ -1,4 +1,4 @@
-// Test Playwright pentru cursul „Databricks în practică” (2.10.0; Valul 2 în 2.11.0), pe profilul Galaxy S26 Ultra.
+// Test Playwright pentru cursul „Databricks în practică” (2.10.0; valurile 1–3), pe profilul Galaxy S26 Ultra.
 //   node tools/test_courses172.js app/assets
 // Verifică: cuprinsul pe module → capitole → lecții, modul ghidat pas cu pas (pasul următor se deblochează doar
 // după răspunsul corect), tutorialul de laborator cu bife păstrate, exersarea care alternează grile și cod,
@@ -19,7 +19,7 @@ const path = require("path"), device = require("./device.js");
   const overflow = () => p.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   const foot = () => p.evaluate(() => { const g = document.querySelector("#lab-go"); return { text: g.textContent, disabled: g.disabled }; });
 
-  // 1. Cuprinsul: 7 module, 18 capitole, 18 lecții, în ordinea module → capitole.
+  // 1. Cuprinsul: 8 module, 26 capitole, 26 lecții, în ordinea module → capitole.
   const outline = await p.evaluate(() => {
     const api = window.DECARDS.courses145, c = api.courseFor("databricks172");
     if (!c) return null;
@@ -35,9 +35,9 @@ const path = require("path"), device = require("./device.js");
   });
   console.log("cuprins:", JSON.stringify(outline && { modules: outline.modules, chapters: outline.chapters, lessons: outline.lessons.length }));
   if (!outline) { fail("cursul databricks172 lipsește"); await b.close(); return; }
-  if (outline.modules !== 7 || outline.chapters !== 18 || outline.lessons.length !== 18) fail("cuprinsul trebuie să aibă 7 module, 18 capitole și 18 lecții");
+  if (outline.modules !== 8 || outline.chapters !== 26 || outline.lessons.length !== 26) fail("cuprinsul trebuie să aibă 8 module, 26 capitole și 26 lecții");
   if (JSON.stringify(outline.lessons) !== JSON.stringify(outline.order)) fail("lecțiile nu sunt în ordinea module → capitole");
-  if (!outline.inCatalog || outline.lessonsIndexed !== 18) fail("lecțiile nu sunt în catalog sau în lista de lecții (căutare)");
+  if (!outline.inCatalog || outline.lessonsIndexed !== 26) fail("lecțiile nu sunt în catalog sau în lista de lecții (căutare)");
   if (await overflow() > 1) fail("cuprinsul depășește lățimea de 412 px");
 
   // 2. Lecția: firimituri cu modul și capitol, cele trei moduri, laboratorul, exersarea alternată.
@@ -130,8 +130,8 @@ const path = require("path"), device = require("./device.js");
   if (session.length !== 8) fail("sesiunea pe modul trebuie să aibă 8 itemi");
   if (!session.every((x, i) => x.endsWith(i % 2 ? ":code" : ":mcq"))) fail("sesiunea nu alternează grilă și cod");
   if (session[0] !== "d172-b1-1:mcq") fail("greșeala nu vine prima în sesiune");
-  // modulul 1 are 4 exerciții de cod: cel rezolvat corect intră, dar ultimul
-  if (session.indexOf("d172-b1-2:code") !== session.length - 1) fail("un item rezolvat corect a intrat înaintea celor noi");
+  // modulul 1 are 8 exerciții de cod, iar sesiunea ia 4: cel rezolvat corect nu trebuie să intre înaintea celor noi
+  if (session.includes("d172-b1-2:code")) fail("un item rezolvat corect a intrat înaintea celor noi");
   await p.evaluate(() => window.DECARDS.courses145.intro("databricks172"));
   await p.locator('[data-module172="m172-ingest"]').getByRole("button", { name: "Exersează modulul" }).click();
   const first = await p.evaluate(() => ({ s: document.querySelector("#lab-body").dataset.session172, t: document.querySelector("[data-drill-type172]").dataset.drillType172 }));
