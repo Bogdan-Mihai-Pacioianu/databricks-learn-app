@@ -59,12 +59,15 @@ for q in updates["questions"]:
 
 # Întrebările de examen (1.48.5) intră direct în testele certificărilor (SEED.teste).
 exams = {}
-for path in sorted(glob.glob(os.path.join(src_dir, "exam158_*.json"))):
+# 1.58 (B6): întrebările noi pe domeniile subreprezentate, în content/exam166_*.json, cu același format.
+for path in sorted(glob.glob(os.path.join(src_dir, "exam158_*.json"))) + sorted(glob.glob(os.path.join(src_dir, "exam166_*.json"))):
+    gen = "166" if os.path.basename(path).startswith("exam166_") else "158"
+    day = "2026-11-23" if gen == "166" else TODAY
     for q in json.load(open(path, encoding="utf-8")):
         opts = [{"t": q["ok"], "ok": True, "w": None}] + [{"t": b[0], "ok": False, "w": b[1]} for b in q["bad"]]
-        exams.setdefault(q["exam"], []).append({"id": "t158-" + q["exam"] + "-" + slug(q["q"]), "dom": q["dom"], "q": q["q"], "o": opts,
-            "e": q["e"], "mode": "single", "sources": [["Sursă oficială", q["src"]]], "reviewedOn": TODAY,
-            "provenance": {"kind": "authored", "method": "exam158", "reviewedOn": TODAY}})
+        exams.setdefault(q["exam"], []).append({"id": "t" + gen + "-" + q["exam"] + "-" + slug(q["q"]), "dom": q["dom"], "q": q["q"], "o": opts,
+            "e": q["e"], "mode": "single", "sources": [["Sursă oficială", q["src"]]], "reviewedOn": day,
+            "provenance": {"kind": "authored", "method": "exam" + gen, "reviewedOn": day}})
 
 payload = {"terms": terms, "cards": cards, "questions": questions, "aliases": updates.get("aliases", {}), "exams": exams}
 js = """/* Generat de tools/build_enrich.py din content/enrich157_*.json. Nu edita manual. */

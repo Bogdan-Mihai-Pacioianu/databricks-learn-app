@@ -74,6 +74,10 @@ def all_questions():
 
 
 overrides = json.load(open(os.path.join(HERE, "balance161_overrides.json"), encoding="utf-8"))
+# 1.55.0: tiparul Da/Nu și varianta corectă prea scurtă (AWS, Google, DE Professional, Snowflake).
+_b165 = os.path.join(HERE, "balance165_overrides.json")
+if os.path.exists(_b165):
+    overrides.update(json.load(open(_b165, encoding="utf-8")))
 explanations = json.load(open(os.path.join(HERE, "explanations161.json"), encoding="utf-8")) if os.path.exists(os.path.join(HERE, "explanations161.json")) else {}
 
 out_q, report = {}, {"overrides": 0, "auto": 0, "explanations": 0, "skippedOverrides": []}
@@ -190,7 +194,10 @@ for deck, lessons in (S.get("termLessonPlan134") or {}).items():
     if nl != lessons:
         plan_out[deck] = nl
 
-payload = {"questions": q_out, "terms": TERM_TITLES, "termText": terms_out, "cards": cards_out, "lessons": lessons_out,
+# Domeniile întrebărilor Spark (1.54.0): tabelul vechi de corecții era decalat; aici e decizia pe fiecare întrebare.
+DOMAIN_FIX = json.load(open(os.path.join(HERE, "domains164.json"), encoding="utf-8"))
+
+payload = {"domainFix": DOMAIN_FIX, "questions": q_out, "terms": TERM_TITLES, "termText": terms_out, "cards": cards_out, "lessons": lessons_out,
            "links": links_out, "plan": plan_out, "domainAliases": DOMAIN_ALIASES,
            "n": {"q": sum(1 for _, q in all_questions() if q["id"] in out_q), "glue": glue_n[0], "links": links_n}}
 js = """/* Generat de content/balance161.py (Etapa D). Nu edita manual. */
@@ -219,6 +226,8 @@ js = """/* Generat de content/balance161.py (Etapa D). Nu edita manual. */
   Object.keys(B.plan).forEach(function (d) { if (S.termLessonPlan134) S.termLessonPlan134[d] = B.plan[d]; });
   S.examDomainAliases = S.examDomainAliases || {};
   Object.keys(B.domainAliases).forEach(function (ex) { S.examDomainAliases[ex] = Object.assign({}, S.examDomainAliases[ex] || {}, B.domainAliases[ex]); });
+  S.examQuestionDomainOverrides = S.examQuestionDomainOverrides || {};
+  Object.keys(B.domainFix).forEach(function (ex) { var o = S.examQuestionDomainOverrides[ex] = S.examQuestionDomainOverrides[ex] || {}; Object.keys(B.domainFix[ex]).forEach(function (id) { o[id] = B.domainFix[ex][id]; }); });
   S.balance161 = B.n;
 })();
 """ % json.dumps(payload, ensure_ascii=False, separators=(",", ":"))

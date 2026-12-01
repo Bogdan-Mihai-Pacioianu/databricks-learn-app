@@ -1059,7 +1059,7 @@
   "exam": "dbrp",
   "dom": "Depanare și livrare",
   "src": "https://docs.databricks.com/aws/en/repos/ci-cd-techniques-with-repos",
-  "q": "Un job programat sincronizează Git folder-ul de producție cu un branch. Ce apel din SDK-ul Python folosește exemplul din documentație?",
+  "q": "Un job programat sincronizează Git folder-ul de producție cu un branch. Ce apel din SDK-ul Python folosește documentația Databricks pentru această sincronizare?",
   "ok": "w.repos.update(..., branch=\"<branch>\")",
   "bad": [
    [

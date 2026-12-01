@@ -1,6 +1,6 @@
 const { chromium } = require('playwright');
 (async () => {
-  const b = await chromium.launch(); const p = await b.newPage({viewport:{width:400,height:860}});
+  const b = await chromium.launch(); const p = await b.newPage({viewport:{width:400,height:860},locale:"ro-RO"});
   const errs=[]; p.on('pageerror',e=>errs.push(String(e))); p.on('console',m=>{if(m.type()==='error')errs.push(m.text())});
   await p.goto('file://'+process.argv[2]+'/index.html'); await p.waitForFunction(()=>window.DECARDS&&window.DECARDS.state,null,{timeout:90000});
   const r = await p.evaluate(()=>{const D=window.DECARDS,S=window.SEED,out={};

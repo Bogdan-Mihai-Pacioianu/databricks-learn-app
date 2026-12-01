@@ -127,7 +127,7 @@ Google publishes "Site Reliability Engineering" and "The Site Reliability Workbo
 | # | Title | URL | Provider | Type | Level | Lang | Cost/License | Ver. | Rezumat (RO) |
 |---|---|---|---|---|---|---|---|---|---|
 | 1 | Introduction to FinOps | https://learn.finops.org/introduction-to-finops | FinOps Foundation | free course | începător | EN | Gratuit (cont) | S | Curs oficial introductiv FinOps: principii, persona, ciclul Inform–Optimize–Operate. |
-| 2 | FinOps for Engineers – Introduction | https://learn.finops.org/finops-for-engineers-introduction | FinOps Foundation | free course | începător | EN | Gratuit (de confirmat) | S | FinOps din perspectiva inginerilor: costul ca metrică de inginerie. |
+| 2 | What is FinOps (introducere oficială) | https://www.finops.org/introduction/what-is-finops/ | FinOps Foundation | free course | începător | EN | Gratuit (de confirmat) | S | FinOps din perspectiva inginerilor: costul ca metrică de inginerie. |
 | 3 | FinOps Framework | https://www.finops.org/framework/ | FinOps Foundation | guide | începător–intermediar | EN | Gratuit | NV | Cadrul FinOps: principii, domenii, capabilități, maturitate. |
 | 4 | AWS Well-Architected – Cost Optimization Pillar | https://docs.aws.amazon.com/wellarchitected/latest/cost-optimization-pillar/welcome.html | AWS | guide | intermediar | EN | Gratuit | NV | Bune practici AWS pentru controlul și optimizarea costurilor în cloud. |
 | 5 | Azure Well-Architected – Cost Optimization | https://learn.microsoft.com/en-us/azure/well-architected/cost-optimization/ | Microsoft | guide | intermediar | EN | Gratuit | NV | Principii și checklist de optimizare a costurilor pe Azure. |

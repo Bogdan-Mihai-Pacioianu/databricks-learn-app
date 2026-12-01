@@ -6,7 +6,7 @@ const fs = require("fs"), path = require("path");
 const dir = path.resolve(process.argv[2] || "app/assets"), reportPath = process.argv[3];
 global.window = {};
 const load = f => { const p = path.join(dir, f); if (fs.existsSync(p)) (0, eval)(fs.readFileSync(p, "utf8")); };
-["cards.js", "balance161.js", "enrich157.js", "courses145-data.js", "atelier159.js", "resources156.js"].forEach(load);
+["cards.js", "balance161.js", "enrich157.js", "fixes164.js", "courses145-data.js", "atelier159.js", "resources156.js"].forEach(load);
 const S = window.SEED, A = window.ATELIER159 || { exercises: [], cards: [], skills: [] }, R = window.RESOURCES156 || { decks: {} };
 const errors = [], warns = [], info = [];
 const err = (check, msg) => errors.push([check, msg]), warn = (check, msg) => warns.push([check, msg]);
@@ -23,6 +23,7 @@ Object.keys(S.teste || {}).forEach(k => { banks["test " + k] = S.teste[k]; });
 const seenText = {};
 Object.entries(banks).forEach(([bank, qs]) => {
   let longest = 0, shortest = 0, single = 0, newLongest = 0, newSingle = 0, missingW = 0;
+  let yesNo = 0, nuCorrect = 0, oddOne = 0, ratioSum = 0, ratioN = 0;
   qs.forEach(q => {
     const opts = q.o || [], ok = opts.filter(o => o.ok), multi = q.mode === "multiple";
     if (!q.q || !String(q.q).trim()) err("întrebare goală", bank + " · " + q.id);
@@ -40,6 +41,20 @@ Object.entries(banks).forEach(([bank, qs]) => {
       if (opts.filter(o => !o.ok).every(o => o.t.length > okLen)) shortest++;
       if (isNew(q.id)) { newSingle++; if (isLongest) newLongest++; }
     }
+    // Tiparul Da/Nu: răspunsul corect e „Nu” și e singura variantă care începe așa.
+    const yn = opts.map(o => (/^\s*(da|nu)\b/i.exec(o.t || "") || [, ""])[1].toLowerCase());
+    if (!multi && ok.length === 1 && yn.filter(Boolean).length >= 2) {
+      const k0 = opts.findIndex(o => o.ok); yesNo++;
+      if (yn[k0] === "nu") nuCorrect++;
+      if (yn[k0] && yn.filter(x => x === yn[k0]).length === 1) oddOne++;
+    }
+    // Trimitere la un fragment care nu e în enunț.
+    if (/(de mai (jos|sus)|\bacest(ui)? (cod|exemplu|fragment)|\bexemplul(ui)?\b|\bfixture)/i.test(q.q || "") && !/```/.test(q.q || ""))
+      warn("trimitere la cod sau exemplu care lipsește", bank + " · " + q.id);
+    if (!multi && ok.length === 1) {
+      const wrong = opts.filter(o => !o.ok), avg = wrong.reduce((n, o) => n + o.t.length, 0) / Math.max(wrong.length, 1);
+      if (avg) { ratioSum += ok[0].t.length / avg; ratioN++; }
+    }
     const k = norm(q.q);
     if (k.length > 30) { const c = canon(q.id); seenText[k] = seenText[k] || {}; seenText[k][c] = seenText[k][c] || (bank + " · " + q.id); }
   });
@@ -50,6 +65,16 @@ Object.entries(banks).forEach(([bank, qs]) => {
     if (spct > 45) warn("lungimea variantelor (invers)", bank + ": corecta e cea mai scurtă în " + spct + "%");
     if (pct > 45) err("lungimea variantelor", bank + ": corecta e cea mai lungă în " + pct + "% (limita: 45%, hazardul: 25%)");
     else if (pct > 35) warn("lungimea variantelor", bank + ": corecta e cea mai lungă în " + pct + "% (ținta: sub 35%, hazardul: 25%)");
+  }
+  if (yesNo >= 5) {
+    const pn = Math.round(nuCorrect / yesNo * 100), po = Math.round(oddOne / yesNo * 100);
+    info.push(["tiparul Da/Nu", bank + ": " + yesNo + " întrebări Da/Nu · corect „Nu” în " + pn + "% · corecta e singura de felul ei în " + po + "%"]);
+    if (pn > 65 || po > 60) warn("tiparul Da/Nu", bank + ": corect „Nu” în " + pn + "%, corecta e singura de felul ei în " + po + "% (din " + yesNo + ")");
+  }
+  if (ratioN >= 20) {
+    const r = ratioSum / ratioN;
+    info.push(["raportul de lungime", bank + ": corecta / media greșitelor = " + r.toFixed(2)]);
+    if (r < 0.85 || r > 1.15) warn("raportul de lungime", bank + ": corecta / media greșitelor = " + r.toFixed(2) + " (ținta 0,85–1,15)");
   }
   if (newSingle >= 8) {
     const pct = Math.round(newLongest / newSingle * 100);
@@ -108,12 +133,43 @@ A.cards.forEach(c => textChecks("fișă atelier " + c.id, [["body", c.body]], tr
     if (!m) return;
     const lo = +m[1], hi = +(m[2] || m[1]);
     const al = (S.examDomainAliases || {})[c.id] || {}, idx = doms.indexOf(d);
-    const n = qs.filter(q => (q.domains || [q.dom]).some(x => x === d.nume || al[x] === idx)).length, pct = Math.round(n / qs.length * 100);
+    // Aceeași regulă ca examDomainMastery din aplicație: corecția explicită are prioritate.
+    const ov = ((S.examQuestionDomainOverrides || {})[c.id]) || {};
+    const n = qs.filter(q => ov[q.id] ? ov[q.id].indexOf(idx) >= 0 : (q.domains || [q.dom]).some(x => x === d.nume || al[x] === idx)).length, pct = Math.round(n / qs.length * 100);
     info.push(["acoperire examen", c.id + " · " + d.nume + ": " + pct + "% (oficial " + d.pondere + ")"]);
     if (pct < lo - 7) warn("domeniu de examen subreprezentat", c.id + " · " + d.nume + ": " + pct + "% din întrebări, oficial " + d.pondere);
     if (pct > hi + 12) warn("domeniu de examen suprareprezentat", c.id + " · " + d.nume + ": " + pct + "% din întrebări, oficial " + d.pondere);
   });
 });
+
+// ---- 5b. Denumiri de produse depășite (fără „fost”/„formerly” în același text) ----
+const NAMES = [
+  [/\bDelta Live Tables\b|(?<![`\w.])DLT(?![\w`])/, "Lakeflow Spark Declarative Pipelines"],
+  [/Lakeflow Declarative Pipelines/, "Lakeflow Spark Declarative Pipelines"],
+  [/Databricks Asset Bundles/, "Declarative Automation Bundles"],
+  [/Databricks Repos\b/, "Git folders"],
+  [/Databricks Workflows/, "Lakeflow Jobs"],
+  [/Azure Active Directory|\bAzure AD\b/, "Microsoft Entra ID"],
+  [/Azure Purview/, "Microsoft Purview"],
+  [/Kinesis Data Firehose/, "Amazon Data Firehose"],
+  [/Kinesis Data Analytics/, "Amazon Managed Service for Apache Flink"],
+  [/(?<!Looker )\bData Studio\b/, "Looker Studio"],
+];
+const OLD_OK = /\b(fost\w*|formerly|redenumit\w*|denumirea veche|vechiul nume)\b/i;
+// Întrebări care întreabă tocmai despre redenumire: „fost” ar da răspunsul.
+const NAME_ALLOW = new Set(["întrebare t158-dp750-8ab528f380"]);
+const nameHits = {};
+function nameCheck(owner, text) {
+  if (typeof text !== "string" || OLD_OK.test(text) || NAME_ALLOW.has(owner)) return;
+  const plain = text.replace(/```[\s\S]*?```|`[^`]*`|https?:\/\/\S+/g, " ");
+  NAMES.forEach(([re, now]) => { if (re.test(plain) && plain.indexOf(now) < 0) { (nameHits[now] = nameHits[now] || []).push(owner); } });
+}
+(S.cards || []).forEach(c => { nameCheck("card " + c.id, c.q); nameCheck("card " + c.id, c.a); });
+(S.terms || []).forEach(t => ["t", "d", "detail", "example"].forEach(f => nameCheck("termen " + t.id, t[f])));
+Object.values(banks).forEach(qs => qs.forEach(q => { nameCheck("întrebare " + q.id, q.q); nameCheck("întrebare " + q.id, q.e); (q.o || []).forEach(o => nameCheck("întrebare " + q.id, o.t)); }));
+(S.lectii || []).forEach(l => ["titlu", "obiectiv", "explicatie", "exemplu"].forEach(f => nameCheck("lecție " + l.id, l[f])));
+(S.certificari || []).forEach(c => (c.domenii || []).forEach(d => (d.subiecte || []).forEach(x => nameCheck("programa " + c.id, x))));
+Object.entries(nameHits).forEach(([now, owners]) => { const u = [...new Set(owners)]; warn("denumire depășită", "„" + now + "”: " + u.length + " materiale folosesc numele vechi fără „fost”, de ex. " + u.slice(0, 6).join(", ")); });
 
 // ---- 6. Biblioteca de resurse ----
 Object.entries(R.decks || {}).forEach(([deck, rows]) => rows.forEach(r => {
@@ -131,6 +187,22 @@ try {
 } catch (e) { err("pachet Atelier invalid", String(e.stdout || e.message).trim().split("\n").slice(0, 5).join(" | ")); }
 const atelierLongest = (() => { let n = 0, l = 0; A.exercises.forEach(e => { const gs = e.type === "tradeoff" ? [e.payload.options] : e.type === "diagnose" ? [e.payload.hypotheses, e.payload.tests] : []; gs.forEach(g => { const ok = g.find(o => o.ok); n++; if (g.filter(o => !o.ok).every(o => o.t.length < ok.t.length)) l++; }); }); return [l, n]; })();
 if (atelierLongest[1]) { const pct = Math.round(atelierLongest[0] / atelierLongest[1] * 100); info.push(["lungimea variantelor", "Atelier: corecta e cea mai lungă în " + pct + "% din " + atelierLongest[1]]); if (pct > 35) err("lungimea variantelor (Atelier)", pct + "%"); }
+
+// ---- B10 · prospețime: informațiile despre examene și sursele trebuie reverificate la cel mult 90 de zile ----
+{
+  const DAYS = 90, now = Date.now(), age = d => { const t = Date.parse(d); return isNaN(t) ? null : Math.floor((now - t) / 86400000); };
+  // „examen” (Tehnica de examen) e un modul propriu, fără examen oficial de verificat.
+  (S.certificari || []).filter(c => c.id !== "examen").forEach(c => {
+    const a = age(c.formatReviewedOn);
+    if (a === null) warn("certificare fără dată de verificare", c.id);
+    else if (a > DAYS) warn("certificare de reverificat", c.id + ": verificată acum " + a + " zile (" + c.formatReviewedOn + ")");
+  });
+  const old = (list, key) => (list || []).filter(x => { const a = age(x[key]); return a !== null && a > DAYS; }).length;
+  const none = (list, key) => (list || []).filter(x => !x[key]).length;
+  info.push(["prospețime", "obiective de examen: " + old(S.objectives, "reviewedOn") + " verificate acum peste " + DAYS + " de zile, " + none(S.objectives, "reviewedOn") + " fără dată"]);
+  info.push(["prospețime", "competențe: " + old(S.competencies, "reviewedOn") + " peste " + DAYS + " de zile, " + none(S.competencies, "reviewedOn") + " fără dată"]);
+  info.push(["prospețime", "termeni: " + old(S.terms, "reviewedOn") + " peste " + DAYS + " de zile, " + none(S.terms, "reviewedOn") + " fără dată"]);
+}
 
 // ---- Raport ----
 const group = list => { const g = {}; list.forEach(([k, m]) => (g[k] = g[k] || []).push(m)); return g; };

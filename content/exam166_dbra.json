@@ -1,0 +1,1102 @@
+[
+ {
+  "exam": "dbra",
+  "dom": "Ingestie și încărcare",
+  "src": "https://docs.databricks.com/aws/en/ingestion/cloud-object-storage/auto-loader/schema",
+  "q": "Un flux Auto Loader citește fișiere JSON fără o schemă declarată și trebuie să rețină schema dedusă între rulări. Ce opțiune trebuie setată?",
+  "ok": "`cloudFiles.schemaLocation`, cu o cale pentru schema dedusă",
+  "bad": [
+   [
+    "`cloudFiles.format`, cu formatul și calea tabelului țintă",
+    "Setează doar formatul sursă, nu stochează schema."
+   ],
+   [
+    "`cloudFiles.maxFilesPerTrigger`, cu numărul de fișiere pe batch",
+    "Limitează volumul unui micro-batch, nu salvează schema."
+   ],
+   [
+    "`cloudFiles.includeExistingFiles`, cu valoarea `true` setată",
+    "Decide dacă se citesc fișierele existente, nu păstrează schema."
+   ]
+  ],
+  "e": "Auto Loader scrie schema inferată și evoluțiile ei în locația indicată, astfel că rulările următoare nu mai reinferă totul de la zero."
+ },
+ {
+  "exam": "dbra",
+  "dom": "Ingestie și încărcare",
+  "src": "https://docs.databricks.com/aws/en/ingestion/cloud-object-storage/auto-loader/schema",
+  "q": "O sursă CSV adaugă ocazional coloane noi, iar echipa vrea ca Auto Loader să le includă în schemă după o repornire controlată a fluxului. Ce mod de evoluție se folosește?",
+  "ok": "`cloudFiles.schemaEvolutionMode` setat la `addNewColumns`",
+  "bad": [
+   [
+    "`cloudFiles.schemaEvolutionMode` setat la `failOnNewColumns`",
+    "Oprește fluxul și cere intervenție manuală pentru schemă."
+   ],
+   [
+    "`cloudFiles.schemaEvolutionMode` setat la `none`",
+    "Ignoră coloanele noi, fără a le adăuga în schemă."
+   ],
+   [
+    "`cloudFiles.inferColumnTypes` setat la `false`",
+    "Controlează tipurile, nu adăugarea coloanelor noi."
+   ]
+  ],
+  "e": "Modul `addNewColumns` oprește fluxul la prima apariție a coloanei noi, actualizează schema, iar la repornire coloana este inclusă."
+ },
+ {
+  "exam": "dbra",
+  "dom": "Ingestie și încărcare",
+  "src": "https://docs.databricks.com/aws/en/ingestion/cloud-object-storage/auto-loader/schema",
+  "q": "Un pipeline Auto Loader primește JSON în care unele câmpuri nu respectă schema așteptată, iar datele nu trebuie pierdute. Ce coloană le păstrează?",
+  "ok": "Coloana `_rescued_data`, populată automat de Auto Loader",
+  "bad": [
+   [
+    "Coloana `_metadata`, care conține toate valorile nepotrivite",
+    "Conține metadate de fișier, nu valori nepotrivite."
+   ],
+   [
+    "Coloana `_commit_timestamp`, adăugată de Change Data Feed",
+    "Aparține Change Data Feed, nu ingestiei cu Auto Loader."
+   ],
+   [
+    "Coloana `_corrupt_value`, creată la fiecare citire JSON",
+    "Nu este o coloană implicită Auto Loader."
+   ]
+  ],
+  "e": "Datele care nu se potrivesc schemei sunt serializate în `_rescued_data`, deci pot fi analizate ulterior fără pierderi."
+ },
+ {
+  "exam": "dbra",
+  "dom": "Ingestie și încărcare",
+  "src": "https://docs.databricks.com/aws/en/ingestion/cloud-object-storage/auto-loader/schema",
+  "q": "JSON-ul citit cu Auto Loader are toate coloanele inferate ca string, deși conțin numere și date calendaristice. Cum se obțin tipurile reale?",
+  "ok": "Se activează `cloudFiles.inferColumnTypes` cu valoarea `true`",
+  "bad": [
+   [
+    "Se setează `cloudFiles.useNotifications` la `true` pentru tipuri",
+    "Schimbă modul de descoperire a fișierelor, nu tipurile."
+   ],
+   [
+    "Se setează `cloudFiles.maxBytesPerTrigger` la o valoare mare",
+    "Limitează volumul procesat, nu tipurile coloanelor."
+   ],
+   [
+    "Se setează `cloudFiles.allowOverwrites` la `true` pentru tipuri",
+    "Permite rescrierea fișierelor, nu schimbă tipurile."
+   ]
+  ],
+  "e": "La JSON și CSV, implicit toate coloanele sunt string; opțiunea `cloudFiles.inferColumnTypes` activează deducerea tipurilor din date."
+ },
+ {
+  "exam": "dbra",
+  "dom": "Ingestie și încărcare",
+  "src": "https://docs.databricks.com/aws/en/ingestion/cloud-object-storage/auto-loader/schema",
+  "q": "O coloană `amount` este inferată ca int, dar echipa știe că poate conține zecimale. Cum se corectează fără a declara toată schema?",
+  "ok": "Cu `cloudFiles.schemaHints`, de exemplu `amount DECIMAL(18,2)`",
+  "bad": [
+   [
+    "Cu `cloudFiles.schemaLocation`, de exemplu `amount DECIMAL(18,2)`",
+    "Este o cale de stocare, nu un indiciu de tip."
+   ],
+   [
+    "Cu `cloudFiles.format`, de exemplu `amount DECIMAL(18,2)`",
+    "Primește doar numele formatului de fișier."
+   ],
+   [
+    "Cu `cloudFiles.backfillInterval`, de exemplu `1 day`",
+    "Programează reverificarea fișierelor, nu tipurile."
+   ]
+  ],
+  "e": "Indiciile de schemă suprascriu tipul dedus doar pentru coloanele menționate, iar restul schemei rămâne inferat."
+ },
+ {
+  "exam": "dbra",
+  "dom": "Ingestie și încărcare",
+  "src": "https://docs.databricks.com/aws/en/ingestion/cloud-object-storage/auto-loader/options",
+  "q": "Un flux Auto Loader trebuie să ingereze doar fișierele cu extensia `.csv` dintr-un director care conține și fișiere `.tmp`. Ce opțiune se folosește?",
+  "ok": "`pathGlobFilter` cu valoarea `*.csv` pe fișiere",
+  "bad": [
+   [
+    "`cloudFiles.format` cu valoarea `*.csv`",
+    "Primește un nume de format, nu un șablon de fișiere."
+   ],
+   [
+    "`cloudFiles.schemaHints` cu valoarea `*.csv`",
+    "Este pentru tipuri de coloane, nu pentru filtrarea fișierelor."
+   ],
+   [
+    "`cloudFiles.maxFilesPerTrigger` cu valoarea `*.csv`",
+    "Acceptă un număr întreg, nu un șablon."
+   ]
+  ],
+  "e": "`pathGlobFilter` aplică un șablon glob pe numele fișierelor, deci fișierele `.tmp` nu mai sunt descoperite."
+ },
+ {
+  "exam": "dbra",
+  "dom": "Ingestie și încărcare",
+  "src": "https://docs.databricks.com/aws/en/ingestion/cloud-object-storage/auto-loader/options",
+  "q": "După o migrare, un flux Auto Loader pornește pe un director cu 2 milioane de fișiere și supraîncarcă clusterul în primul micro-batch. Ce setare limitează încărcarea?",
+  "ok": "`cloudFiles.maxFilesPerTrigger`, care limitează fișierele din fiecare micro-batch",
+  "bad": [
+   [
+    "`cloudFiles.schemaLocation`, care limitează fișierele din fiecare micro-batch",
+    "Stochează schema, nu controlează dimensiunea batch-ului."
+   ],
+   [
+    "`cloudFiles.inferColumnTypes`, care limitează fișierele din fiecare micro-batch",
+    "Activează inferența tipurilor, fără efect asupra volumului."
+   ],
+   [
+    "`cloudFiles.rescuedDataColumn`, care limitează fișierele din fiecare micro-batch",
+    "Redenumește coloana de date salvate, nu limitează batch-ul."
+   ]
+  ],
+  "e": "Opțiunea împarte backlog-ul în micro-batch-uri mai mici, astfel că primul batch nu mai procesează toate cele 2 milioane de fișiere."
+ },
+ {
+  "exam": "dbra",
+  "dom": "Ingestie și încărcare",
+  "src": "https://docs.databricks.com/aws/en/ingestion/cloud-object-storage/auto-loader/file-detection-modes",
+  "q": "Un director cloud primește miliarde de fișiere, iar listarea directoarelor a devenit lentă și costisitoare. Ce mod de descoperire reduce costul?",
+  "ok": "Modul cu notificări, activat prin `cloudFiles.useNotifications`",
+  "bad": [
+   [
+    "Modul cu `trigger(availableNow=True)`, activat prin `cloudFiles.format`",
+    "Controlează cum rulează fluxul, nu cum se descoperă fișierele."
+   ],
+   [
+    "Modul cu `COPY INTO`, activat prin `cloudFiles.schemaLocation`",
+    "`COPY INTO` este altă comandă, nu un mod Auto Loader."
+   ],
+   [
+    "Modul cu `OPTIMIZE`, activat prin `cloudFiles.maxFilesPerTrigger`",
+    "`OPTIMIZE` compactează fișiere Delta, nu descoperă fișiere noi."
+   ]
+  ],
+  "e": "Notificările folosesc servicii de evenimente ale cloud-ului, deci nu mai e nevoie de listarea repetată a directorului."
+ },
+ {
+  "exam": "dbra",
+  "dom": "Ingestie și încărcare",
+  "src": "https://docs.databricks.com/aws/en/ingestion/cloud-object-storage/auto-loader/file-notification-mode",
+  "q": "Un flux Auto Loader cu notificări de fișiere trebuie să recupereze periodic fișierele ale căror evenimente s-ar fi pierdut. Ce opțiune se setează?",
+  "ok": "`cloudFiles.backfillInterval`, cu un interval precum `1 day`",
+  "bad": [
+   [
+    "`cloudFiles.schemaEvolutionMode`, cu un interval precum `1 day`",
+    "Definește reacția la schimbări de schemă, nu reverificări."
+   ],
+   [
+    "`cloudFiles.rescuedDataColumn`, cu un interval precum `1 day`",
+    "Denumește coloana pentru date nepotrivite, nu are interval."
+   ],
+   [
+    "`cloudFiles.maxFileAge`, cu un interval precum `1 day`",
+    "Controlează retenția în starea fluxului, nu recuperarea."
+   ]
+  ],
+  "e": "Notificările nu garantează livrarea, deci un backfill periodic listează directorul și asigură că nicio dată nu este ratată."
+ },
+ {
+  "exam": "dbra",
+  "dom": "Ingestie și încărcare",
+  "src": "https://docs.databricks.com/aws/en/ingestion/cloud-object-storage/auto-loader/production",
+  "q": "O echipă vrea ca un flux Auto Loader să proceseze fișierele disponibile și apoi să se oprească, pentru a rula ca task programat, cu aceeași garanție de procesare. Ce trigger se folosește?",
+  "ok": "`trigger(availableNow=True)`, care procesează tot backlog-ul și se oprește",
+  "bad": [
+   [
+    "`trigger(continuous=\"1 second\")`, care procesează tot backlog-ul și se oprește",
+    "Rulează non-stop, nu se oprește după backlog."
+   ],
+   [
+    "`trigger(once=False)`, care procesează tot backlog-ul și se oprește",
+    "Nu este o formă validă pentru acest comportament."
+   ],
+   [
+    "`trigger(processingTime=\"0 seconds\")`, care procesează backlog-ul și se oprește",
+    "Continuă să ruleze micro-batch-uri la nesfârșit."
+   ]
+  ],
+  "e": "`availableNow` procesează tot ce e disponibil, în mai multe batch-uri dacă e nevoie, apoi oprește fluxul, ideal pentru taskuri programate."
+ },
+ {
+  "exam": "dbra",
+  "dom": "Ingestie și încărcare",
+  "src": "https://docs.databricks.com/aws/en/ingestion/cloud-object-storage/auto-loader/production",
+  "q": "Un flux Auto Loader a fost oprit pentru o zi, iar echipa vrea să reia exact de unde a rămas, fără duplicate sau fișiere sărite. Ce element asigură acest lucru?",
+  "ok": "Opțiunea `checkpointLocation`, care stochează progresul fluxului",
+  "bad": [
+   [
+    "Opțiunea `mergeSchema`, care stochează progresul fluxului",
+    "Permite evoluția schemei Delta, nu stochează progresul."
+   ],
+   [
+    "Opțiunea `cloudFiles.format`, care stochează progresul fluxului",
+    "Indică formatul fișierelor, nu progresul."
+   ],
+   [
+    "Opțiunea `overwriteSchema`, care stochează progresul fluxului",
+    "Rescrie schema la scriere, nu păstrează starea."
+   ]
+  ],
+  "e": "Checkpoint-ul reține fișierele deja procesate și offseturile, astfel că repornirea continuă fără reîncărcări."
+ },
+ {
+  "exam": "dbra",
+  "dom": "Ingestie și încărcare",
+  "src": "https://docs.databricks.com/aws/en/ingestion/cloud-object-storage/auto-loader/options",
+  "q": "Un flux Auto Loader nou trebuie să ignore fișierele aflate deja în director la pornire și să ingereze doar pe cele sosite ulterior. Ce se setează?",
+  "ok": "`cloudFiles.includeExistingFiles` setat la `false`",
+  "bad": [
+   [
+    "`cloudFiles.allowOverwrites` setat la `false`",
+    "Controlează fișierele rescrise, nu pe cele existente la start."
+   ],
+   [
+    "`cloudFiles.inferColumnTypes` setat la `false`",
+    "Dezactivează deducerea tipurilor, fără legătură cu istoricul."
+   ],
+   [
+    "`cloudFiles.useNotifications` setat la `false`",
+    "Revine la listarea directorului, nu ignoră istoricul."
+   ]
+  ],
+  "e": "Cu `includeExistingFiles` pe `false`, doar fișierele apărute după prima pornire sunt procesate, iar vechiul backlog e omis."
+ },
+ {
+  "exam": "dbra",
+  "dom": "Ingestie și încărcare",
+  "src": "https://docs.databricks.com/aws/en/ingestion/cloud-object-storage/copy-into/",
+  "q": "O echipă încarcă zilnic câteva sute de fișiere Parquet într-un tabel Delta, iar o rulare repetată din greșeală nu trebuie să dubleze datele. Ce comandă oferă idempotență încorporată?",
+  "ok": "`COPY INTO`, care sare peste fișierele deja încărcate anterior",
+  "bad": [
+   [
+    "`INSERT INTO ... SELECT`, care sare peste fișierele deja încărcate",
+    "Nu ține evidența fișierelor, deci dublează rândurile."
+   ],
+   [
+    "`CREATE OR REPLACE TABLE`, care sare peste fișierele deja încărcate",
+    "Rescrie tabelul întreg, nu urmărește fișierele."
+   ],
+   [
+    "`TRUNCATE TABLE`, care sare peste fișierele deja încărcate",
+    "Șterge rândurile, nu încarcă și nu urmărește fișiere."
+   ]
+  ],
+  "e": "`COPY INTO` memorează fișierele încărcate, deci rulările repetate ingerează doar fișiere noi."
+ },
+ {
+  "exam": "dbra",
+  "dom": "Ingestie și încărcare",
+  "src": "https://docs.databricks.com/aws/en/ingestion/cloud-object-storage/copy-into/",
+  "q": "După o corecție în sursă, fișierele deja încărcate cu `COPY INTO` au fost rescrise și trebuie reîncărcate în același tabel. Ce opțiune forțează reîncărcarea?",
+  "ok": "`COPY_OPTIONS ('force' = 'true')`",
+  "bad": [
+   [
+    "`FORMAT_OPTIONS ('force' = 'true')`",
+    "Aceste opțiuni se referă la parsarea fișierelor sursă."
+   ],
+   [
+    "`COPY_OPTIONS ('overwrite' = 'true')`",
+    "Nu există o astfel de opțiune pentru reîncărcare."
+   ],
+   [
+    "`PATTERN 'force'` după clauza `FROM`",
+    "Filtrează fișiere după nume, nu ignoră evidența."
+   ]
+  ],
+  "e": "Implicit, `COPY INTO` ignoră fișierele deja încărcate; `force` dezactivează această verificare și reîncarcă tot."
+ },
+ {
+  "exam": "dbra",
+  "dom": "Ingestie și încărcare",
+  "src": "https://docs.databricks.com/aws/en/ingestion/cloud-object-storage/copy-into/",
+  "q": "Un `COPY INTO` trebuie să accepte coloane noi apărute în fișierele CSV și să le adauge în tabelul Delta. Ce opțiune se specifică?",
+  "ok": "`COPY_OPTIONS ('mergeSchema' = 'true')`",
+  "bad": [
+   [
+    "`COPY_OPTIONS ('overwrite' = 'true')`",
+    "Nu există această opțiune și nu adaugă coloane."
+   ],
+   [
+    "`FORMAT_OPTIONS ('header' = 'true')`",
+    "Indică prezența antetului, nu evoluția schemei tabelului."
+   ],
+   [
+    "`COPY_OPTIONS ('force' = 'true')`",
+    "Reîncarcă fișierele existente, fără a modifica schema."
+   ]
+  ],
+  "e": "Cu `mergeSchema`, coloanele noi din sursă sunt adăugate în schema tabelului țintă în timpul încărcării."
+ },
+ {
+  "exam": "dbra",
+  "dom": "Ingestie și încărcare",
+  "src": "https://docs.databricks.com/aws/en/ingestion/cloud-object-storage/copy-into/",
+  "q": "Pentru o încărcare ocazională, echipa trebuie să convertească o coloană text la `int` direct în timpul ingestiei, fără pași ulteriori. Ce formă a `COPY INTO` o permite?",
+  "ok": "`COPY INTO` cu `FROM (SELECT ... FROM 'cale')` și `CAST`",
+  "bad": [
+   [
+    "`COPY INTO` cu `FROM 'cale'` și `PATTERN` pentru transformări",
+    "`PATTERN` filtrează numele fișierelor, nu transformă coloane."
+   ],
+   [
+    "`COPY INTO` cu `FILEFORMAT` și `force` pentru transformări",
+    "Formatul și `force` nu pot converti tipuri."
+   ],
+   [
+    "`COPY INTO` cu `mergeSchema` și `header` pentru transformări",
+    "Acestea nu schimbă tipurile valorilor încărcate."
+   ]
+  ],
+  "e": "Sursa poate fi o subinterogare `SELECT` peste fișiere, unde se aplică `CAST` sau expresii înainte de scrierea în tabel."
+ },
+ {
+  "exam": "dbra",
+  "dom": "Ingestie și încărcare",
+  "src": "https://docs.databricks.com/aws/en/ingestion/cloud-object-storage/copy-into/",
+  "q": "Un tabel primește fișiere noi continuu, ajungând la zeci de milioane de fișiere în timp, iar listarea repetată devine lentă. Ce abordare este recomandată?",
+  "ok": "Auto Loader, care scalează la milioane de fișiere prin descoperire incrementală",
+  "bad": [
+   [
+    "`COPY INTO`, care scalează la milioane de fișiere prin descoperire incrementală",
+    "Ține evidența fișierelor, dar e potrivit pentru volume mai mici."
+   ],
+   [
+    "`INSERT OVERWRITE`, care scalează la milioane de fișiere prin descoperire incrementală",
+    "Rescrie tabelul și nu descoperă fișiere noi."
+   ],
+   [
+    "`CREATE TABLE AS SELECT`, care scalează la milioane de fișiere prin descoperire incrementală",
+    "Rulează o singură dată, fără descoperire incrementală."
+   ]
+  ],
+  "e": "Pentru volume mari și în continuă creștere, Auto Loader evită relistarea completă și este abordarea recomandată față de `COPY INTO`."
+ },
+ {
+  "exam": "dbra",
+  "dom": "Ingestie și încărcare",
+  "src": "https://docs.databricks.com/aws/en/ingestion/cloud-object-storage/copy-into/",
+  "q": "O echipă mică vrea o încărcare SQL simplă, programată, a câtorva mii de fișiere, cu reîncărcare ușoară a celor modificate. Ce alegere se potrivește?",
+  "ok": "`COPY INTO`, o comandă SQL idempotentă pentru volume moderate",
+  "bad": [
+   [
+    "`readStream` cu `cloudFiles`, o comandă SQL idempotentă pentru volume moderate",
+    "Este API de streaming în cod, nu o comandă SQL."
+   ],
+   [
+    "`MERGE INTO`, o comandă SQL idempotentă pentru volume moderate",
+    "Combină tabele, nu citește fișiere din stocare."
+   ],
+   [
+    "`OPTIMIZE`, o comandă SQL idempotentă pentru volume moderate",
+    "Compactează fișiere Delta, nu ingerează date."
+   ]
+  ],
+  "e": "Pentru câteva mii de fișiere, `COPY INTO` este simplu în SQL și nu cere checkpoint sau cod de streaming."
+ },
+ {
+  "exam": "dbra",
+  "dom": "Ingestie și încărcare",
+  "src": "https://docs.databricks.com/aws/en/sql/language-manual/sql-ref-syntax-ddl-create-table-using",
+  "q": "O echipă creează un tabel Delta nou direct dintr-o interogare, iar schema trebuie dedusă din rezultat. Ce instrucțiune folosește?",
+  "ok": "`CREATE TABLE ... AS SELECT`, schema fiind preluată din rezultatul interogării",
+  "bad": [
+   [
+    "`CREATE TABLE ... LIKE`, schema fiind preluată din rezultatul interogării",
+    "Copiază definiția unui tabel existent, nu rulează interogare."
+   ],
+   [
+    "`INSERT INTO ... VALUES`, schema fiind preluată din rezultatul interogării",
+    "Adaugă rânduri într-un tabel care există deja."
+   ],
+   [
+    "`ALTER TABLE ... ADD COLUMNS`, schema fiind preluată din rezultatul interogării",
+    "Modifică un tabel existent, nu creează unul nou."
+   ]
+  ],
+  "e": "CTAS creează tabelul și îl populează într-un singur pas, iar numele și tipurile coloanelor provin din `SELECT`."
+ },
+ {
+  "exam": "dbra",
+  "dom": "Ingestie și încărcare",
+  "src": "https://docs.databricks.com/aws/en/sql/language-manual/sql-ref-syntax-ddl-create-table-using",
+  "q": "Un job rulează zilnic și trebuie să recreeze un tabel Delta dintr-o interogare, putând schimba schema, fără a pierde istoricul pentru time travel. Ce se folosește?",
+  "ok": "`CREATE OR REPLACE TABLE ... AS SELECT`, păstrând istoricul",
+  "bad": [
+   [
+    "`DROP TABLE` urmat de `CREATE TABLE`, care păstrează istoricul Delta",
+    "Ștergerea tabelului pierde istoricul versiunilor."
+   ],
+   [
+    "`INSERT OVERWRITE`, care schimbă schema tabelului la fiecare rulare",
+    "Cere o schemă compatibilă, nu o poate redefini liber."
+   ],
+   [
+    "`TRUNCATE TABLE`, care păstrează istoricul Delta",
+    "Golește tabelul, dar nu îl repopulează și nu schimbă schema."
+   ]
+  ],
+  "e": "Înlocuirea este o operațiune atomică în log-ul Delta, deci versiunile anterioare rămân disponibile pentru `RESTORE` și time travel."
+ },
+ {
+  "exam": "dbra",
+  "dom": "Ingestie și încărcare",
+  "src": "https://docs.databricks.com/aws/en/delta/best-practices",
+  "q": "Un tabel Delta este reîncărcat zilnic cu aceeași schemă, iar cititorii concurenți nu trebuie să vadă un tabel gol. Ce instrucțiune se potrivește?",
+  "ok": "`INSERT OVERWRITE`, care înlocuiește atomic datele existente",
+  "bad": [
+   [
+    "`DROP TABLE`, care înlocuiește datele atomic cu schema existentă",
+    "Tabelul dispare și cititorii primesc erori."
+   ],
+   [
+    "`DELETE FROM`, care înlocuiește datele atomic cu schema existentă",
+    "Doar șterge rânduri, fără a inserta altele noi."
+   ],
+   [
+    "`VACUUM`, care înlocuiește datele atomic cu schema existentă",
+    "Elimină fișiere vechi, nu rescrie conținutul tabelului."
+   ]
+  ],
+  "e": "`INSERT OVERWRITE` este o tranzacție Delta, deci cititorii văd fie vechea versiune, fie pe cea nouă, niciodată una goală."
+ },
+ {
+  "exam": "dbra",
+  "dom": "Ingestie și încărcare",
+  "src": "https://docs.databricks.com/aws/en/tables/managed",
+  "q": "Un analist rulează `DROP TABLE` pe un tabel gestionat Unity Catalog și se întreabă ce se întâmplă cu fișierele de date. Care este comportamentul?",
+  "ok": "Datele sunt eliminate, cu posibilă recuperare temporară",
+  "bad": [
+   [
+    "Datele rămân neatinse în stocare, iar doar metadatele dispar",
+    "Acesta este comportamentul unui tabel extern."
+   ],
+   [
+    "Datele sunt mutate automat într-un tabel de arhivă",
+    "Unity Catalog nu creează arhive la ștergere."
+   ],
+   [
+    "Datele sunt copiate într-un volum creat de Databricks",
+    "Nu se creează volume automat la ștergere."
+   ]
+  ],
+  "e": "Pentru tabelele gestionate, ciclul de viață al datelor aparține Unity Catalog, deci ștergerea tabelului elimină și fișierele."
+ },
+ {
+  "exam": "dbra",
+  "dom": "Ingestie și încărcare",
+  "src": "https://docs.databricks.com/aws/en/tables/managed",
+  "q": "Datele unui tabel sunt scrise și de un sistem extern din același folder cloud, iar fișierele nu trebuie șterse la `DROP TABLE`. Ce tip de tabel se alege?",
+  "ok": "Un tabel extern, creat cu `LOCATION` pe locație externă",
+  "bad": [
+   [
+    "Un tabel gestionat, creat fără nicio clauză `LOCATION`",
+    "Datele sunt șterse la `DROP TABLE` și stocarea e controlată de catalog."
+   ],
+   [
+    "O vedere temporară, creată cu comanda `CREATE TEMP VIEW`",
+    "Nu stochează date și dispare la finalul sesiunii."
+   ],
+   [
+    "Un tabel în DBFS root, creat cu `LOCATION 'dbfs:/'`",
+    "Nu este guvernat corect de Unity Catalog."
+   ]
+  ],
+  "e": "Tabelul extern doar înregistrează metadate peste o cale existentă, iar `DROP TABLE` nu atinge fișierele."
+ },
+ {
+  "exam": "dbra",
+  "dom": "Ingestie și încărcare",
+  "src": "https://docs.databricks.com/aws/en/tables/managed",
+  "q": "Echipa vrea optimizări automate, precum compactarea și curățarea fișierelor, fără a programa manual `OPTIMIZE` și `VACUUM`. Ce tabele beneficiază de optimizarea predictivă?",
+  "ok": "Tabelele gestionate Unity Catalog, cu optimizare predictivă",
+  "bad": [
+   [
+    "Tabelele externe Unity Catalog, cu optimizarea predictivă activată",
+    "Optimizarea predictivă acoperă doar tabelele gestionate."
+   ],
+   [
+    "Tabelele din metastore-ul Hive, cu optimizarea predictivă activată",
+    "Nu intră sub Unity Catalog, deci nu sunt acoperite."
+   ],
+   [
+    "Vederile standard, cu optimizarea predictivă activată",
+    "Nu stochează fișiere de optimizat."
+   ]
+  ],
+  "e": "Optimizarea predictivă rulează `OPTIMIZE` și `VACUUM` automat, dar doar pe tabelele gestionate de Unity Catalog."
+ },
+ {
+  "exam": "dbra",
+  "dom": "Ingestie și încărcare",
+  "src": "https://docs.databricks.com/aws/en/tables/managed",
+  "q": "La crearea unui tabel gestionat fără `LOCATION`, unde îi sunt stocate fișierele în Unity Catalog?",
+  "ok": "În locația gestionată a schemei, catalogului sau metastore-ului",
+  "bad": [
+   [
+    "În folderul de lucru personal al utilizatorului care îl creează",
+    "Tabelele nu se stochează în spațiul personal."
+   ],
+   [
+    "Pe discul local al driverului clusterului care îl creează",
+    "Datele ar dispărea la oprirea clusterului."
+   ],
+   [
+    "În memoria cache a clusterului, apoi scrise la cerere",
+    "Cache-ul nu este stocare persistentă."
+   ]
+  ],
+  "e": "Unity Catalog alege cea mai specifică locație gestionată disponibilă, începând cu schema, apoi catalogul, apoi metastore-ul."
+ },
+ {
+  "exam": "dbra",
+  "dom": "Ingestie și încărcare",
+  "src": "https://docs.databricks.com/aws/en/ingestion/lakeflow-connect/",
+  "q": "O echipă vrea să ingereze date din Salesforce într-un tabel Delta fără a scrie cod de extracție și cu administrare minimă. Ce soluție se potrivește?",
+  "ok": "Un conector gestionat Lakeflow Connect, cu pipeline de ingestie",
+  "bad": [
+   [
+    "Un cluster cu un script `requests` programat manual în notebook",
+    "Cere cod și întreținere proprie, contrar cerinței."
+   ],
+   [
+    "Un `COPY INTO` direct pe API-ul REST al Salesforce, programat",
+    "`COPY INTO` citește fișiere din stocare, nu API-uri SaaS."
+   ],
+   [
+    "Un flux Auto Loader pe adresa web a instanței Salesforce",
+    "Auto Loader citește fișiere din stocare cloud, nu API-uri."
+   ]
+  ],
+  "e": "Lakeflow Connect oferă conectori gestionați pentru aplicații SaaS, care se ocupă de autentificare, încărcare incrementală și scriere în Delta."
+ },
+ {
+  "exam": "dbra",
+  "dom": "Ingestie și încărcare",
+  "src": "https://docs.databricks.com/aws/en/ingestion/lakeflow-connect/",
+  "q": "Datele dintr-o bază SQL Server trebuie replicate incremental în Databricks, fără a scrie logică proprie de captură a modificărilor. Ce abordare se alege?",
+  "ok": "Un conector Lakeflow Connect pentru baze de date, incremental",
+  "bad": [
+   [
+    "Un `SELECT *` complet rulat în fiecare oră, de un job programat",
+    "Reîncarcă tot și nu captează modificările incremental."
+   ],
+   [
+    "Un `COPY INTO` pe fișierele de date interne ale serverului SQL",
+    "Nu poate citi direct fișierele interne ale bazei de date."
+   ],
+   [
+    "Un `CREATE TABLE AS SELECT` rulat o singură dată, manual",
+    "Face un instantaneu unic, fără actualizări ulterioare."
+   ]
+  ],
+  "e": "Conectorii pentru baze de date preiau modificările incremental, deci tabelele Delta rămân sincronizate fără cod propriu."
+ },
+ {
+  "exam": "dbra",
+  "dom": "Ingestie și încărcare",
+  "src": "https://docs.databricks.com/aws/en/ingestion/lakeflow-connect/",
+  "q": "Un administrator trebuie să stocheze securizat credențialele unei surse externe folosite de pipeline-urile Lakeflow Connect. Ce obiect Unity Catalog se folosește?",
+  "ok": "O conexiune Unity Catalog, care păstrează credențialele și detaliile sursei",
+  "bad": [
+   [
+    "Un notebook partajat, care păstrează credențialele și detaliile sursei",
+    "Credențialele în notebook ar fi expuse utilizatorilor."
+   ],
+   [
+    "Un fișier `.env` în repo, care păstrează credențialele și detaliile sursei",
+    "Credențialele ar ajunge în controlul versiunilor."
+   ],
+   [
+    "O vedere dinamică, care păstrează credențialele și detaliile sursei",
+    "Vederile expun date, nu stochează credențiale."
+   ]
+  ],
+  "e": "Conexiunea este un obiect securizabil Unity Catalog, deci accesul la sursă se gestionează prin privilegii, nu prin cod."
+ },
+ {
+  "exam": "dbra",
+  "dom": "Ingestie și încărcare",
+  "src": "https://docs.databricks.com/aws/en/sql/language-manual/functions/read_files",
+  "q": "O analistă vrea să exploreze rapid în SQL fișiere CSV dintr-un volum, fără a crea tabel sau a defini schema. Ce funcție folosește?",
+  "ok": "`read_files`, apelată în clauza `FROM` cu calea și formatul",
+  "bad": [
+   [
+    "`input_file_name`, apelată în clauza `FROM` cu calea și formatul",
+    "Returnează numele fișierului sursă, nu citește datele."
+   ],
+   [
+    "`explode`, apelată în clauza `FROM` cu calea și formatul",
+    "Despachetează array-uri, nu citește fișiere."
+   ],
+   [
+    "`current_catalog`, apelată în clauza `FROM` cu calea și formatul",
+    "Returnează catalogul curent, nu citește fișiere."
+   ]
+  ],
+  "e": "`read_files` este o funcție tabelară care inferă schema și returnează conținutul fișierelor direct în SQL."
+ },
+ {
+  "exam": "dbra",
+  "dom": "Ingestie și încărcare",
+  "src": "https://docs.databricks.com/aws/en/ingestion/cloud-object-storage/auto-loader/",
+  "q": "Într-un pipeline declarativ SQL, echipa vrea o tabelă streaming care ingerează incremental fișiere noi dintr-un volum. Ce formă se folosește?",
+  "ok": "`CREATE OR REFRESH STREAMING TABLE ... FROM STREAM read_files(...)`",
+  "bad": [
+   [
+    "`CREATE OR REPLACE VIEW ... AS SELECT * FROM read_files(...)`",
+    "O vedere reinterpretează tot la fiecare citire, fără ingestie incrementală."
+   ],
+   [
+    "`CREATE TEMPORARY TABLE ... USING CSV LOCATION '/Volumes/...'`",
+    "Tabelul temporar nu urmărește fișierele noi incremental."
+   ],
+   [
+    "`COPY INTO tabel FROM STREAM read_files(...) FILEFORMAT CSV`",
+    "`COPY INTO` nu acceptă `STREAM` ca sursă."
+   ]
+  ],
+  "e": "`STREAM read_files` folosește Auto Loader în spate, iar tabela streaming procesează doar fișierele nou apărute."
+ },
+ {
+  "exam": "dbra",
+  "dom": "Lucrul cu Lakeflow Jobs",
+  "src": "https://docs.databricks.com/aws/en/jobs/dependencies",
+  "q": "Într-un job, taskul `silver` trebuie să pornească doar după ce `bronze_a` și `bronze_b`, independente între ele, s-au terminat. Cum se configurează?",
+  "ok": "Se definește `silver` dependent de ambele taskuri, rulate în paralel",
+  "bad": [
+   [
+    "Se definește `silver` fără dependențe, iar cele trei rulează în ordine alfabetică",
+    "Fără dependențe nu există ordine garantată."
+   ],
+   [
+    "Se creează trei joburi separate, pornite manual în ordine",
+    "Pierde orchestrarea într-un singur DAG."
+   ],
+   [
+    "Se pune `silver` în același notebook, iar taskurile bronze dispar",
+    "Elimină paralelismul și vizibilitatea pe task."
+   ]
+  ],
+  "e": "Dependențele formează un DAG: taskurile fără dependență reciprocă rulează în paralel, iar `silver` așteaptă ambele rezultate."
+ },
+ {
+  "exam": "dbra",
+  "dom": "Lucrul cu Lakeflow Jobs",
+  "src": "https://docs.databricks.com/aws/en/jobs/run-if",
+  "q": "Un task de curățare trebuie să ruleze la finalul jobului indiferent dacă taskurile precedente au reușit sau au eșuat. Ce condiție `Run if` se alege?",
+  "ok": "`All done`, care rulează după terminarea tuturor dependențelor",
+  "bad": [
+   [
+    "`All succeeded`, care rulează după terminarea tuturor dependențelor",
+    "Rulează doar dacă toate dependențele au reușit."
+   ],
+   [
+    "`None failed`, care rulează după terminarea tuturor dependențelor",
+    "Se sare peste task dacă o dependență a eșuat."
+   ],
+   [
+    "`All failed`, care rulează după terminarea tuturor dependențelor",
+    "Rulează doar dacă toate dependențele au eșuat."
+   ]
+  ],
+  "e": "`All done` execută taskul după ce toate dependențele s-au încheiat, cu orice rezultat, ceea ce se potrivește pentru curățare."
+ },
+ {
+  "exam": "dbra",
+  "dom": "Lucrul cu Lakeflow Jobs",
+  "src": "https://docs.databricks.com/aws/en/jobs/file-arrival-triggers",
+  "q": "Un job de ingestie trebuie să pornească imediat ce un furnizor depune fișiere într-un volum Unity Catalog, fără interogare prin cod. Ce declanșator se folosește?",
+  "ok": "Declanșatorul la sosirea fișierelor, pe calea monitorizată",
+  "bad": [
+   [
+    "Declanșatorul programat, cu o expresie cron la fiecare minut",
+    "Interoghează după timp, nu reacționează la fișiere."
+   ],
+   [
+    "Declanșatorul continuu, cu repornire permanentă a jobului",
+    "Rulează non-stop, chiar fără fișiere noi."
+   ],
+   [
+    "Un task `for each`, parcurgând o listă fixă de fișiere",
+    "Iterează peste intrări cunoscute, nu pornește jobul."
+   ]
+  ],
+  "e": "Trigger-ul verifică locația monitorizată și lansează un run când apar fișiere noi, deci nu se consumă compute în așteptare."
+ },
+ {
+  "exam": "dbra",
+  "dom": "Lucrul cu Lakeflow Jobs",
+  "src": "https://docs.databricks.com/aws/en/jobs/scheduled",
+  "q": "Un job trebuie să ruleze în fiecare zi de lucru la 06:30, ora Bucureștiului, indiferent de schimbarea orei de vară. Ce se configurează?",
+  "ok": "Un declanșator programat, cu cron și fusul `Europe/Bucharest`",
+  "bad": [
+   [
+    "Un declanșator continuu, cu expresie cron și fusul orar `UTC`",
+    "Continuu înseamnă rulare neîntreruptă, nu program orar."
+   ],
+   [
+    "Un declanșator la sosirea fișierelor, cu cale și fusul orar `UTC`",
+    "Pornește la fișiere noi, nu la o oră fixă."
+   ],
+   [
+    "Un declanșator manual, cu expresie cron și fusul orar `UTC`",
+    "Rulările manuale nu urmează un program."
+   ]
+  ],
+  "e": "Programul cron cu fus orar explicit ține ora locală constantă și ajustează automat la trecerea la ora de vară."
+ },
+ {
+  "exam": "dbra",
+  "dom": "Lucrul cu Lakeflow Jobs",
+  "src": "https://docs.databricks.com/aws/en/jobs/continuous",
+  "q": "Un job de streaming trebuie să se repornească automat imediat după orice oprire sau eșec, cu un singur run activ. Ce tip de declanșator se alege?",
+  "ok": "Declanșatorul continuu (`continuous`), care repornește jobul după fiecare run",
+  "bad": [
+   [
+    "Declanșatorul programat (`scheduled`), care repornește jobul după fiecare run",
+    "Pornește doar la ore stabilite, fără repornire imediată."
+   ],
+   [
+    "Declanșatorul la sosirea fișierelor, care repornește jobul după fiecare run",
+    "Depinde de apariția fișierelor, nu de terminarea runului."
+   ],
+   [
+    "Declanșatorul manual, care repornește jobul după fiecare run",
+    "Cere pornire de către un utilizator."
+   ]
+  ],
+  "e": "În modul continuu, Lakeflow Jobs pornește un run nou imediat ce precedentul s-a încheiat, păstrând cel mult un run activ."
+ },
+ {
+  "exam": "dbra",
+  "dom": "Lucrul cu Lakeflow Jobs",
+  "src": "https://docs.databricks.com/aws/en/jobs/repair",
+  "q": "Un job cu zece taskuri a eșuat la al optulea, iar primele șapte au durat două ore. Cum se reia fără a repeta lucrul reușit?",
+  "ok": "Cu `Repair run`, care reexecută doar taskurile eșuate și dependentele lor",
+  "bad": [
+   [
+    "Cu `Run now`, care reexecută doar taskurile eșuate și dependentele lor",
+    "Pornește un run complet de la început."
+   ],
+   [
+    "Cu `Clone job`, care reexecută doar taskurile eșuate și dependentele lor",
+    "Creează o copie a jobului, nu reia runul."
+   ],
+   [
+    "Cu `Pause`, care reexecută doar taskurile eșuate și dependentele lor",
+    "Doar suspendă declanșatorul, nu reia taskuri."
+   ]
+  ],
+  "e": "Repararea păstrează rezultatele taskurilor reușite din același run, deci se reexecută doar partea eșuată și ce depinde de ea."
+ },
+ {
+  "exam": "dbra",
+  "dom": "Lucrul cu Lakeflow Jobs",
+  "src": "https://docs.databricks.com/aws/en/jobs/repair",
+  "q": "După un run eșuat, cauza este un parametru greșit al jobului, iar corecția trebuie aplicată la reluare. Ce permite `Repair run`?",
+  "ok": "Suprascrierea parametrilor jobului, la momentul reparării",
+  "bad": [
+   [
+    "Schimbarea declanșatorului jobului în timpul reparării runului",
+    "Declanșatorul nu se modifică prin reparare."
+   ],
+   [
+    "Ștergerea taskurilor reușite din istoricul runului reparat",
+    "Istoricul rămâne, iar taskurile reușite nu se șterg."
+   ],
+   [
+    "Redenumirea jobului pentru runul care se repară",
+    "Nu influențează parametrii folosiți la reexecutare."
+   ]
+  ],
+  "e": "Dialogul de reparare permite parametri noi, astfel că taskurile reexecutate primesc valoarea corectată."
+ },
+ {
+  "exam": "dbra",
+  "dom": "Lucrul cu Lakeflow Jobs",
+  "src": "https://docs.databricks.com/aws/en/jobs/retries",
+  "q": "Un task depinde de un API extern care eșuează intermitent, iar echipa vrea reîncercări automate cu pauză între ele. Ce se configurează la nivel de task?",
+  "ok": "Politica de reîncercări, cu număr maxim și interval de pauză",
+  "bad": [
+   [
+    "Un declanșator continuu, cu număr maxim de reîncercări și interval",
+    "Declanșatorul se setează pe job, nu pe task."
+   ],
+   [
+    "Un parametru de job, cu număr maxim de reîncercări și interval",
+    "Parametrii transmit valori, nu controlează reîncercările."
+   ],
+   [
+    "O condiție if/else, cu număr maxim de reîncercări și interval",
+    "Ramifică fluxul, nu reia taskuri eșuate."
+   ]
+  ],
+  "e": "Reîncercările automate ale taskului acoperă erorile trecătoare, fără intervenție manuală sau repair run."
+ },
+ {
+  "exam": "dbra",
+  "dom": "Lucrul cu Lakeflow Jobs",
+  "src": "https://docs.databricks.com/aws/en/jobs/notifications",
+  "q": "Echipa on-call trebuie anunțată pe Slack când un job eșuează. Ce element Lakeflow Jobs se folosește?",
+  "ok": "Notificări la eșec, trimise către o destinație de sistem precum Slack",
+  "bad": [
+   [
+    "Un task `for each`, trimis către o destinație de sistem precum Slack",
+    "Iterează valori, nu trimite alerte."
+   ],
+   [
+    "Un parametru de task, trimis către o destinație de sistem precum Slack",
+    "Transmite valori în cod, nu configurează alerte."
+   ],
+   [
+    "Un volum Unity Catalog, trimis către o destinație de sistem precum Slack",
+    "Stochează fișiere, nu gestionează notificări."
+   ]
+  ],
+  "e": "Notificările se leagă de evenimente ale jobului, iar destinațiile precum Slack sau email se configurează o dată și se reutilizează."
+ },
+ {
+  "exam": "dbra",
+  "dom": "Lucrul cu Lakeflow Jobs",
+  "src": "https://docs.databricks.com/aws/en/jobs/notifications",
+  "q": "Un job nu trebuie oprit dacă durează mai mult decât de obicei, dar echipa vrea un avertisment când depășește 45 de minute. Ce se setează?",
+  "ok": "Un prag de avertizare a duratei, fără oprirea runului",
+  "bad": [
+   [
+    "Un timeout de 45 de minute, care notifică la depășire",
+    "Timeout-ul anulează runul la depășire."
+   ],
+   [
+    "O limită de reîncercări, care notifică la depășire",
+    "Numără reluările, nu măsoară durata."
+   ],
+   [
+    "Un repair run automat, care notifică la depășire",
+    "Reexecută taskuri eșuate, nu avertizează la durată."
+   ]
+  ],
+  "e": "Pragul de avertizare doar notifică la depășire, în timp ce timeout-ul anulează runul."
+ },
+ {
+  "exam": "dbra",
+  "dom": "Lucrul cu Lakeflow Jobs",
+  "src": "https://docs.databricks.com/aws/en/jobs/parameters",
+  "q": "Un job rulează același notebook pentru mai multe regiuni, iar regiunea trebuie aleasă la lansare. Ce mecanism se folosește?",
+  "ok": "Un parametru de job `region`, citit cu `{{job.parameters.region}}`",
+  "bad": [
+   [
+    "Un secret al clusterului `region`, citit în task cu `{{secrets}}`",
+    "Secretele nu sunt parametri de rulare."
+   ],
+   [
+    "O variabilă globală Python `region`, definită în notebook",
+    "Valoarea ar fi fixă în cod, nu aleasă la lansare."
+   ],
+   [
+    "Un tabel `region`, recreat la începutul fiecărui run",
+    "Tabelele nu transmit valori către taskuri."
+   ]
+  ],
+  "e": "Parametrii jobului au valori implicite suprascriibile la lansare și sunt accesibili taskurilor prin referințe dinamice."
+ },
+ {
+  "exam": "dbra",
+  "dom": "Lucrul cu Lakeflow Jobs",
+  "src": "https://docs.databricks.com/aws/en/jobs/parameters",
+  "q": "Un notebook rulat ca task trebuie să citească valoarea parametrului `run_date` transmis de job. Ce apel Python folosește?",
+  "ok": "`dbutils.widgets.get(\"run_date\")`, care returnează valoarea parametrului",
+  "bad": [
+   [
+    "`dbutils.jobs.taskValues.get(\"run_date\")`, care returnează valoarea parametrului",
+    "Citește valori setate de alt task, nu parametri de job."
+   ],
+   [
+    "`spark.conf.set(\"run_date\")`, care returnează valoarea parametrului",
+    "Setează o configurare, nu citește un parametru."
+   ],
+   [
+    "`dbutils.fs.ls(\"run_date\")`, care returnează valoarea parametrului",
+    "Listează fișiere, nu citește parametri."
+   ]
+  ],
+  "e": "Parametrii transmiși unui notebook sunt expuși ca widgeturi, deci `dbutils.widgets.get` îi citește după nume."
+ },
+ {
+  "exam": "dbra",
+  "dom": "Lucrul cu Lakeflow Jobs",
+  "src": "https://docs.databricks.com/aws/en/jobs/task-values",
+  "q": "Taskul `extract` calculează numărul de rânduri, iar taskul următor trebuie să-l folosească. Ce apel din `extract` publică valoarea?",
+  "ok": "`dbutils.jobs.taskValues.set(key=\"row_count\", value=n)`",
+  "bad": [
+   [
+    "`dbutils.widgets.text(\"row_count\", n)`, apelat în `extract`",
+    "Creează un widget local, invizibil altor taskuri."
+   ],
+   [
+    "`spark.conf.get(\"row_count\")`, apelat în `extract`",
+    "Citește o configurare, nu publică o valoare."
+   ],
+   [
+    "`dbutils.notebook.getContext()`, apelat în `extract`",
+    "Returnează contextul curent, nu publică valori."
+   ]
+  ],
+  "e": "Task values permit unui task să trimită valori către cele din aval în același run, citite apoi cu `taskValues.get` și `taskKey`."
+ },
+ {
+  "exam": "dbra",
+  "dom": "Lucrul cu Lakeflow Jobs",
+  "src": "https://docs.databricks.com/aws/en/jobs/if-else",
+  "q": "Jobul trebuie să ruleze taskul `alert` doar dacă `extract` a produs mai mult de zero rânduri, altfel să sară peste el. Ce tip de task se adaugă?",
+  "ok": "Un task `If/else condition`, cu ramuri pentru rezultatele `true` și `false`",
+  "bad": [
+   [
+    "Un task `For each`, cu ramuri pentru rezultatele `true` și `false`",
+    "Iterează peste o listă, nu ramifică după condiție."
+   ],
+   [
+    "Un task `Run job`, cu ramuri pentru rezultatele `true` și `false`",
+    "Lansează alt job, fără evaluare de condiții."
+   ],
+   [
+    "Un task de tip `Pipeline`, cu ramuri pentru rezultatele `true` și `false`",
+    "Rulează un pipeline, nu evaluează condiții."
+   ]
+  ],
+  "e": "Taskul condițional compară două valori, de exemplu o valoare de task cu zero, iar dependențele se leagă de ramura `true` sau `false`."
+ },
+ {
+  "exam": "dbra",
+  "dom": "Lucrul cu Lakeflow Jobs",
+  "src": "https://docs.databricks.com/aws/en/jobs/if-else",
+  "q": "Condiția unui task `If/else` trebuie să compare numărul de rânduri publicat de `extract` cu 0. Cum se referă valoarea?",
+  "ok": "Prin referința dinamică `{{tasks.extract.values.row_count}}`",
+  "bad": [
+   [
+    "Prin referința dinamică `{{job.parameters.row_count}}` din job",
+    "Citește un parametru de job, nu valoarea publicată de task."
+   ],
+   [
+    "Prin referința dinamică `{{job.run_id}}` din contextul jobului",
+    "Returnează identificatorul runului, nu rândurile."
+   ],
+   [
+    "Prin referința dinamică `{{job.trigger.type}}` din contextul jobului",
+    "Indică tipul declanșatorului, nu rândurile."
+   ]
+  ],
+  "e": "Valorile publicate de taskuri se citesc cu `{{tasks.<cheie>.values.<nume>}}`, inclusiv în operanzii condițiilor."
+ },
+ {
+  "exam": "dbra",
+  "dom": "Lucrul cu Lakeflow Jobs",
+  "src": "https://docs.databricks.com/aws/en/jobs/for-each",
+  "q": "Un job trebuie să proceseze identic 40 de țări dintr-o listă, cu mai multe iterații simultan. Ce tip de task se folosește?",
+  "ok": "Un task `For each`, cu un task imbricat și limită de concurență",
+  "bad": [
+   [
+    "Un task `If/else condition`, cu un task imbricat și limită de concurență",
+    "Alege între două ramuri, nu repetă taskul."
+   ],
+   [
+    "Un task `Run job`, cu un task imbricat și limită de concurență",
+    "Pornește un singur job, nu iterează peste listă."
+   ],
+   [
+    "Patruzeci de joburi create manual, fiecare cu un parametru fix",
+    "Greu de întreținut și fără orchestrare unitară."
+   ]
+  ],
+  "e": "`For each` rulează taskul imbricat pentru fiecare element al intrării, iar setarea de concurență stabilește câte iterații rulează odată."
+ },
+ {
+  "exam": "dbra",
+  "dom": "Lucrul cu Lakeflow Jobs",
+  "src": "https://docs.databricks.com/aws/en/jobs/for-each",
+  "q": "Lista țărilor pentru un task `For each` este generată la runtime de un task anterior. Cum ajunge lista în iterator?",
+  "ok": "Taskul anterior publică lista ca task value, referită în iterator",
+  "bad": [
+   [
+    "Taskul anterior scrie lista într-un widget, referit ca intrare a iteratorului",
+    "Widgeturile sunt locale notebookului, nu se transmit între taskuri."
+   ],
+   [
+    "Lista se codifică în numele jobului, referit ca intrare a iteratorului",
+    "Numele jobului nu transportă date de rulare."
+   ],
+   [
+    "Lista se copiază manual în configurarea clusterului",
+    "Ar necesita modificări manuale la fiecare rulare."
+   ]
+  ],
+  "e": "Inputs poate referi un task value, deci lista dinamică generată în amonte devine intrarea iterației."
+ },
+ {
+  "exam": "dbra",
+  "dom": "Lucrul cu Lakeflow Jobs",
+  "src": "https://docs.databricks.com/aws/en/jobs/settings",
+  "q": "O rulare lentă a unui job programat nu s-a terminat când a venit ora următoare, iar echipa vrea ca noua rulare să aștepte, nu să fie omisă. Ce se activează?",
+  "ok": "Coada de rulări (`queue`), care păstrează rularea nouă până se eliberează slotul",
+  "bad": [
+   [
+    "Reîncercările automate, care păstrează rularea nouă până se eliberează slotul",
+    "Reiau taskuri eșuate, nu așteaptă un run activ."
+   ],
+   [
+    "Declanșatorul continuu, care păstrează rularea nouă până se eliberează slotul",
+    "Rulează non-stop și nu pune în coadă rulări programate."
+   ],
+   [
+    "Pragul de avertizare, care păstrează rularea nouă până se eliberează slotul",
+    "Doar notifică la durată, fără a ține runuri în așteptare."
+   ]
+  ],
+  "e": "Cu coada activată, runul nou așteaptă când se atinge limita de concurență, în loc să fie sărit."
+ },
+ {
+  "exam": "dbra",
+  "dom": "Lucrul cu Lakeflow Jobs",
+  "src": "https://docs.databricks.com/aws/en/jobs/run-job",
+  "q": "Un job de orchestrare trebuie să lanseze, ca etapă a sa, un alt job existent al echipei de date. Ce tip de task se adaugă?",
+  "ok": "Un task `Run job`, care pornește un alt job și așteaptă rezultatul",
+  "bad": [
+   [
+    "Un task `For each`, care pornește un alt job și așteaptă rezultatul",
+    "Repetă un task pe o listă, fără rol de lansare."
+   ],
+   [
+    "Un task `If/else condition`, care pornește un alt job și așteaptă rezultatul",
+    "Doar evaluează o condiție."
+   ],
+   [
+    "Un parametru de job, care pornește un alt job și așteaptă rezultatul",
+    "Un parametru transmite valori, nu lansează joburi."
+   ]
+  ],
+  "e": "`Run job` permite compunerea de joburi existente într-un flux mai mare, cu dependențe ca la orice task."
+ },
+ {
+  "exam": "dbra",
+  "dom": "Lucrul cu Lakeflow Jobs",
+  "src": "https://docs.databricks.com/aws/en/jobs/compute",
+  "q": "Un job cu cinci taskuri notebook rulează pe clustere separate, iar pornirea fiecăruia adaugă minute inutile. Ce reduce costul și timpul?",
+  "ok": "Un cluster de job partajat între taskuri, sau compute serverless",
+  "bad": [
+   [
+    "Un cluster all-purpose partajat între taskuri și utilizatori interactivi",
+    "Costă mai mult și intră în conflict cu munca interactivă."
+   ],
+   [
+    "Un cluster dedicat, creat manual pentru fiecare task",
+    "Păstrează pornirea repetată pe care echipa vrea s-o elimine."
+   ],
+   [
+    "Un notebook unic, cu toate taskurile lipite într-un singur task",
+    "Pierde dependențele, reîncercările și reparația pe task."
+   ]
+  ],
+  "e": "Taskurile pot refolosi același cluster de job, iar serverless elimină aproape complet timpul de pornire."
+ }
+]

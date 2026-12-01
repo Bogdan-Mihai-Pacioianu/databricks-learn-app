@@ -2,7 +2,7 @@
 <html lang="ro" data-theme="dark" data-style="retro">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>DataEng Learn</title>
 <style>
 :root{
@@ -38,6 +38,10 @@ body{
   padding-bottom:calc(58px + var(--sab));
   overscroll-behavior-y:none;
 }
+/* 2.6.0: fără zoom cu două degete sau dublă atingere (mărimea textului se alege din Setări), fără efectul de
+   „tragere” la capătul paginii și fără bara de derulare afișată */
+html,body{overscroll-behavior:none;touch-action:pan-x pan-y;scrollbar-width:none}
+html::-webkit-scrollbar,body::-webkit-scrollbar{display:none;width:0;height:0}
 body.loading{opacity:0}
 h1,h2,h3{margin:0;font-weight:650}
 p{margin:.45em 0}
@@ -820,6 +824,83 @@ section:not([hidden]) > .wrap{animation:intra .18s ease-out}
 .fx-dx-title160{margin:14px 0 6px}.fx-track160{margin:0 0 12px}
 </style>
 <style>p > a:only-child,.career-resource142 > a{display:inline-block;min-height:36px;padding:8px 0;line-height:1.3}</style>
+<style id="atlas163-css">
+/* 1.57.0: Hartă — capitole și fișa conceptului */
+.atlas-row163{display:flex;flex-direction:column;align-items:stretch;gap:4px;width:100%;text-align:left;cursor:pointer;margin:0 0 10px}
+.atlas-row163 progress{width:100%;height:6px}
+.atlas-title163{font-weight:600;overflow-wrap:anywhere}
+.atlas-h163{margin:6px 0 8px;overflow-wrap:anywhere}
+.atlas-crumbs163{display:flex;flex-wrap:wrap;align-items:center;gap:2px;margin:4px 0 10px;font-size:.9em}
+.atlas-link163{background:none;border:0;padding:6px 2px;color:var(--accent-txt);text-decoration:underline;cursor:pointer;font:inherit;min-height:40px;text-align:left}
+.atlas-chips163{display:flex;gap:6px;overflow-x:auto;padding:4px 0 10px;position:sticky;top:0;z-index:2;background:var(--bg,#0f1724)}
+.atlas-chip163{white-space:nowrap;flex:0 0 auto;min-height:40px}
+.atlas-sec163{scroll-margin-top:64px;margin:0 0 12px}
+.atlas-sec163 .btn{margin:6px 0 0;width:100%}
+.atlas-termdef163{margin:6px 0}
+.atlas-src163{display:block;padding:8px 0;overflow-wrap:anywhere;color:var(--accent-txt);text-decoration:underline}
+.atlas-fresh163.stale,.atlas-stale163{color:var(--hard,#f5a524)}
+.atlas-stale163{font-size:.85em}
+.atlas-eyebrow163{text-transform:uppercase;letter-spacing:.06em;font-size:.78em;margin:0}
+.atlas-practice163{width:100%;margin:0 0 12px}
+.atlas-term163,.atlas-rel163{margin:4px 4px 0 0}
+</style>
+<style id="plan166-css">
+/* 1.58: planul zilei, examenul țintă, configurarea și acțiunile examenului */
+.short166{width:100%;margin-top:8px}
+.target166 progress{width:100%;height:8px}
+.target-count166{font-size:1.25em;font-weight:700;margin:4px 0}
+.target-est166{margin:6px 0}
+.target166 .btn{width:100%;margin-top:8px}
+.more166>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600}
+.su-field166{display:flex;flex-direction:column;gap:6px;margin:12px 0}
+.su-field166 select,.su-field166 input{min-height:48px;font:inherit;padding:8px;border-radius:10px}
+.exam-dock166{position:fixed;left:0;right:0;bottom:0;z-index:5;display:flex;gap:8px;padding:10px 16px calc(10px + var(--sab,0px));background:var(--surface,#162030);border-top:1px solid var(--line,#2a3a52)}
+.exam-dock166 .btn{flex:1;min-height:48px}
+.has-dock166{padding-bottom:96px}
+.ro-badge167{display:inline-block;font-size:.72em;font-weight:700;letter-spacing:.06em;padding:2px 6px;border:1px solid var(--muted,#8a99ad);border-radius:6px;color:var(--muted,#8a99ad);margin:0 0 6px}
+</style>
+<style id="nav168-css">
+/* 1.60: navigarea nouă — grupuri de chipuri, centrul Exersează, rezumatul din Statistici */
+.learn-groups168{display:flex;flex-direction:column;gap:6px;margin:0 0 10px}
+.learn-group168{display:flex;flex-direction:column;gap:3px}
+.learn-group-l168{font-size:.72em;letter-spacing:.08em;text-transform:uppercase;color:var(--muted,#8a99ad)}
+.learning-tabs.chips168{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.learning-tabs.chips168 .seg-b{flex:0 0 auto;min-width:76px;padding:8px 10px}
+.hub168{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 16px}
+.hub168 .hub-b168{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;min-height:64px;padding:10px 12px}
+.hub168 .hub-b168 small{opacity:.8;font-weight:400}
+.hub168 .hub-wide168{grid-column:1 / -1}
+.stats-sum168{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 14px}
+.ls-kicker.hide168{visibility:hidden}
+</style>
+<style id="a11y170-css">
+/* 1.61 (A4): accesibilitate */
+.sr-only{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.mark170{font-weight:700}
+.opt.ok .mark170{color:var(--good)}.opt.rau .mark170{color:var(--again)}
+.opt[aria-disabled="true"]{cursor:default}
+.md pre.code code{font-size:max(13px,.85em)}
+.md pre.code:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.wrap-code170 .md pre.code code{white-space:pre-wrap;word-break:break-word}
+.kb-open170 .ls-fb{display:none}
+.term-origin h3{color:var(--txt)}
+html[data-style="classic"] .btn,html[data-style="classic"] .opt,html[data-style="classic"] .seg-b{min-height:48px}
+body{font-size:max(12px,calc(15px * var(--fs)))}
+.pick-hint170{margin:0 0 6px}
+/* 2.4.0 (E7): ținte de atingere — linkurile din textul surselor și butonul „Indiciu” */
+.kata-source141 a{display:inline-block;min-height:44px;padding:12px 2px;line-height:1.3}
+#ls-alt{min-height:44px}
+.conf170{display:flex;align-items:center;gap:8px;margin:10px 0}.conf170 .conf-b170{min-height:44px}.conf170 .conf-b170.on{border-color:var(--accent);background:var(--surface2)}
+.trap170{border-left:4px solid var(--again);padding-left:10px}
+.calib170 progress{width:100%;height:8px}
+</style>
+<style id="safety164">
+/* 1.54.0: ecranul de recuperare și mesajul de eroare al unui ecran */
+.recovery164{position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.72);display:flex;align-items:center;justify-content:center;padding:16px}
+.recovery164-card{background:var(--card,#1b2433);color:var(--txt,#fff);border-radius:14px;padding:20px;max-width:520px;width:100%;display:flex;flex-direction:column;gap:10px}
+.recovery164-card .btn{min-height:48px}
+.error164{border-color:var(--again,#e5484d)}
+</style>
 </head>
 <body class="loading">
 
@@ -837,9 +918,11 @@ section:not([hidden]) > .wrap{animation:intra .18s ease-out}
 <!-- CARDURI -->
 <section id="sc-browse" hidden>
   <div class="wrap">
+    <div id="practice-hub168"></div>
+    <h2 class="sec-title" id="browse-title168">Carduri</h2>
     <div class="filters">
       <input id="browse-q" type="search" placeholder="Caută în carduri…" autocomplete="off">
-      <select id="browse-deck"><option value="">Toate deck-urile</option></select>
+      <select id="browse-deck"><option value="">Toate domeniile</option></select>
     </div>
     <div class="bar-actions">
       <span class="muted" id="browse-count"></span>
@@ -920,7 +1003,7 @@ section:not([hidden]) > .wrap{animation:intra .18s ease-out}
       <div class="muted" style="margin-top:6px">Alegi din nou domeniile, nivelul și obiectivul.</div>
     </div>
 
-    <h2 class="sec-title">Deck-uri active</h2>
+    <h2 class="sec-title">Domenii active</h2>
     <div class="srow" id="set-decks"></div>
 
     <h2 class="sec-title">Afișare</h2>
@@ -931,6 +1014,37 @@ section:not([hidden]) > .wrap{animation:intra .18s ease-out}
           <option value="light">Luminoasă</option>
           <option value="auto">După sistem</option>
         </select></div>
+    </div>
+    <div class="srow" id="set-reminder-row171" hidden>
+      <label class="srow-h" for="set-reminder171"><span>Memento zilnic</span><input type="checkbox" id="set-reminder171"></label>
+      <div class="srow-h"><span>Ora</span><input type="time" id="set-reminder-time171" aria-label="Ora memento-ului"></div>
+      <div class="muted" style="margin-top:6px">O notificare pe telefon, în fiecare zi la ora aleasă.</div>
+    </div>
+    <div class="srow">
+      <label class="srow-h" for="set-conf170"><span>Întreabă cât de sigur sunt</span><input type="checkbox" id="set-conf170"></label>
+      <div class="muted" style="margin-top:6px">Înainte de verificare alegi „Sigur” sau „Nesigur”. Răspunsurile nimerite fără să fii sigur revin la recapitulare.</div>
+    </div>
+    <div class="srow">
+      <label class="srow-h" for="set-wrap170"><span>Înfășoară liniile de cod</span><input type="checkbox" id="set-wrap170"></label>
+      <div class="muted" style="margin-top:6px">Liniile lungi trec pe rândul următor, fără derulare pe orizontală.</div>
+    </div>
+    <div class="srow">
+      <div class="srow-h"><span>Limba aplicației</span>
+        <select id="set-lang" aria-label="Limba aplicației">
+          <option value="ro">Română</option>
+          <option value="en">English</option>
+        </select>
+      </div>
+    </div>
+    <div class="srow" id="set-target-row166">
+      <div class="srow-h"><span>Examen țintă</span>
+        <select id="set-target166" aria-label="Examen țintă"><option value="">Niciunul (curs)</option></select>
+      </div>
+      <div class="srow-h"><span>Data examenului</span><input type="date" id="set-target-date166" aria-label="Data examenului"></div>
+      <div class="srow-h"><span>Minute pe zi</span>
+        <select id="set-minutes166" aria-label="Minute pe zi"><option value="10">10 min</option><option value="15">15 min</option><option value="20">20 min</option><option value="30">30 min</option><option value="45">45 min</option><option value="60">60 min</option></select>
+      </div>
+      <div class="muted" style="margin-top:6px">Planul zilei se construiește după examen și minutele alese.</div>
     </div>
     <div class="srow">
       <div class="srow-h"><span>Aspect</span>
@@ -947,6 +1061,8 @@ section:not([hidden]) > .wrap{animation:intra .18s ease-out}
           <option value="1">Normal</option>
           <option value="1.12">Mare</option>
           <option value="1.25">Foarte mare</option>
+          <option value="1.4">Uriaș</option>
+          <option value="1.6">Maxim</option>
         </select></div>
     </div>
 
@@ -963,7 +1079,7 @@ section:not([hidden]) > .wrap{animation:intra .18s ease-out}
       <button class="btn mini danger" id="set-reset">Resetează progresul</button>
       <div class="muted" style="margin-top:6px">Șterge progresul cursurilor, XP, repetițiile, jurnalul și seria, încercările, ciornele SQL/Python și dovezile/notițele proiectelor. Cardurile proprii și notele personale din bibliotecă rămân. Exportă un backup înainte, dacă vrei să poți reveni.</div>
     </div>
-    <p class="muted center" style="margin:14px 0 4px">DataEng Learn · 1.53.0 · învățare offline, progres salvat pe telefon</p>
+    <p class="muted center" style="margin:14px 0 4px">DataEng Learn · 2.8.0 · învățare offline, progres salvat pe telefon</p>
   </div>
 </section>
 
@@ -971,8 +1087,8 @@ section:not([hidden]) > .wrap{animation:intra .18s ease-out}
 <!-- pictogramele se injectează din app.js (setul SVG), ca să fie identice pe orice telefon -->
 <nav id="nav" aria-label="Secțiuni">
   <button id="tab-home" class="on" data-ico="tinta" aria-current="page"><span class="ic"></span>Azi</button>
-  <button id="tab-learn" data-ico="invata"><span class="ic"></span>Învață</button>
-  <button id="tab-browse" data-ico="carduri"><span class="ic"></span>Carduri</button>
+  <button id="tab-learn" data-ico="graf"><span class="ic"></span>Hartă</button>
+  <button id="tab-browse" data-ico="eprubeta"><span class="ic"></span>Exersează</button>
   <button id="tab-stats" data-ico="statistici"><span class="ic"></span>Statistici</button>
   <button id="tab-settings" data-ico="setari"><span class="ic"></span>Setări</button>
 </nav>
@@ -1017,7 +1133,7 @@ section:not([hidden]) > .wrap{animation:intra .18s ease-out}
   </div>
   <div id="ls-scroll"><div id="ls-body"></div></div>
   <div class="ls-foot">
-    <div class="ls-fb" id="ls-fb" hidden></div>
+    <div class="ls-fb" id="ls-fb" role="status" aria-live="polite" hidden></div>
     <button class="btn big primary" id="ls-go" style="margin:0">Continuă</button>
     <div id="ls-rate" hidden></div>
     <button id="ls-alt" hidden></button>
@@ -1063,7 +1179,7 @@ section:not([hidden]) > .wrap{animation:intra .18s ease-out}
   <div class="sheet">
     <div class="sheet-h"><b id="ed-title">Card nou</b></div>
     <div class="sheet-b">
-      <div class="field"><label for="ed-deck">Deck</label><select id="ed-deck"></select></div>
+      <div class="field"><label for="ed-deck">Domeniu</label><select id="ed-deck"></select></div>
       <div class="field"><label for="ed-q">Întrebare</label>
         <textarea id="ed-q" placeholder="Ce verifici?"></textarea></div>
       <div class="field"><label for="ed-a">Răspuns</label>
@@ -1080,10 +1196,15 @@ section:not([hidden]) > .wrap{animation:intra .18s ease-out}
 
 <div id="toast"></div>
 
+<script src="i18n-en164.js"></script>
+<script src="i18n164.js"></script>
 <script src="cards.js"></script>
 <script src="balance161.js"></script>
 <script src="enrich157.js"></script>
-<script src="objectives163.js"></script>
+<script src="fixes164.js"></script>
+<script src="objectives168.js"></script>
+<script>if (window.__t && window.__t.lang === "en") document.write('<script src="i18n-en-content167.js"><\/script>');</script>
+<script src="i18n-content167.js"></script>
 <script src="practice141.js"></script>
 <script src="career142.js"></script>
 <script src="courses145-data.js"></script>
@@ -1093,6 +1214,7 @@ section:not([hidden]) > .wrap{animation:intra .18s ease-out}
 <script src="glossary133.js"></script>
 <script src="dictionary156.js"></script>
 <script src="resources156.js"></script>
+<script src="atlas163.js"></script>
 <script src="atelier159.js"></script>
 <script src="app.js"></script>
 </body>

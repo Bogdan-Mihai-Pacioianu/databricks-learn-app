@@ -1,0 +1,274 @@
+{
+ "sparkcert": {
+  "tspk-01": [
+   0
+  ],
+  "tspk-02": [
+   1
+  ],
+  "tspk-04": [
+   2
+  ],
+  "tspk-06": [
+   3
+  ],
+  "v117-test-sparkcert-01": [
+   0
+  ],
+  "v117-test-sparkcert-02": [
+   0
+  ],
+  "v117-test-sparkcert-03": [
+   0
+  ],
+  "skill119-fa235fcf870e-q-understand-sparkcert": [
+   1
+  ],
+  "skill119-fa235fcf870e-q-apply-sparkcert": [
+   1
+  ],
+  "skill119-fa235fcf870e-q-debug-sparkcert": [
+   1
+  ],
+  "skill119-fa235fcf870e-q-design-sparkcert": [
+   1
+  ],
+  "skill119-84e76e38736f-q-understand-sparkcert": [
+   0
+  ],
+  "skill119-84e76e38736f-q-apply-sparkcert": [
+   0
+  ],
+  "skill119-84e76e38736f-q-debug-sparkcert": [
+   0
+  ],
+  "skill119-84e76e38736f-q-design-sparkcert": [
+   0
+  ],
+  "skill119-5e162bb78034-q-understand-sparkcert": [
+   0
+  ],
+  "skill119-5e162bb78034-q-apply-sparkcert": [
+   0
+  ],
+  "skill119-5e162bb78034-q-debug-sparkcert": [
+   0
+  ],
+  "skill119-5e162bb78034-q-design-sparkcert": [
+   0
+  ],
+  "skill119-ba4c1bc30a71-q-understand-sparkcert": [
+   0
+  ],
+  "skill119-ba4c1bc30a71-q-apply-sparkcert": [
+   0
+  ],
+  "skill119-ba4c1bc30a71-q-debug-sparkcert": [
+   0
+  ],
+  "skill119-ba4c1bc30a71-q-design-sparkcert": [
+   0
+  ],
+  "skill119-bfa63a822db3-q-understand-sparkcert": [
+   0,
+   2
+  ],
+  "skill119-bfa63a822db3-q-apply-sparkcert": [
+   0,
+   2
+  ],
+  "skill119-bfa63a822db3-q-debug-sparkcert": [
+   0,
+   2
+  ],
+  "skill119-bfa63a822db3-q-design-sparkcert": [
+   0,
+   2
+  ],
+  "skill119-6561456f83b5-q-understand-sparkcert": [
+   0
+  ],
+  "skill119-6561456f83b5-q-apply-sparkcert": [
+   0
+  ],
+  "skill119-6561456f83b5-q-debug-sparkcert": [
+   0
+  ],
+  "skill119-6561456f83b5-q-design-sparkcert": [
+   0
+  ],
+  "skill119-09fbdcfd78c7-q-understand-sparkcert": [
+   0
+  ],
+  "skill119-09fbdcfd78c7-q-apply-sparkcert": [
+   0
+  ],
+  "skill119-09fbdcfd78c7-q-debug-sparkcert": [
+   0
+  ],
+  "skill119-09fbdcfd78c7-q-design-sparkcert": [
+   0
+  ],
+  "skill119-186a9f0564c5-q-understand-sparkcert": [
+   3
+  ],
+  "skill119-186a9f0564c5-q-apply-sparkcert": [
+   3
+  ],
+  "skill119-186a9f0564c5-q-debug-sparkcert": [
+   3
+  ],
+  "skill119-186a9f0564c5-q-design-sparkcert": [
+   3
+  ],
+  "skill119-cba19f16da33-q-understand-sparkcert": [
+   3
+  ],
+  "skill119-cba19f16da33-q-apply-sparkcert": [
+   3
+  ],
+  "skill119-cba19f16da33-q-debug-sparkcert": [
+   3
+  ],
+  "skill119-cba19f16da33-q-design-sparkcert": [
+   3
+  ],
+  "skill119-8c4ebd2d0337-q-understand-sparkcert": [
+   0
+  ],
+  "skill119-8c4ebd2d0337-q-apply-sparkcert": [
+   3,
+   0
+  ],
+  "skill119-8c4ebd2d0337-q-debug-sparkcert": [
+   3,
+   0
+  ],
+  "skill119-8c4ebd2d0337-q-design-sparkcert": [
+   3,
+   0
+  ],
+  "skill119-f393611f1d35-q-understand-sparkcert": [
+   0,
+   1
+  ],
+  "skill119-f393611f1d35-q-apply-sparkcert": [
+   0,
+   1
+  ],
+  "skill119-f393611f1d35-q-debug-sparkcert": [
+   0,
+   1
+  ],
+  "skill119-f393611f1d35-q-design-sparkcert": [
+   0,
+   1
+  ],
+  "skill119-389cfbf2be01-q-understand-sparkcert": [
+   0
+  ],
+  "skill119-389cfbf2be01-q-apply-sparkcert": [
+   0
+  ],
+  "skill119-389cfbf2be01-q-debug-sparkcert": [
+   0
+  ],
+  "skill119-389cfbf2be01-q-design-sparkcert": [
+   0
+  ],
+  "skill119-4ae94ae14d13-q-understand-sparkcert": [
+   0
+  ],
+  "skill119-4ae94ae14d13-q-apply-sparkcert": [
+   0
+  ],
+  "skill119-4ae94ae14d13-q-debug-sparkcert": [
+   0
+  ],
+  "skill119-4ae94ae14d13-q-design-sparkcert": [
+   0
+  ],
+  "q125-spark-01": [
+   1
+  ],
+  "q125-spark-02": [
+   1
+  ],
+  "q125-spark-03": [
+   1
+  ],
+  "q125-spark-04": [
+   1
+  ],
+  "q125-spark-05": [
+   3
+  ],
+  "q125-spark-06": [
+   1
+  ],
+  "q125-spark-07": [
+   1
+  ],
+  "q125-spark-08": [
+   3
+  ],
+  "q125-spark-09": [
+   0
+  ],
+  "q125-spark-10": [
+   2
+  ],
+  "q125-spark-11": [
+   0
+  ],
+  "q125-spark-12": [
+   0,
+   1
+  ],
+  "q125-spark-13": [
+   0
+  ],
+  "q125-spark-14": [
+   2
+  ],
+  "q125-spark-15": [
+   0
+  ],
+  "q125-spark-16": [
+   0
+  ],
+  "q125-spark-17": [
+   0
+  ],
+  "q125-spark-18": [
+   0
+  ],
+  "q125-spark-19": [
+   0
+  ],
+  "q125-spark-20": [
+   0
+  ],
+  "q125-spark-21": [
+   2
+  ],
+  "q125-spark-22": [
+   0
+  ],
+  "q125-spark-23": [
+   0
+  ],
+  "q125-spark-24": [
+   0
+  ],
+  "q125-spark-25": [
+   0
+  ],
+  "q125-spark-26": [
+   1
+  ],
+  "q125-spark-40": [
+   2
+  ]
+ }
+}

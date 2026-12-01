@@ -1,0 +1,882 @@
+[
+ {
+  "exam": "sparkcert",
+  "dom": "Arhitectura Spark",
+  "src": "https://spark.apache.org/docs/latest/cluster-overview.html",
+  "q": "Un job apelează `df.collect()` pe un DataFrame de 200 GB și cade cu OutOfMemoryError pe driver. Ce modificare păstrează datele distribuite?",
+  "ok": "Scrii rezultatul direct cu `df.write.saveAsTable(\"rez\")`.",
+  "bad": [
+   [
+    "Înlocuiești apelul cu `df.toPandas()`, care aduce datele în Pandas.",
+    "Tot aduce toate rândurile pe driver."
+   ],
+   [
+    "Adăugarea `df.cache()` înaintea apelului `collect()` din cod.",
+    "Cache-ul nu elimină colectarea pe driver."
+   ],
+   [
+    "Creșterea numărului de executori din configurația clusterului.",
+    "Driverul rămâne punctul care primește datele."
+   ]
+  ],
+  "e": "`collect()` și `toPandas()` mută toate rândurile în memoria driverului, deci problema nu se rezolvă cu mai mulți executori. Scrierea de pe executori evită driverul complet."
+ },
+ {
+  "exam": "sparkcert",
+  "dom": "Arhitectura Spark",
+  "src": "https://spark.apache.org/docs/latest/rdd-programming-guide.html",
+  "q": "Într-un plan de execuție vrei să știi unde apare o graniță de stage nouă. Care dintre operații forțează un shuffle?",
+  "ok": "`df.groupBy(\"tara\").count()`, deoarece regrupează rândurile după cheie.",
+  "bad": [
+   [
+    "`df.filter(col(\"vanzari\") > 0)`, fiindcă filtrul reorganizează rândurile.",
+    "filter este transformare îngustă, fără shuffle."
+   ],
+   [
+    "`df.withColumn(\"x\", col(\"a\") * 2)`, fiindcă adaugă o coloană.",
+    "Se calculează per partiție, fără mutare de date."
+   ],
+   [
+    "`df.select(\"tara\", \"vanzari\")`, fiindcă schimbă schema de ieșire.",
+    "select este îngust și rămâne în același stage."
+   ]
+  ],
+  "e": "Transformările late (groupBy, join, repartition) cer ca rândurile cu aceeași cheie să ajungă în aceeași partiție, deci apare un shuffle și un stage nou. Cele înguste se execută în același stage."
+ },
+ {
+  "exam": "sparkcert",
+  "dom": "Arhitectura Spark",
+  "src": "https://spark.apache.org/docs/latest/rdd-programming-guide.html",
+  "q": "Un notebook rulează `df = spark.read.parquet(p).filter(\"a > 1\")` și termină în câteva milisecunde pe un set de date uriaș. Când se citesc efectiv fișierele?",
+  "ok": "La prima acțiune aplicată pe df, de exemplu `df.count()`.",
+  "bad": [
+   [
+    "Imediat la apelul `spark.read.parquet(p)`, înainte de filtrare.",
+    "Citirea este planificată, nu executată."
+   ],
+   [
+    "Imediat la `filter`, când se evaluează condiția pe date.",
+    "filter este o transformare leneșă."
+   ],
+   [
+    "La crearea obiectului `SparkSession`, la pornirea aplicației.",
+    "Sesiunea nu citește date din sursă."
+   ]
+  ],
+  "e": "Spark construiește doar planul logic până la o acțiune (count, collect, write), apoi îl optimizează și îl rulează. De aceea codul de mai sus se întoarce imediat."
+ },
+ {
+  "exam": "sparkcert",
+  "dom": "Arhitectura Spark",
+  "src": "https://spark.apache.org/docs/latest/cluster-overview.html",
+  "q": "Un stage are 200 de partiții, iar clusterul are 4 executori cu câte 4 nuclee fiecare. Câte taskuri din acest stage rulează simultan?",
+  "ok": "16 taskuri, iar restul așteaptă în coadă până se eliberează sloturi.",
+  "bad": [
+   [
+    "200 de taskuri, fiindcă fiecare partiție primește un task imediat.",
+    "Paralelismul e limitat de nucleele disponibile."
+   ],
+   [
+    "4 taskuri, câte unul pe fiecare executor din cluster în paralel.",
+    "Fiecare nucleu poate rula un task deodată."
+   ],
+   [
+    "1 task, fiindcă un stage rulează serial pe toate partițiile lui.",
+    "Taskurile unui stage rulează în paralel."
+   ]
+  ],
+  "e": "Un task ocupă un nucleu, deci paralelismul maxim este executori × nuclee = 16. Celelalte 184 de taskuri se programează pe măsură ce sloturile se eliberează."
+ },
+ {
+  "exam": "sparkcert",
+  "dom": "Arhitectura Spark",
+  "src": "https://spark.apache.org/docs/latest/api/python/reference/pyspark.sql/api/pyspark.sql.DataFrame.coalesce.html",
+  "q": "Un job scrie 2000 de fișiere mici, iar echipa vrea circa 20 fără shuffle complet înainte de scriere. Ce apel se potrivește?",
+  "ok": "`df.coalesce(20)`, care reduce partițiile fără a muta toate datele.",
+  "bad": [
+   [
+    "`df.repartition(20)`, care redistribuie toate rândurile în rețea.",
+    "Face shuffle complet, contrar cerinței."
+   ],
+   [
+    "`df.sortWithinPartitions(\"id\")`, care ordonează fiecare partiție.",
+    "Nu schimbă numărul de partiții."
+   ],
+   [
+    "`df.cache()`, care păstrează datele în memoria executorilor.",
+    "Nu influențează numărul de fișiere scrise."
+   ]
+  ],
+  "e": "`coalesce` unește partiții existente și evită shuffle-ul complet, deci e ieftin pentru reducerea numărului de fișiere. `repartition` redistribuie tot setul prin rețea."
+ },
+ {
+  "exam": "sparkcert",
+  "dom": "Arhitectura Spark",
+  "src": "https://spark.apache.org/docs/latest/sql-performance-tuning.html",
+  "q": "Cu AQE activ (implicit), o agregare pe date mici produce 200 de partiții de shuffle de câțiva KB fiecare. Ce face AQE?",
+  "ok": "Comasează la runtime partițiile mici de după shuffle, pe statistici.",
+  "bad": [
+   [
+    "Crește numărul partițiilor la 2000 pentru un paralelism mai mare.",
+    "AQE reduce, nu crește partițiile mici."
+   ],
+   [
+    "Reface planul logic la compilare, înainte de a rula vreun stage.",
+    "AQE lucrează la runtime, nu la compilare."
+   ],
+   [
+    "Elimină shuffle-ul și rulează agregarea într-un singur task.",
+    "Shuffle-ul rămâne, doar partițiile se comasează."
+   ]
+  ],
+  "e": "AQE folosește statisticile măsurate după fiecare stage de shuffle și unește partițiile mici până la dimensiunea țintă. Astfel scade numărul de taskuri inutile."
+ },
+ {
+  "exam": "sparkcert",
+  "dom": "Arhitectura Spark",
+  "src": "https://spark.apache.org/docs/latest/sql-performance-tuning.html",
+  "q": "La un join, o singură cheie conține 60% din rânduri, iar un task rulează mult mai mult decât restul. Ce mecanism din Spark ajută fără modificarea codului?",
+  "ok": "AQE împarte partiția asimetrică în subpartiții la join (`skewJoin`).",
+  "bad": [
+   [
+    "AQE mută joinul în driver pentru a evita taskul lent de pe executor.",
+    "Driverul nu execută joinul."
+   ],
+   [
+    "AQE sortează tabelele la citire pentru a distribui cheia dominantă.",
+    "Sortarea nu repartizează o cheie dominantă."
+   ],
+   [
+    "AQE elimină cheia dominantă din rezultat înainte de efectuarea joinului.",
+    "Rezultatul trebuie să rămână complet corect."
+   ]
+  ],
+  "e": "Cu `spark.sql.adaptive.skewJoin.enabled`, AQE detectează partițiile mult mai mari decât mediana și le sparge în bucăți. Mai multe taskuri procesează apoi cheia dominantă în paralel."
+ },
+ {
+  "exam": "sparkcert",
+  "dom": "Arhitectura Spark",
+  "src": "https://spark.apache.org/docs/latest/cluster-overview.html",
+  "q": "Un script rulează `df.count()` și apoi `df.show()` pe același DataFrame, fără cache. Câte joburi Spark apar pentru aceste două linii?",
+  "ok": "Cel puțin două, câte unul pentru fiecare acțiune apelată.",
+  "bad": [
+   [
+    "Unul singur, deoarece DataFrame-ul este același în ambele linii.",
+    "Fiecare acțiune declanșează propriul job."
+   ],
+   [
+    "Zero, deoarece joburile apar doar la scrierea datelor în tabel.",
+    "count și show sunt acțiuni care declanșează joburi."
+   ],
+   [
+    "Unul pentru fiecare transformare din planul DataFrame-ului.",
+    "Joburile se declanșează de acțiuni, nu de transformări."
+   ]
+  ],
+  "e": "Fiecare acțiune creează un job care evaluează din nou planul, dacă datele nu sunt în cache. Transformările doar extind planul."
+ },
+ {
+  "exam": "sparkcert",
+  "dom": "Arhitectura Spark",
+  "src": "https://spark.apache.org/docs/latest/rdd-programming-guide.html",
+  "q": "Un DataFrame reutilizat în trei interogări primește `df.cache()` imediat după definire, dar Spark UI nu arată date în memorie. De ce?",
+  "ok": "Cache-ul este leneș și se populează abia la prima acțiune pe df.",
+  "bad": [
+   [
+    "Cache-ul funcționează doar pe RDD-uri, nu și pe DataFrame-uri.",
+    "DataFrame-urile se pot pune în cache."
+   ],
+   [
+    "Cache-ul se activează doar după ce se repornește sesiunea.",
+    "Nu cere repornirea sesiunii."
+   ],
+   [
+    "Cache-ul se aplică doar datelor mai mici de 1 MB per partiție.",
+    "Nu există o asemenea limită de dimensiune."
+   ]
+  ],
+  "e": "`cache()` doar marchează planul pentru stocare, iar materializarea se face la prima acțiune. Interogările următoare citesc apoi din memorie."
+ },
+ {
+  "exam": "sparkcert",
+  "dom": "Arhitectura Spark",
+  "src": "https://spark.apache.org/docs/latest/configuration.html",
+  "q": "Un task dintr-un stage eșuează din cauza unui executor pierdut. Ce face Spark implicit cu taskul respectiv?",
+  "ok": "Îl reprogramează, implicit de până la 4 ori, pe alt executor.",
+  "bad": [
+   [
+    "Oprește imediat aplicația și raportează eroarea către driver.",
+    "Spark încearcă mai întâi retry-uri."
+   ],
+   [
+    "Ignoră partiția pierdută și continuă cu rezultate parțiale.",
+    "Datele nu se omit; taskul se reia."
+   ],
+   [
+    "Reia întregul job de la primul stage, indiferent de eroare.",
+    "Se reia doar taskul sau stage-ul afectat."
+   ]
+  ],
+  "e": "`spark.task.maxFailures` are valoarea implicită 4, iar taskul eșuat se reprogramează adesea pe alt executor. Aplicația cade doar dacă limita se depășește."
+ },
+ {
+  "exam": "sparkcert",
+  "dom": "Arhitectura Spark",
+  "src": "https://spark.apache.org/docs/latest/api/python/user_guide/sql/arrow_pandas.html",
+  "q": "Un DataFrame aplică un UDF Python obișnuit pe o coloană. Unde rulează efectiv codul UDF-ului?",
+  "ok": "Pe executori, în procese Python worker separate de JVM.",
+  "bad": [
+   [
+    "Pe driver, secvențial, după ce rândurile sunt aduse acolo.",
+    "Funcția se execută distribuit pe executori."
+   ],
+   [
+    "În JVM-ul executorului, compilat automat în bytecode Java.",
+    "Codul Python rulează în procese Python."
+   ],
+   [
+    "În metastore, la citirea metadatelor tabelului de intrare.",
+    "Metastore nu execută cod utilizator."
+   ]
+  ],
+  "e": "Executorii pornesc procese Python worker și trimit rândurile (sau loturile Arrow) între JVM și Python. De aceea UDF-urile Python adaugă cost de serializare."
+ },
+ {
+  "exam": "sparkcert",
+  "dom": "Arhitectura Spark",
+  "src": "https://spark.apache.org/docs/latest/sql-performance-tuning.html",
+  "q": "După un join, stage-urile de shuffle au partiții foarte mici și multe taskuri scurte. Care setare controlează numărul de partiții de după shuffle în SQL/DataFrame?",
+  "ok": "`spark.conf.set(\"spark.sql.shuffle.partitions\", 64)` înainte de interogare.",
+  "bad": [
+   [
+    "`spark.conf.set(\"spark.default.parallelism\", 64)`, înainte de interogare, global.",
+    "Se aplică RDD-urilor, nu shuffle-ului SQL."
+   ],
+   [
+    "`spark.conf.set(\"spark.sql.files.maxPartitionBytes\", 64)` la citirea fișierelor.",
+    "Controlează partițiile de la citirea fișierelor."
+   ],
+   [
+    "`spark.conf.set(\"spark.executor.cores\", 64)` la pornirea aplicației.",
+    "Schimbă nucleele per executor, nu partițiile."
+   ]
+  ],
+  "e": "`spark.sql.shuffle.partitions` (implicit 200) stabilește câte partiții rezultă după un shuffle SQL. Celelalte setări afectează citirea, RDD-urile sau resursele."
+ },
+ {
+  "exam": "sparkcert",
+  "dom": "Spark SQL",
+  "src": "https://spark.apache.org/docs/latest/sql-ref-syntax-ddl-create-view.html",
+  "q": "Un analist execută `df.createOrReplaceTempView(\"vanzari\")` într-un notebook și cere unui coleg să ruleze `SELECT * FROM vanzari` din altă sesiune. Ce se întâmplă?",
+  "ok": "Colegul primește eroare, deoarece view-ul temporar există doar în sesiunea creatoare.",
+  "bad": [
+   [
+    "Colegul vede view-ul, deoarece toate sesiunile unui cluster îl partajează automat.",
+    "View-ul temporar este local sesiunii."
+   ],
+   [
+    "Colegul vede view-ul, deoarece se salvează automat în catalogul Unity la creare.",
+    "Un view temporar nu se persistă în catalog."
+   ],
+   [
+    "Colegul vede doar schema view-ului, dar fără rândurile de date din el.",
+    "Nu se expune nici schema în alte sesiuni."
+   ]
+  ],
+  "e": "Un view temporar trăiește în `SparkSession` și dispare odată cu ea. Pentru partajare între sesiuni se folosește un view persistent."
+ },
+ {
+  "exam": "sparkcert",
+  "dom": "Spark SQL",
+  "src": "https://spark.apache.org/docs/latest/sql-ref-syntax-ddl-create-view.html",
+  "q": "Două sesiuni din aceeași aplicație Spark trebuie să citească același view, creat cu `df.createGlobalTempView(\"zile\")`. Cum îl interoghează a doua sesiune?",
+  "ok": "`spark.sql(\"SELECT * FROM global_temp.zile LIMIT 5\")`",
+  "bad": [
+   [
+    "`spark.sql(\"SELECT * FROM zile WHERE 1 = 1 LIMIT 5\")`",
+    "Lipsa prefixului nu găsește view-ul global."
+   ],
+   [
+    "`spark.sql(\"SELECT * FROM default.zile LIMIT 5\")`",
+    "View-ul global nu este în schema default."
+   ],
+   [
+    "`spark.sql(\"SELECT * FROM temp.zile WHERE 1 = 1 LIMIT 5\")`",
+    "Schema corectă se numește global_temp."
+   ]
+  ],
+  "e": "View-urile temporare globale se află în baza de date sistem `global_temp` și sunt vizibile între sesiuni, până la sfârșitul aplicației. Numele trebuie calificat cu prefixul."
+ },
+ {
+  "exam": "sparkcert",
+  "dom": "Spark SQL",
+  "src": "https://spark.apache.org/docs/latest/sql-ref-syntax-qry-select.html",
+  "q": "Un DataFrame se scrie `df.filter(F.col(\"v\") > 10).select(\"id\")`, iar view-ul temporar `t` are aceeași sursă. Ce interogare SQL este echivalentă?",
+  "ok": "`SELECT id FROM t WHERE v > 10`",
+  "bad": [
+   [
+    "`SELECT id FROM t HAVING v > 10`",
+    "HAVING cere o agregare sau grupare."
+   ],
+   [
+    "`SELECT id FROM t GROUP BY v > 10`",
+    "Gruparea după o expresie schimbă rezultatul."
+   ],
+   [
+    "`SELECT v FROM t WHERE id > 10`",
+    "Inversează coloanele filtrate și selectate."
+   ]
+  ],
+  "e": "`filter` corespunde clauzei WHERE, iar `select` listei de coloane. HAVING filtrează grupuri, nu rânduri individuale."
+ },
+ {
+  "exam": "sparkcert",
+  "dom": "Spark SQL",
+  "src": "https://spark.apache.org/docs/latest/sql-ref-syntax-qry-explain.html",
+  "q": "Pentru depanare, un inginer vrea să vadă planul parsat, analizat, optimizat și fizic al unui DataFrame. Ce apel folosește?",
+  "ok": "`df.explain(True)`, care afișează planurile logice și planul fizic.",
+  "bad": [
+   [
+    "`df.printSchema()`, care afișează planurile logice și cel fizic.",
+    "Arată doar schema coloanelor."
+   ],
+   [
+    "`df.describe()`, care afișează planurile logice și cel fizic.",
+    "Calculează statistici descriptive, nu planuri."
+   ],
+   [
+    "`df.show(truncate=False)`, care afișează planurile fizice.",
+    "Afișează rânduri, nu planul de execuție."
+   ]
+  ],
+  "e": "`explain(True)` (echivalent cu modul extended) tipărește cele patru planuri. Fără argument arată doar planul fizic."
+ },
+ {
+  "exam": "sparkcert",
+  "dom": "Spark SQL",
+  "src": "https://spark.apache.org/docs/latest/sql-ref-syntax-qry-explain.html",
+  "q": "Un tabel Parquet este filtrat cu `WHERE data >= '2026-01-01'`. Cum confirmă echipa din `explain()` că filtrul ajunge la nivelul scanării?",
+  "ok": "Nodul `FileScan` din planul fizic listează condiția în `PushedFilters`.",
+  "bad": [
+   [
+    "Nodul `Exchange` din planul fizic listează condiția ca partiționare.",
+    "Exchange indică un shuffle, nu filtrele."
+   ],
+   [
+    "Planul logic parsat listează condiția în câmpul `PushedFilters` al său.",
+    "Câmpul apare doar în planul fizic."
+   ],
+   [
+    "Nodul `HashAggregate` din planul fizic listează condiția în `Output`.",
+    "HashAggregate descrie o agregare, nu scanarea."
+   ]
+  ],
+  "e": "Predicatele împinse spre sursă apar în `PushedFilters` al nodului de scanare din planul fizic. Dacă lipsesc, filtrul se aplică abia după citirea datelor."
+ },
+ {
+  "exam": "sparkcert",
+  "dom": "Spark SQL",
+  "src": "https://spark.apache.org/docs/latest/api/sql/index.html",
+  "q": "Tabelul `t` are coloana `tags` de tip array. Trebuie obținut câte un rând pentru fiecare etichetă, păstrând `id`. Ce interogare folosești?",
+  "ok": "`SELECT id, explode(tags) AS tag FROM t`",
+  "bad": [
+   [
+    "`SELECT id, flatten(tags) AS tag FROM t`",
+    "flatten aplatizează array-uri imbricate, nu desface rânduri."
+   ],
+   [
+    "`SELECT id, collect_list(tags) AS tag FROM t`",
+    "Este agregare și cere GROUP BY."
+   ],
+   [
+    "`SELECT id, array_contains(tags) AS tag FROM t`",
+    "Cere și o valoare căutată, întoarce boolean."
+   ]
+  ],
+  "e": "`explode` generează câte un rând per element al array-ului și repetă celelalte coloane. `flatten` doar reduce un array de array-uri."
+ },
+ {
+  "exam": "sparkcert",
+  "dom": "Spark SQL",
+  "src": "https://spark.apache.org/docs/latest/sql-ref-syntax-qry-select-window.html",
+  "q": "Din tabelul `angajati(dept, nume, salariu)` trebuie extras angajatul cu cel mai mare salariu din fiecare departament. Ce expresie de fereastră numerotează corect rândurile?",
+  "ok": "`ROW_NUMBER() OVER (PARTITION BY dept ORDER BY salariu DESC)`",
+  "bad": [
+   [
+    "`ROW_NUMBER() OVER (ORDER BY dept DESC, salariu DESC, nume)`",
+    "Fără PARTITION BY numerotarea e globală."
+   ],
+   [
+    "`RANK() OVER (PARTITION BY salariu ORDER BY dept DESC, nume)`",
+    "Partiționează după coloana greșită."
+   ],
+   [
+    "`SUM(salariu) OVER (PARTITION BY dept ORDER BY nume, salariu)`",
+    "Calculează o sumă cumulată, nu o clasare."
+   ]
+  ],
+  "e": "`PARTITION BY dept` reia numerotarea în fiecare departament, iar `ORDER BY salariu DESC` pune salariul maxim pe poziția 1. Apoi se filtrează rândurile cu numărul 1."
+ },
+ {
+  "exam": "sparkcert",
+  "dom": "Spark SQL",
+  "src": "https://spark.apache.org/docs/latest/api/sql/index.html",
+  "q": "Tabelul `contacte` are `mobil` și `fix`, ambele cu valori NULL uneori. Se cere primul număr disponibil, mobilul având prioritate. Ce expresie SQL folosești?",
+  "ok": "`coalesce(mobil, fix)`",
+  "bad": [
+   [
+    "`greatest(mobil, fix)`",
+    "Alege valoarea maximă, nu prioritatea."
+   ],
+   [
+    "`concat(mobil, fix)`",
+    "Întoarce NULL dacă una dintre valori e NULL."
+   ],
+   [
+    "`array_max(mobil, fix)`",
+    "Funcția acceptă un singur array, nu două coloane."
+   ]
+  ],
+  "e": "`coalesce` întoarce primul argument care nu este NULL, în ordinea dată. `concat` propagă NULL, iar `greatest` compară valori."
+ },
+ {
+  "exam": "sparkcert",
+  "dom": "Spark SQL",
+  "src": "https://spark.apache.org/docs/latest/api/python/reference/pyspark.sql/api/pyspark.sql.DataFrame.createTempView.html",
+  "q": "Un notebook rerulat de mai multe ori cade cu eroare la `df.createTempView(\"rez\")`, deoarece view-ul există deja. Ce schimbi pentru a permite rerularea?",
+  "ok": "Folosești `df.createOrReplaceTempView(\"rez\")`, care înlocuiește view-ul.",
+  "bad": [
+   [
+    "Folosești `df.createGlobalTempView(\"rez\")`, care ignoră view-ul vechi.",
+    "Și acesta eșuează dacă view-ul există."
+   ],
+   [
+    "Folosești `df.cache().createTempView(\"rez\")`, cu datele în memorie.",
+    "Cache-ul nu schimbă verificarea de nume."
+   ],
+   [
+    "Folosești `df.checkpoint().createTempView(\"rez\")`, cu planul trunchiat.",
+    "Verificarea numelui rămâne la fel, eroarea persistă."
+   ]
+  ],
+  "e": "`createTempView` aruncă excepție dacă numele există, pe când `createOrReplaceTempView` îl înlocuiește. Este varianta idiomatică pentru notebook-uri rulate repetat."
+ },
+ {
+  "exam": "sparkcert",
+  "dom": "Spark SQL",
+  "src": "https://spark.apache.org/docs/latest/api/python/reference/pyspark.sql/api/pyspark.sql.SparkSession.sql.html",
+  "q": "Codul `res = spark.sql(\"SELECT * FROM mare WHERE an = 2026\")` revine instant, deși tabelul `mare` are miliarde de rânduri. Ce întoarce `res`?",
+  "ok": "Un DataFrame cu plan leneș, care se execută abia la o acțiune.",
+  "bad": [
+   [
+    "O listă Python cu toate rândurile, deja aduse pe driver.",
+    "spark.sql nu colectează rânduri."
+   ],
+   [
+    "Un DataFrame cu rândurile calculate deja, păstrate în cache.",
+    "Calculul nu se face la apelul spark.sql."
+   ],
+   [
+    "Un șir de caractere cu planul fizic al interogării trimise.",
+    "Planul se vede doar prin explain."
+   ]
+  ],
+  "e": "`spark.sql` parsează și analizează interogarea, apoi întoarce un DataFrame care reprezintă doar planul. Datele se citesc când apare o acțiune."
+ },
+ {
+  "exam": "sparkcert",
+  "dom": "Spark SQL",
+  "src": "https://spark.apache.org/docs/latest/sql-ref-syntax-qry-select-join.html",
+  "q": "Din `clienti c` și `comenzi o` (legate prin `c.id = o.client_id`) trebuie listați clienții fără nicio comandă. Ce interogare este corectă?",
+  "ok": "`SELECT c.* FROM clienti c LEFT ANTI JOIN comenzi o ON c.id = o.client_id`",
+  "bad": [
+   [
+    "`SELECT c.* FROM clienti c LEFT SEMI JOIN comenzi o ON c.id = o.client_id`",
+    "SEMI întoarce clienții care au comenzi."
+   ],
+   [
+    "`SELECT c.* FROM clienti c INNER JOIN comenzi o ON c.id = o.client_id`",
+    "INNER păstrează doar clienții cu comenzi."
+   ],
+   [
+    "`SELECT c.* FROM clienti c CROSS JOIN comenzi o ON c.id = o.client_id`",
+    "CROSS JOIN nu folosește condiție de potrivire."
+   ]
+  ],
+  "e": "`LEFT ANTI JOIN` păstrează rândurile din stânga fără corespondent în dreapta. `LEFT SEMI JOIN` face exact opusul."
+ },
+ {
+  "exam": "sparkcert",
+  "dom": "Spark SQL",
+  "src": "https://spark.apache.org/docs/latest/sql-ref-null-semantics.html",
+  "q": "Interogarea `SELECT * FROM a WHERE id NOT IN (SELECT id FROM b)` întoarce zero rânduri, deși există id-uri din `a` absente din `b`. Care este cauza probabilă?",
+  "ok": "Subinterogarea conține NULL, deci `NOT IN` devine necunoscut.",
+  "bad": [
+   [
+    "Tabelul `b` are mai multe rânduri decât `a`, deci rezultatul e gol.",
+    "Numărul de rânduri nu influențează rezultatul."
+   ],
+   [
+    "Spark ignoră `NOT IN` dacă nu există un index pe coloana `id`.",
+    "Spark nu folosește indecși pentru NOT IN."
+   ],
+   [
+    "Coloana `id` din `a` trebuie să fie cheie primară, altfel e gol.",
+    "Spark nu impune chei primare la interogare."
+   ]
+  ],
+  "e": "Comparația cu NULL dă UNKNOWN, iar `NOT IN` cu o listă ce conține NULL nu mai întoarce niciun rând. Soluția este `NOT EXISTS` sau filtrarea NULL-urilor."
+ },
+ {
+  "exam": "sparkcert",
+  "dom": "Spark SQL",
+  "src": "https://spark.apache.org/docs/latest/api/sql/index.html",
+  "q": "Vânzările din `v(ts, suma)` acoperă doi ani, iar raportul cere totaluri pe fiecare lună calendaristică distinctă. Ce clauză grupează corect?",
+  "ok": "`GROUP BY date_trunc('MONTH', ts)`",
+  "bad": [
+   [
+    "`GROUP BY month(ts), dayofweek(ts)`",
+    "Unește aceeași lună din ani diferiți și o subîmparte pe zile ale săptămânii."
+   ],
+   [
+    "`GROUP BY dayofmonth(ts), hour(ts)`",
+    "Grupează după zi și oră, nu după lună calendaristică."
+   ],
+   [
+    "`GROUP BY unix_timestamp(ts) / 60`",
+    "Grupează pe minute, nu pe luni calendaristice."
+   ]
+  ],
+  "e": "`date_trunc('MONTH', ts)` rotunjește la începutul lunii, anul rămânând în valoare. `month(ts)` întoarce doar numărul lunii, 1–12."
+ },
+ {
+  "exam": "sparkcert",
+  "dom": "Spark SQL",
+  "src": "https://spark.apache.org/docs/latest/api/python/reference/pyspark.sql/api/pyspark.sql.SparkSession.table.html",
+  "q": "După `df.createOrReplaceTempView(\"clienti_v\")`, un alt modul din aceeași sesiune trebuie să obțină un DataFrame din view, după nume. Ce apel folosește?",
+  "ok": "`spark.table(\"clienti_v\")`, care întoarce un DataFrame din view.",
+  "bad": [
+   [
+    "`spark.catalog.listTables(\"clienti_v\")`, care întoarce date.",
+    "Listează metadate de tabele, nu date."
+   ],
+   [
+    "`spark.sql(\"clienti_v\")`, care citește numele ca interogare.",
+    "Argumentul trebuie să fie o interogare SQL."
+   ],
+   [
+    "`spark.read.load(\"clienti_v\")`, care citește numele ca o cale.",
+    "Încearcă să citească un fișier sau folder."
+   ]
+  ],
+  "e": "`spark.table` rezolvă un nume de tabel sau view din sesiune și întoarce un DataFrame. Catalogul doar descrie obiectele."
+ },
+ {
+  "exam": "sparkcert",
+  "dom": "Spark SQL",
+  "src": "https://spark.apache.org/docs/latest/sql-ref-syntax-qry-select-having.html",
+  "q": "Din `comenzi(client, suma)` trebuie păstrați clienții cu mai mult de 100 de comenzi. În DataFrame se scrie `groupBy(\"client\").count().filter(\"count > 100\")`. Ce SQL este echivalent?",
+  "ok": "`SELECT client, COUNT(*) FROM comenzi GROUP BY client HAVING COUNT(*) > 100`",
+  "bad": [
+   [
+    "`SELECT client, COUNT(*) FROM comenzi WHERE COUNT(*) > 100 GROUP BY client`",
+    "WHERE nu acceptă funcții de agregare."
+   ],
+   [
+    "`SELECT client, COUNT(*) FROM comenzi GROUP BY client > 100 ORDER BY 1`",
+    "GROUP BY nu primește o condiție de filtrare."
+   ],
+   [
+    "`SELECT client, COUNT(*) FROM comenzi ORDER BY COUNT(*) > 100, client`",
+    "ORDER BY ordonează rânduri, nu le elimină."
+   ]
+  ],
+  "e": "Filtrul pe rezultatul unei agregări se exprimă în SQL prin HAVING, aplicat după GROUP BY. WHERE se evaluează înainte de grupare."
+ },
+ {
+  "exam": "sparkcert",
+  "dom": "Spark SQL",
+  "src": "https://spark.apache.org/docs/latest/sql-ref-syntax-qry-select-hints.html",
+  "q": "Un join dintre faptul `f` și dimensiunea mică `d` apare în `explain` ca SortMergeJoin. Cum forțezi în SQL un BroadcastHashJoin pe `d`?",
+  "ok": "`SELECT /*+ BROADCAST(d) */ * FROM f JOIN d ON f.k = d.k`",
+  "bad": [
+   [
+    "`SELECT /*+ MERGE(d) */ * FROM f JOIN d ON f.k = d.k`",
+    "MERGE cere exact un sort-merge join."
+   ],
+   [
+    "`SELECT /*+ REPARTITION(d) */ * FROM f JOIN d ON f.k = d.k`",
+    "REPARTITION schimbă partițiile, nu strategia."
+   ],
+   [
+    "`SELECT /*+ COALESCE(d) */ * FROM f JOIN d ON f.k = d.k`",
+    "COALESCE reduce partițiile, nu alege joinul."
+   ]
+  ],
+  "e": "Hint-ul BROADCAST cere trimiterea relației mici către toți executorii și alege BroadcastHashJoin. Se verifică în planul fizic din `explain`."
+ },
+ {
+  "exam": "dbrp",
+  "dom": "Scrierea codului de procesare",
+  "src": "https://docs.databricks.com/aws/en/jobs/parameters.html",
+  "q": "Un notebook rulat de Lakeflow Jobs trebuie să primească mediul (`dev`/`prod`) ca parametru fără a modifica codul la fiecare rulare. Cum îl citește?",
+  "ok": "Cu `dbutils.widgets.get(\"env\")`, valoarea venind din parametrul jobului.",
+  "bad": [
+   [
+    "Cu `os.environ[\"env\"]`, valoarea venind din fișierul notebookului.",
+    "Parametrul nu devine variabilă de mediu."
+   ],
+   [
+    "Cu `spark.conf.get(\"env\")`, valoarea venind din clusterul curent.",
+    "Nu citește parametrii jobului."
+   ],
+   [
+    "Cu `open(\"env.txt\").read()`, valoarea venind dintr-un fișier local.",
+    "Fișierul nu există pe driver implicit."
+   ]
+  ],
+  "e": "Parametrii task-ului sau ai jobului se transmit notebookului ca widget-uri, deci aceeași logică rulează în orice mediu. Codul rămâne neschimbat între rulări."
+ },
+ {
+  "exam": "dbrp",
+  "dom": "Scrierea codului de procesare",
+  "src": "https://spark.apache.org/docs/latest/api/python/reference/pyspark.testing.html",
+  "q": "O echipă vrea teste unitare rapide pentru o transformare PySpark, rulate în CI fără cluster Databricks. Ce structură a codului este potrivită?",
+  "ok": "O funcție pură `DataFrame -> DataFrame`, testată cu `pytest` local.",
+  "bad": [
+   [
+    "Un notebook cu celule legate prin variabile globale, rulat în Jobs.",
+    "Nu se poate testa izolat în CI."
+   ],
+   [
+    "O clasă care citește tabelul de producție direct în constructor.",
+    "Testul ar depinde de date reale."
+   ],
+   [
+    "Un script care apelează `dbutils` la fiecare pas al transformării.",
+    "dbutils nu există în rularea locală."
+   ]
+  ],
+  "e": "Separarea logicii de I/O permite testarea cu date mici create în test. `pyspark.testing.assertDataFrameEqual` compară schema și rândurile."
+ },
+ {
+  "exam": "dbrp",
+  "dom": "Scrierea codului de procesare",
+  "src": "https://docs.databricks.com/aws/en/structured-streaming/delta-lake.html",
+  "q": "Un `foreachBatch` scrie fiecare micro-lot în două tabele Delta, iar după un restart același lot poate fi reprocesat. Cum eviți duplicatele la a doua scriere?",
+  "ok": "Setezi `txnAppId` și `txnVersion` (cu `batch_id`) la scrierea Delta.",
+  "bad": [
+   [
+    "Setezi `spark.sql.shuffle.partitions` la 1 înainte de fiecare scriere.",
+    "Nu influențează reprocesarea lotului."
+   ],
+   [
+    "Apelezi `df.cache()` în funcția `foreachBatch` pentru fiecare lot.",
+    "Cache-ul nu supraviețuiește unui restart."
+   ],
+   [
+    "Setezi `outputMode(\"complete\")` pe interogarea de streaming curentă.",
+    "Modul de ieșire nu face scrierea idempotentă."
+   ]
+  ],
+  "e": "Delta ignoră o scriere cu aceeași pereche `txnAppId`/`txnVersion` deja comisă, deci un lot reluat nu dublează datele. `batch_id` este un număr crescător, potrivit pentru versiune."
+ },
+ {
+  "exam": "dbrp",
+  "dom": "Scrierea codului de procesare",
+  "src": "https://spark.apache.org/docs/latest/streaming/apis-on-dataframes-and-datasets.html",
+  "q": "Un stream numără evenimentele pe ferestre de 5 minute și trebuie să emită fiecare fereastră o singură dată, în modul append, cu stare limitată. Ce interogare este corectă?",
+  "ok": "`df.withWatermark(\"ts\", \"10 minutes\").groupBy(window(\"ts\", \"5 minutes\")).count()`",
+  "bad": [
+   [
+    "`df.groupBy(window(\"ts\", \"5 minutes\")).count().withWatermark(\"ts\", \"10 minutes\")`",
+    "Watermark-ul trebuie definit înainte de agregare."
+   ],
+   [
+    "`df.groupBy(window(\"ts\", \"5 minutes\")).count()`, fără watermark, cu append",
+    "Append cere watermark la agregare pe ferestre."
+   ],
+   [
+    "`df.withWatermark(\"ts\", \"10 minutes\").count()`, fără fereastră de timp",
+    "Nu mai grupează pe ferestre de evenimente."
+   ]
+  ],
+  "e": "Watermark-ul stabilește când o fereastră se închide, deci Spark o emite în append și șterge starea. Trebuie aplicat pe coloana de timp înainte de agregare."
+ },
+ {
+  "exam": "dbrp",
+  "dom": "Scrierea codului de procesare",
+  "src": "https://spark.apache.org/docs/latest/streaming/apis-on-dataframes-and-datasets.html",
+  "q": "Sursa trimite duplicate cu același `event_id` la cel mult o oră distanță. Trebuie deduplicare în streaming cu stare care nu crește nelimitat. Ce folosești?",
+  "ok": "`dropDuplicatesWithinWatermark([\"event_id\"])`, după `withWatermark`.",
+  "bad": [
+   [
+    "`dropDuplicates([\"event_id\"])`, fără watermark, pe tot stream-ul",
+    "Păstrează starea pentru toate cheile văzute."
+   ],
+   [
+    "`distinct()`, aplicat direct pe stream-ul de intrare, fără limită",
+    "Cere stare nelimitată fără watermark."
+   ],
+   [
+    "`orderBy(\"ts\").dropDuplicates([\"event_id\"])`, direct în stream",
+    "Sortarea globală nu e permisă în streaming."
+   ]
+  ],
+  "e": "`dropDuplicatesWithinWatermark` șterge cheile din stare după expirarea watermark-ului, deci memoria rămâne mărginită. Fără watermark, starea crește cu fiecare cheie nouă."
+ },
+ {
+  "exam": "dbrp",
+  "dom": "Scrierea codului de procesare",
+  "src": "https://docs.databricks.com/aws/en/structured-streaming/transform-with-state.html",
+  "q": "Pentru fiecare utilizator trebuie ținută o stare de sesiune cu logică proprie, care expiră după 30 de minute de inactivitate. Ce API din PySpark se potrivește?",
+  "ok": "`transformWithStateInPandas` cu `StatefulProcessor` și TTL pe stare.",
+  "bad": [
+   [
+    "`applyInPandas` pe `groupBy`, folosit fără stare între micro-loturi.",
+    "Este pentru batch, fără stare persistentă."
+   ],
+   [
+    "`foreachBatch` cu un dicționar Python global ținut pe driver.",
+    "Starea se pierde la restart, fără checkpoint."
+   ],
+   [
+    "`mapInPandas` pe stream, cu variabile păstrate în funcția de lot.",
+    "Nu are stare gestionată sau checkpoint."
+   ]
+  ],
+  "e": "`transformWithState` oferă stare gestionată, salvată în checkpoint, cu timere și TTL. Variabilele locale sau globale nu sunt tolerante la erori."
+ },
+ {
+  "exam": "dbrp",
+  "dom": "Cost și performanță",
+  "src": "https://docs.databricks.com/aws/en/transform/optimize-skew.html",
+  "q": "Un join pe `customer_id` rulează lent, deoarece valoarea `unknown` apare în 40% din rânduri și un task procesează cât restul la un loc. Ce măsură țintită aplici pe Databricks?",
+  "ok": "Un hint de skew pe tabelul mare, `/*+ SKEW('orders', 'customer_id') */`.",
+  "bad": [
+   [
+    "Un hint `/*+ BROADCAST(orders) */` pe tabelul mare, de zeci de GB.",
+    "Un tabel mare nu încape în memorie."
+   ],
+   [
+    "Mărirea memoriei driverului la valoarea maximă din clusterul curent.",
+    "Taskul lent rulează pe executor, nu pe driver."
+   ],
+   [
+    "Dezactivarea Photon pentru ca joinul să folosească un singur task mare.",
+    "Nu reduce asimetria cheii dominante."
+   ]
+  ],
+  "e": "Hint-ul de skew indică joinului cheia dezechilibrată, iar Spark împarte rândurile ei în mai multe taskuri. Broadcast-ul funcționează doar pentru relații mici."
+ },
+ {
+  "exam": "dbrp",
+  "dom": "Cost și performanță",
+  "src": "https://docs.databricks.com/aws/en/optimizations/",
+  "q": "În Spark UI, taskurile unui stage de agregare arată mult „Spill (disk)”, iar partițiile de shuffle au câte 3 GB. Ce reglaj reduce spill-ul?",
+  "ok": "Crești partițiile de shuffle, ca fiecare să încapă în memoria taskului.",
+  "bad": [
+   [
+    "Scazi numărul de partiții de shuffle, ca fiecare partiție să fie mai mare.",
+    "Partiții mai mari înseamnă mai mult spill."
+   ],
+   [
+    "Cresc memoria driverului, deoarece spill-ul apare pe nodul driver.",
+    "Spill-ul apare pe executori."
+   ],
+   [
+    "Apelezi `df.cache()` pe rezultat, ca datele să rămână în memorie.",
+    "Nu reduce memoria cerută de agregare."
+   ]
+  ],
+  "e": "Spill-ul apare când datele unui task depășesc memoria de execuție disponibilă și se scriu pe disc. Partițiile mai mici sau AQE îl evită."
+ },
+ {
+  "exam": "dbrp",
+  "dom": "Cost și performanță",
+  "src": "https://docs.databricks.com/aws/en/optimizations/",
+  "q": "Un join cu o dimensiune de circa 80 MB rulează ca SortMergeJoin, deoarece pragul implicit de broadcast este 10 MB. Cum obții un broadcast fără a schimba setările globale?",
+  "ok": "Marchezi dimensiunea cu `F.broadcast(dim)` în DataFrame, dacă încape în memorie.",
+  "bad": [
+   [
+    "Aplici `dim.repartition(1)` pentru ca Spark să o trimită automat la executori.",
+    "Nu declanșează un broadcast join."
+   ],
+   [
+    "Aplici `dim.cache()` pentru ca planul să aleagă broadcast-ul implicit.",
+    "Cache-ul nu schimbă strategia de join."
+   ],
+   [
+    "Aplici `dim.sort(\"k\")` pentru ca joinul să ocolească etapa de shuffle.",
+    "Sortarea nu elimină shuffle-ul."
+   ]
+  ],
+  "e": "Hint-ul `broadcast` cere strategia indiferent de pragul `autoBroadcastJoinThreshold`. Relația trebuie să încapă în memoria driverului și a executorilor."
+ },
+ {
+  "exam": "dbrp",
+  "dom": "Cost și performanță",
+  "src": "https://docs.databricks.com/aws/en/compute/photon.html",
+  "q": "Un pipeline petrece 70% din timp într-un UDF Python aplicat rând cu rând. Echipa propune activarea Photon pentru accelerare. Ce este corect?",
+  "ok": "Photon nu accelerează UDF-urile Python, deci folosești funcții native.",
+  "bad": [
+   [
+    "Photon rescrie automat UDF-ul Python în cod vectorizat C++ intern.",
+    "Nu compilează cod Python arbitrar."
+   ],
+   [
+    "Photon accelerează UDF-ul doar dacă adaugi `@udf` cu `useArrow` activ.",
+    "Arrow reduce serializarea, dar nu rulează în Photon."
+   ],
+   [
+    "Photon accelerează UDF-ul doar dacă folosești un cluster serverless.",
+    "Tipul de calcul nu schimbă acest comportament."
+   ]
+  ],
+  "e": "Photon vectorizează operatori SQL și DataFrame native, dar codul Python rămâne în procese Python. Funcțiile încorporate permit execuția în Photon."
+ },
+ {
+  "exam": "dbrp",
+  "dom": "Cost și performanță",
+  "src": "https://docs.databricks.com/aws/en/delta/clustering.html",
+  "q": "Un tabel mare este interogat frecvent după `customer_id` și `event_date`, iar tiparele de filtrare se pot schimba în timp. Ce strategie de layout alegi?",
+  "ok": "Liquid clustering: `CLUSTER BY (customer_id, event_date)`, chei flexibile.",
+  "bad": [
+   [
+    "`PARTITIONED BY (customer_id)`, cu câte o partiție pentru fiecare client.",
+    "Cardinalitatea mare produce prea multe fișiere mici."
+   ],
+   [
+    "`ZORDER BY (customer_id)`, cu cheile fixate la crearea tabelului nou.",
+    "Cere rescriere la fiecare schimbare de chei."
+   ],
+   [
+    "`PARTITIONED BY (event_date)`, cu câte o partiție pentru fiecare zi.",
+    "Nu ajută filtrele după customer_id."
+   ]
+  ],
+  "e": "Liquid clustering înlocuiește partiționarea și ZORDER, iar cheile se schimbă cu `ALTER TABLE ... CLUSTER BY` fără rescrierea întregului tabel. `OPTIMIZE` grupează datele incremental."
+ },
+ {
+  "exam": "dbrp",
+  "dom": "Cost și performanță",
+  "src": "https://docs.databricks.com/aws/en/delta/deletion-vectors.html",
+  "q": "Un tabel Delta primește zilnic `DELETE` și `MERGE` care modifică câteva rânduri, dar rescriu fișiere Parquet întregi de 1 GB. Ce funcție reduce costul scrierilor?",
+  "ok": "Deletion vectors, care marchează rândurile șterse fără rescriere.",
+  "bad": [
+   [
+    "`VACUUM` rulat după fiecare `DELETE`, pentru a micșora fișierele.",
+    "Șterge fișiere vechi, nu evită rescrierea."
+   ],
+   [
+    "`OPTIMIZE ... ZORDER BY` rulat înainte de fiecare `MERGE` nou.",
+    "Rescrie fișiere, deci crește costul scrierilor."
+   ],
+   [
+    "Dezactivarea logului de tranzacții pentru scrieri mai rapide.",
+    "Logul este esențial și nu se dezactivează."
+   ]
+  ],
+  "e": "Cu deletion vectors, `DELETE`, `UPDATE` și `MERGE` scriu un mic vector de ștergere în loc să rescrie fișierul. Rândurile marcate se elimină fizic la `OPTIMIZE` sau `REORG`."
+ }
+]

@@ -4,73 +4,214 @@ DataEng Learn: o aplicație Android offline, în limba română, pentru învăț
 
 ## Conținut
 
-- `app/assets/`: codul aplicației (versiunea 1.53.0, cu conținutul din 1.48.0 plus conținutul nou din 1.48.4–1.53.0), cu îmbunătățirile pentru învățarea termenilor deja aplicate.
+- `app/assets/`: codul aplicației (versiunea 1.55.0, cu conținutul din 1.48.0 plus conținutul nou din 1.48.4–1.53.0), cu îmbunătățirile pentru învățarea termenilor deja aplicate.
 - `app/assets/dictionary156.js`: inventarul dicționarului (generat).
 - `tools/build_dictionary.js`: generează inventarul: unde apare fiecare termen și ce termeni din conținut nu au fișă.
-- `tools/patch_dictionary.py`: adaugă ecranul Dicționar în `app.js` și `index.html`. Se aplică după `patch_terms.py`.
+- `tools/legacy/patch_dictionary.py`: adaugă ecranul Dicționar în `app.js` și `index.html`. Se aplică după `patch_terms.py`.
 - `tools/test_dictionary.js`: test Playwright pentru dicționar.
 - `docs/inventar-termeni.md`: raportul inventarului, cu termenii fără fișă.
-- `tools/patch_modes.py`: împarte tabul Termeni în modurile Învață și Practică. Se aplică după `patch_dictionary.py`.
+- `tools/legacy/patch_modes.py`: împarte tabul Termeni în modurile Învață și Practică. Se aplică după `patch_dictionary.py`.
 - `tools/test_modes.js`: test Playwright pentru cele două moduri.
-- `tools/patch_tabmodes.py`: adaugă modurile Învață și Practică la toate taburile. Se aplică după `patch_modes.py`.
+- `tools/legacy/patch_tabmodes.py`: adaugă modurile Învață și Practică la toate taburile. Se aplică după `patch_modes.py`.
 - `tools/test_tabmodes.js`: test Playwright care parcurge fiecare tab în ambele moduri.
-- `tools/patch_setup.py`: modifică pasul 1 al configurării. Adaugă contorul de domenii bifate, butoanele de bifare rapidă, gruparea pe tipuri și săgeata cu tot ce conține fiecare domeniu.
+- `tools/legacy/patch_setup.py`: modifică pasul 1 al configurării. Adaugă contorul de domenii bifate, butoanele de bifare rapidă, gruparea pe tipuri și săgeata cu tot ce conține fiecare domeniu.
 - `tools/test_setup.js`: test Playwright pentru configurare.
-- `tools/patch_resources.py`: adaugă biblioteca de resurse externe. Se aplică după `patch_setup.py`.
+- `tools/legacy/patch_resources.py`: adaugă biblioteca de resurse externe. Se aplică după `patch_setup.py`.
 - `tools/build_resources.py`: transformă cataloagele din cercetare în `app/assets/resources156.js`.
 - `tools/check_links.js` și `.github/workflows/check-links.yml`: verificarea automată a linkurilor din GitHub Actions. Rezultatul se salvează în `app/assets/resources-status156.json`.
 - `tools/test_resources.js`: test Playwright pentru bibliotecă.
 - `reports/` și `research_notes/`: raportul de cercetare și notițele lui.
 - `content/enrich157_*.json`: fișele scrise în 1.48.4 (65 de termeni, 18 carduri, 17 întrebări, sinonime noi).
-- `tools/build_enrich.py`: le transformă în `app/assets/enrich157.js`, iar `tools/patch_enrich.py` îl încarcă după `cards.js`.
+- `tools/build_enrich.py`: le transformă în `app/assets/enrich157.js`, iar `tools/legacy/patch_enrich.py` îl încarcă după `cards.js`.
 - `tools/test_enrich.js`: test Playwright pentru fișele noi.
 - `content/exam158_*.json`: întrebările de examen din 1.48.5; `tools/build_enrich.py` le adaugă în testele certificărilor și raportează cât de des varianta corectă e cea mai lungă.
 - `tools/test_exams.js`: verifică întrebările noi, atribuirea pe domenii și pornirea unui test.
 - `content/atelier159.json`: pachetul de conținut Atelier, cu competențe, exerciții de 5 tipuri și fișe de referință.
 - `tools/build_atelier.js`: validează pachetul și generează `app/assets/atelier159.js`. Rulează fiecare exercițiu cu date și refuză pachetul dacă altă variantă decât cea corectă dă rezultatul așteptat.
-- `tools/patch_atelier.py`: motorul de exerciții, planificatorul, Repară lacunele, sertarul Materiale și Autonomie.
+- `tools/legacy/patch_atelier.py`: motorul de exerciții, planificatorul, Repară lacunele, sertarul Materiale și Autonomie.
 - `tools/test_atelier.js`: test Playwright pentru toate tipurile de exerciții, indicii, sertar, reluare, coada de reparat și statistici.
 - `content/atelier_mental160.json`: cursul Modele mentale (8 module, 48 de exerciții, fișe de principii, capcane universale, matrice de compromisuri, scenarii de gândire).
 - `tools/test_mental.js`: test Playwright pentru traseul Modele mentale.
-- `tools/qa_content.js`, `tools/qa_app.js`, `tools/run_all_tests.sh`: suita de calitate (vezi mai jos); `tools/patch_a11y.py`: corecturile de accesibilitate.
+- `tools/qa_content.js`, `tools/qa_app.js`, `tools/run_all_tests.sh`: suita de calitate (vezi mai jos); `tools/legacy/patch_a11y.py`: corecturile de accesibilitate.
 - `docs/calitate-continut.md`, `docs/calitate-aplicatie.md`: ultimele rapoarte de calitate.
 - `content/balance161.py`: hook-ul Etapei D. Generează `app/assets/balance161.js`, încărcat după `cards.js`. Datele lui sunt `content/balance161_overrides.json` (360 de întrebări rescrise) și `content/explanations161.json` (25 de explicații noi).
-- `tools/patch_balance.py`: încarcă hook-ul în `index.html`.
+- `tools/legacy/patch_balance.py`: încarcă hook-ul în `index.html`.
 - `tools/qa_sql_labs.js`, `tools/qa_python_labs.py`: rulează soluțiile laboratoarelor SQL (motorul aplicației) și Python (CPython). Rapoartele lor sunt `docs/laboratoare-sql.md` și `docs/laboratoare-python.md`.
-- `tools/patch_terms.py`: aplică aceleași îmbunătățiri peste alt `app.js`, de exemplu cel din sursa 1.54. Scriptul se oprește dacă o bucată de cod nu se potrivește.
+- `tools/legacy/patch_terms.py`: aplică aceleași îmbunătățiri peste alt `app.js`, de exemplu cel din sursa 1.54. Scriptul se oprește dacă o bucată de cod nu se potrivește.
 - `patches/termeni-app.js.diff`: diferențele față de `app.js` 1.48.0, ca referință.
 - `tools/build_apk.py`: împachetează APK-ul din `app/base/shell.apk` (manifest, resurse și `classes.dex` din APK-ul original, fără asset-uri), `app/AndroidManifest.xml` și `app/assets/`, apoi îl semnează cu APK Signature Scheme v2. Vezi „Semnarea APK-ului”.
 - `tools/apk_version.py`: citește versiunea din manifestul binar; release-ul primește tag-ul `v<versiune>`.
-- `content/seed/cards.js`: conținutul de bază complet (31 MB). `tools/split_seed.py` îl împarte în `app/assets/cards.js` (încărcat la pornire) și `app/assets/seed-lazy162.js` (graful căutării comune și arhiva de întrebări vechi, încărcate după primul ecran). `tools/patch_lazy.py` face aplicația să aștepte graful acolo unde e nevoie de el.
+- `content/seed/cards.js`: conținutul de bază complet (31 MB). `tools/split_seed.py` îl împarte în `app/assets/cards.js` (încărcat la pornire) și `app/assets/seed-lazy162.js` (graful căutării comune și arhiva de întrebări vechi, încărcate după primul ecran). `tools/legacy/patch_lazy.py` face aplicația să aștepte graful acolo unde e nevoie de el.
 - `tools/test_terms.js`: test Playwright pentru exercițiile noi.
 - APK-ul nu mai stă în repo: îl construiește și îl semnează GitHub la fiecare versiune nouă (vezi „Semnarea APK-ului”). Se descarcă din pagina de Releases.
-- `app/AndroidManifest.xml`: manifestul binar cu versiunea 1.53.0; `tools/build_apk.py` îl folosește în locul celui din APK-ul original.
+- `app/AndroidManifest.xml`: manifestul binar cu versiunea 1.55.0; `tools/build_apk.py` îl folosește în locul celui din APK-ul original.
 
-## Obiectivele oficiale Databricks
+## Obiectivele oficiale Databricks (2.9.0)
 
-Pentru Databricks DE Associate și DE Professional, programa din aplicație urmează acum obiectivele din ghidurile oficiale, nu teme parafrazate:
-- **Associate:** 33 de obiective, din ghidul actualizat pe 6 august 2026.
-- **Professional:** 45 de obiective, din ghidul din 9 octombrie 2026.
+- **Ce e:** pe paginile examenelor Databricks DE Associate (33) și DE Professional (45), secțiunea „Obiectivele oficiale din ghid” (`renderOfficialObjectives168` în `app.js`). La fiecare obiectiv apar textul exact din ghid, rezumatul în română, „Exersează obiectivul” (până la 15 întrebări legate), conceptele din Hartă și sursele docs.databricks.com.
+- **Strat separat:** datele sunt în `SEED.officialObjectives168`. `SEED.objectives` (conceptele din Hartă) și `content/atlas_overrides.json` rămân neschimbate.
+- **Surse:** `content/objectives168.json` (obiective, concepte asociate `from`, expresiile `kw` pentru întrebări, surse). `tools/build_objectives.py content app/assets docs` generează `app/assets/objectives168.js` (încărcat după `fixes164.js`) și raportul `docs/obiective-oficiale.md`.
+- **Întrebări noi:** `content/exam158_dbrp_obiective.json` (49) și `content/exam158_dbra_obiective.json` (10), construite de `tools/build_enrich.py` și traduse în `content/i18n/en-content/questions.json`.
+- **Istoric:** `modificari/` are câte un fișier pentru fiecare modificare.
+- **Harta:** fiecare întrebare nouă dintr-un capitol cu mai multe concepte are nevoie de o legătură revizuită în `content/atlas_overrides.json` → `questions`. Din 2.9.0, `node tools/build_atlas.js app/assets` iese cu eroare și listează întrebările nelegate, cu conceptul propus automat.
 
-Ce vezi la fiecare obiectiv:
-- numărul secțiunii și al obiectivului (de exemplu 1.7), un rezumat în română și **textul exact din ghid**;
-- acoperirea (Direct, Parțial), cu ce mai lipsește;
-- lecțiile și exercițiile temei vechi asociate, întrebările din bancă potrivite cu obiectivul și, unde există, linkuri spre pagini docs.databricks.com verificate pe 30.11.2026.
+## Aplicația Android din Android Studio (2.0.0)
 
-Fișierele:
-- `content/objectives163.json`: obiectivele, cu temele vechi asociate (`from`), expresia de potrivire a întrebărilor (`kw`) și sursele;
-- `tools/build_objectives.py`: validează fișierul și generează `app/assets/objectives163.js` și raportul `docs/obiective-oficiale.md`;
-- `tools/patch_objectives.py`: încarcă fișierul generat după `enrich157.js` și afișează textul din ghid și documentația.
+- **Proiectul:** `android/`, cu Gradle 8.14.3 (wrapper inclus), AGP 8.11, Kotlin, minSdk 24, targetSdk 36. Se deschide direct în Android Studio (File → Open → `android/`). Conținutul web nu se copiază: `sourceSets.main.assets` arată spre `../app/assets`.
+- **Compatibil cu shell-ul vechi:**
+  - `applicationId` `ro.dataeng.learn`, clasa `ro.dataeng.cards.MainActivity`, aceeași cheie de semnare;
+  - progresul rămâne în SharedPreferences `decards`, cheia `state`;
+  - interfața JS se numește tot `Android` (`load`, `save`, `toast`, `exportBackup`, `importBackup`, `copiaza`, `setDark`);
+  - marginile ecranului se trimit prin `window.__setInsets`, ca înainte.
+- **Nou:**
+  - fișierele se servesc prin `WebViewAssetLoader` (`https://appassets.androidplatform.net/assets/`), deci `PYLAB.call()` rulează Python într-un Web Worker, oprit la 8 s;
+  - Înapoi pe `OnBackPressedCallback`, care cheamă `window.onBackPressed()`;
+  - memento zilnic cu WorkManager (`Android.setReminder(minutul zilei | -1)`, `Android.reminderInfo()`), cu notificare și permisiunea `POST_NOTIFICATIONS` pe Android 13+.
+- **Construire:**
+  - local: `cd android && ./gradlew assembleRelease -PappVersionName=… -PappVersionCode=…`;
+  - în CI, jobul `android` construiește APK-ul nesemnat, iar jobul de release îl aliniază (`zipalign`), îl semnează cu `apksigner` și cheia din secretul `APK_SIGNING_KEY` și verifică certificatul față de `app/signing-cert.pem`;
+  - versiunile 1.x rămân pe calea veche (`tools/build_apk.py` peste `app/base/shell.apk`), care e și rezerva dacă Gradle cade.
+- **Versiunea:** `versionName` și `versionCode` se iau din `app/AndroidManifest.xml` (`tools/apk_version.py`); `android/gradle.properties` are aceleași valori pentru Android Studio.
 
-**Întrebări noi pentru DE Professional:** 49, în `content/exam158_dbrp_obiective.json`, câte 2–4 pentru cele 17 obiective care aveau sub 3 întrebări. Fiecare are o sursă docs.databricks.com verificată pe 1.12.2026 și o explicație pentru fiecare variantă greșită. Varianta corectă e cea mai lungă într-o singură întrebare și cea mai scurtă în 11.
+## Etapele 1.58–1.62 (publicate împreună în 1.62.0)
 
-**Întrebări noi pentru DE Associate:** 10, în `content/exam158_dbra_obiective.json`, pentru obiectivele 2.6 (alegerea metodei de ingestie), 3.1 (curățarea bronze → silver) și 6.1 (tendințele din istoricul rulărilor). Sursele sunt verificate pe 1.12.2026. Varianta corectă e cea mai lungă în 3 întrebări și cea mai scurtă în 3.
+- **1.58 · Planul zilei (A3):**
+  - `planToday166()` umple un buget în minute (`settings.target166.minutes` sau `settings.minutes166`): recapitulări (greșeli `qReviewDue162`, Atelier `fxRepairQueue159`, carduri scadente) ~50%, material nou din `buildDaily()` ~30%, domeniul slab al examenului țintă ~20%;
+  - sesiunea scurtă: 5 itemi;
+  - examenul țintă: `appendTarget166` (numărătoare, `readyHist166`, tendința pe 21 de zile, simulări la 21/10/3 zile);
+  - configurarea are 4 pași;
+  - pagina examenului are `exam-dock166`;
+  - test: `tools/test_today.js`.
+- **Conținut 1.58:**
+  - B6: `content/exam166_*.json` (format exam158, construit de `tools/build_enrich.py`);
+  - C3: `content/atlas_overrides.json` (`concepts`: def/pit/env/src, ro+en).
+- **1.59 · Mediul de lucru (C4):** `content/workspace167.json` → aria „workspace” din Atlas. **C5:** `atlasChapterLearn167`.
+- **1.60 · Navigare (C6/A5):**
+  - Hartă (implicit) și Exersează (`renderPracticeHub168`);
+  - grupuri de chipuri;
+  - `saveScroll168`/`restoreScroll168`;
+  - `appendStatsSummary168`;
+  - `mixDomain168`.
+- **1.61 · Accesibilitate (A4):**
+  - `markOpts170` (✓/✗, `aria-disabled`);
+  - `#ls-fb` cu `role=status`;
+  - cod focusabil, cu `wrapCode170`;
+  - CSS-urile temei pe `max(12px, calc(N px × --fs))`;
+  - test: `tools/test_a11y.js`;
+  - B8: scenariile în `content/fixes164.json`.
+- **1.62 · Încredere și Python (A6):**
+  - `confidence170` și `calib170`;
+  - `PYLAB.call()` rulează în Worker când pagina e servită prin http(s), cu oprire la 8 s;
+  - test: `tools/test_pyworker.js`, care pornește un server http local.
+- **D3 · conținutul în engleză:**
+  - `tools/i18n_content.js` (export/check/merge/build);
+  - traducerile în `content/i18n/en-content/*.json`;
+  - `app/assets/i18n-en-content167.js` se încarcă doar în engleză, iar `i18n-content167.js` suprapune textele;
+  - ce nu e tradus primește eticheta „RO”.
 
-Acum toate cele 78 de obiective (33 Associate și 45 Professional) au acoperire directă.
+## Hartă: capitole și concepte (1.57.0)
 
-**Domeniile întrebărilor:** `domainMoves` din `content/objectives163.json` mută 4 întrebări Professional în secțiunea din ghid: una despre AUTO CDC la secțiunea 1 și trei despre Change Data Feed la secțiunea 5. Mutarea se face prin `examQuestionDomainOverrides`, mecanismul pe care îl folosește deja progresul pe domenii. Raportul calculează domeniul ca `app.js` și listează întrebările mutate.
+- **Unde:** Învață → Hartă. Două vederi: Certificări și Domenii. Butonul Înapoi urcă fișă → capitol → certificare → hartă.
+- **Modelul:** `tools/build_atlas.js` generează `app/assets/atlas163.js` (`window.ATLAS163`, ~370 KB) și raportul `docs/atlas-acoperire.md`.
+  - certificare → capitol (domeniul oficial, cu ponderea din fișa examenului) → concept (obiectivul oficial; la examenele fără obiective, subiectul domeniului) → subconcepte (competențe și termeni);
+  - arie tehnică (11, grupare fixă în generator) → capitol (deck) → concept (competența) → termeni; termenii fără competență apar la capitol, deci fiecare termen e accesibil;
+  - întrebările băncilor de examen: legătura explicită din obiectiv sau competență; altfel conceptul din același capitol cu cele mai multe cuvinte rare comune (`qa`, afișate ca „legate automat”). Acoperire: 99,6%.
+- **Corecturi editoriale:** `content/atlas_overrides.json`, cu `questions` (`{ qid: conceptId }`) și `concepts` (`{ id: { def, expl, ex, pit, env, src } }`, texte în `ro`/`en`). Id-urile necunoscute opresc construirea.
+- **Engleză (D2, început):** titlurile din Atlas sunt în `content/i18n/en-atlas.json` (573) și ajung în `atlas163.js`, câmpul `en`.
+- **Fișa conceptului:** secțiunile apar doar când au conținut; chipurile de sus duc la secțiuni. Progresul: carduri în repetare, termeni cu tărie ≥ 3, întrebări corecte la ultimul răspuns valid.
+- **Prospețime (B10):** data verificării pe certificare și pe concept; avertisment după 90 de zile. `qa_content.js` raportează certificările de reverificat și numărul de obiective, competențe și termeni vechi sau fără dată.
+- **Test:** `tools/test_atlas.js`: capitolele = domeniile oficiale, ≥ 98% întrebări legate, toate cele 472 de fișe se deschid fără erori și fără secțiuni goale, Înapoi, sesiunea capitolului conține doar itemi din capitol, fără depășire la 412 px, engleză.
+- **Rulare:** după schimbări în conținut: `node tools/build_atlas.js app/assets` (CI verifică fișierul generat).
 
-**Limita:** întrebările sunt alese după cuvinte cheie, deci acoperirea e o estimare. Raportul arată și câte întrebări tratează un obiectiv, dar sunt încadrate în aplicație la alt domeniu decât în ghid.
+## Interfața în română și engleză (1.56.0)
+
+- **Cum alege limba:** la prima pornire (fără progres salvat), din `navigator.language`; apoi din `state.settings.uiLang`, setată în Setări → Limba aplicației. Schimbarea reîncarcă aplicația și păstrează progresul.
+- **Cum funcționează:** textul în română e cheia. Codul cheamă `__t("text", {param})` (`app/assets/i18n164.js`), care întoarce traducerea din `window.I18N_EN164` sau textul român. HTML-ul static se traduce la pornire, nod cu nod. Datele și numerele folosesc `__t.locale`.
+- **Surse:** traducerile sunt în `content/i18n/en-ui.json` (1 517 texte). `tools/i18n_codemod.js --list` găsește textele din cod; `python3 tools/build_i18n.py app/assets` generează `i18n-en164.js` și eșuează dacă lipsește vreo traducere. CI verifică că fișierul generat corespunde sursei.
+- **Text nou în interfață:** învelește-l în `__t(...)`, adaugă traducerea în `en-ui.json` și rulează `build_i18n.py`.
+- **Test:** `tools/test_i18n.js` pe profilul Galaxy S26 Ultra: pornire în engleză, niciun text de interfață netradus pe ecranele principale, nicio depășire la 412 px, schimbarea limbii păstrează progresul.
+- **Încă în română:** conținutul (carduri, termeni, lecții, întrebări, laboratoare). Se traduce în etapele D2–D5.
+
+## Motorul de învățare corect și grile fără indicii (1.55.0)
+
+**Motorul**
+- **Termeni:**
+  - o greșeală la un termen bine știut (forța 3+) îi înjumătățește forța, iar în aceeași zi forța nu mai crește;
+  - primul răspuns corect după greșeală programează termenul la cel mult o zi;
+  - potrivirile recunosc termenul, dar nu îi cresc forța.
+- **Atelier:**
+  - stăpânirea crește doar când exercițiul e scadent sau a fost greșit ultima dată;
+  - o coroană nouă cere o rezolvare fără indiciu într-o zi diferită de prima;
+  - coroanele câștigate până acum rămân.
+- **Recapitularea greșelilor:**
+  - copiile aceleiași întrebări din băncile mai multor examene au o singură intrare;
+  - intrările existente se unesc o dată, păstrând cutia cea mai mică;
+  - intervalele sunt 1, 3, 7, 16, 35 și 90 de zile, iar întrebările nu mai ies din listă.
+- **Pregătire:**
+  - contează ultimul răspuns *valid*: primul, unul dat la cel puțin o zi după cel precedent sau unul din simulare (cu pondere 1,5);
+  - acoperirea cere 30% din domeniu (între 8 și 25 de întrebări);
+  - în simulări, întrebările fără răspuns contează greșite.
+- **XP:** nu se mai primește pentru reluarea imediată a aceleiași întrebări. Provocarea „lecție” se bifează doar din lecții de termeni, iar simulările cresc seria.
+- **Modul „greșite” din teste** folosește rezultatul comun al copiilor.
+- **Test nou:** `tools/test_engine.js`.
+
+**Grile:** 319 întrebări AWS, Google, DE Professional și Snowflake au fost rescrise în două treceri, cu verificare automată după fiecare. Răspunsul corect și ordinea variantelor sunt neschimbate. Datele sunt în `content/balance165_overrides.json`.
+
+| Bancă | Corecta cea mai scurtă, înainte → acum | Corecta cea mai lungă, acum | Tiparul Da/Nu |
+|---|---:|---:|---|
+| AWS DEA-C01 | 54% → 20% | 22% | eliminat (era 96% „Nu”) |
+| Google PDE | 60% → 20% | 24% | eliminat (era 100% „Nu”) |
+| DE Professional | 34% → 17% | 21% | eliminat (era 96% „Nu”) |
+| SnowPro Core | 33% → 18% | 24% | eliminat (era 100% „Nu”) |
+
+Rescrierile pentru întrebările adăugate de `enrich157.js` trec prin `fixes164.json`, care rulează după acesta (`content/route_overrides.py`).
+
+## Fundament sigur (1.54.0)
+
+Din această versiune, `app/assets/app.js` e sursa de adevăr și se editează direct. Scripturile `tools/legacy/patch_*.py` rămân doar ca istoric al modificărilor: nu mai pot fi rulate din nou, pentru că baza 1.48.0 nu e în repo. Planul complet e în `docs/plan-imbunatatiri.md` și `docs/plan-implementare.md`.
+
+**Siguranța datelor**
+- **Progres care nu se poate citi:** aplicația nu-l mai suprascrie. Păstrează o copie (`decards.state.bak-<timp>`), oprește salvarea și arată un ecran de recuperare cu „Exportă copia”, „Încearcă din nou” și „Pornește de la zero”.
+- **Simulări salvate:**
+  - o validare care dă eroare nu mai șterge simulările;
+  - rămân cel mult 10 simulări încheiate pe examen, cele mai noi;
+  - formularele generate și nefolosite de nicio simulare se șterg după 7 zile.
+- **Salvare eșuată:** apare un mesaj, iar aplicația reîncearcă de 5 ori.
+- **Ecran care dă eroare:** arată un mesaj cu „Înapoi la Azi” și „Exportă backup”, nu o pagină goală.
+- **Căutarea comună:** dacă fișierul ei nu se încarcă, aplicația reîncearcă o dată, apoi afișează un mesaj.
+
+**Viteză**
+- **Salvare:** progresul se salvează cu întârziere, nu complet la fiecare atingere.
+- **Căutări după id:** carduri, simulări, exerciții Spark și Atelier folosesc indexuri.
+- **Fișier eliminat:** o imagine nefolosită de 2,7 MB.
+
+**Calitate și release**
+- **ESLint** (`eslint.config.mjs`): verifică variabile nedeclarate, chei duplicate și cod de neatins. Rulează în suită și în CI.
+- **Fișierele generate:** CI verifică dacă `cards.js`, `seed-lazy162.js`, `balance161.js` și `fixes164.js` corespund surselor.
+- **Release:** e un job în `qa.yml` (`needs: qa`) și pornește numai după ce trece toată suita. `release.yml` a fost șters.
+- **Teste noi:** `tools/test_persistence.js` rulează pe profilul Galaxy S26 Ultra din `tools/device.js` (412 px lățime CSS, atingere, densitate mare). Verifică:
+  - progresul corupt;
+  - salvarea eșuată;
+  - curățarea simulărilor;
+  - ecranul cu eroare;
+  - butonul Înapoi.
+
+**Conținut**
+- **Domeniile Spark Developer:** 86 de întrebări aveau domenii contradictorii, iar tabelul vechi de corecții era decalat sistematic. Fiecare are acum domeniul decis întrebare cu întrebare, în `content/domains164.json`. Ponderile reale arată acum ce lipsește: Arhitectura 14% față de 20% oficial, Spark SQL 12% față de 20%.
+- **Întrebări care trimiteau la cod sau exemple absente:** 28 de întrebări primesc codul în enunț sau un enunț de sine stătător.
+- **Denumiri:** 19 materiale și 3 rânduri din programe folosesc numele actuale, cu „(fost …)” la prima mențiune:
+  - Lakeflow Spark Declarative Pipelines;
+  - Declarative Automation Bundles;
+  - Git folders;
+  - Lakeflow Jobs.
+  
+  Corecturile sunt în `content/fixes164.json`, iar `content/fixes164.py` generează `app/assets/fixes164.js`, încărcat după `enrich157.js`.
+- **Verificări noi în `qa_content.js`:**
+  - tiparul Da/Nu;
+  - trimiteri la cod absent;
+  - raportul de lungime dintre corecta și media greșitelor;
+  - denumiri depășite;
+  - domeniile rezolvate ca în aplicație.
 
 ## Recapitulare din greșeli și pregătire pentru examene (1.53.0)
 
@@ -107,10 +248,10 @@ Pornirea măsurată în Chromium, cu procesorul încetinit de 4 ori, ca pe un te
 | | Înainte | Acum |
 |---|---:|---:|
 | Până la primul ecran | ~2,2 s | ~1,3 s |
-| `cards.js` | 31,5 MB | 20,9 MB |
+| `cards.js` | 31,5 MB | 20,9 MB (23,4 MB din 1.53.1) |
 | Corecturile Etapei D (`balance161.js`) | ~260 ms | ~40 ms |
 
-- **Căutarea comună (10 400 de noduri) și arhiva de întrebări vechi** se încarcă după primul ecran, din `seed-lazy162.js`:
+- **Căutarea comună (10 400 de noduri)** se încarcă după primul ecran, din `seed-lazy162.js`. În 1.52.0–1.53.0 și arhiva de întrebări vechi era întârziată, ceea ce ștergea la pornire simulările salvate pe formularele DE Professional, AWS, GCP și Snowflake; din 1.53.1 arhiva se încarcă din nou la pornire, iar `tools/test_lazy.js` verifică asta.
   - dacă deschizi căutarea înainte să ajungă datele, ea apare imediat după aceea;
   - legăturile „Vezi conceptul” se adaugă la locul lor când sosește graful.
 - **Corecturile din Etapa D** se calculează la construire, inclusiv cuvintele lipite. La pornire se aplică doar valorile finale, iar rezultatul e identic cu cel din 1.51.0.
@@ -499,26 +640,25 @@ Tabul Termeni are sus un comutator între două moduri. Aplicația ține minte u
 Ordinea în care se aplică patch-urile peste un `app.js` original:
 
 ```
-python tools/patch_terms.py app/assets/app.js
-python tools/patch_dictionary.py app/assets
-python tools/patch_modes.py app/assets
-python tools/patch_tabmodes.py app/assets
-python tools/patch_setup.py app/assets
-python tools/patch_resources.py app/assets
-python tools/patch_enrich.py app/assets
-python tools/patch_atelier.py app/assets
-python tools/patch_a11y.py app/assets
-python tools/patch_balance.py app/assets
-python3 tools/patch_lazy.py app/assets
-python3 tools/patch_review.py app/assets
+python tools/legacy/patch_terms.py app/assets/app.js
+python tools/legacy/patch_dictionary.py app/assets
+python tools/legacy/patch_modes.py app/assets
+python tools/legacy/patch_tabmodes.py app/assets
+python tools/legacy/patch_setup.py app/assets
+python tools/legacy/patch_resources.py app/assets
+python tools/legacy/patch_enrich.py app/assets
+python tools/legacy/patch_atelier.py app/assets
+python tools/legacy/patch_a11y.py app/assets
+python tools/legacy/patch_balance.py app/assets
+python3 tools/legacy/patch_lazy.py app/assets
+python3 tools/legacy/patch_review.py app/assets
 python3 tools/split_seed.py content/seed/cards.js app/assets
 python3 content/balance161.py app/assets
+python3 content/fixes164.py app/assets
 node tools/build_atelier.js content/atelier159.json content/atelier_mental160.json app/assets
 python tools/build_enrich.py content app/assets
 python tools/build_resources.py "research_notes/Resurse învățare data engineering" app/assets
 node tools/build_dictionary.js app/assets
-python3 tools/patch_objectives.py app/assets
-python3 tools/build_objectives.py content app/assets docs
 ```
 
 ## Dicționarul termenilor

@@ -9,8 +9,8 @@
   var GRAD_IVL = 1 * DAY, EASY_IVL = 4 * DAY;
   var MIN_EASE = 1.3, DEF_EASE = 2.5, MAX_IVL = 365 * DAY;
   var AGAIN = 1, HARD = 2, GOOD = 3, EASY = 4;
-  var CUSTOM_DECK = { id: "custom", name: "Cardurile mele", icon: "creion",
-                      desc: "Carduri adăugate de tine" };
+  var CUSTOM_DECK = { id: "custom", name: __t("Cardurile mele"), icon: "creion",
+                      desc: __t("Carduri adăugate de tine") };
   var STORE_KEY = "decards.state";
   var APP_VERSION = window.SEED.contentRevision || "1.31.0";
 
@@ -126,7 +126,7 @@
     sp.className = "ico" + (clasa ? " " + clasa : "");
     sp.setAttribute("aria-hidden", "true");
     sp.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" ' +
-      'stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">' +
+      __t('stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">') +
       (ICOANE[nume] || ICOANE.carte) + "</svg>";
     return sp;
   }
@@ -154,7 +154,7 @@
   // Oglindă exactă a content/structura.py. Textul pașilor 1-2 nu se stochează
   // în seed, se reface aici din răspuns, ca să existe o singură copie a lui.
   // tools/check_structura.mjs verifică pe toate cardurile că cele două coincid.
-  var PAS_EXEMPLU = "Exemplu", PAS_DETALIU = "În detaliu", PAS_PRACTICA = "În practică";
+  var PAS_EXEMPLU = __t("Exemplu"), PAS_DETALIU = __t("În detaliu"), PAS_PRACTICA = __t("În practică");
   var NIVEL = { i: "introductiv", a: "intermediar", v: "avansat" };
 
   function blocuri(text) {
@@ -343,7 +343,7 @@
         i++;
         while (i < lines.length && !/^```/.test(lines[i])) { buf.push(lines[i]); i++; }
         i++;
-        out.push('<pre class="code" data-lang="' + escapeHtml(lang) + '"><code>' +
+        out.push('<pre class="code" tabindex="0" role="region" aria-label="' + escapeHtml(__t("Cod") + (lang ? " " + lang : "")) + '" data-lang="' + escapeHtml(lang) + '"><code>' +
           escapeHtml(buf.join("\n")) + "</code></pre>");
         continue;
       }
@@ -442,8 +442,10 @@
     s.exams=s.exams && typeof s.exams === "object" && !Array.isArray(s.exams)?s.exams:{sessions:{},activeId:null};
     s.exams.sessions=s.exams.sessions && typeof s.exams.sessions === "object" && !Array.isArray(s.exams.sessions)?s.exams.sessions:{};
     s.exams.generatedForms=s.exams.generatedForms && typeof s.exams.generatedForms==="object" && !Array.isArray(s.exams.generatedForms)?s.exams.generatedForms:{};
-    Object.keys(s.exams.generatedForms).forEach(function(id){if(!validGeneratedForm(s.exams.generatedForms[id]))delete s.exams.generatedForms[id];});
-    Object.keys(s.exams.sessions).forEach(function(id){if(!validAttempt(s.exams.sessions[id],s.exams.generatedForms))delete s.exams.sessions[id];});
+    // O validare care aruncă excepție (conținut schimbat) nu are voie să șteargă simulările: le păstrăm.
+    Object.keys(s.exams.generatedForms).forEach(function(id){try{if(!validGeneratedForm(s.exams.generatedForms[id]))delete s.exams.generatedForms[id];}catch(e){console.error(e);}});
+    Object.keys(s.exams.sessions).forEach(function(id){try{if(!validAttempt(s.exams.sessions[id],s.exams.generatedForms))delete s.exams.sessions[id];}catch(e){console.error(e);}});
+    pruneExams164(s);
     s.library = s.library && typeof s.library === "object" && !Array.isArray(s.library) ? s.library : {};
     ["favorites", "notes"].forEach(function (key) {
       if (!s.library[key] || typeof s.library[key] !== "object" || Array.isArray(s.library[key])) s.library[key] = {};
@@ -461,7 +463,7 @@
       s.daily.questClaimed = {};
     }
     if(s.qreview!==undefined && (!s.qreview || typeof s.qreview!=="object" || Array.isArray(s.qreview)))delete s.qreview;
-    if(s.qreview)Object.keys(s.qreview).forEach(function(id){var r=s.qreview[id];if(!r || !Number.isFinite(r.due) || !(r.box>=1 && r.box<=3))delete s.qreview[id];});
+    if(s.qreview)Object.keys(s.qreview).forEach(function(id){var r=s.qreview[id];if(!r || !Number.isFinite(r.due) || !(r.box>=1 && r.box<=6))delete s.qreview[id];});
     s=applyLessonRevision144(s);if(courses145Api())courses145Api().ensure(s);return s;
   }
   function applyLessonRevision144(s) {
@@ -475,17 +477,48 @@
     function stale(pending){return !!(pending && Array.isArray(pending.items) && pending.items.some(function(item){return ids.indexOf(item.id)>=0;}));}
     ["resume","returnSession"].forEach(function(key){if(stale(s[key])){history.sessions.push({reason:"question-content-corrected",session:s[key]});s[key]=null;}});
     s.returnStack=s.returnStack.filter(function(pending){if(!stale(pending))return true;history.sessions.push({reason:"question-content-corrected",session:pending});return false;});
-    history.note="Rezultate și sesiuni dinaintea corectării conținutului; se păstrează ca istoric, fără a dovedi răspunsul la întrebarea revizuită.";
+    history.note=__t("Rezultate și sesiuni dinaintea corectării conținutului; se păstrează ca istoric, fără a dovedi răspunsul la întrebarea revizuită.");
     s.contentRevisionHistory144=history;s.settings.contentReview144Applied=audit.version;return s;
   }
+  // Dacă progresul salvat nu poate fi citit, nu-l suprascriem: păstrăm o copie, oprim salvarea
+  // și arătăm ecranul de recuperare (1.54.0). Înainte, aplicația pornea de la zero și ștergea datele vechi.
+  var loadProblem164 = null, readOnly164 = false;
   function loadState() {
-    var raw = rawLoad();
+    var raw = rawLoad(), parsed = null;
+    loadProblem164 = null;
     if (raw) {
-      try { state = migrate(JSON.parse(raw)); }
-      catch (e) { state = defaultState(); }
-    } else state = defaultState();
-    state = applyLessonRevision144(state);if(courses145Api())courses145Api().ensure(state);
+      try { parsed = JSON.parse(raw); } catch (e) { loadProblem164 = { stage: "parse", error: String(e && e.message || e), raw: raw }; }
+      if (parsed) { try { state = migrate(parsed); } catch (e) { loadProblem164 = { stage: "migrate", error: String(e && e.message || e), raw: raw, parsed: parsed }; } }
+    }
+    if (loadProblem164) {
+      readOnly164 = true;
+      try { window.localStorage.setItem(STORE_KEY + ".bak-" + Date.now(), raw); } catch (e) {}
+      console.error(__t("Progresul salvat nu a putut fi citit (") + loadProblem164.stage + "): " + loadProblem164.error);
+      state = defaultState();
+    } else if (!raw) state = defaultState();
+    try { state = applyLessonRevision144(state); if (courses145Api()) courses145Api().ensure(state); } catch (e) { console.error(e); }
     rollDay();
+  }
+  function exportRaw164() {
+    var p = loadProblem164; if (!p) return;
+    var payload = p.parsed ? JSON.stringify({ app: "decards", v: 1, exported: new Date().toISOString(), state: p.parsed })
+      : JSON.stringify({ app: "decards", v: 1, exported: new Date().toISOString(), rawState: p.raw });
+    if (Bridge && Bridge.exportBackup) { try { toast(Bridge.exportBackup(payload) || __t("Copie salvată.")); return; } catch (e) { toast(__t("Export eșuat: ") + e); return; } }
+    try { var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([payload], { type: "application/json" })); a.download = "decards-copie-recuperare.json"; a.click(); toast(__t("Copie descărcată.")); }
+    catch (e) { toast(__t("Export indisponibil aici.")); }
+  }
+  function showRecovery164() {
+    if (!loadProblem164 || document.getElementById("recovery164")) return;
+    var box = el("div", "recovery164"); box.id = "recovery164"; box.setAttribute("role", "alertdialog"); box.setAttribute("aria-modal", "true"); box.setAttribute("aria-labelledby", "recovery164-title");
+    var card = el("div", "recovery164-card");
+    var h = el("h2", null, __t("Progresul salvat nu a putut fi citit")); h.id = "recovery164-title"; card.appendChild(h);
+    card.appendChild(el("p", null, __t("Datele tale nu au fost șterse. Aplicația nu salvează nimic până nu alegi ce faci. Exportă întâi o copie, ca să o poți importa după o actualizare.")));
+    card.appendChild(el("p", "muted", __t("Detalii: ") + loadProblem164.stage + " · " + loadProblem164.error));
+    var ex = el("button", "btn primary big", __t("Exportă copia")); ex.id = "recovery164-export"; ex.onclick = exportRaw164; card.appendChild(ex);
+    var retry = el("button", "btn secondary", __t("Încearcă din nou")); retry.onclick = function () { location.reload(); }; card.appendChild(retry);
+    var fresh = el("button", "btn ghost", __t("Pornește de la zero (șterge progresul vechi)")); fresh.id = "recovery164-fresh";
+    fresh.onclick = function () { if (!confirm(__t("Sigur? Progresul vechi se pierde dacă nu ai exportat copia."))) return; readOnly164 = false; loadProblem164 = null; box.remove(); save(true); if (needsSetup()) openSetup(); };
+    card.appendChild(fresh); box.appendChild(card); document.body.appendChild(box); ex.focus();
   }
   function save(now) {
     var pending = sessionSnapshot();
@@ -495,10 +528,15 @@
     if (now) { flush(); return; }
     saveTimer = setTimeout(flush, 400);
   }
+  var saveFailures164 = 0;
   function flush() {
-    if (!dirty) return;
-    if (rawSave(JSON.stringify(state))) dirty = false;
     saveTimer = null;
+    if (!dirty || readOnly164) return;
+    if (rawSave(JSON.stringify(state))) { dirty = false; saveFailures164 = 0; return; }
+    saveFailures164++;
+    console.error(__t("Salvarea progresului a eșuat (") + saveFailures164 + ")");
+    if (saveFailures164 === 1) toast(__t("Progresul nu s-a putut salva. Reîncerc; exportă un backup din Setări."));
+    if (saveFailures164 < 6) saveTimer = setTimeout(flush, 5000);
   }
   function rollDay() {
     var k = dayKey();
@@ -525,7 +563,8 @@
     if(all!==termIndexSrc162 || all.length!==termIndexLen162){termIndex162=Object.create(null);all.forEach(function(t){if(!(t.id in termIndex162))termIndex162[t.id]=t;});termIndexSrc162=all;termIndexLen162=all.length;}
     var t=termIndex162[id];
     if(t && t.id===id)return t;
-    termIndexSrc162=null;return all.filter(function (x) { return x.id === id; })[0] || null;
+    // Id-uri care nu mai există (termeni scoși): răspuns direct, fără reconstruirea indexului.
+    return null;
   }
   function encodeSessionItem(it) {
     if (!it) return null;
@@ -588,7 +627,7 @@
     if(ui.activeFlow==="simulation"){var attempt=simulationAttempt();return attempt && attempt.status==="active"?{v:1,kind:"simulation",id:attempt.id,title:examForm(attempt.formId).titlu,at:Date.now()}:null;}
     if (ui.activeFlow === "study") {
       if (!ui.queue.length || ui.qIndex >= ui.queue.length) return null;
-      return {v:1,kind:"study",title:"Repetiție clasică",at:Date.now(),items:ui.queue.map(function (c) { return c.id; }),
+      return {v:1,kind:"study",title:__t("Repetiție clasică"),at:Date.now(),items:ui.queue.map(function (c) { return c.id; }),
         index:ui.qIndex,deck:ui.deckId,done:ui.sessionDone,start:ui.sessionStart,revealed:!!ui.revealed,step:pasStare,mistake:ui.lastMistake || null};
     }
     if (ui.activeFlow === "lab" || ui.activeFlow === "pylab") {
@@ -608,7 +647,7 @@
     else if (current && current.type === "pairs" && current.terms.every(function (t) { return L.pairsOk[t.id]; })) index++;
     else partial = {selected:L.selected && L.selected.length ? L.selected.slice() : (L.raspuns===null?[]:[L.raspuns]),pairs:L.pairsOk,pairsWrong:!!L.pairsGresit,
       cardStep:current && current.type==="card" && pasStare?{i:pasStare.i,text:pasStare.text || "",vazut:!!pasStare.vazut}:null};
-    return {v:1,kind:"lesson",title:L.titlu || "Sesiune de învățare",at:Date.now(),items:specs,index:index,
+    return {v:1,kind:"lesson",title:L.titlu || __t("Sesiune de învățare"),at:Date.now(),items:specs,index:index,
       meta:{id:L.lesson.id,deck:L.lesson.deck,idx:L.lesson.idx,terms:L.lesson.terms.map(function (t) { return t.id; })},
       score:{hearts:L.hearts,corecte:L.corecte+(solvedLab?1:0),gresite:L.gresite,xp:L.xp,reluari:L.reluari,start:L.start},partial:partial,original:L.original};
   }
@@ -643,7 +682,7 @@
         if (items.length) {
           var meta=pending.meta || {}, score=pending.score || {};
           L={lesson:{items:items,id:meta.id || null,deck:meta.deck || null,idx:meta.idx,terms:(meta.terms || []).map(termById).filter(Boolean)},
-             titlu:pending.title || "Sesiune salvată",i:position,total:items.length,hearts:score.hearts || MAX_HEARTS,
+             titlu:pending.title || __t("Sesiune salvată"),i:position,total:items.length,hearts:score.hearts || MAX_HEARTS,
              corecte:score.corecte || 0,gresite:score.gresite || 0,xp:score.xp || 0,reluari:score.reluari || {},start:score.start || Date.now(),
              original:pending.original || pending.items,raspuns:null,selected:[],verificat:false,pairsSel:null,pairsOk:{},pairsGresit:false};
           ui.activeFlow="lesson";$("#nav").hidden=true;$("#study").hidden=true;$("#lesson").hidden=false;
@@ -669,11 +708,11 @@
     }
     } catch (error) { L=null; }
     state.resume=null;ui.activeFlow=null;save(true);show("home");
-    toast("Sesiunea veche nu mai este disponibilă. Progresul deja înregistrat este păstrat.");return false;
+    toast(__t("Sesiunea veche nu mai este disponibilă. Progresul deja înregistrat este păstrat."));return false;
   }
 
   // ---------------------------------------------------------------- colecția personală și recapitularea
-  var MATERIAL_NAMES={card:"Card",term:"Termen",scenario:"Scenariu",sql:"SQL",python:"Python",spark:"PySpark offline",question:"Întrebare",project:"Proiect",lesson:"Lecție",exercise:"Exercițiu de curs",case:"Studiu de caz",recap:"Recapitulare"};
+  var MATERIAL_NAMES={card:__t("Card"),term:__t("Termen"),scenario:__t("Scenariu"),sql:"SQL",python:__t("Python"),spark:__t("PySpark offline"),question:__t("Întrebare"),project:__t("Proiect"),lesson:__t("Lecție"),exercise:__t("Exercițiu de curs"),case:__t("Studiu de caz"),recap:__t("Recapitulare")};
   function materialById(kind,id) {
     if(kind==="card")return cardById(id);
     if(kind==="term")return termById(id);
@@ -702,11 +741,11 @@
     if(!materialById(kind,id))return;
     var key=kind+":"+id, box=el("div","personal-controls");box.setAttribute("data-personal-key",key);
     var favorite=el("button","btn mini ghost");favorite.type="button";favorite.setAttribute("data-favorite",key);
-    function label(){var on=!!state.library.favorites[key];favorite.textContent=on?"În favorite":"Salvează la favorite";favorite.setAttribute("aria-pressed",on?"true":"false");}
+    function label(){var on=!!state.library.favorites[key];favorite.textContent=on?__t("În favorite"):__t("Salvează la favorite");favorite.setAttribute("aria-pressed",on?"true":"false");}
     label();favorite.onclick=function(){toggleFavorite(kind,id);label();};box.appendChild(favorite);
-    var details=el("details","personal-note");details.appendChild(el("summary",null,"Notițele mele"));
+    var details=el("details","personal-note");details.appendChild(el("summary",null,__t("Notițele mele")));
     var input=el("textarea");input.rows=4;input.maxLength=20000;input.value=noteText(key);
-    input.placeholder="Exemplul tău, o întrebare sau o idee de reținut…";input.setAttribute("aria-label","Notiță personală");
+    input.placeholder=__t("Exemplul tău, o întrebare sau o idee de reținut…");input.setAttribute("aria-label",__t("Notiță personală"));
     input.setAttribute("data-note",key);details.appendChild(input);
     var status=el("span","muted");status.setAttribute("aria-live","polite");
     var timer=null;
@@ -715,9 +754,9 @@
       else delete state.library.notes[key];
       save();
     }
-    input.oninput=function(){store();status.textContent="Se salvează…";clearTimeout(timer);timer=setTimeout(function(){status.textContent=dirty?"Salvarea nu a reușit încă.":"Notiță salvată.";},650);};
-    var button=el("button","btn mini secondary","Salvează notița");button.type="button";
-    button.onclick=function(){store();save(true);status.textContent=dirty?"Nu am putut salva. Încearcă din nou.":"Notiță salvată.";};
+    input.oninput=function(){store();status.textContent=__t("Se salvează…");clearTimeout(timer);timer=setTimeout(function(){status.textContent=dirty?__t("Salvarea nu a reușit încă."):__t("Notiță salvată.");},650);};
+    var button=el("button","btn mini secondary",__t("Salvează notița"));button.type="button";
+    button.onclick=function(){store();save(true);status.textContent=dirty?__t("Nu am putut salva. Încearcă din nou."):__t("Notiță salvată.");};
     details.appendChild(button);details.appendChild(status);box.appendChild(details);host.appendChild(box);
     if(courses145Api() && ["card","term"].indexOf(kind)>=0)courses145Api().reference(host,materialById(kind,id));
   }
@@ -773,18 +812,18 @@
     });
   }
   function openPractice(source) {
-    var body=$("#modal-body");body.innerHTML="";$("#modal-title").textContent="Studiu personalizat";
+    var body=$("#modal-body");body.innerHTML="";$("#modal-title").textContent=__t("Studiu personalizat");
     function select(id,label,pairs){var wrapper=el("label","practice-field");wrapper.appendChild(el("span",null,label));var input=el("select");input.id=id;
       pairs.forEach(function(pair){var option=el("option",null,pair[1]);option.value=pair[0];input.appendChild(option);});wrapper.appendChild(input);body.appendChild(wrapper);return input;}
-    var from=select("practice-source","Ce vrei să repeți?",[["mistakes","Greșeli și concepte de consolidat"],["favorites","Favoritele mele"],["due","Carduri scadente"]]);from.value=source || "mistakes";
-    var exam=select("practice-exam","Certificare",[["","Toate"]].concat(examene().filter(function(e){return e.furnizor;}).map(function(e){return [e.id,e.cod];})));
-    var level=select("practice-level","Nivel",[["","Toate"]].concat(LEARNING_LEVELS));
-    var count=select("practice-size","Număr de materiale",[["5","5"],["10","10"],["20","20"],["30","30"]]);count.value="10";
+    var from=select("practice-source",__t("Ce vrei să repeți?"),[["mistakes",__t("Greșeli și concepte de consolidat")],["favorites",__t("Favoritele mele")],["due",__t("Carduri scadente")]]);from.value=source || "mistakes";
+    var exam=select("practice-exam",__t("Certificare"),[["",__t("Toate")]].concat(examene().filter(function(e){return e.furnizor;}).map(function(e){return [e.id,e.cod];})));
+    var level=select("practice-level",__t("Nivel"),[["",__t("Toate")]].concat(LEARNING_LEVELS));
+    var count=select("practice-size",__t("Număr de materiale"),[["5","5"],["10","10"],["20","20"],["30","30"]]);count.value="10";
     var info=el("p","muted");info.id="practice-count";body.appendChild(info);
-    var go=el("button","btn primary big","Începe recapitularea");go.id="practice-start";body.appendChild(go);
-    function update(){var n=practiceCandidates(from.value,exam.value,level.value).length;info.textContent=n+" materiale disponibile · sesiune de cel mult "+count.value+". Progresul deja înregistrat este păstrat.";go.disabled=!n;}
+    var go=el("button","btn primary big",__t("Începe recapitularea"));go.id="practice-start";body.appendChild(go);
+    function update(){var n=practiceCandidates(from.value,exam.value,level.value).length;info.textContent=n+__t(" materiale disponibile · sesiune de cel mult ")+count.value+". Progresul deja înregistrat este păstrat.";go.disabled=!n;}
     [from,exam,level,count].forEach(function(input){input.onchange=update;});
-    go.onclick=function(){var items=practiceCandidates(from.value,exam.value,level.value).slice(0,Number(count.value));closeModal();startRun(items,{titlu:"Recapitulare personalizată"});};
+    go.onclick=function(){var items=practiceCandidates(from.value,exam.value,level.value).slice(0,Number(count.value));closeModal();startRun(items,{titlu:__t("Recapitulare personalizată")});};
     update();$("#modal").hidden=false;
   }
   function openSaved(row) {
@@ -799,45 +838,45 @@
     if(row.kind==="spark"){openSparkLab(row.id);return;}
     if(row.kind==="term"){
       var body=$("#modal-body");body.innerHTML="";$("#modal-title").textContent=row.material.t;
-      body.appendChild(el("p",null,row.material.d));appendTermDetails(body,row.material);appendRelated(body,row.id,"Consolidează conceptul");libraryControls(body,"term",row.id);appendLearningSources(body,row.material.s);
-      var practice=el("button","btn primary","Exersează termenul");practice.onclick=function(){closeModal();startRun([mcqItem(row.material)],{titlu:row.material.t});};body.appendChild(practice);$("#modal").hidden=false;return;
+      body.appendChild(el("p",null,row.material.d));appendTermDetails(body,row.material);appendRelated(body,row.id,__t("Consolidează conceptul"));libraryControls(body,"term",row.id);appendLearningSources(body,row.material.s);
+      var practice=el("button","btn primary",__t("Exersează termenul"));practice.onclick=function(){closeModal();startRun([mcqItem(row.material)],{titlu:row.material.t});};body.appendChild(practice);$("#modal").hidden=false;return;
     }
     startRun([itemForMaterial(row.kind,row.material)],{titlu:row.title});
   }
   function renderSaved(root) {
-    root.appendChild(el("h2","sec-title","Favorite și notițe"));
-    var practice=el("button","btn secondary","Repetă favoritele");practice.onclick=function(){openPractice("favorites");};root.appendChild(practice);
-    var input=el("input");input.type="search";input.placeholder="Caută în materialele și notițele salvate…";input.id="saved-search";input.setAttribute("aria-label","Caută în salvate");root.appendChild(input);
-    var select=el("select");select.id="saved-kind";select.setAttribute("aria-label","Tipul materialului salvat");
-    var all=el("option",null,"Toate tipurile");all.value="";select.appendChild(all);
+    root.appendChild(el("h2","sec-title",__t("Favorite și notițe")));
+    var practice=el("button","btn secondary",__t("Repetă favoritele"));practice.onclick=function(){openPractice("favorites");};root.appendChild(practice);
+    var input=el("input");input.type="search";input.placeholder=__t("Caută în materialele și notițele salvate…");input.id="saved-search";input.setAttribute("aria-label",__t("Caută în salvate"));root.appendChild(input);
+    var select=el("select");select.id="saved-kind";select.setAttribute("aria-label",__t("Tipul materialului salvat"));
+    var all=el("option",null,__t("Toate tipurile"));all.value="";select.appendChild(all);
     Object.keys(MATERIAL_NAMES).forEach(function(kind){var o=el("option",null,MATERIAL_NAMES[kind]);o.value=kind;select.appendChild(o);});root.appendChild(select);
     var count=el("p","muted");count.id="saved-count";root.appendChild(count);var list=el("div");root.appendChild(list);
     function render(){list.innerHTML="";var key=searchKey(input.value),items=savedMaterials().filter(function(row){return (!select.value || select.value===row.kind) && (!key || searchKey(row.title+" "+row.note+" "+(row.projectNote || "")).indexOf(key)>=0);});
       count.textContent=items.length+" materiale salvate";
-      var shown=0,more=el("button","btn secondary","Mai multe");
+      var shown=0,more=el("button","btn secondary",__t("Mai multe"));
       function append(){if(more.parentNode)more.remove();items.slice(shown,shown+40).forEach(function(row){var box=el("div","unit saved-row");box.setAttribute("data-saved-key",row.key);
-        box.appendChild(el("p","muted",MATERIAL_NAMES[row.kind]+(row.favorite?" · favorit":" · cu notițe")));
+        box.appendChild(el("p","muted",MATERIAL_NAMES[row.kind]+(row.favorite?__t(" · favorit"):__t(" · cu notițe"))));
         var title=el("button","btn ghost saved-title");title.innerHTML=mdInline(row.title);title.onclick=function(){openSaved(row);};box.appendChild(title);
         if(row.note)box.appendChild(el("p","saved-note",row.note));
-        if(row.projectNote)box.appendChild(el("p","saved-note","Planul proiectului · "+row.projectNote.slice(0,300)+(row.projectNote.length>300?"…":"")));
-        var remove=el("button","btn mini ghost",row.favorite?"Scoate din favorite":"Deschide notița");
+        if(row.projectNote)box.appendChild(el("p","saved-note",__t("Planul proiectului · ")+row.projectNote.slice(0,300)+(row.projectNote.length>300?"…":"")));
+        var remove=el("button","btn mini ghost",row.favorite?__t("Scoate din favorite"):__t("Deschide notița"));
         remove.onclick=function(){if(row.favorite){toggleFavorite(row.kind,row.id);render();}else openSaved(row);};box.appendChild(remove);list.appendChild(box);
       });shown+=40;if(shown<items.length)list.appendChild(more);}
-      more.onclick=append;append();if(!items.length){var filtered=!!key || !!select.value;list.appendChild(el("p","muted",filtered?"Niciun material salvat nu corespunde filtrelor.":"Salvează materiale cu butonul «Salvează la favorite» sau adaugă o notiță personală."));if(filtered){var reset=el("button","btn secondary","Șterge filtrele");reset.id="saved-clear";reset.onclick=function(){input.value="";select.value="";render();};list.appendChild(reset);}}
+      more.onclick=append;append();if(!items.length){var filtered=!!key || !!select.value;list.appendChild(el("p","muted",filtered?__t("Niciun material salvat nu corespunde filtrelor."):__t("Salvează materiale cu butonul «Salvează la favorite» sau adaugă o notiță personală.")));if(filtered){var reset=el("button","btn secondary",__t("Șterge filtrele"));reset.id="saved-clear";reset.onclick=function(){input.value="";select.value="";render();};list.appendChild(reset);}}
     }
     input.oninput=render;select.onchange=render;render();
   }
   function renderPersonalHome(root) {
     var box=el("div","personal-home");
-    if(state.returnSession){var back=el("button","btn secondary","Revino la sesiunea inițială");back.id="return-study";back.onclick=restoreRelatedParent;box.appendChild(back);}
-    if(state.resume && !root.querySelector("#resume-session")){var resume=el("div","unit resume-card");resume.appendChild(el("h3",null,"Sesiune salvată"));
-      resume.appendChild(el("p","muted",state.resume.title || "Continuă de unde ai rămas"));
-      var go=el("button","btn primary","Reia sesiunea");go.id="resume-session";go.onclick=resumeSession;resume.appendChild(go);
-      var discard=el("button","btn mini ghost","Renunță la sesiunea salvată");discard.id="discard-session";
+    if(state.returnSession){var back=el("button","btn secondary",__t("Revino la sesiunea inițială"));back.id="return-study";back.onclick=restoreRelatedParent;box.appendChild(back);}
+    if(state.resume && !root.querySelector("#resume-session")){var resume=el("div","unit resume-card");resume.appendChild(el("h3",null,__t("Sesiune salvată")));
+      resume.appendChild(el("p","muted",state.resume.title || __t("Continuă de unde ai rămas")));
+      var go=el("button","btn primary",__t("Reia sesiunea"));go.id="resume-session";go.onclick=resumeSession;resume.appendChild(go);
+      var discard=el("button","btn mini ghost",__t("Renunță la sesiunea salvată"));discard.id="discard-session";
       discard.onclick=function(){state.resume=null;save(true);renderHome();};resume.appendChild(discard);box.appendChild(resume);}
-    var weak=weakItems().length;box.appendChild(el("p","muted",weak?weak+(weak===1?" material de consolidat din încercările tale.":" materiale de consolidat din încercările tale."):"Nu ai greșeli de recapitulat. Poți exersa favoritele sau cardurile scadente."));
-    var recap=el("button","btn secondary",weak?"Recapitulează · "+weak+(weak===1?" material":" materiale"):"Alege ce recapitulezi");recap.id="open-practice";recap.onclick=function(){openPractice("mistakes");};box.appendChild(recap);
-    var saved=el("button","btn ghost","Favorite și notițe · "+savedMaterials().length);saved.id="open-saved";saved.onclick=function(){learnTab="saved";show("learn");};box.appendChild(saved);root.appendChild(box);
+    var weak=weakItems().length;box.appendChild(el("p","muted",weak?weak+(weak===1?__t(" material de consolidat din încercările tale."):__t(" materiale de consolidat din încercările tale.")):__t("Nu ai greșeli de recapitulat. Poți exersa favoritele sau cardurile scadente.")));
+    var recap=el("button","btn secondary",weak?__t("Recapitulează · ")+weak+(weak===1?" material":" materiale"):__t("Alege ce recapitulezi"));recap.id="open-practice";recap.onclick=function(){openPractice("mistakes");};box.appendChild(recap);
+    var saved=el("button","btn ghost",__t("Favorite și notițe · ")+savedMaterials().length);saved.id="open-saved";saved.onclick=function(){learnTab="saved";show("learn");};box.appendChild(saved);root.appendChild(box);
   }
 
   // Explicit learning relationships, kept separate from navigation and scoring.
@@ -853,13 +892,13 @@
   }
   function relatedTitle(row) {
     var resource=relatedResource(row.kind,row.id);
-    return ({card:"Explicație",lesson:"Lecție",exercise:"Exercițiu",scenario:"Scenariu",sql:"Laborator SQL",python:"Laborator Python"}[row.kind] || row.kind)+" · "+materialTitle(row.kind,resource);
+    return ({card:__t("Explicație"),lesson:__t("Lecție"),exercise:__t("Exercițiu"),scenario:__t("Scenariu"),sql:__t("Laborator SQL"),python:__t("Laborator Python")}[row.kind] || row.kind)+" · "+materialTitle(row.kind,resource);
   }
   function appendRelated(host,id,title) {
     appendKnowledgeLink129(host,id);
     var rows=relatedResources(id);if(!rows.length)return;
     var details=el("details","related-learning");details.setAttribute("data-related",id);
-    details.appendChild(el("summary",null,title || "Explicații și practică pentru acest subiect"));
+    details.appendChild(el("summary",null,title || __t("Explicații și practică pentru acest subiect")));
     rows.forEach(function(row){var button=el("button","btn secondary related-link",relatedTitle(row));
       button.setAttribute("data-resource-kind",row.kind);button.setAttribute("data-resource-id",row.id);
       button.onclick=function(){if(["sql","python","scenario","spark"].indexOf(row.kind)>=0)launchRelatedPractice(row.kind,row.id);else openRelatedExplanation(row.kind,row.id);};details.appendChild(button);
@@ -870,22 +909,22 @@
     if(kind==="lesson" && courses145Api())return deschideLectie(resource);
     if(kind==="term"){openSaved({kind:"term",id:id,title:resource.t,material:resource});return;}
     if(kind==="question")return launchRelatedPractice(kind,id);
-    var body=$("#modal-body");body.innerHTML="";$("#modal-title").textContent=kind==="card"?"Explicație":kind==="lesson"?"Lecție":"Exercițiu";
+    var body=$("#modal-body");body.innerHTML="";$("#modal-title").textContent=kind==="card"?__t("Explicație"):kind==="lesson"?__t("Lecție"):__t("Exercițiu");
     body.appendChild(el("h3",null,materialTitle(kind,resource)));
     if(kind==="card"){
-      sectiuneMd(body,"Explicație",resource.a);libraryControls(body,"card",id);
-      if(resource.aut && resource.aut.x && (!resource.course145 || imparteCard(resource))){sectiuneMd(body,"Exersează",resource.aut.x[0]);var model=el("details");model.appendChild(el("summary",null,"Compară cu explicația"));sectiuneMd(model,"Răspuns argumentat",resource.aut.x[1]);body.appendChild(model);}
+      sectiuneMd(body,__t("Explicație"),resource.a);libraryControls(body,"card",id);
+      if(resource.aut && resource.aut.x && (!resource.course145 || imparteCard(resource))){sectiuneMd(body,__t("Exersează"),resource.aut.x[0]);var model=el("details");model.appendChild(el("summary",null,__t("Compară cu explicația")));sectiuneMd(model,__t("Răspuns argumentat"),resource.aut.x[1]);body.appendChild(model);}
     }else if(kind==="lesson"){
-      sectiuneMd(body,"Obiectiv",resource.obiectiv);sectiuneMd(body,"Explicație",resource.explicatie);
-      if(resource.exemplu)sectiuneMd(body,"Exemplu rezolvat",resource.exemplu.enunt+"\n\n"+resource.exemplu.rezolvare);
-      (resource.autoevaluare || []).forEach(function(item){var row=el("details");row.appendChild(el("summary",null,item.q));sectiuneMd(row,"Explicație",item.a);body.appendChild(row);});
+      sectiuneMd(body,__t("Obiectiv"),resource.obiectiv);sectiuneMd(body,__t("Explicație"),resource.explicatie);
+      if(resource.exemplu)sectiuneMd(body,__t("Exemplu rezolvat"),resource.exemplu.enunt+"\n\n"+resource.exemplu.rezolvare);
+      (resource.autoevaluare || []).forEach(function(item){var row=el("details");row.appendChild(el("summary",null,item.q));sectiuneMd(row,__t("Explicație"),item.a);body.appendChild(row);});
     }else{
-      sectiuneMd(body,"Context",resource.context);if(resource.mediu)sectiuneMd(body,"Mediu",resource.mediu);
-      sectiuneMd(body,"Date",resource.date);sectiuneMd(body,"Ce ai de făcut",resource.sarcini.map(function(s,i){return (i+1)+". "+s;}).join("\n"));
-      var solution=el("details");solution.appendChild(el("summary",null,"Arată soluția argumentată"));sectiuneMd(solution,"Soluție",resource.solutie);body.appendChild(solution);
+      sectiuneMd(body,__t("Context"),resource.context);if(resource.mediu)sectiuneMd(body,__t("Mediu"),resource.mediu);
+      sectiuneMd(body,__t("Date"),resource.date);sectiuneMd(body,__t("Ce ai de făcut"),resource.sarcini.map(function(s,i){return (i+1)+". "+s;}).join("\n"));
+      var solution=el("details");solution.appendChild(el("summary",null,__t("Arată soluția argumentată")));sectiuneMd(solution,__t("Soluție"),resource.solutie);body.appendChild(solution);
     }
     if(kind!=="card")libraryControls(body,kind,id);
-    appendRelated(body,id,"Continuă cu materialele asociate");studyOutline132(body);$("#modal").hidden=false;
+    appendRelated(body,id,__t("Continuă cu materialele asociate"));studyOutline132(body);$("#modal").hidden=false;
   }
   function launchRelatedPractice(kind,id) {
     var resource=relatedResource(kind,id);if(!resource)return false;
@@ -896,7 +935,7 @@
     if(kind==="sql")return openLab(id);
     if(kind==="python")return openPyLab(id);
     if(kind==="spark")return openSparkLab(id);
-    if(kind==="question")return startRun([{type:"exam",q:resource}],{titlu:"Verifică ideea"});
+    if(kind==="question")return startRun([{type:"exam",q:resource}],{titlu:__t("Verifică ideea")});
     return startRun([{type:"scen",sc:resource,pas:0}],{titlu:resource.titlu});
   }
   function restoreRelatedParent() {
@@ -923,67 +962,80 @@
     var row=examDomainMastery(examId).rows[index];if(!row)return false;
     var ids=wrongOnly?row.wrongIds:row.questionIds;
     var items=testExamen(examId).filter(function(q){return ids.indexOf(q.id)>=0;}).slice(0,20).map(function(q){return {type:"exam",q:q,exam:examId};});
-    prepareRelatedRun129();return startRun(items,{titlu:examenById(examId).cod+" · "+row.name});
+    var mix=wrongOnly?{items:items,mixed:false}:mixDomain168(examId,items,index);
+    prepareRelatedRun129();var ok=startRun(mix.items,{titlu:examenById(examId).cod+" · "+row.name});if(ok && mix.mixed)L.mix168=true;if(ok && mix.mixed)renderItem();return ok;
   }
   function renderDomainMastery(host,examId) {
     var mastery=examDomainMastery(examId);if(!mastery.rows.length)return;
     var ready162=readiness162(examId);if(ready162){var rb=readinessBlock162(ready162,false);rb.id="readiness162";host.appendChild(rb);}
     var section=el("div","domain-mastery");section.id="domain-mastery";
-    section.appendChild(el("h3",null,"Stăpânire pe domenii · estimare locală"));
-    section.appendChild(el("p","muted","Ponderile sunt cele din fișa examenului. Rezultatele descriu întrebările locale; nu sunt scoruri oficiale și nu dovedesc experiență practică."));
+    section.appendChild(el("h3",null,__t("Stăpânire pe domenii · estimare locală")));
+    section.appendChild(el("p","muted",__t("Ponderile sunt cele din fișa examenului. Rezultatele descriu întrebările locale; nu sunt scoruri oficiale și nu dovedesc experiență practică.")));
     mastery.rows.forEach(function(row){var box=el("div","unit domain-row");box.setAttribute("data-domain-index",String(row.index));
-      box.appendChild(el("h4",null,row.name));box.appendChild(el("p","muted",row.weight?"Pondere publicată: "+row.weight:"Pondere neconfirmată în sursa disponibilă"));
-      box.appendChild(el("p",null,row.correct+" / "+row.questionIds.length+" corecte la ultima încercare · "+row.attempted+" încercate · "+(row.questionIds.length-row.attempted)+" neîncercate"));
-      var bar=el("progress");bar.max=Math.max(1,row.questionIds.length);bar.value=row.correct;bar.setAttribute("aria-label",row.name+": "+row.correct+" răspunsuri corecte din "+row.questionIds.length);box.appendChild(bar);
-      var practice=el("button","btn secondary","Exersează domeniul");practice.disabled=!row.questionIds.length;practice.onclick=function(){startDomainPractice(examId,row.index,false);};box.appendChild(practice);
-      var mistakes=el("button","btn ghost","Reia greșelile · "+row.wrongIds.length);mistakes.disabled=!row.wrongIds.length;mistakes.setAttribute("data-domain-wrong",String(row.index));mistakes.onclick=function(){startDomainPractice(examId,row.index,true);};box.appendChild(mistakes);section.appendChild(box);
-    });if(mastery.unassigned.length)section.appendChild(el("p","muted",mastery.unassigned.length+" întrebări transversale au asocierea de domeniu neprecizată și nu intră în contoarele de mai sus."));
+      box.appendChild(el("h4",null,row.name));box.appendChild(el("p","muted",row.weight?__t("Pondere publicată: ")+row.weight:__t("Pondere neconfirmată în sursa disponibilă")));
+      box.appendChild(el("p",null,row.correct+" / "+row.questionIds.length+__t(" corecte la ultima încercare · ")+row.attempted+__t(" încercate · ")+(row.questionIds.length-row.attempted)+__t(" neîncercate")));
+      var bar=el("progress");bar.max=Math.max(1,row.questionIds.length);bar.value=row.correct;bar.setAttribute("aria-label",row.name+": "+row.correct+__t(" răspunsuri corecte din ")+row.questionIds.length);box.appendChild(bar);
+      var practice=el("button","btn secondary",__t("Exersează domeniul"));practice.disabled=!row.questionIds.length;practice.onclick=function(){startDomainPractice(examId,row.index,false);};box.appendChild(practice);
+      var mistakes=el("button","btn ghost",__t("Reia greșelile · ")+row.wrongIds.length);mistakes.disabled=!row.wrongIds.length;mistakes.setAttribute("data-domain-wrong",String(row.index));mistakes.onclick=function(){startDomainPractice(examId,row.index,true);};box.appendChild(mistakes);section.appendChild(box);
+    });if(mastery.unassigned.length)section.appendChild(el("p","muted",mastery.unassigned.length+__t(" întrebări transversale au asocierea de domeniu neprecizată și nu intră în contoarele de mai sus.")));
     host.appendChild(section);
   }
 
   // ---------------------------------------------------------------- recapitulare din greșeli (1.53.0)
-  var REVIEW_DAYS162=[1,3,7],REVIEW_MAX162=20;
+  var REVIEW_DAYS162=[1,3,7,16,35,90],REVIEW_MAX162=20;
+  // Copiile aceleiași întrebări din băncile de examen (sufix -dp750, -dbra…) au o singură intrare.
+  var examSuffix164=null;
+  function canonQ164(id){if(!examSuffix164)examSuffix164=new RegExp("-("+Object.keys(SEED.teste || {}).join("|")+")$");return String(id).replace(examSuffix164,"");}
+  function reviewQuestion164(key,r){return questionById((r && r.qid) || key) || questionById(key);}
   function startOfDay162(t){var d=new Date(t);d.setHours(0,0,0,0);return d.getTime();}
   function qReviewState162(){
-    if(state.qreview && typeof state.qreview==="object" && !Array.isArray(state.qreview))return state.qreview;
+    if(state.qreview && typeof state.qreview==="object" && !Array.isArray(state.qreview)){
+      if(!state.qreviewV164){
+        // O singură dată: copiile se unesc (cutia cea mai mică, data cea mai apropiată).
+        var merged={};Object.keys(state.qreview).forEach(function(id){var r=state.qreview[id],k=canonQ164(id),m=merged[k];
+          if(!m)merged[k]=Object.assign({},r,{qid:r.qid || id});else{m.box=Math.min(m.box,r.box);m.due=Math.min(m.due,r.due);m.last=Math.max(m.last || 0,r.last || 0);}});
+        state.qreview=merged;state.qreviewV164=true;
+      }
+      return state.qreview;
+    }
     // Prima pornire: greșelile de până acum intră direct în recapitulare.
     var q={},today=startOfDay162(Date.now());
-    Object.keys(state.assessments || {}).forEach(function(id){var a=state.assessments[id];if(a && a.correct===false && !/-q-(understand|apply|debug|design)$/.test(id))q[id]={box:1,due:today,last:a.last || 0,exam:a.exam || null};});
-    state.qreview=q;return q;
+    Object.keys(state.assessments || {}).forEach(function(id){var a=state.assessments[id];if(a && a.correct===false && !/-q-(understand|apply|debug|design)$/.test(id)){var k=canonQ164(id);if(!q[k])q[k]={box:1,due:today,last:a.last || 0,exam:a.exam || null,qid:id};}});
+    state.qreview=q;state.qreviewV164=true;return q;
   }
   function qReview162(id,correct,exam){
-    var q=qReviewState162(),r=q[id],now=Date.now();
-    if(!correct){q[id]={box:1,due:startOfDay162(now)+REVIEW_DAYS162[0]*DAY,last:now,exam:exam || (r && r.exam) || null};return;}
+    var q=qReviewState162(),key=canonQ164(id),r=q[key],now=Date.now();
+    if(!correct){q[key]={box:1,due:startOfDay162(now)+REVIEW_DAYS162[0]*DAY,last:now,exam:exam || (r && r.exam) || null,qid:id};return;}
     if(!r)return;
-    if(r.box>=REVIEW_DAYS162.length){delete q[id];return;}
-    r.box++;r.due=startOfDay162(now)+REVIEW_DAYS162[r.box-1]*DAY;r.last=now;
+    // 1.55.0: întrebarea nu mai iese din listă; după ultima treaptă revine la 90 de zile.
+    r.box=Math.min(REVIEW_DAYS162.length,r.box+1);r.due=startOfDay162(now)+REVIEW_DAYS162[r.box-1]*DAY;r.last=now;r.qid=r.qid || id;
   }
   function qReviewDue162(){
     var q=qReviewState162(),now=Date.now();
-    return Object.keys(q).filter(function(id){return q[id].due<=now && questionById(id);})
+    return Object.keys(q).filter(function(id){return q[id].due<=now && reviewQuestion164(id,q[id]);})
       .sort(function(a,b){return q[a].due-q[b].due || q[a].last-q[b].last;});
   }
   function qReviewNext162(){
     var q=qReviewState162(),now=Date.now(),next=null,n=0;
-    Object.keys(q).forEach(function(id){if(!questionById(id))return;n++;if(q[id].due>now && (next===null || q[id].due<next))next=q[id].due;});
+    Object.keys(q).forEach(function(id){if(!reviewQuestion164(id,q[id]))return;n++;if(q[id].due>now && (next===null || q[id].due<next))next=q[id].due;});
     return {total:n,next:next};
   }
   function startReview162(){
     var q=qReviewState162(),ids=qReviewDue162().slice(0,REVIEW_MAX162);if(!ids.length)return false;
-    var items=ids.map(function(id){return {type:"exam",q:questionById(id),exam:q[id].exam || null};});
-    prepareRelatedRun129();return startRun(items,{titlu:"Recapitulare din greșeli"});
+    var items=ids.map(function(id){return {type:"exam",q:reviewQuestion164(id,q[id]),exam:q[id].exam || null};});
+    prepareRelatedRun129();return startRun(items,{titlu:__t("Recapitulare din greșeli")});
   }
   function appendReview162(root){
     var due=qReviewDue162(),info=qReviewNext162();if(!info.total)return;
     var card=el("section","unit review162");card.id="review-card162";
-    card.appendChild(el("p","cozy-eyebrow","RECAPITULARE DIN GREȘELI"));
+    card.appendChild(el("p","cozy-eyebrow",__t("RECAPITULARE DIN GREȘELI")));
     if(due.length){
-      card.appendChild(el("h2",null,"De recapitulat azi ("+due.length+")"));
-      card.appendChild(el("p","muted","Întrebările greșite revin după 1, 3 și 7 zile. Una iese din listă când o nimerești la a treia recapitulare."+(due.length>REVIEW_MAX162?" Sesiunea are primele "+REVIEW_MAX162+".":"")));
-      var b=el("button","btn primary big","Recapitulează");b.id="review-start162";b.onclick=startReview162;card.appendChild(b);
+      card.appendChild(el("h2",null,__t("De recapitulat azi (")+due.length+")"));
+      card.appendChild(el("p","muted",__t("Întrebările greșite revin după 1, 3, 7, 16, 35 și apoi 90 de zile, cât timp le nimerești. O greșeală le aduce înapoi a doua zi.")+(due.length>REVIEW_MAX162?__t(" Sesiunea are primele ")+REVIEW_MAX162+".":"")));
+      var b=el("button","btn primary big",__t("Recapitulează"));b.id="review-start162";b.onclick=startReview162;card.appendChild(b);
     }else{
-      card.appendChild(el("h2",null,"Nimic de recapitulat azi"));
-      card.appendChild(el("p","muted",info.total+" întrebări în listă · următoarea recapitulare: "+new Date(info.next).toLocaleDateString("ro-RO",{weekday:"long",day:"numeric",month:"long"})+"."));
+      card.appendChild(el("h2",null,__t("Nimic de recapitulat azi")));
+      card.appendChild(el("p","muted",info.total+__t(" întrebări în listă · următoarea recapitulare: ")+new Date(info.next).toLocaleDateString(__t.locale,{weekday:"long",day:"numeric",month:"long"})+"."));
     }
     root.appendChild(card);
   }
@@ -994,18 +1046,26 @@
   function examResult162(q){
     var r=state.assessments[q.id];
     if(q.competency && q.level){var shared=state.assessments[q.competency+"-q-"+q.level];if(shared && (!r || (shared.last || 0)>(r.last || 0)))r=shared;}
-    return r || null;
+    if(!r)return null;
+    // 1.55.0: pentru pregătire contează ultimul răspuns valid (sc), nu o reluare imediată după explicație.
+    return r.sc?{correct:!!r.sc.c,last:r.sc.t,sim:!!r.sc.s}:{correct:!!r.correct,last:r.last || 0,sim:false};
+  }
+  function scoredResult164(prior,correct,now,sim){
+    var valid=sim || !prior || !prior.last || now-prior.last>=DAY;
+    return valid?{c:!!correct,t:now,s:sim?1:0}:(prior.sc || {c:!!prior.correct,t:prior.last || now,s:0});
   }
   // Eticheta de sus cere și ca niciun domeniu să nu fie sub 50%.
-  function readinessLabel162(pct,minRow){return pct>=80 && minRow>=50?"Pregătit pentru o simulare":pct>=65?"Aproape gata":pct>=40?"În progres":"La început";}
+  function readinessLabel162(pct,minRow){return pct>=80 && minRow>=50?__t("Pregătit pentru o simulare"):pct>=65?__t("Aproape gata"):pct>=40?__t("În progres"):__t("La început");}
   function readiness162(examId){
     var exam=examenById(examId);if(!exam)return null;
     var m=examDomainMastery(examId),now=Date.now(),byId={};testExamen(examId).forEach(function(q){byId[q.id]=q;});
     var rows=m.rows.filter(function(r){return r.questionIds.length;}).map(function(row){
       var w=0,c=0,answered=0,right=0;
       row.questionIds.forEach(function(id){var q=byId[id],r=q && examResult162(q);if(!r)return;answered++;if(r.correct)right++;
-        var age=(now-(r.last || 0))/DAY,k=age<=30?1:age<=90?0.6:0.3;w+=k;if(r.correct)c+=k;});
-      var accuracy=(c+0.5)/(w+1),coverage=Math.min(1,w/Math.min(READY_TARGET162,row.questionIds.length)),score=answered?accuracy*coverage:0;
+        var age=(now-(r.last || 0))/DAY,k=(age<=30?1:age<=90?0.6:0.3)*(r.sim?1.5:1);w+=k;if(r.correct)c+=k;});
+      // Acoperirea cere 30% din domeniu (minimum 8, maximum 25 de întrebări).
+      var target=Math.min(row.questionIds.length,Math.max(8,Math.min(25,Math.ceil(0.3*row.questionIds.length))));
+      var accuracy=(c+0.5)/(w+1),coverage=Math.min(1,w/target),score=answered?accuracy*coverage:0;
       return {index:row.index,name:row.name,weight:weight162(row.weight),score:score,pct:Math.round(score*100),correct:right,answered:answered,total:row.questionIds.length};
     });
     if(!rows.length)return null;
@@ -1030,17 +1090,17 @@
   function hash162(s){var h=0;for(var i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))|0;return h;}
   function readinessBlock162(r,compact){
     var box=el("div","readiness162");box.setAttribute("data-exam",r.exam.id);
-    box.appendChild(el(compact?"h3":"h3",null,(compact?r.exam.cod+" · ":"Pregătire: ")+r.pct+"% · "+r.label));
-    var bar=el("progress");bar.style.width="100%";bar.max=100;bar.value=r.pct;bar.setAttribute("aria-label","Pregătire "+r.exam.cod+": "+r.pct+"%");box.appendChild(bar);
+    box.appendChild(el(compact?"h3":"h3",null,(compact?r.exam.cod+" · ":__t("Pregătire: "))+r.pct+"% · "+r.label));
+    var bar=el("progress");bar.style.width="100%";bar.max=100;bar.value=r.pct;bar.setAttribute("aria-label",__t("Pregătire ")+r.exam.cod+": "+r.pct+"%");box.appendChild(bar);
     if(!compact){
-      box.appendChild(el("p","muted","Estimare locală din răspunsurile tale: precizia pe fiecare domeniu, înmulțită cu cât de mult din domeniu ai exersat (cel puțin "+READY_TARGET162+" întrebări), cântărită după "+(r.weighted?"ponderea oficială a domeniului":"domenii egale")+". Răspunsurile mai vechi de 30 de zile contează mai puțin. Nu e o probabilitate de promovare."));
+      box.appendChild(el("p","muted",__t("Estimare locală din răspunsurile tale: precizia pe fiecare domeniu, înmulțită cu cât de mult din domeniu ai exersat (cel puțin ")+READY_TARGET162+__t(" întrebări), cântărită după ")+(r.weighted?__t("ponderea oficială a domeniului"):"domenii egale")+". Răspunsurile mai vechi de 30 de zile contează mai puțin. Nu e o probabilitate de promovare."));
       var list=el("ul","readiness-rows162");
-      r.rows.forEach(function(row){list.appendChild(el("li",null,row.name+": "+row.pct+"%"+(row.answered?" · "+row.correct+" din "+row.answered+" încercate sunt corecte":" · neînceput")));});
+      r.rows.forEach(function(row){list.appendChild(el("li",null,row.name+": "+row.pct+"%"+(row.answered?" · "+row.correct+__t(" din ")+row.answered+__t(" încercate sunt corecte"):__t(" · neînceput"))));});
       box.appendChild(list);
     }
     if(r.weak){
-      box.appendChild(el("p",null,(r.answered?"Cel mai mare câștig: ":"Începe cu: ")+r.weak.name+(r.weak.weight?" ("+r.weak.weight.toLocaleString("ro-RO")+"% din examen)":"")+"."));
-      var b=el("button","btn "+(compact?"secondary":"primary"),"Sesiune de 15 pe "+r.weak.name);b.setAttribute("data-readiness-start",r.exam.id);
+      box.appendChild(el("p",null,(r.answered?__t("Cel mai mare câștig: "):__t("Începe cu: "))+r.weak.name+(r.weak.weight?" ("+r.weak.weight.toLocaleString(__t.locale)+__t("% din examen)"):"")+"."));
+      var b=el("button","btn "+(compact?"secondary":"primary"),__t("Sesiune de 15 pe ")+r.weak.name);b.setAttribute("data-readiness-start",r.exam.id);
       b.onclick=function(){startReadiness162(r.exam.id,r.weak.index);};box.appendChild(b);
     }
     return box;
@@ -1050,9 +1110,9 @@
       .sort(function(a,b){return b.answered-a.answered;}).slice(0,3);
     if(!list.length)return;
     var card=el("section","unit readiness-card162");card.id="readiness-card162";
-    card.appendChild(el("p","cozy-eyebrow","PREGĂTIRE PENTRU EXAMENE"));
+    card.appendChild(el("p","cozy-eyebrow",__t("PREGĂTIRE PENTRU EXAMENE")));
     list.forEach(function(r){card.appendChild(readinessBlock162(r,true));});
-    card.appendChild(el("p","muted","Estimare locală, ponderată după domeniile oficiale. Detaliile sunt în pagina fiecărei certificări."));
+    card.appendChild(el("p","muted",__t("Estimare locală, ponderată după domeniile oficiale. Detaliile sunt în pagina fiecărei certificări.")));
     root.appendChild(card);
   }
 
@@ -1074,10 +1134,17 @@
   function allCards() {
     return SEED.cards.concat(state.custom);
   }
+  // Index pe id (1.54.0): reconstruit doar când se schimbă lista de carduri sau cardurile proprii.
+  var cardIndex164 = null, cardIndexKey164 = "";
   function cardById(id) {
-    var all = allCards();
-    for (var i = 0; i < all.length; i++) if (all[i].id === id) return all[i];
-    return null;
+    var key = SEED.cards.length + ":" + (state.custom || []).length + ":" + ((state.custom || [])[0] || {}).id;
+    if (!cardIndex164 || key !== cardIndexKey164) {
+      cardIndex164 = Object.create(null);
+      SEED.cards.forEach(function (c) { if (!(c.id in cardIndex164)) cardIndex164[c.id] = c; });
+      (state.custom || []).forEach(function (c) { if (!(c.id in cardIndex164)) cardIndex164[c.id] = c; });
+      cardIndexKey164 = key;
+    }
+    return cardIndex164[id] || null;
   }
   function sched(id) {
     var s = state.sched[id];
@@ -1237,6 +1304,7 @@
              editing: null, sessionDone: 0, sessionStart: 0 };
 
   function show(screen) {
+    if (ui.screen && ui.screen !== screen) saveScroll168();
     if (ui.activeFlow) { save(true); ui.activeFlow = null; }
     ui.screen = screen;
     ["home", "learn", "browse", "stats", "settings"].forEach(function (s) {
@@ -1254,42 +1322,284 @@
     $("#study").hidden = true;
     $("#lesson").hidden = true;
     $("#lab").hidden = true;
-    if (screen === "home") renderHome();
-    if (screen === "learn") renderLearn();
-    if (screen === "browse") renderBrowse();
-    if (screen === "stats") renderStats();
-    if (screen === "settings") renderSettings();
-    window.scrollTo(0, 0);
+    try {
+      if (screen === "home") renderHome();
+      if (screen === "learn") renderLearn();
+      if (screen === "browse") renderBrowse();
+      if (screen === "stats") renderStats();
+      if (screen === "settings") renderSettings();
+    } catch (e) { renderError164(screen, e); }
+    restoreScroll168();
+  }
+  // Un ecran care aruncă o excepție arată un mesaj și o cale de ieșire, nu o pagină goală.
+  function renderError164(screen, e) {
+    console.error(e);
+    var sec = document.getElementById("sc-" + screen); if (!sec) return;
+    var box = el("section", "unit error164"); box.setAttribute("role", "alert");
+    box.appendChild(el("h2", null, __t("Ceva n-a mers pe acest ecran")));
+    box.appendChild(el("p", null, __t("Progresul tău e în siguranță. Poți reveni la Azi sau poți exporta un backup.")));
+    box.appendChild(el("p", "muted", String(e && e.message || e)));
+    if (screen !== "home") { var b = el("button", "btn primary", __t("Înapoi la Azi")); b.onclick = function () { show("home"); }; box.appendChild(b); }
+    var x = el("button", "btn secondary", __t("Exportă backup")); x.onclick = exportBackup; box.appendChild(x);
+    sec.insertBefore(box, sec.firstChild);
   }
 
   // ---------------------------------------------------------------- UI: acasa
+  // ---------------------------------------------------------------- planul zilei și examenul țintă (A3)
+  // Un singur plan: ~50% recapitulări (greșeli, Atelier, carduri scadente), ~30% material nou, ~20% domeniul slab
+  // al examenului țintă. Bugetul e în minute, cu o durată estimată pe tip de item.
+  var ITEM_MIN166 = { card: 0.5, intro: 0.7, mcq: 0.4, rev: 0.4, recall: 0.6, pairs: 1, fx: 1.5, exam: 1, scen: 3, lab: 5, pylab: 5, spark: 5 };
+  var SIM_MILESTONES166 = [21, 10, 3];
+  function target166() {
+    var t = state.settings.target166;
+    return t && t.exam && examenById(t.exam) ? t : null;
+  }
+  function planMinutes166() { var t = state.settings.target166; return (t && t.minutes) || state.settings.minutes166 || 20; }
+  function itemKey166(it) {
+    if (it.type === "card") return "c:" + it.card.id;
+    if (it.type === "exam") return "q:" + canonQ164(it.q.id);
+    if (it.type === "fx") return "x:" + it.ex.id;
+    if (it.term) return it.type + ":" + it.term.id;
+    if (it.sc) return "s:" + it.sc.id;
+    if (it.ex) return it.type + ":" + it.ex.id;
+    if (it.terms) return "p:" + it.terms.map(function (t) { return t.id; }).join(",");
+    return it.type + ":" + Math.random();
+  }
+  function reviewItems166() {
+    var q = qReviewState162();
+    var mistakes = qReviewDue162().slice(0, REVIEW_MAX162).map(function (id) { return { type: "exam", q: reviewQuestion164(id, q[id]), exam: q[id].exam || null }; });
+    var repair = fxRepairQueue159().slice(0, 6).map(function (e) { return fxItem159(e, false); });
+    var due = buildQueue(null).filter(function (c) { var s = sched(c.id); return s.st !== "new" && s.due <= Date.now(); }).map(function (c) { return { type: "card", card: c }; });
+    return mistakes.concat(repair, due);
+  }
+  /** Întrebările domeniului slab al examenului țintă: greșite întâi, apoi neîncercate. */
+  function weakItems166(max) {
+    var t = target166(); if (!t) return [];
+    var r = readiness162(t.exam); if (!r || !r.weak) return [];
+    var row = examDomainMastery(t.exam).rows[r.weak.index]; if (!row) return [];
+    var byId = {}; testExamen(t.exam).forEach(function (q) { byId[q.id] = q; });
+    var wrong = [], fresh = [], seed = dayKey();
+    row.questionIds.forEach(function (id) { var q = byId[id]; if (!q) return; var res = examResult162(q); if (!res) fresh.push(q); else if (!res.correct) wrong.push(q); });
+    fresh.sort(function (a, b) { return hash162(a.id + seed) - hash162(b.id + seed); });
+    return wrong.concat(fresh).slice(0, max).map(function (q) { return { type: "exam", q: q, exam: t.exam }; });
+  }
+  /** Planul zilei. short=true: sesiunea scurtă de 5 itemi, cam 2 minute, cu recapitulările întâi. */
+  function planToday166(short) {
+    var budget = planMinutes166(), items = [], used = {}, spent = 0, parts = {};
+    function add(list, cap, part, maxCount) {
+      var n = 0;
+      list.forEach(function (it) {
+        if (!it || (maxCount && n >= maxCount)) return;
+        var key = itemKey166(it); if (used[key]) return;
+        var m = ITEM_MIN166[it.type] || 1;
+        if (!short && spent + m > cap && items.length) return;
+        used[key] = true; spent += m; items.push(it); n++;
+      });
+      if (n) parts[part] = (parts[part] || 0) + n;
+    }
+    if (short) {
+      var pool = reviewItems166().filter(function (it) { return it.type !== "fx"; }).concat(weakItems166(5));
+      if (pool.length < 5) pool = pool.concat(buildDaily().filter(function (it) { return ["card", "mcq", "rev", "recall", "exam"].indexOf(it.type) >= 0; }));
+      add(pool, 99, "short", 5);
+      return { items: items.slice(0, 5), minutes: Math.max(1, Math.round(spent)), parts: parts };
+    }
+    add(reviewItems166(), budget * 0.5, "review");
+    var target = target166();
+    add(buildDaily(), budget * (target ? 0.8 : 1), "new");
+    if (target) add(weakItems166(15), budget, "weak");
+    if (spent < budget * 0.6) add(buildDaily(), budget, "new");
+    return { items: items, minutes: Math.max(1, Math.round(spent)), parts: parts };
+  }
+  function planSummary166(plan) {
+    var p = [], x = plan.parts;
+    if (x.review) p.push(__t("{n} recapitulări", { n: x.review }));
+    if (x.new) p.push(__t("{n} noi", { n: x.new }));
+    if (x.weak) p.push(__t("{n} din domeniul slab", { n: x.weak }));
+    return p.join(" · ");
+  }
+  function startPlan166(short) {
+    var plan = planToday166(short);
+    if (!plan.items.length) { toast(__t("Nimic de învățat acum. Revino mai târziu.")); return false; }
+    var lab = plan.items.filter(function (it) { return it.type === "lab" || it.type === "pylab"; })[0];
+    if (lab) { if (lab.type === "lab") loadSql(); else window.PYLAB.load().then(function () {}, function () {}); }
+    return startRun(plan.items, { titlu: short ? __t("Sesiune scurtă") : __t("Sesiunea de azi") });
+  }
+
+  // ---- examenul țintă: numărătoare, tendință, estimare, simulări recomandate
+  function daysLeft166(t) {
+    var d = Date.parse(t.date + "T00:00:00"); if (isNaN(d)) return null;
+    var today = new Date(); today.setHours(0, 0, 0, 0);
+    return Math.round((d - today.getTime()) / DAY);
+  }
+  function recordReadiness166(examId, pct) {
+    var h = state.readyHist166 || (state.readyHist166 = {}), e = h[examId] || (h[examId] = {});
+    if (e[dayKey()] === pct) return;
+    e[dayKey()] = pct;
+    var keys = Object.keys(e).sort(); while (keys.length > 60) delete e[keys.shift()];
+  }
+  /** Tendința pe ultimele 21 de zile: puncte pe zi și estimarea zilelor până la 80%. */
+  function trend166(examId, pct) {
+    var e = (state.readyHist166 || {})[examId] || {}, now = Date.now();
+    var keys = Object.keys(e).sort().filter(function (k) { return (now - Date.parse(k + "T00:00:00")) / DAY <= 21; });
+    if (keys.length < 2) return null;
+    var first = keys[0], days = Math.max(1, Math.round((Date.parse(keys[keys.length - 1] + "T00:00:00") - Date.parse(first + "T00:00:00")) / DAY));
+    var slope = (e[keys[keys.length - 1]] - e[first]) / days;
+    return { slope: slope, days: pct >= 80 ? 0 : slope > 0.05 ? Math.ceil((80 - pct) / slope) : null };
+  }
+  function simsAfter166(examId, since) {
+    return Object.keys(state.exams.sessions).map(function (k) { return state.exams.sessions[k]; }).filter(function (a) {
+      var f = a.status === "completed" && examForm(a.formId); return f && f.examen === examId && (a.finished || 0) >= since;
+    }).length;
+  }
+  function simDue166(t, left) {
+    if (left === null || left < 0) return null;
+    var examDay = Date.parse(t.date + "T00:00:00"), due = null;
+    SIM_MILESTONES166.forEach(function (m) { if (left <= m && !simsAfter166(t.exam, examDay - m * DAY) && (due === null || m < due)) due = m; });
+    return due;
+  }
+  function appendTarget166(root) {
+    var t = target166(); if (!t) return;
+    var e = examenById(t.exam), left = daysLeft166(t), r = readiness162(t.exam), pct = r ? r.pct : 0;
+    recordReadiness166(t.exam, pct);
+    var box = el("section", "unit target166"); box.id = "today-target166"; box.setAttribute("data-exam", t.exam);
+    box.appendChild(el("p", "cozy-eyebrow", __t("EXAMENUL ȚINTĂ")));
+    box.appendChild(el("h2", null, e.cod + " · " + e.scurt));
+    var when = left === null ? "" : left > 1 ? __t("Mai sunt {n} zile", { n: left }) : left === 1 ? __t("Examenul e mâine") : left === 0 ? __t("Examenul e azi") : __t("Data examenului a trecut");
+    var countdown = el("p", "target-count166", when); countdown.id = "target-count166"; box.appendChild(countdown);
+    var bar = el("progress"); bar.max = 100; bar.value = pct; bar.setAttribute("aria-label", __t("Pregătire ") + e.cod + ": " + pct + "%"); box.appendChild(bar);
+    var tr = trend166(t.exam, pct), line = __t("Pregătire: {p}%", { p: pct });
+    if (tr) line += " · " + (tr.slope > 0.05 ? __t("în creștere, +{s} puncte pe zi", { s: Math.round(tr.slope * 10) / 10 }) : tr.slope < -0.05 ? __t("în scădere") : __t("stabilă"));
+    box.appendChild(el("p", "muted", line));
+    var est = el("p", "target-est166"); est.id = "target-est166";
+    if (pct >= 80) est.textContent = __t("Ai trecut de 80%. Ține ritmul cu simulări și recapitulări.");
+    else if (tr && tr.days !== null) {
+      est.textContent = __t("La ritmul ăsta ajungi la 80% în ~{d} zile.", { d: tr.days });
+      if (left !== null && left >= 0 && tr.days > left) est.textContent += " " + __t("E după data examenului: mărește timpul zilnic sau concentrează-te pe domeniul slab.");
+    } else est.textContent = __t("Estimarea apare după câteva zile de exersare.");
+    box.appendChild(est);
+    var sim = simDue166(t, left);
+    if (sim !== null) {
+      var s = el("button", "btn secondary", __t("Simulare recomandată acum (cu {m} zile înainte)", { m: sim })); s.id = "target-sim166";
+      s.onclick = function () { generateWeightedExam(t.exam); }; box.appendChild(s);
+    }
+    if (r && r.weak) box.appendChild(el("p", "muted", __t("Domeniul slab: ") + r.weak.name));
+    root.appendChild(box);
+  }
+  /** Test de diagnostic: 15 întrebări pe toate domeniile, proporțional cu ponderea, neîncercate întâi. */
+  function startDiagnostic166(examId) {
+    var m = examDomainMastery(examId), byId = {}, seed = dayKey() + examId, out = [];
+    testExamen(examId).forEach(function (q) { byId[q.id] = q; });
+    var rows = m.rows.filter(function (r) { return r.questionIds.length; }), sw = 0;
+    rows.forEach(function (r) { r.w = weight162(r.weight) || 1; sw += r.w; });
+    rows.forEach(function (r) {
+      var n = Math.max(1, Math.round(15 * r.w / sw));
+      var qs = r.questionIds.map(function (id) { return byId[id]; }).filter(Boolean)
+        .sort(function (a, b) { return (examResult162(a) ? 1 : 0) - (examResult162(b) ? 1 : 0) || hash162(a.id + seed) - hash162(b.id + seed); });
+      qs.slice(0, n).forEach(function (q) { if (out.indexOf(q) < 0) out.push(q); });
+    });
+    out = out.slice(0, 15);
+    if (!out.length) return false;
+    prepareRelatedRun129();
+    return startRun(out.map(function (q) { return { type: "exam", q: q, exam: examId }; }), { titlu: examenById(examId).cod + __t(" · test de diagnostic") });
+  }
+
+  // ---------------------------------------------------------------- navigarea nouă (C6 + A5, 1.60)
+  // Poziția în pagină se reține pe fiecare ecran și tab și se restaurează la întoarcere.
+  ui.scroll168 = {};
+  function scrollKey168() { return ui.screen + (ui.screen === "learn" ? ":" + learnTab + (learnTab === "map" ? ":" + [atlasNav163.cert, atlasNav163.area, atlasNav163.ch, atlasNav163.concept].join("/") : "") : ""); }
+  function saveScroll168() { if (!ui.activeFlow && $("#lesson").hidden && $("#lab").hidden) ui.scroll168[scrollKey168()] = window.scrollY || 0; }
+  function restoreScroll168() { var y = ui.scroll168[scrollKey168()] || 0; window.scrollTo(0, y); }
+  window.addEventListener("scroll", function () { if (state && ui.screen) saveScroll168(); }, { passive: true });
+
+  /** Centrul „Exersează”: toate felurile de exersare într-un singur loc, deasupra cardurilor. */
+  function renderPracticeHub168(host) {
+    if (!host) return;
+    host.innerHTML = "";
+    host.appendChild(el("h2", "sec-title", __t("Exersează")));
+    var grid = el("div", "hub168"); grid.id = "hub168";
+    function tile(id, title, sub, fn, cls, disabled) {
+      var b = el("button", "btn " + (cls || "secondary") + " hub-b168"); b.id = id;
+      b.appendChild(el("b", null, title)); if (sub) b.appendChild(el("small", null, sub));
+      b.disabled = !!disabled; b.onclick = fn; grid.appendChild(b); return b;
+    }
+    function go(tab, mode) { return function () { learnTab = tab; if (mode) setTabMode156(tab, mode); show("learn"); }; }
+    var plan = planToday166(false);
+    tile("hub-today168", __t("Sesiunea de azi"), plan.items.length ? __t("~{m} min · ", { m: plan.minutes }) + planSummary166(plan) : __t("Nimic programat acum"), function () { startPlan166(false); }, "primary hub-wide168", !plan.items.length);
+    tile("hub-short168", __t("Sesiune scurtă"), __t("5 întrebări, ~2 min"), function () { startPlan166(true); });
+    var due = qReviewDue162().length;
+    tile("hub-review168", __t("Greșelile de recapitulat"), __t("{n} scadente", { n: due }), startReview162, null, !due);
+    var rep = fxRepairQueue159().length;
+    tile("hub-repair168", __t("Repară lacunele"), __t("{n} exerciții", { n: rep }), startRepair159, null, !rep);
+    var terms = dueTerms().length;
+    tile("hub-terms168", __t("Termeni scadenți"), __t("{n} de repetat", { n: terms }), startTermReview, null, !terms);
+    var t = target166();
+    if (t) {
+      var e = examenById(t.exam);
+      tile("hub-diag168", e.cod + " · " + __t("Test de diagnostic (15)"), __t("toate domeniile, după pondere"), function () { startDiagnostic166(t.exam); });
+      if ((SEED.examFormBlueprints || []).some(function (b) { return b.examen === t.exam; })) tile("hub-sim168", e.cod + " · " + __t("Simulare completă"), __t("ca la examen, cu timp"), function () { generateWeightedExam(t.exam); });
+    }
+    tile("hub-map168", __t("Exersează pe capitole"), __t("din Hartă: certificări și domenii"), function () { learnTab = "map"; show("learn"); }, "secondary hub-wide168");
+    tile("hub-sql168", __t("Laboratoare SQL"), null, go("sql", "practice"));
+    tile("hub-py168", __t("Python și PySpark"), null, go("py", "practice"));
+    tile("hub-scen168", __t("Scenarii"), null, go("scen", "practice"));
+    tile("hub-work168", __t("Atelier"), null, go("workshop", "practice"));
+    host.appendChild(grid);
+  }
+
+  /** Rezumatul de sus din Statistici: serie, XP pe săptămână, ce e scadent azi, pregătirea pentru examenul țintă. */
+  function appendStatsSummary168(root) {
+    var box = el("section", "stats-sum168"); box.id = "stats-sum168";
+    var w = state.learn.xpWeek168 || {}, week = 0, now = Date.now();
+    for (var i = 0; i < 7; i++) week += w[dayKey(now - i * DAY)] || 0;
+    var dueCards = buildQueue(null).filter(function (c) { var s = sched(c.id); return s.st !== "new" && s.due <= now; }).length;
+    var dueAll = dueCards + dueTerms().length + qReviewDue162().length;
+    box.appendChild(stat(String(state.streak.count), __t("zile la rând")));
+    box.appendChild(stat(String(week), __t("XP în ultimele 7 zile")));
+    box.appendChild(stat(String(dueAll), __t("de repetat azi")));
+    var t = target166();
+    if (t) { var r = readiness162(t.exam); box.appendChild(stat((r ? r.pct : 0) + "%", __t("pregătire ") + examenById(t.exam).cod)); }
+    else box.appendChild(stat(String(learnProgress().stiute), __t("termeni știuți")));
+    root.insertBefore(box, root.firstChild);
+  }
+
+  /** Amestec (A5): după 40% stăpânire pe un domeniu, 30–50% din întrebări vin din alte domenii ale examenului. */
+  function mixDomain168(examId, list, domainIndex) {
+    var m = examDomainMastery(examId), row = m.rows[domainIndex];
+    if (!row || !row.questionIds.length || row.correct / row.questionIds.length < 0.4) return { items: list, mixed: false };
+    var others = testExamen(examId).filter(function (q) { return row.questionIds.indexOf(q.id) < 0; });
+    var n = Math.max(1, Math.round(list.length * (0.3 + (hash162(dayKey()) % 21) / 100)));
+    var extra = shuffle(others).slice(0, n).map(function (q) { return { type: "exam", q: q, exam: examId }; });
+    var keep = list.slice(0, Math.max(1, list.length - n));
+    return { items: shuffle(keep.concat(extra)), mixed: true };
+  }
+
   function renderHome() {
     var root = $("#home-body");
     root.innerHTML = "";
     rollDay();
     var quests = syncDailyQuests();
     var welcome=el("header","cozy-welcome"),welcomeText=el("div","cozy-welcome-text");
-    welcomeText.appendChild(el("p","cozy-eyebrow","ÎNVAȚĂ · EXERSEAZĂ · CONSTRUIEȘTE"));var heading=el("h1",null,"Data engineering, ");heading.appendChild(el("span","cozy-marker","pas cu pas."));welcomeText.appendChild(heading);welcome.appendChild(welcomeText);root.appendChild(welcome);
+    welcomeText.appendChild(el("p","cozy-eyebrow",__t("ÎNVAȚĂ · EXERSEAZĂ · CONSTRUIEȘTE")));var heading=el("h1",null,__t("Data engineering, "));heading.appendChild(el("span","cozy-marker",__t("pas cu pas.")));welcomeText.appendChild(heading);welcome.appendChild(welcomeText);root.appendChild(welcome);
     root.classList.add("today139");
     if(courses145Api()){
       if(!(state.courses145 && state.courses145.lastCourse)){
         var firstCourse=el("section","unit course-continue145");firstCourse.id="today-first-course147";
-        firstCourse.appendChild(el("p","cozy-eyebrow","PRIMUL PAS · FUNDAMENTE"));
-        firstCourse.appendChild(el("h2",null,"Începe cu SQL, de la explicație la practică"));
-        firstCourse.appendChild(el("p",null,"Vei înțelege ce reprezintă un rând și cum alegi și ordonezi coloanele cu SELECT. Urmează un exemplu complet și o încercare proprie în SQLite."));
-        var startCourse=el("button","btn primary","Începe cursul SQL");startCourse.id="today-start-course147";startCourse.onclick=function(){courses145Api().start("sql");};firstCourse.appendChild(startCourse);
-        firstCourse.appendChild(el("p","muted","Recomandare pentru început. Poți alege oricând alt curs din Învață → Cursuri."));root.appendChild(firstCourse);
+        firstCourse.appendChild(el("p","cozy-eyebrow",__t("PRIMUL PAS · FUNDAMENTE")));
+        firstCourse.appendChild(el("h2",null,__t("Începe cu SQL, de la explicație la practică")));
+        firstCourse.appendChild(el("p",null,__t("Vei înțelege ce reprezintă un rând și cum alegi și ordonezi coloanele cu SELECT. Urmează un exemplu complet și o încercare proprie în SQLite.")));
+        var startCourse=el("button","btn primary",__t("Începe cursul SQL"));startCourse.id="today-start-course147";startCourse.onclick=function(){courses145Api().start("sql");};firstCourse.appendChild(startCourse);
+        firstCourse.appendChild(el("p","muted",__t("Recomandare pentru început. Poți alege oricând alt curs din Învață → Cursuri.")));root.appendChild(firstCourse);
       }else courses145Api().resumeBanner(root);
     }
-    var date=el("time","today-date139",new Date().toLocaleDateString("ro-RO",{weekday:"long",day:"numeric",month:"long"}));date.id="today-date139";date.dateTime=dayKey();welcomeText.insertBefore(date,welcomeText.firstChild);
+    var date=el("time","today-date139",new Date().toLocaleDateString(__t.locale,{weekday:"long",day:"numeric",month:"long"}));date.id="today-date139";date.dateTime=dayKey();welcomeText.insertBefore(date,welcomeText.firstChild);
     renderExperience139(root);
     appendRepairCard159(root);
     appendReview162(root);
     appendReadiness162(root);
     var next=undeAiRamas()[0];if(next || state.resume){var featured=el("section","cozy-featured"),resumable=!!state.resume;
-      featured.appendChild(el("p","cozy-eyebrow",resumable?"SESIUNEA TA SALVATĂ":"CONTINUĂ DE UNDE AI RĂMAS"));featured.appendChild(el("h2",null,resumable?(state.resume.title || "Sesiune salvată"):next.titlu));featured.appendChild(el("p",null,resumable?"Planul și progresul tău sunt păstrate. Reia exact de unde ai rămas.":next.sub));
-      var continueStudy=el("button","btn primary",resumable?"Reia sesiunea":"Continuă lecția");continueStudy.id=resumable?"resume-session":"cozy-continue";continueStudy.onclick=resumable?resumeSession:next.go;featured.appendChild(continueStudy);
-      if(resumable){featured.id="today-resume139";var discard=el("button","btn mini ghost","Renunță la sesiunea salvată");discard.id="discard-session";discard.onclick=function(){state.resume=null;save(true);renderHome();};featured.appendChild(discard);root.appendChild(featured);}}
+      featured.appendChild(el("p","cozy-eyebrow",resumable?__t("SESIUNEA TA SALVATĂ"):__t("CONTINUĂ DE UNDE AI RĂMAS")));featured.appendChild(el("h2",null,resumable?(state.resume.title || __t("Sesiune salvată")):next.titlu));featured.appendChild(el("p",null,resumable?__t("Planul și progresul tău sunt păstrate. Reia exact de unde ai rămas."):next.sub));
+      var continueStudy=el("button","btn primary",resumable?__t("Reia sesiunea"):__t("Continuă lecția"));continueStudy.id=resumable?"resume-session":"cozy-continue";continueStudy.onclick=resumable?resumeSession:next.go;featured.appendChild(continueStudy);
+      if(resumable){featured.id="today-resume139";var discard=el("button","btn mini ghost",__t("Renunță la sesiunea salvată"));discard.id="discard-session";discard.onclick=function(){state.resume=null;save(true);renderHome();};featured.appendChild(discard);root.appendChild(featured);}}
     // Fluxul Azi pornește de la o singură acțiune și traseele sunt disponibile
     // în pagina Învățare; banda veche cu cinci butoane concura cu sesiunea zilei.
     discoveryEntry129(root,"home-search-all");
@@ -1298,35 +1608,43 @@
     var pct = Math.min(100, Math.round(xp / goal * 100));
 
     var ring = el("div", "ring");
-    ring.style.setProperty("--p", pct + "%");ring.setAttribute("role","progressbar");ring.setAttribute("aria-label","Obiectivul zilnic de experiență");ring.setAttribute("aria-valuemin","0");ring.setAttribute("aria-valuemax",String(goal));ring.setAttribute("aria-valuenow",String(Math.min(xp,goal)));
+    ring.style.setProperty("--p", pct + "%");ring.setAttribute("role","progressbar");ring.setAttribute("aria-label",__t("Obiectivul zilnic de experiență"));ring.setAttribute("aria-valuemin","0");ring.setAttribute("aria-valuemax",String(goal));ring.setAttribute("aria-valuenow",String(Math.min(xp,goal)));
     var inner = el("div", "ring-in");
     var xpEl = el("b", null, String(xp));
     xpEl.id = "home-xp";
     inner.appendChild(xpEl);
-    inner.appendChild(el("span", null, "din " + goal + " XP"));
+    inner.appendChild(el("span", null, __t("din ") + goal + " XP"));
     ring.appendChild(inner);
     var dashboard=el("div","adventure-dashboard135");root.appendChild(dashboard);
-    var session=el("section","cozy-session");session.appendChild(el("p","cozy-eyebrow","PROGRESUL DE AZI"));session.appendChild(ring);dashboard.appendChild(session);
+    var session=el("section","cozy-session");session.appendChild(el("p","cozy-eyebrow",__t("PROGRESUL DE AZI")));session.appendChild(ring);dashboard.appendChild(session);
 
     var p = learnProgress();
     var row = el("div", "today");
-    row.appendChild(pill("Serie", state.streak.count + (state.streak.count === 1 ? " zi" : " zile")));
-    row.appendChild(pill("Termeni știuți", p.stiute + "/" + p.total));
+    row.appendChild(pill(__t("Serie"), state.streak.count + (state.streak.count === 1 ? __t(" zi") : __t(" zile"))));
+    row.appendChild(pill(__t("Termeni știuți"), p.stiute + "/" + p.total));
     session.appendChild(row);
 
-    var rez = rezumatZi();
-    var btn = el("button", "btn big primary", pct >= 100 ? "Continuă antrenamentul" : "Începe sesiunea de azi");
+    var rez = rezumatZi(), plan166 = state.resume ? null : planToday166(false);
+    reportDue171();
+    var newUser166 = !!root.querySelector("#today-first-course147") && !(Number(state.learn.xp) > 0);
+    var btn = el("button", "btn big " + (newUser166 ? "secondary" : "primary"), plan166 && plan166.items.length ? __t("Sesiunea de azi · ~{m} min", { m: plan166.minutes }) : pct >= 100 ? __t("Continuă antrenamentul") : __t("Începe sesiunea de azi"));
     btn.id = "btn-daily";
-    if(state.resume)btn.textContent="Reia sesiunea salvată";
-    btn.onclick = function () { if(state.resume)resumeSession();else startDaily(); };
-    var launch=el("section","today-launch139");launch.setAttribute("aria-label","Acțiunea de studiu recomandată");launch.appendChild(btn);
-    launch.appendChild(el("p","muted cozy-daily-summary",state.resume?"Sesiunea salvată are prioritate. Progresul ei este păstrat.":rez || "Ai terminat tot ce era programat pentru azi."));
+    if(state.resume)btn.textContent=__t("Reia sesiunea salvată");
+    btn.onclick = function () { if(state.resume)resumeSession();else startPlan166(false); };
+    if (plan166 && plan166.items.length) rez = planSummary166(plan166);
+    var launch=el("section","today-launch139");launch.setAttribute("aria-label",__t("Acțiunea de studiu recomandată"));launch.appendChild(btn);
+    launch.appendChild(el("p","muted cozy-daily-summary",state.resume?__t("Sesiunea salvată are prioritate. Progresul ei este păstrat."):rez || __t("Ai terminat tot ce era programat pentru azi.")));
+    if (!state.resume) {
+      var short166 = el("button", "btn ghost short166", __t("Sesiune scurtă · 5 întrebări, ~2 min")); short166.id = "btn-short166";
+      short166.onclick = function () { startPlan166(true); }; launch.appendChild(short166);
+    }
     root.insertBefore(launch,root.querySelector(".today-profile139"));
+    var targetHost166 = el("div"); appendTarget166(targetHost166); if (targetHost166.firstChild) launch.insertAdjacentElement("afterend", targetHost166.firstChild);
     renderDailyQuests(dashboard, quests);
-    if(featured && !resumable)root.appendChild(featured);
+    // 1.58: „Continuă de unde ai rămas” dubla primul rând din lista de mai jos; rămâne doar sesiunea salvată.
 
     var sec = el("div", "secundar");
-    var clasic = el("button", "btn ghost", "Repetiție clasică");
+    var clasic = el("button", "btn ghost", __t("Repetiție clasică"));
     clasic.id = "btn-start-all";
     var c = deckCounts(null);
     var newLeft = Math.max(0, state.settings.newPerDay - state.daily.newDone);
@@ -1334,7 +1652,7 @@
     clasic.disabled = (Math.min(c.rev, revLeft) + c.invat + Math.min(c.nou, newLeft)) === 0;
     clasic.onclick = function () { startSession(null); };
     sec.appendChild(clasic);
-    var pers = el("button", "btn ghost", "Personalizează");
+    var pers = el("button", "btn ghost", __t("Personalizează"));
     pers.id = "btn-personalizeaza";
     pers.onclick = openSetup;
     sec.appendChild(pers);
@@ -1343,6 +1661,16 @@
     renderPersonalHome(root);
 
     renderUnde(root);
+
+    // 1.58: un singur buton principal; restul cardurilor intră sub „Mai mult”.
+    var more = el("details", "unit more166"); more.id = "today-more166";
+    more.appendChild(el("summary", null, __t("Mai mult")));
+    ["#review-card162", "#repair-card159", "#readiness-card162", ".secundar", ".undelist"].forEach(function (sel) {
+      var n = root.querySelector(sel); if (!n) return;
+      if (sel === ".undelist" && n.previousElementSibling && n.previousElementSibling.classList.contains("sec-title")) more.appendChild(n.previousElementSibling);
+      more.appendChild(n);
+    });
+    if (more.children.length > 1) root.appendChild(more);
   }
 
   function experience139(){
@@ -1350,10 +1678,10 @@
     return {xp:xp,level:Math.floor(xp/step)+1,within:xp%step,step:step,left:step-xp%step};
   }
   function renderExperience139(root){
-    var data=experience139(),box=el("section","today-profile139");box.setAttribute("aria-label","Experiența acumulată prin practică");
+    var data=experience139(),box=el("section","today-profile139");box.setAttribute("aria-label",__t("Experiența acumulată prin practică"));
     var badge=el("img","today-badge139");badge.src="app-icon139.svg";badge.alt="";badge.setAttribute("aria-hidden","true");box.appendChild(badge);
-    var text=el("div","today-profile-text139");text.appendChild(el("p","cozy-eyebrow","JURNAL DE AVENTURĂ"));var level=el("strong",null,"Nivel "+data.level);level.id="today-level139";text.appendChild(level);text.appendChild(el("p","muted",data.xp+" XP acumulate · "+data.left+" până la nivelul următor"));
-    var bar=el("progress");bar.id="today-level-progress139";bar.max=data.step;bar.value=data.within;bar.setAttribute("aria-label","Experiență în nivelul curent: "+data.within+" din "+data.step+" XP");text.appendChild(bar);text.appendChild(el("small","muted","Nivel de experiență în aplicație; nu este un scor de examen."));box.appendChild(text);root.appendChild(box);
+    var text=el("div","today-profile-text139");text.appendChild(el("p","cozy-eyebrow",__t("JURNAL DE AVENTURĂ")));var level=el("strong",null,__t("Nivel ")+data.level);level.id="today-level139";text.appendChild(level);text.appendChild(el("p","muted",data.xp+__t(" XP acumulate · ")+data.left+__t(" până la nivelul următor")));
+    var bar=el("progress");bar.id="today-level-progress139";bar.max=data.step;bar.value=data.within;bar.setAttribute("aria-label",__t("Experiență în nivelul curent: ")+data.within+__t(" din ")+data.step+" XP");text.appendChild(bar);text.appendChild(el("small","muted",__t("Nivel de experiență în aplicație; nu este un scor de examen.")));box.appendChild(text);root.appendChild(box);
   }
   function refreshToday139(){
     if(!state || document.visibilityState==="hidden" || ui.screen!=="home" || ui.activeFlow)return false;
@@ -1361,16 +1689,16 @@
   }
 
   function adventureIcon135(id){
-    var paths={understand:"M11 13H8V10H5V5H9V8H11V4H15V1H20V6H17V9H13V18H18V21H6V18H11Z",apply:"M1 20L8 5L12 12L16 3L23 20H1ZM6 17H18L15 11L12 16L8 10Z",debug:"M4 3H20V7H22V17H20V21H4V17H2V7H4ZM8 7V10H11V7ZM13 7V10H16V7ZM8 13V17H16V13Z",design:"M2 21V9H5V4H9V9H15V4H19V9H22V21H15V16H9V21ZM5 11V14H8V11ZM16 11V14H19V11Z",cert:"M7 2H17V5H22V11H19V14H16V17H14V19H18V22H6V19H10V17H8V14H5V11H2V5H7ZM4 7V10H7V7ZM17 7V10H20V7Z"};
+    var paths={understand:"M11 13H8V10H5V5H9V8H11V4H15V1H20V6H17V9H13V18H18V21H6V18H11Z",apply:__t("M1 20L8 5L12 12L16 3L23 20H1ZM6 17H18L15 11L12 16L8 10Z"),debug:__t("M4 3H20V7H22V17H20V21H4V17H2V7H4ZM8 7V10H11V7ZM13 7V10H16V7ZM8 13V17H16V13Z"),design:__t("M2 21V9H5V4H9V9H15V4H19V9H22V21H15V16H9V21ZM5 11V14H8V11ZM16 11V14H19V11Z"),cert:__t("M7 2H17V5H22V11H19V14H16V17H14V19H18V22H6V19H10V17H8V14H5V11H2V5H7ZM4 7V10H7V7ZM17 7V10H20V7Z")};
     var svg=document.createElementNS("http://www.w3.org/2000/svg","svg");svg.setAttribute("viewBox","0 0 24 24");svg.setAttribute("aria-hidden","true");svg.setAttribute("shape-rendering","crispEdges");var path=document.createElementNS(svg.namespaceURI,"path");path.setAttribute("d",paths[id]);svg.appendChild(path);return svg;
   }
   function renderAdventure135(root){
-    var hero=el("section","adventure-hero135");hero.setAttribute("aria-label","Lumea de studiu");
+    var hero=el("section","adventure-hero135");hero.setAttribute("aria-label",__t("Lumea de studiu"));
     var image=el("img","adventure-art135");image.src="adventure-world135.png";image.alt="";image.setAttribute("aria-hidden","true");image.decoding="async";hero.appendChild(image);
-    var hud=el("div","adventure-hud135");hud.appendChild(el("span",null,"★ "+xpAzi()+" XP azi"));hud.appendChild(el("span",null,state.streak.count+" zile în serie"));hud.appendChild(el("span",null,"OFFLINE"));hero.appendChild(hud);hero.appendChild(el("div","adventure-caption135","O lume de concepte. O sesiune pe rând."));root.appendChild(hero);
-    var road=el("nav","adventure-road135");road.setAttribute("aria-label","Alege nivelul de studiu");
-    [["understand","Înțelege","#92e6b4"],["apply","Aplică","#85cfff"],["debug","Depanează","#c2a3ff"],["design","Proiectează","#ffd166"],["cert","Examene","#a0c5ff"]].forEach(function(pair){var b=el("button","adventure-stage135");b.setAttribute("data-adventure-stage135",pair[0]);b.style.setProperty("--stage-color",pair[2]);var medal=el("span","stage-medallion135");medal.appendChild(adventureIcon135(pair[0]));b.appendChild(medal);b.appendChild(el("span",null,pair[1]));b.setAttribute("aria-label",pair[0]==="cert"?"Deschide certificările":"Deschide traseele · "+pair[1]);b.onclick=function(){if(pair[0]!=="cert")state.settings.pathLevel135=pair[0];learnTab=pair[0]==="cert"?"cert":"paths";save(true);show("learn");};road.appendChild(b);});root.appendChild(road);
-    var labs=el("div","adventure-labs135");labs.appendChild(el("p",null,"Laboratoare locale · încearcă, verifică, înțelege"));[["sql","SQL"],["py","Python"]].forEach(function(pair){var b=el("button","btn secondary",pair[1]);b.setAttribute("data-adventure-lab135",pair[0]);b.onclick=function(){if(pair[0]==="sql"){var x=labNext() || SEED.lab.exercises[0];if(x)openLab(x.id);}else{var x=pyNext() || pyAll()[0];if(x)openPyLab(x.id);}};labs.appendChild(b);});root.appendChild(labs);
+    var hud=el("div","adventure-hud135");hud.appendChild(el("span",null,"★ "+xpAzi()+__t(" XP azi")));hud.appendChild(el("span",null,state.streak.count+__t(" zile în serie")));hud.appendChild(el("span",null,"OFFLINE"));hero.appendChild(hud);hero.appendChild(el("div","adventure-caption135",__t("O lume de concepte. O sesiune pe rând.")));root.appendChild(hero);
+    var road=el("nav","adventure-road135");road.setAttribute("aria-label",__t("Alege nivelul de studiu"));
+    [["understand",__t("Înțelege"),"#92e6b4"],["apply",__t("Aplică"),"#85cfff"],["debug",__t("Depanează"),"#c2a3ff"],["design",__t("Proiectează"),"#ffd166"],["cert",__t("Examene"),"#a0c5ff"]].forEach(function(pair){var b=el("button","adventure-stage135");b.setAttribute("data-adventure-stage135",pair[0]);b.style.setProperty("--stage-color",pair[2]);var medal=el("span","stage-medallion135");medal.appendChild(adventureIcon135(pair[0]));b.appendChild(medal);b.appendChild(el("span",null,pair[1]));b.setAttribute("aria-label",pair[0]==="cert"?__t("Deschide certificările"):__t("Deschide traseele · ")+pair[1]);b.onclick=function(){if(pair[0]!=="cert")state.settings.pathLevel135=pair[0];learnTab=pair[0]==="cert"?"cert":"paths";save(true);show("learn");};road.appendChild(b);});root.appendChild(road);
+    var labs=el("div","adventure-labs135");labs.appendChild(el("p",null,__t("Laboratoare locale · încearcă, verifică, înțelege")));[["sql","SQL"],["py",__t("Python")]].forEach(function(pair){var b=el("button","btn secondary",pair[1]);b.setAttribute("data-adventure-lab135",pair[0]);b.onclick=function(){if(pair[0]==="sql"){var x=labNext() || SEED.lab.exercises[0];if(x)openLab(x.id);}else{var x=pyNext() || pyAll()[0];if(x)openPyLab(x.id);}};labs.appendChild(b);});root.appendChild(labs);
   }
 
   /**
@@ -1382,26 +1710,26 @@
     var u = urmatoareaLectie();
     if (u) {
       out.push({ ico: icoDeck(u.deck.id), titlu: u.deck.name,
-                 sub: "Lecția " + (u.lectie.idx + 1) + " din " + u.total,
+                 sub: __t("Lecția ") + (u.lectie.idx + 1) + __t(" din ") + u.total,
                  go: function () { startLesson(u.lectie.deck, u.lectie.idx); } });
     }
     var sc = scenNext();
     if (sc) {
       var m = scenModules().filter(function (x) { return x.mod.id === sc.mod; })[0];
-      out.push({ ico: "balon", titlu: m ? m.mod.nume : "Scenarii",
-                 sub: m ? (m.done + " din " + m.sc.length + " rezolvate") : "",
+      out.push({ ico: "balon", titlu: m ? m.mod.nume : __t("Scenarii"),
+                 sub: m ? (m.done + __t(" din ") + m.sc.length + __t(" rezolvate")) : "",
                  go: function () { startScenModule(sc.mod); } });
     }
     var sql = labNext();
     if (sql) {
-      out.push({ ico: "eprubeta", titlu: "SQL · " + sql.cap, sub: sql.titlu,
+      out.push({ ico: "eprubeta", titlu: __t("SQL · ") + sql.cap, sub: sql.titlu,
                  go: function () { openLab(sql.id); } });
     }
     var py = pyNext() || pyNeterminat();
     if (py) {
       var ramas = pyRamas(py);
-      out.push({ ico: "terminal", titlu: "Python · " + py.cap,
-                 sub: ramas.length ? ramas.join(" · ") + " de făcut" : py.titlu,
+      out.push({ ico: "terminal", titlu: __t("Python · ") + py.cap,
+                 sub: ramas.length ? ramas.join(" · ") + __t(" de făcut") : py.titlu,
                  go: function () { openPyLab(py.id); } });
     }
     return out;
@@ -1428,7 +1756,7 @@
   function renderUnde(root) {
     var list = undeAiRamas();
     if (!list.length) return;
-    root.appendChild(el("h2", "sec-title", "Unde ai rămas"));
+    root.appendChild(el("h2", "sec-title", Number(state.learn.xp) > 0 ? __t("Unde ai rămas") : __t("Următorul pas")));
     var card = el("div", "undelist");
     list.forEach(function (x) {
       var row = el("button", "exrow undelist-r");
@@ -1497,7 +1825,7 @@
       if (s.st !== "new" && s.due > now && (best === null || s.due < best)) best = s.due;
     }
     if (best === null) return "";
-    return "Următorul card peste " + fmtIvl(best - now) + ".";
+    return __t("Următorul card peste ") + fmtIvl(best - now) + ".";
   }
 
   // ---------------------------------------------------------------- UI: sesiune
@@ -1507,7 +1835,7 @@
     ui.qIndex = 0;
     ui.sessionDone = 0;
     ui.sessionStart = Date.now();
-    if (!ui.queue.length) { toast("Nimic de învățat aici acum."); return; }
+    if (!ui.queue.length) { toast(__t("Nimic de învățat aici acum.")); return; }
     ui.activeFlow = "study";
     $("#nav").hidden = true;
     $("#study").hidden = false;
@@ -1521,7 +1849,7 @@
     show("home");
     if (ui.sessionDone > 0) {
       var secs = Math.round((Date.now() - ui.sessionStart) / 1000);
-      toast(ui.sessionDone + " carduri în " + (secs < 60 ? secs + "s" : Math.round(secs / 60) + " min"));
+      toast(ui.sessionDone + __t(" carduri în ") + (secs < 60 ? secs + "s" : Math.round(secs / 60) + " min"));
     }
   }
   function currentCard() {
@@ -1542,13 +1870,13 @@
     var i = pasStare.i;
 
     if (i === 0) {
-      gazda.appendChild(el("div", "pas-h", "Ideea esențială"));
+      gazda.appendChild(el("div", "pas-h", __t("Ideea esențială")));
       var d = el("div", "md");
       d.innerHTML = renderMd(p.idee);
       gazda.appendChild(d);
       if (p.cheie) {
         var k = el("div", "cheie");
-        k.appendChild(el("div", "cheie-et", "DE REȚINUT"));
+        k.appendChild(el("div", "cheie-et", __t("DE REȚINUT")));
         var kd = el("div", "md");
         kd.innerHTML = renderMd(p.cheie);
         k.appendChild(kd);
@@ -1556,7 +1884,7 @@
       }
       if (p.slaba) {
         gazda.appendChild(el("div", "slab",
-          "Ideea e extrasă automat din răspuns și încă n-a fost rescrisă de mână."));
+          __t("Ideea e extrasă automat din răspuns și încă n-a fost rescrisă de mână.")));
       }
       return;
     }
@@ -1570,7 +1898,7 @@
       // trebuie să o recunoști exact când înțelegi mecanismul.
       if (p.greseala) {
         var g = el("div", "greseala");
-        g.appendChild(el("div", "cheie-et", "GREȘEALA FRECVENTĂ"));
+        g.appendChild(el("div", "cheie-et", __t("GREȘEALA FRECVENTĂ")));
         var gd = el("div", "md");
         gd.innerHTML = renderMd(p.greseala);
         g.appendChild(gd);
@@ -1580,28 +1908,28 @@
     }
 
     // pasul 3 — exersare
-    gazda.appendChild(el("div", "pas-h", p.exersare.mode === "recall" ? "Verifică ideea" : "Aplică ideea"));
+    gazda.appendChild(el("div", "pas-h", p.exersare.mode === "recall" ? __t("Verifică ideea") : __t("Aplică ideea")));
     if (p.exersare.mode === "recall") gazda.appendChild(el("p", "muted",
-      "Explică din memorie, apoi compară cu răspunsul cardului. Aceasta este o verificare de înțelegere; aplicațiile și scenariile asociate verifică transferul."));
+      __t("Explică din memorie, apoi compară cu răspunsul cardului. Aceasta este o verificare de înțelegere; aplicațiile și scenariile asociate verifică transferul.")));
     var q = el("div", "md");
     q.innerHTML = renderMd(p.exersare.intrebare);
     gazda.appendChild(q);
 
     var ta = el("textarea", "ex-ta");
-    ta.placeholder = "Aș spune că…";
+    ta.placeholder = __t("Aș spune că…");
     ta.value = pasStare.text || "";
     ta.oninput = function () { pasStare.text = ta.value.slice(0,20000); save(); };
     gazda.appendChild(ta);
 
     if (pasStare.vazut) {
       var m = el("div", "ex-model");
-      m.appendChild(el("div", "cheie-et", "O VARIANTĂ BUNĂ"));
+      m.appendChild(el("div", "cheie-et", __t("O VARIANTĂ BUNĂ")));
       var md = el("div", "md");
       md.innerHTML = renderMd(p.exersare.model);
       m.appendChild(md);
       gazda.appendChild(m);
     } else {
-      var b = el("button", "btn primary", "Compară cu explicația");
+      var b = el("button", "btn primary", __t("Compară cu explicația"));
       b.style.width = "100%";
       b.onclick = function () {
         pasStare.vazut = true;
@@ -1614,8 +1942,8 @@
 
   function pasiMount(gazda, p, c) {
     gazda.innerHTML = "";
-    var etichete = ["Înțelege", p.doi.eticheta];
-    if (p.exersare) etichete.push("Exersează");
+    var etichete = [__t("Înțelege"), p.doi.eticheta];
+    if (p.exersare) etichete.push(__t("Exersează"));
 
     var tabs = el("div", "pas-tabs");
     tabs.setAttribute("role", "tablist");
@@ -1640,7 +1968,7 @@
     pasCorp(corp, p, c);
 
     if (pasStare.i < etichete.length - 1) {
-      var urm = el("button", "btn primary", "Continuă");
+      var urm = el("button", "btn primary", __t("Continuă"));
       urm.style.cssText = "width:100%;margin-top:14px";
       urm.onclick = function () {
         pasStare.i++;
@@ -1653,7 +1981,7 @@
 
     if (p.surse && p.surse.length) {
       var sv = el("div", "surse");
-      sv.appendChild(el("div", "surse-et", "SURSE PENTRU APROFUNDARE"));
+      sv.appendChild(el("div", "surse-et", __t("SURSE PENTRU APROFUNDARE")));
       var linie = el("div");
       p.surse.forEach(function (x) {
         var a = el("a", null, x.nume);
@@ -1674,10 +2002,10 @@
     var s = sched(c.id);
     $("#st-deck").textContent = deckById(c.deck).name;
     $("#st-state").textContent = s.st === "new" ? "nou" :
-      (s.st === "learn" ? "în învățare" : s.st === "relearn" ? "reînvățare" : "repetare");
+      (s.st === "learn" ? __t("în învățare") : s.st === "relearn" ? __t("reînvățare") : "repetare");
     $("#st-state").className = "badge b-" + s.st;
     var left = ui.queue.length - ui.qIndex;
-    $("#st-left").textContent = left + " rămase";
+    $("#st-left").textContent = left + __t(" rămase");
     $("#st-bar").style.width = (ui.queue.length ? (ui.qIndex / ui.queue.length * 100) : 0) + "%";
     $("#st-q").innerHTML = renderMd(c.q);
     // nivelul și rezumatul stau lângă întrebare, vizibile înainte de răspuns
@@ -1704,7 +2032,7 @@
     $("#st-scroll").scrollTop = 0;
     libraryControls($("#st-nivel"), "card", c.id);
     appendRelated($("#st-a"),c.id);
-    if(ui.lastMistake){var review=el("button","btn secondary","Revezi ultimul card dificil");review.id="review-last-mistake";review.onclick=function(){openRelatedExplanation("card",ui.lastMistake);};$("#st-nivel").appendChild(review);}
+    if(ui.lastMistake){var review=el("button","btn secondary",__t("Revezi ultimul card dificil"));review.id="review-last-mistake";review.onclick=function(){openRelatedExplanation("card",ui.lastMistake);};$("#st-nivel").appendChild(review);}
     save(true);
   }
   function reveal() {
@@ -1744,15 +2072,15 @@
     show("home");
     if (done > 0) {
       var secs = Math.round((Date.now() - ui.sessionStart) / 1000);
-      toast("Gata! " + done + " carduri în " + (secs < 60 ? secs + "s" : Math.round(secs / 60) + " min"));
-    } else toast("Nimic de învățat acum.");
+      toast(__t("Gata! ") + done + __t(" carduri în ") + (secs < 60 ? secs + "s" : Math.round(secs / 60) + " min"));
+    } else toast(__t("Nimic de învățat acum."));
     flush();
   }
 
   // ---------------------------------------------------------------- UI: browse
   var contentFilterState = {};
-  var LEARNING_LEVELS = [["understand", "Înțelegere"], ["apply", "Aplicare"],
-    ["debug", "Depanare"], ["design", "Proiectare"]];
+  var LEARNING_LEVELS = [["understand", __t("Înțelegere")], ["apply", __t("Aplicare")],
+    ["debug", __t("Depanare")], ["design", __t("Proiectare")]];
   function contentFilters(host, scope, changed, withDeck) {
     var values = contentFilterState[scope] || (contentFilterState[scope] = {});
     var bar = el("div", "content-filters");
@@ -1760,14 +2088,14 @@
       var field = el("label", "filter-field"); field.appendChild(el("span", null, label));
       var control = el("select"); control.id = scope + "-" + key;
       control.setAttribute("aria-label", label);
-      [["", "Toate"]].concat(pairs).forEach(function (pair) {
+      [["", __t("Toate")]].concat(pairs).forEach(function (pair) {
         var o = el("option", null, pair[1]); o.value = pair[0]; control.appendChild(o);
       });
       control.value = values[key] || "";
       control.onchange = function () { values[key] = control.value; changed(); };
       field.appendChild(control); bar.appendChild(field);
     }
-    if (withDeck) select("deck", "Domeniu", allDecks().filter(function (d) {
+    if (withDeck) select("deck", __t("Domeniu"), allDecks().filter(function (d) {
       return d.id !== "custom";
     }).map(function (d) {
       var count = scope === "scenarios-filter" ? scenAll().filter(function(s) {
@@ -1775,10 +2103,10 @@
       }).length : null;
       return [d.id, d.name + (count === null ? "" : " (" + count + ")")];
     }));
-    select("level", "Nivel", LEARNING_LEVELS);
-    select("cert", "Certificare", examene().filter(function (e) { return !!e.furnizor; })
+    select("level", __t("Nivel"), LEARNING_LEVELS);
+    select("cert", __t("Certificare"), examene().filter(function (e) { return !!e.furnizor; })
       .map(function (e) { return [e.id, e.cod]; }));
-    if(scope==="cards-filter")select("personal","Colecția mea",[["favorite","Favorite"],["notes","Cu notițe"]]);
+    if(scope==="cards-filter")select("personal",__t("Colecția mea"),[["favorite",__t("Favorite")],["notes",__t("Cu notițe")]]);
     host.appendChild(bar);
     return function (item) {
       if(values.personal==="favorite" && !state.library.favorites["card:"+item.id])return false;
@@ -1791,6 +2119,7 @@
     };
   }
   function renderBrowse() {
+    renderPracticeHub168($("#practice-hub168"));
     var root = $("#browse-list");
     root.innerHTML = "";
     var sel = $("#browse-deck");
@@ -1816,7 +2145,7 @@
       return searchKey(c.q + " " + c.a + " " + (c.tags || []).join(" ") + " " +
         (c.aliases || []).join(" ") + " " + noteText("card:"+c.id)).indexOf(q) >= 0;
     });
-    $("#browse-count").textContent = list.length + (list.length === 1 ? " card" : " carduri");
+    $("#browse-count").textContent = list.length + (list.length === 1 ? " card" : __t(" carduri"));
     var browseKey = ui.browseDeck + "\n" + q + JSON.stringify(contentFilterState["cards-filter"] || {});
     if (ui.browseKey !== browseKey) {
       ui.browseKey = browseKey;
@@ -1838,7 +2167,7 @@
       var sub = el("div", "brow-sub");
       if (s.st !== "new") {
         sub.appendChild(el("span", "badge b-" + s.st,
-          s.st === "review" ? "repetare" : s.st === "relearn" ? "reînvățare" : "învățare"));
+          s.st === "review" ? "repetare" : s.st === "relearn" ? __t("reînvățare") : __t("învățare")));
       }
       if (s.st === "review") sub.appendChild(el("span", "muted", "interval " + fmtIvl(s.ivl)));
       if (isSuspended(c.id)) sub.appendChild(el("span", "badge b-susp", "suspendat"));
@@ -1854,8 +2183,8 @@
     more.setAttribute("data-browse-more", "true");
     function offerMore() {
       if (shown >= list.length) return;
-      more.textContent = "Mai încarcă " + Math.min(100, list.length - shown) +
-        " · " + shown + " din " + list.length;
+      more.textContent = __t("Mai încarcă ") + Math.min(100, list.length - shown) +
+        " · " + shown + __t(" din ") + list.length;
       root.appendChild(more);
     }
     more.onclick = function () {
@@ -1868,10 +2197,10 @@
     };
     offerMore();
     if (!list.length) {
-      root.appendChild(gol("carduri", q ? "Niciun card pentru „" + ui.browseFilter.trim() + "”"
-                                        : "Niciun card aici",
-        q ? "Încearcă alt cuvânt sau șterge filtrul de deck."
-          : "Adaugă primul card cu butonul de sus."));
+      root.appendChild(gol("carduri", q ? __t("Niciun card pentru „") + ui.browseFilter.trim() + "”"
+                                        : __t("Niciun card aici"),
+        q ? __t("Încearcă alt cuvânt sau șterge filtrul de domeniu.")
+          : __t("Adaugă primul card cu butonul de sus.")));
     }
   }
   function openDetail(c) {
@@ -1887,13 +2216,13 @@
     appendRelated(body,c.id);
     if (c.aut && c.aut.g) {
       var trap = el("div", "cheie");
-      trap.appendChild(el("div", "cheie-et", "GREȘEALĂ FRECVENTĂ"));
+      trap.appendChild(el("div", "cheie-et", __t("GREȘEALĂ FRECVENTĂ")));
       trap.appendChild(el("p", null, c.aut.g));
       body.appendChild(trap);
     }
     if (c.aut && c.aut.s && c.aut.s.length) {
       var cardSources = el("div", "surse");
-      cardSources.appendChild(el("div", "surse-et", "SURSE PENTRU APROFUNDARE"));
+      cardSources.appendChild(el("div", "surse-et", __t("SURSE PENTRU APROFUNDARE")));
       c.aut.s.forEach(function (source) {
         if (!/^https:\/\//i.test(source[1])) return;
         var link = el("a", null, source[0]);
@@ -1906,16 +2235,16 @@
       body.appendChild(cardSources);
     }
     var info = el("div", "detail-info");
-    info.appendChild(el("span", "muted", "Repetări: " + (s.reps || 0)));
-    info.appendChild(el("span", "muted", "Lapsuri: " + (s.lapses || 0)));
-    if (s.st === "review") info.appendChild(el("span", "muted", "Interval: " + fmtIvl(s.ivl)));
-    if (s.st !== "new") info.appendChild(el("span", "muted", "Scadent: " +
+    info.appendChild(el("span", "muted", __t("Repetări: ") + (s.reps || 0)));
+    info.appendChild(el("span", "muted", __t("Lapsuri: ") + (s.lapses || 0)));
+    if (s.st === "review") info.appendChild(el("span", "muted", __t("Interval: ") + fmtIvl(s.ivl)));
+    if (s.st !== "new") info.appendChild(el("span", "muted", __t("Scadent: ") +
       (s.due <= Date.now() ? "acum" : "peste " + fmtIvl(s.due - Date.now()))));
-    if (s.ease) info.appendChild(el("span", "muted", "Ease: " + Math.round(s.ease * 100) / 100));
+    if (s.ease) info.appendChild(el("span", "muted", __t("Ease: ") + Math.round(s.ease * 100) / 100));
     body.appendChild(info);
 
     var acts = el("div", "modal-acts");
-    var bSusp = el("button", "btn mini", isSuspended(c.id) ? "Reactivează" : "Suspendă");
+    var bSusp = el("button", "btn mini", isSuspended(c.id) ? __t("Reactivează") : __t("Suspendă"));
     bSusp.onclick = function () {
       var sc = state.sched[c.id] || sched(c.id);
       sc.susp = !sc.susp;
@@ -1923,23 +2252,23 @@
       save(true); closeModal(); renderBrowse();
     };
     acts.appendChild(bSusp);
-    var bReset = el("button", "btn mini", "Resetează progresul");
+    var bReset = el("button", "btn mini", __t("Resetează progresul"));
     bReset.onclick = function () {
       delete state.sched[c.id];
-      save(true); closeModal(); renderBrowse(); toast("Progres resetat.");
+      save(true); closeModal(); renderBrowse(); toast(__t("Progres resetat."));
     };
     acts.appendChild(bReset);
     if (isCustom(c.id)) {
-      var bEdit = el("button", "btn mini", "Editează");
+      var bEdit = el("button", "btn mini", __t("Editează"));
       bEdit.onclick = function () { closeModal(); openEditor(c); };
       acts.appendChild(bEdit);
-      var bDel = el("button", "btn mini danger", "Șterge");
+      var bDel = el("button", "btn mini danger", __t("Șterge"));
       bDel.onclick = function () {
-        if (!confirm("Ștergi cardul definitiv?")) return;
+        if (!confirm(__t("Ștergi cardul definitiv?"))) return;
         state.custom = state.custom.filter(function (x) { return x.id !== c.id; });
         delete state.sched[c.id];
         delete state.library.favorites["card:"+c.id];delete state.library.notes["card:"+c.id];
-        save(true); closeModal(); renderBrowse(); toast("Card șters.");
+        save(true); closeModal(); renderBrowse(); toast(__t("Card șters."));
       };
       acts.appendChild(bDel);
     }
@@ -1963,8 +2292,8 @@
     roots.forEach(function (node) {
       original.set(node, { inert: node.getAttribute("inert"), hidden: node.getAttribute("aria-hidden") });
     });
-    var labels = { study: "Repetiție cu carduri", lesson: "Lecție și exerciții",
-      lab: "Material de învățare și practică", setup: "Configurarea învățării" };
+    var labels = { study: __t("Repetiție cu carduri"), lesson: __t("Lecție și exerciții"),
+      lab: __t("Material de învățare și practică"), setup: __t("Configurarea învățării") };
     layers.forEach(function (node) {
       node.setAttribute("role", "dialog");
       node.setAttribute("tabindex", "-1");
@@ -2122,12 +2451,12 @@
     $("#ed-q").value = card ? card.q : "";
     $("#ed-a").value = card ? card.a : "";
     $("#ed-tags").value = card && card.tags ? card.tags.join(", ") : "";
-    $("#ed-title").textContent = card ? "Editează cardul" : "Card nou";
+    $("#ed-title").textContent = card ? __t("Editează cardul") : __t("Card nou");
     $("#editor").hidden = false;
   }
   function saveEditor() {
     var q = $("#ed-q").value.trim(), a = $("#ed-a").value.trim();
-    if (!q || !a) { toast("Completează întrebarea și răspunsul."); return; }
+    if (!q || !a) { toast(__t("Completează întrebarea și răspunsul.")); return; }
     var tags = $("#ed-tags").value.split(",").map(function (t) { return t.trim(); })
       .filter(function (t) { return t; });
     if (ui.editing) {
@@ -2143,7 +2472,7 @@
     $("#editor").hidden = true;
     ui.editing = null;
     renderBrowse();
-    toast("Card salvat.");
+    toast(__t("Card salvat."));
   }
 
   // ---------------------------------------------------------------- Lecții
@@ -2244,7 +2573,7 @@
   function appendLearningSources(root, sources) {
     if (!sources || !sources.length) return;
     var box = el("div", "surse");
-    box.appendChild(el("div", "surse-et", "SURSE PENTRU APROFUNDARE"));
+    box.appendChild(el("div", "surse-et", __t("SURSE PENTRU APROFUNDARE")));
     sources.forEach(function (source) {
       if(!Array.isArray(source))source=[source.nume,source.url];
       if (!/^https:\/\//i.test(source[1])) return;
@@ -2265,21 +2594,21 @@
     if(!origin)return;
     var box=el("section","hint term-origin");
     box.setAttribute("data-term-origin",term.id);
-    box.setAttribute("aria-label","De unde vine termenul");
-    box.appendChild(el("h3",null,"De unde vine termenul"));
-    box.appendChild(el("p",null,"Familie de concepte: "+origin.concept));
-    box.appendChild(el("p",null,"Tehnologie / context: "+origin.technology));
+    box.setAttribute("aria-label",__t("De unde vine termenul"));
+    box.appendChild(el("h3",null,__t("De unde vine termenul")));
+    box.appendChild(el("p",null,__t("Familie de concepte: ")+origin.concept));
+    box.appendChild(el("p",null,__t("Tehnologie / context: ")+origin.technology));
     (origin.expansions || []).forEach(function(x){
       box.appendChild(el("p","mono",x.short+" = "+x.full));
     });
     if(origin.note)box.appendChild(el("p",null,origin.note));
-    if(origin.context!==origin.technology)box.appendChild(el("p","muted","Îl studiezi aici în: "+origin.context));
+    if(origin.context!==origin.technology)box.appendChild(el("p","muted",__t("Îl studiezi aici în: ")+origin.context));
     var sources=[];
     if(origin.source)sources.push(origin.source);
     (origin.expansions || []).forEach(function(x){if(sources.indexOf(x.source)<0)sources.push(x.source);});
     sources.forEach(function(url){
       if(!/^https:\/\//i.test(url))return;
-      var a=el("a",null,"Documentația denumirii");a.href=url;a.target="_blank";a.rel="noopener noreferrer";
+      var a=el("a",null,__t("Documentația denumirii"));a.href=url;a.target="_blank";a.rel="noopener noreferrer";
       var line=el("p","muted");line.appendChild(a);box.appendChild(line);
     });
     host.appendChild(box);
@@ -2290,45 +2619,45 @@
   }
   function appendTermDetails(host,term,originShown){
     if(!originShown)appendTermOrigin(host,term);
-    if(term.studyQuality134){var quality=term.studyQuality134;host.appendChild(el("p","term-quality134",quality.format==="extended"?"Fișă dezvoltată · explicație, exemplu și verificare proprie":"Fișă de referință · definiție scurtă"));if(quality.flags.length){var gaps=el("details","unit");gaps.appendChild(el("summary",null,"Ce mai lipsește acestei fișe"));quality.flags.forEach(function(f){gaps.appendChild(el("p","muted",f));});host.appendChild(gaps);}}
+    if(term.studyQuality134){var quality=term.studyQuality134;host.appendChild(el("p","term-quality134",quality.format==="extended"?__t("Fișă dezvoltată · explicație, exemplu și verificare proprie"):__t("Fișă de referință · definiție scurtă")));if(quality.flags.length){var gaps=el("details","unit");gaps.appendChild(el("summary",null,__t("Ce mai lipsește acestei fișe")));quality.flags.forEach(function(f){gaps.appendChild(el("p","muted",f));});host.appendChild(gaps);}}
     appendKnowledgeLink129(host,term.id,"term");
-    if(term.canonicalId){var canonical=termById(term.canonicalId);if(canonical){host.appendChild(el("p","muted","Denumire alternativă pentru "+canonical.t+". Istoricul acestei intrări se păstrează."));var link=el("button","btn mini secondary","Deschide conceptul · "+canonical.t);link.onclick=function(){openSaved({kind:"term",id:canonical.id,material:canonical});};host.appendChild(link);}}
-    if(term.detail)sectiuneMd(host,"În detaliu",term.detail);
-    if(term.example)sectiuneMd(host,"Exemplu",term.example);
-    if(term.check){var check=el("details","unit");check.appendChild(el("summary",null,"Verifică-te · "+term.check.q));sectiuneMd(check,"Răspuns argumentat",term.check.a);host.appendChild(check);}
+    if(term.canonicalId){var canonical=termById(term.canonicalId);if(canonical){host.appendChild(el("p","muted",__t("Denumire alternativă pentru ")+canonical.t+". Istoricul acestei intrări se păstrează."));var link=el("button","btn mini secondary",__t("Deschide conceptul · ")+canonical.t);link.onclick=function(){openSaved({kind:"term",id:canonical.id,material:canonical});};host.appendChild(link);}}
+    if(term.detail)sectiuneMd(host,__t("În detaliu"),term.detail);
+    if(term.example)sectiuneMd(host,__t("Exemplu"),term.example);
+    if(term.check){var check=el("details","unit");check.appendChild(el("summary",null,__t("Verifică-te · ")+term.check.q));sectiuneMd(check,__t("Răspuns argumentat"),term.check.a);host.appendChild(check);}
   }
   function openGlossary() {
-    var body=$("#modal-body");body.innerHTML="";$("#modal-title").textContent="Glosar · "+allTerms().length+" concepte";
+    var body=$("#modal-body");body.innerHTML="";$("#modal-title").textContent=__t("Glosar · ")+allTerms().length+" concepte";
     var raw=state.settings.glossary || {},prefs={quality:["all","extended","reference"].indexOf(raw.quality)>=0?raw.quality:"all",query:typeof raw.query==="string"?raw.query.slice(0,500):"",deck:typeof raw.deck==="string"?raw.deck:"",field:["all","name","definition","context","notes"].indexOf(raw.field)>=0?raw.field:"all",sort:raw.sort==="alpha"?"alpha":"relevance",personal:["all","favorite","notes"].indexOf(raw.personal)>=0?raw.personal:"all",level:typeof raw.level==="string"?raw.level:"",cert:typeof raw.cert==="string"?raw.cert:"",shown:Number.isInteger(raw.shown)?clamp(raw.shown,60,10000):60,openIds:Array.isArray(raw.openIds)?raw.openIds.filter(function(x){return typeof x==="string";}).slice(-8):[]};
     var engine=GLOSSARY133.create(allTerms(),function(id){return noteText("term:"+id);});
-    var query=el("input");query.id="glossary-search";query.type="search";query.maxLength=500;query.placeholder="Denumire, acronim, exemplu sau tehnologie…";query.setAttribute("aria-label","Caută în glosar");query.value=prefs.query;body.appendChild(query);
-    body.appendChild(el("p","muted","Combină cuvinte în orice ordine. Folosește ghilimele pentru o expresie exactă. Exemple: watermark întârziere, \"logical decoding\", WAL."));
+    var query=el("input");query.id="glossary-search";query.type="search";query.maxLength=500;query.placeholder=__t("Denumire, acronim, exemplu sau tehnologie…");query.setAttribute("aria-label",__t("Caută în glosar"));query.value=prefs.query;body.appendChild(query);
+    body.appendChild(el("p","muted",__t("Combină cuvinte în orice ordine. Folosește ghilimele pentru o expresie exactă. Exemple: watermark întârziere, \"logical decoding\", WAL.")));
     var controls=el("div","glossary-controls133");body.appendChild(controls);
     function choice(id,label,rows,value){var field=el("label","filter-field");field.appendChild(el("span",null,label));var select=el("select");select.id=id;select.setAttribute("aria-label",label);rows.forEach(function(row){select.appendChild(new Option(row[1],row[0]));});select.value=value;field.appendChild(select);controls.appendChild(field);return select;}
-    var filter=choice("glossary-deck","Domeniu",[["","Toate domeniile"]].concat(allDecks().filter(function(d){return termsOfDeck(d.id).length;}).map(function(d){return [d.id,d.name];})),prefs.deck);
-    var scope=choice("glossary-scope","Caută în",[["all","Tot conținutul"],["name","Denumiri și sinonime"],["definition","Explicații și exemple"],["context","Tehnologie și context"],["notes","Notițele mele"]],prefs.field);
-    var quality=choice("glossary-quality134","Grad de detaliere",[["all","Toate fișele"],["extended","Explicație, exemplu și verificare"],["reference","Fișe scurte de aprofundat"]],prefs.quality);
-    var sort=choice("glossary-sort","Ordonare",[["relevance","Relevanță"],["alpha","Alfabetic"]],prefs.sort);
-    var personal=choice("glossary-personal","Colecția mea",[["all","Toți termenii"],["favorite","Favorite"],["notes","Cu notițe"]],prefs.personal);
-    var advanced=el("details","glossary-advanced133");advanced.appendChild(el("summary",null,"Filtre avansate"));var extra=el("div","glossary-controls133");extra.appendChild(quality.parentNode);extra.appendChild(scope.parentNode);extra.appendChild(personal.parentNode);advanced.appendChild(extra);body.appendChild(advanced);contentFilterState["terms-filter"]={level:prefs.level,cert:prefs.cert};var matchesFilter=contentFilters(advanced,"terms-filter",changed,false);
-    var clear=el("button","btn mini secondary","Șterge căutarea și filtrele");clear.id="glossary-clear";body.appendChild(clear);
+    var filter=choice("glossary-deck",__t("Domeniu"),[["",__t("Toate domeniile")]].concat(allDecks().filter(function(d){return termsOfDeck(d.id).length;}).map(function(d){return [d.id,d.name];})),prefs.deck);
+    var scope=choice("glossary-scope",__t("Caută în"),[["all",__t("Tot conținutul")],["name",__t("Denumiri și sinonime")],["definition",__t("Explicații și exemple")],["context",__t("Tehnologie și context")],["notes",__t("Notițele mele")]],prefs.field);
+    var quality=choice("glossary-quality134",__t("Grad de detaliere"),[["all",__t("Toate fișele")],["extended",__t("Explicație, exemplu și verificare")],["reference",__t("Fișe scurte de aprofundat")]],prefs.quality);
+    var sort=choice("glossary-sort",__t("Ordonare"),[["relevance",__t("Relevanță")],["alpha",__t("Alfabetic")]],prefs.sort);
+    var personal=choice("glossary-personal",__t("Colecția mea"),[["all",__t("Toți termenii")],["favorite",__t("Favorite")],["notes",__t("Cu notițe")]],prefs.personal);
+    var advanced=el("details","glossary-advanced133");advanced.appendChild(el("summary",null,__t("Filtre avansate")));var extra=el("div","glossary-controls133");extra.appendChild(quality.parentNode);extra.appendChild(scope.parentNode);extra.appendChild(personal.parentNode);advanced.appendChild(extra);body.appendChild(advanced);contentFilterState["terms-filter"]={level:prefs.level,cert:prefs.cert};var matchesFilter=contentFilters(advanced,"terms-filter",changed,false);
+    var clear=el("button","btn mini secondary",__t("Șterge căutarea și filtrele"));clear.id="glossary-clear";body.appendChild(clear);
     var count=el("p","muted");count.id="glossary-count";count.setAttribute("aria-live","polite");body.appendChild(count);var suggestions=el("div","glossary-suggestions133");body.appendChild(suggestions);var list=el("div");list.id="glossary-list";body.appendChild(list);
     function remember(){prefs.query=query.value;prefs.deck=filter.value;prefs.field=scope.value;prefs.sort=sort.value;prefs.personal=personal.value;prefs.quality=quality.value;prefs.level=contentFilterState["terms-filter"].level || "";prefs.cert=contentFilterState["terms-filter"].cert || "";state.settings.glossary=Object.assign({},prefs,{openIds:prefs.openIds.slice()});save();}
     function changed(){prefs.shown=60;render();}
-    function render(){suggestions.innerHTML="";list.innerHTML="";clear.hidden=!(query.value.trim()||filter.value||quality.value!=="all"||scope.value!=="all"||sort.value!=="relevance"||personal.value!=="all"||contentFilterState["terms-filter"].level||contentFilterState["terms-filter"].cert);var matches=engine.search(query.value,{field:scope.value,sort:sort.value,accept:function(t){return (quality.value==="all"||(t.studyQuality134||{}).format===quality.value)&&(!filter.value||t.deck===filter.value)&&matchesFilter(t)&&(personal.value!=="favorite"||!!state.library.favorites["term:"+t.id])&&(personal.value!=="notes"||!!noteText("term:"+t.id).trim());}});count.textContent=matches.length+(matches.length===1?" concept":" concepte")+" · "+allTerms().length+" în glosar";remember();var shown=0,more=el("button","btn secondary");more.setAttribute("data-glossary-more","true");
-      function append(limit){if(more.parentNode)more.remove();var end=Math.min(shown+limit,matches.length);matches.slice(shown,end).forEach(function(hit){var term=hit.term,row=el("details","unit glossary-row133");row.setAttribute("data-term-id",term.id);var summary=el("summary");summary.appendChild(el("span","glossary-term133",term.t));summary.appendChild(el("span","glossary-brief133",(term.d.length>145?term.d.slice(0,145)+"…":term.d)));if(hit.why.length)summary.appendChild(el("span","glossary-match133","Găsit în: "+hit.why.join(", ")));row.appendChild(summary);row.appendChild(el("p","muted",deckById(term.deck).name));row.appendChild(el("p",null,term.d));if(hit.snippet)row.appendChild(el("p","glossary-snippet133",hit.snippet));appendTermOrigin(row,term);var loaded=false;
+    function render(){suggestions.innerHTML="";list.innerHTML="";clear.hidden=!(query.value.trim()||filter.value||quality.value!=="all"||scope.value!=="all"||sort.value!=="relevance"||personal.value!=="all"||contentFilterState["terms-filter"].level||contentFilterState["terms-filter"].cert);var matches=engine.search(query.value,{field:scope.value,sort:sort.value,accept:function(t){return (quality.value==="all"||(t.studyQuality134||{}).format===quality.value)&&(!filter.value||t.deck===filter.value)&&matchesFilter(t)&&(personal.value!=="favorite"||!!state.library.favorites["term:"+t.id])&&(personal.value!=="notes"||!!noteText("term:"+t.id).trim());}});count.textContent=matches.length+(matches.length===1?" concept":" concepte")+" · "+allTerms().length+__t(" în glosar");remember();var shown=0,more=el("button","btn secondary");more.setAttribute("data-glossary-more","true");
+      function append(limit){if(more.parentNode)more.remove();var end=Math.min(shown+limit,matches.length);matches.slice(shown,end).forEach(function(hit){var term=hit.term,row=el("details","unit glossary-row133");row.setAttribute("data-term-id",term.id);var summary=el("summary");summary.appendChild(el("span","glossary-term133",term.t));summary.appendChild(el("span","glossary-brief133",(term.d.length>145?term.d.slice(0,145)+"…":term.d)));if(hit.why.length)summary.appendChild(el("span","glossary-match133",__t("Găsit în: ")+hit.why.join(", ")));row.appendChild(summary);row.appendChild(el("p","muted",deckById(term.deck).name));row.appendChild(el("p",null,term.d));if(hit.snippet)row.appendChild(el("p","glossary-snippet133",hit.snippet));appendTermOrigin(row,term);var loaded=false;
         row.addEventListener("click",function(e){if(personal.value==="favorite" && e.target.closest("[data-favorite]"))Promise.resolve().then(function(){if(query.isConnected)render();});});
-        row.addEventListener("toggle",function(){if(!row.isConnected)return;if(row.open){if(!loaded){loaded=true;appendTermDetails(row,term,true);appendRelated(row,term.id,"Consolidează conceptul");if(term.aliases&&term.aliases.length)row.appendChild(el("p","muted","Denumiri alternative: "+term.aliases.join(", ")));appendLearningSources(row,term.s);libraryControls(row,"term",term.id);}prefs.openIds=prefs.openIds.filter(function(id){return id!==term.id;}).concat(term.id).slice(-8);}else prefs.openIds=prefs.openIds.filter(function(id){return id!==term.id;});remember();});list.appendChild(row);if(prefs.openIds.indexOf(term.id)>=0)row.open=true;
-      });shown=end;prefs.shown=shown;remember();if(shown<matches.length){more.textContent="Mai încarcă "+Math.min(60,matches.length-shown)+" · "+shown+" din "+matches.length;list.appendChild(more);}}
+        row.addEventListener("toggle",function(){if(!row.isConnected)return;if(row.open){if(!loaded){loaded=true;appendTermDetails(row,term,true);appendRelated(row,term.id,__t("Consolidează conceptul"));if(term.aliases&&term.aliases.length)row.appendChild(el("p","muted",__t("Denumiri alternative: ")+term.aliases.join(", ")));appendLearningSources(row,term.s);libraryControls(row,"term",term.id);}prefs.openIds=prefs.openIds.filter(function(id){return id!==term.id;}).concat(term.id).slice(-8);}else prefs.openIds=prefs.openIds.filter(function(id){return id!==term.id;});remember();});list.appendChild(row);if(prefs.openIds.indexOf(term.id)>=0)row.open=true;
+      });shown=end;prefs.shown=shown;remember();if(shown<matches.length){more.textContent=__t("Mai încarcă ")+Math.min(60,matches.length-shown)+" · "+shown+__t(" din ")+matches.length;list.appendChild(more);}}
       more.onclick=function(){append(60);};append(Math.max(60,prefs.shown));
-      if(!matches.length){list.appendChild(el("p","muted","Niciun concept nu corespunde căutării și filtrelor. Poți șterge filtrele sau reformula."));engine.suggest(query.value).forEach(function(word){var button=el("button","btn mini secondary","Ai vrut «"+word+"»?");button.setAttribute("data-glossary-suggestion",word);button.onclick=function(){query.value=word;changed();query.focus();};suggestions.appendChild(button);});}
+      if(!matches.length){list.appendChild(el("p","muted",__t("Niciun concept nu corespunde căutării și filtrelor. Poți șterge filtrele sau reformula.")));engine.suggest(query.value).forEach(function(word){var button=el("button","btn mini secondary",__t("Ai vrut «")+word+"»?");button.setAttribute("data-glossary-suggestion",word);button.onclick=function(){query.value=word;changed();query.focus();};suggestions.appendChild(button);});}
     }
     query.oninput=changed;[filter,scope,sort,personal,quality].forEach(function(x){x.onchange=changed;});clear.onclick=function(){query.value="";filter.value="";scope.value="all";quality.value="all";sort.value="relevance";personal.value="all";prefs.openIds=[];contentFilterState["terms-filter"].level="";contentFilterState["terms-filter"].cert="";advanced.querySelectorAll("select").forEach(function(x){x.value="";});scope.value="all";quality.value="all";personal.value="all";changed();query.focus();};render();$("#modal").hidden=false;
   }
 
   // ---------------------------------------------------------------- Dicționar
-  var DICT_KINDS156 = { card: ["card", "carduri"], lesson: ["lecție", "lecții"], exercise: ["exercițiu", "exerciții"],
-    "case": ["studiu de caz", "studii de caz"], question: ["întrebare", "întrebări"], term: ["fișă", "alte fișe"] };
+  var DICT_KINDS156 = { card: [__t("card"), __t("carduri")], lesson: [__t("lecție"), __t("lecții")], exercise: [__t("exercițiu"), __t("exerciții")],
+    "case": [__t("studiu de caz"), __t("studii de caz")], question: [__t("întrebare"), __t("întrebări")], term: [__t("fișă"), __t("alte fișe")] };
   function dictData156() { return window.DICT156 || { terms: {}, candidates: [], docs: {} }; }
   function dictLetter156(word) {
     var c = searchKey(word).replace(/^[^a-z0-9]+/, "").charAt(0).toUpperCase();
@@ -2336,9 +2665,9 @@
   }
   function dictStatus156(term) {
     var s = termStrength(term.id);
-    if (s > 0 && termIsDue(term.id)) return ["de repetat", "due"];
-    if (s >= MAX_STRENGTH) return ["știut", "known"];
-    if (s > 0) return ["în curs · " + s + "/" + MAX_STRENGTH, "learning"];
+    if (s > 0 && termIsDue(term.id)) return [__t("de repetat"), "due"];
+    if (s >= MAX_STRENGTH) return [__t("știut"), "known"];
+    if (s > 0) return [__t("în curs · ") + s + "/" + MAX_STRENGTH, "learning"];
     return ["nou", "new"];
   }
   /** Toate intrările: termeni cu fișă, denumiri alternative (trimiteri) și termeni din conținut fără fișă. */
@@ -2381,9 +2710,9 @@
   function dictAppendUses156(host, counts, refs, onTerm) {
     var kinds = Object.keys(DICT_KINDS156).filter(function (k) { return counts[k]; });
     var box = el("section", "dict-uses156");
-    box.appendChild(el("h3", null, "Apare în"));
+    box.appendChild(el("h3", null, __t("Apare în")));
     if (!kinds.length) {
-      box.appendChild(el("p", "muted", "Nu apare cu această denumire în cardurile, lecțiile, exercițiile sau întrebările aplicației."));
+      box.appendChild(el("p", "muted", __t("Nu apare cu această denumire în cardurile, lecțiile, exercițiile sau întrebările aplicației.")));
       host.appendChild(box); return;
     }
     box.appendChild(el("p", "muted", kinds.map(function (k) { var n = counts[k]; return n + " " + DICT_KINDS156[k][n === 1 ? 0 : 1]; }).join(" · ")));
@@ -2395,7 +2724,7 @@
         b.onclick = function () { if (k === "term" && onTerm) onTerm(id); else dictOpenRef156(k, id); };
         list.appendChild(b);
       });
-      if (counts[k] > (refs[k] || []).length) list.appendChild(el("span", "muted", "și încă " + (counts[k] - refs[k].length)));
+      if (counts[k] > (refs[k] || []).length) list.appendChild(el("span", "muted", __t("și încă ") + (counts[k] - refs[k].length)));
       box.appendChild(list);
     });
     host.appendChild(box);
@@ -2405,16 +2734,16 @@
     var data = dictData156(), entries = dictEntries156();
     var nTerms = allTerms().length, nAlias = entries.filter(function (r) { return r.kind === "alias"; }).length,
         nMissing = entries.filter(function (r) { return r.kind === "missing"; }).length;
-    $("#modal-title").textContent = "Dicționar · " + entries.length + " intrări";
+    $("#modal-title").textContent = __t("Dicționar · ") + entries.length + __t(" intrări");
     var raw = state.settings.dictionary156 || {};
     var prefs = { letter: typeof raw.letter === "string" ? raw.letter : "A", show: ["all", "terms", "missing"].indexOf(raw.show) >= 0 ? raw.show : "all",
                   deck: typeof raw.deck === "string" ? raw.deck : "", stage: ["", "new", "learning", "due", "known"].indexOf(raw.stage) >= 0 ? raw.stage : "" };
     var docs = data.docs || {}, nDocs = Object.keys(docs).reduce(function (s, k) { return s + docs[k]; }, 0);
-    body.appendChild(el("p", "muted", nTerms + " termeni cu fișă · " + nAlias + " denumiri alternative · " + nMissing +
-      " termeni din conținut fără fișă" + (nDocs ? " · inventar din " + nDocs + " materiale" + (data.built ? " (" + data.built + ")" : "") : "")));
+    body.appendChild(el("p", "muted", nTerms + __t(" termeni cu fișă · ") + nAlias + __t(" denumiri alternative · ") + nMissing +
+      __t(" termeni din conținut fără fișă") + (nDocs ? __t(" · inventar din ") + nDocs + " materiale" + (data.built ? " (" + data.built + ")" : "") : "")));
 
     // Inventarul pe domenii: câți termeni are fiecare domeniu și cât de bine îi știi.
-    var inv = el("details", "unit dict-inventory156"); inv.appendChild(el("summary", null, "Inventar pe domenii"));
+    var inv = el("details", "unit dict-inventory156"); inv.appendChild(el("summary", null, __t("Inventar pe domenii")));
     var table = el("div", "dict-inv-rows156");
     allDecks().forEach(function (d) {
       var ts = termsOfDeck(d.id); if (!ts.length) return;
@@ -2423,14 +2752,14 @@
           used = ts.filter(function (t) { var x = (data.terms || {})[t.id]; return x && Object.keys(x.n || {}).some(function (k) { return k !== "term"; }); }).length;
       var row = el("button", "dict-inv-row156");
       row.appendChild(el("b", null, d.name));
-      row.appendChild(el("span", "muted", ts.length + " termeni · " + known + " știuți · " + started + " în curs · " + used + " folosiți în materiale"));
+      row.appendChild(el("span", "muted", ts.length + __t(" termeni · ") + known + __t(" știuți · ") + started + __t(" în curs · ") + used + __t(" folosiți în materiale")));
       row.onclick = function () { deck.value = d.id; prefs.letter = ""; query.value = ""; render(); };
       table.appendChild(row);
     });
     inv.appendChild(table); body.appendChild(inv);
 
     var query = el("input"); query.id = "dict-search"; query.type = "search"; query.maxLength = 120;
-    query.placeholder = "Caută un termen, acronim sau sinonim…"; query.setAttribute("aria-label", "Caută în dicționar");
+    query.placeholder = __t("Caută un termen, acronim sau sinonim…"); query.setAttribute("aria-label", __t("Caută în dicționar"));
     body.appendChild(query);
     var controls = el("div", "glossary-controls133"); body.appendChild(controls);
     function choice(id, label, rows, value) {
@@ -2439,10 +2768,10 @@
       rows.forEach(function (r) { s.appendChild(new Option(r[1], r[0])); }); s.value = value;
       f.appendChild(s); controls.appendChild(f); return s;
     }
-    var show = choice("dict-show", "Intrări", [["all", "Toate"], ["terms", "Doar cu fișă"], ["missing", "Fără fișă (din conținut)"]], prefs.show);
-    var deck = choice("dict-deck", "Domeniu", [["", "Toate domeniile"]].concat(allDecks().filter(function (d) { return termsOfDeck(d.id).length; }).map(function (d) { return [d.id, d.name]; })), prefs.deck);
-    var stage = choice("dict-stage", "Stadiu", [["", "Orice stadiu"], ["new", "Noi"], ["learning", "În curs"], ["due", "De repetat"], ["known", "Știuți"]], prefs.stage);
-    var letters = el("div", "dict-letters156"); letters.setAttribute("role", "toolbar"); letters.setAttribute("aria-label", "Litere");
+    var show = choice("dict-show", __t("Intrări"), [["all", __t("Toate")], ["terms", __t("Doar cu fișă")], ["missing", __t("Fără fișă (din conținut)")]], prefs.show);
+    var deck = choice("dict-deck", __t("Domeniu"), [["", __t("Toate domeniile")]].concat(allDecks().filter(function (d) { return termsOfDeck(d.id).length; }).map(function (d) { return [d.id, d.name]; })), prefs.deck);
+    var stage = choice("dict-stage", __t("Stadiu"), [["", __t("Orice stadiu")], ["new", __t("Noi")], ["learning", __t("În curs")], ["due", __t("De repetat")], ["known", __t("Știuți")]], prefs.stage);
+    var letters = el("div", "dict-letters156"); letters.setAttribute("role", "toolbar"); letters.setAttribute("aria-label", __t("Litere"));
     body.appendChild(letters);
     var count = el("p", "muted"); count.id = "dict-count"; count.setAttribute("aria-live", "polite"); body.appendChild(count);
     var list = el("div"); list.id = "dict-list"; body.appendChild(list);
@@ -2464,7 +2793,7 @@
       if (r.kind === "alias") {
         var a = el("button", "dict-alias156");
         a.setAttribute("data-dict-alias", r.term.id);
-        a.appendChild(el("b", null, r.word)); a.appendChild(el("span", "muted", " → vezi " + r.term.t));
+        a.appendChild(el("b", null, r.word)); a.appendChild(el("span", "muted", __t(" → vezi ") + r.term.t));
         a.onclick = function () { jumpTo(r.term.t); };
         return a;
       }
@@ -2472,9 +2801,9 @@
       summary.appendChild(el("span", "glossary-term133", r.word));
       if (r.kind === "missing") {
         row.setAttribute("data-dict-missing", r.word);
-        summary.appendChild(el("span", "dict-chip156 missing", "fără fișă"));
+        summary.appendChild(el("span", "dict-chip156 missing", __t("fără fișă")));
         var k = r.cand.k || {};
-        summary.appendChild(el("span", "glossary-brief133", "Folosit de " + r.cand.n + " ori în materiale: " +
+        summary.appendChild(el("span", "glossary-brief133", __t("Folosit de ") + r.cand.n + __t(" ori în materiale: ") +
           Object.keys(k).map(function (x) { return k[x] + " " + DICT_KINDS156[x][k[x] === 1 ? 0 : 1]; }).join(", ") + "."));
       } else {
         row.setAttribute("data-dict-term", r.term.id);
@@ -2487,7 +2816,7 @@
       row.addEventListener("toggle", function () {
         if (!row.open || loaded) return; loaded = true;
         if (r.kind === "missing") {
-          row.appendChild(el("p", "muted", "Termenul apare în conținutul aplicației, dar nu are încă o fișă cu definiție. Deschide un material ca să-l vezi în context."));
+          row.appendChild(el("p", "muted", __t("Termenul apare în conținutul aplicației, dar nu are încă o fișă cu definiție. Deschide un material ca să-l vezi în context.")));
           var counts = {}, refs = {};
           (r.cand.r || []).forEach(function (x) { refs[x[0]] = refs[x[0]] || []; refs[x[0]].push(x[1]); });
           Object.keys(r.cand.k || {}).forEach(function (x) { counts[x] = r.cand.k[x]; refs[x] = refs[x] || []; });
@@ -2497,11 +2826,11 @@
         var t = r.term, d = el("div", "md"); d.innerHTML = renderMd(t.d); row.appendChild(d);
         appendTermDetails(row, t);
         var others = termAnswers(t).filter(function (x) { return x !== t.t; });
-        if (others.length) row.appendChild(el("p", "muted", "Denumiri alternative: " + others.join(", ")));
+        if (others.length) row.appendChild(el("p", "muted", __t("Denumiri alternative: ") + others.join(", ")));
         var info = (data.terms || {})[t.id] || { n: {}, r: {} };
         dictAppendUses156(row, info.n || {}, info.r || {}, function (id) { var o = termById(id); if (o) jumpTo(o.t); });
         var actions = el("div", "dict-refs156");
-        var practice = el("button", "btn mini primary", "Exersează termenul");
+        var practice = el("button", "btn mini primary", __t("Exersează termenul"));
         practice.onclick = function () { closeModal(); startRun([{ type: "intro", term: t }, termExercise(t)], { titlu: t.t }); };
         actions.appendChild(practice); row.appendChild(actions);
         libraryControls(row, "term", t.id);
@@ -2516,32 +2845,32 @@
       var order = "ABCDEFGHIJKLMNOPQRSTUVWXYZ#".split("").filter(function (l) { return byLetter[l]; });
       if (!q && prefs.letter && order.indexOf(prefs.letter) < 0) prefs.letter = order[0] || "";
       letters.innerHTML = "";
-      var allB = el("button", "dict-letter156" + (!q && !prefs.letter ? " on" : ""), "Tot");
+      var allB = el("button", "dict-letter156" + (!q && !prefs.letter ? " on" : ""), __t("Tot"));
       allB.onclick = function () { prefs.letter = ""; query.value = ""; render(); }; letters.appendChild(allB);
       order.forEach(function (l) {
         var b = el("button", "dict-letter156" + (!q && prefs.letter === l ? " on" : ""), l);
         b.setAttribute("data-dict-letter", l); b.setAttribute("aria-pressed", String(!q && prefs.letter === l));
-        b.title = byLetter[l] + " intrări";
+        b.title = byLetter[l] + __t(" intrări");
         b.onclick = function () { prefs.letter = l; query.value = ""; render(); };
         letters.appendChild(b);
       });
       var rows = q ? pool.filter(function (r) { return r.key.indexOf(q) >= 0; })
                      .sort(function (a, b) { return (b.key === q) - (a.key === q) || (b.key.indexOf(q) === 0) - (a.key.indexOf(q) === 0) || a.word.localeCompare(b.word, "ro", { sensitivity: "base" }); })
                    : prefs.letter ? pool.filter(function (r) { return r.letter === prefs.letter; }) : pool;
-      count.textContent = rows.length + (rows.length === 1 ? " intrare" : " intrări") + (q ? " pentru „" + query.value.trim() + "”" : prefs.letter ? " la litera " + prefs.letter : "");
+      count.textContent = rows.length + (rows.length === 1 ? " intrare" : __t(" intrări")) + (q ? __t(" pentru „") + query.value.trim() + "”" : prefs.letter ? __t(" la litera ") + prefs.letter : "");
       list.innerHTML = "";
       var shown = 0, more = el("button", "btn secondary"); more.style.width = "100%";
       function append(n) {
         if (more.parentNode) more.remove();
         rows.slice(shown, shown + n).forEach(function (r) { list.appendChild(entryRow(r)); });
         shown = Math.min(rows.length, shown + n);
-        if (shown < rows.length) { more.textContent = "Mai încarcă · " + shown + " din " + rows.length; list.appendChild(more); }
+        if (shown < rows.length) { more.textContent = __t("Mai încarcă · ") + shown + __t(" din ") + rows.length; list.appendChild(more); }
       }
       more.onclick = function () { append(120); };
       append(120);
       if (!rows.length) {
-        list.appendChild(el("p", "muted", "Nicio intrare. Încearcă alt cuvânt sau caută și în definiții."));
-        var g = el("button", "btn mini secondary", "Caută în definiții (glosar)");
+        list.appendChild(el("p", "muted", __t("Nicio intrare. Încearcă alt cuvânt sau caută și în definiții.")));
+        var g = el("button", "btn mini secondary", __t("Caută în definiții (glosar)"));
         g.onclick = function () { var s = state.settings.glossary || {}; s.query = query.value; state.settings.glossary = s; openGlossary(); };
         list.appendChild(g);
       }
@@ -2560,8 +2889,8 @@
   // Certificările își iau resursele din domeniile pe care le acoperă.
   var EXAM_RES156 = { dbra: ["azure", "delta"], dbrp: ["azure", "delta", "spark"], sparkcert: ["spark"], dp750: ["dp750", "azure"],
     dp700: ["dp700", "fabric"], dp203: ["dp203", "azure"], awsdea: ["aws"], gcppde: ["gcp"], snowcore: ["snow"], examen: ["interviu"] };
-  var RES_TYPES156 = [["", "Toate tipurile"], ["docs", "Documentație oficială"], ["course", "Cursuri și trasee"], ["exam", "Ghiduri de examen și teste"],
-    ["book", "Cărți și materiale deschise"], ["lab", "Practică și laboratoare"], ["other", "Altele"]];
+  var RES_TYPES156 = [["", __t("Toate tipurile")], ["docs", __t("Documentație oficială")], ["course", __t("Cursuri și trasee")], ["exam", __t("Ghiduri de examen și teste")],
+    ["book", __t("Cărți și materiale deschise")], ["lab", __t("Practică și laboratoare")], ["other", __t("Altele")]];
   function resData156() { return window.RESOURCES156 || { decks: {} }; }
   function resKind156(r) {
     var t = String(r.ty || "").toLowerCase() + " " + String(r.t || "").toLowerCase();
@@ -2575,11 +2904,11 @@
   function resStatus156(r) {
     if (typeof r.h === "number") {
       if (r.h >= 200 && r.h < 400) return ["link verificat", "ok"];
-      if (r.h === 403 || r.h === 429) return ["site-ul blochează verificarea automată", "unknown"];
-      return ["link nefuncțional" + (r.h ? " (" + r.h + ")" : ""), "broken"];
+      if (r.h === 403 || r.h === 429) return [__t("site-ul blochează verificarea automată"), "unknown"];
+      return [__t("link nefuncțional") + (r.h ? " (" + r.h + ")" : ""), "broken"];
     }
-    if (r.v === "problem") return ["serviciu oprit sau mutat", "broken"];
-    return ["neverificat încă", "unknown"];
+    if (r.v === "problem") return [__t("serviciu oprit sau mutat"), "broken"];
+    return [__t("neverificat încă"), "unknown"];
   }
   function resLabel156(key) {
     var d = deckById(key); if (d) return d.name;
@@ -2600,7 +2929,7 @@
   function resButton156(host, keys, label) {
     var n = keys ? resCount156(keys) : resCount156(Object.keys(resData156().decks || {}));
     if (!n) return null;
-    var b = el("button", "btn secondary res-open156", (label || "Resurse externe") + " · " + n);
+    var b = el("button", "btn secondary res-open156", (label || __t("Resurse externe")) + " · " + n);
     b.setAttribute("data-res-open", (keys || []).join(","));
     b.onclick = function (e) { if (e) e.stopPropagation(); openResources156(keys ? keys[0] : ""); };
     host.appendChild(b); return b;
@@ -2609,10 +2938,10 @@
     var body = $("#modal-body"); body.innerHTML = "";
     var data = resData156(), keys = Object.keys(data.decks || {});
     var all = resFor156(keys);
-    $("#modal-title").textContent = "Bibliotecă de resurse · " + all.length;
+    $("#modal-title").textContent = __t("Bibliotecă de resurse · ") + all.length;
     var ok = all.filter(function (x) { return resStatus156(x.r)[1] === "ok"; }).length;
-    body.appendChild(el("p", "muted", "Documentație oficială, cursuri gratuite, ghiduri de examen și cărți deschise, alese pe domenii. Se deschid în browser; conținutul aparține autorilor. " +
-      (data.checked ? "Linkuri verificate automat la " + data.checked + ": " + ok + " din " + all.length + " funcționează." : "Linkurile nu au fost încă verificate automat.")));
+    body.appendChild(el("p", "muted", __t("Documentație oficială, cursuri gratuite, ghiduri de examen și cărți deschise, alese pe domenii. Se deschid în browser; conținutul aparține autorilor. ") +
+      (data.checked ? __t("Linkuri verificate automat la ") + data.checked + ": " + ok + __t(" din ") + all.length + __t(" funcționează.") : __t("Linkurile nu au fost încă verificate automat."))));
     var raw = state.settings.resources156 || {};
     var controls = el("div", "glossary-controls133"); body.appendChild(controls);
     function choice(id, label, rows, value) {
@@ -2623,12 +2952,12 @@
     }
     var examKeys = examene().map(function (e) { return e.id; }).filter(function (id) { return resCount156([id]); });
     var deckKeys = keys.filter(function (k) { return deckById(k); }).sort(function (a, b) { return resLabel156(a).localeCompare(resLabel156(b), "ro"); });
-    var area = choice("res-area156", "Domeniu", [["", "Toate domeniile"]].concat(examKeys.map(function (k) { return [k, "Examen · " + resLabel156(k)]; }),
+    var area = choice("res-area156", __t("Domeniu"), [["", __t("Toate domeniile")]].concat(examKeys.map(function (k) { return [k, __t("Examen · ") + resLabel156(k)]; }),
       deckKeys.map(function (k) { return [k, resLabel156(k)]; })), startKey && (examKeys.indexOf(startKey) >= 0 || deckKeys.indexOf(startKey) >= 0) ? startKey : (startKey ? "" : raw.area || ""));
-    var kind = choice("res-kind156", "Tip", RES_TYPES156, raw.kind || "");
+    var kind = choice("res-kind156", __t("Tip"), RES_TYPES156, raw.kind || "");
     var hideBroken = el("label", "switch"); var hb = el("input"); hb.type = "checkbox"; hb.checked = raw.hideBroken !== false;
-    hideBroken.appendChild(hb); hideBroken.appendChild(el("span", "sw-name", "Ascunde linkurile nefuncționale")); body.appendChild(hideBroken);
-    var q = el("input"); q.type = "search"; q.id = "res-search156"; q.placeholder = "Caută: Kafka, examen, carte gratuită…"; q.setAttribute("aria-label", "Caută în resurse"); body.appendChild(q);
+    hideBroken.appendChild(hb); hideBroken.appendChild(el("span", "sw-name", __t("Ascunde linkurile nefuncționale"))); body.appendChild(hideBroken);
+    var q = el("input"); q.type = "search"; q.id = "res-search156"; q.placeholder = __t("Caută: Kafka, examen, carte gratuită…"); q.setAttribute("aria-label", __t("Caută în resurse")); body.appendChild(q);
     var count = el("p", "muted"); count.id = "res-count156"; count.setAttribute("aria-live", "polite"); body.appendChild(count);
     var list = el("div"); list.id = "res-list156"; body.appendChild(list);
     function render() {
@@ -2641,7 +2970,7 @@
         if (needle && searchKey([x.r.t, x.r.p, x.r.s, x.r.ty, resLabel156(x.key)].join(" ")).indexOf(needle) < 0) return false;
         return true;
       });
-      count.textContent = rows.length + (rows.length === 1 ? " resursă" : " resurse");
+      count.textContent = rows.length + (rows.length === 1 ? __t(" resursă") : " resurse");
       list.innerHTML = "";
       var groups = {}, order = [];
       rows.forEach(function (x) { if (!groups[x.key]) { groups[x.key] = []; order.push(x.key); } groups[x.key].push(x.r); });
@@ -2653,12 +2982,12 @@
           item.appendChild(a);
           if (r.s) item.appendChild(el("p", null, r.s));
           item.appendChild(el("p", "muted res-meta156", [r.p, r.ty, r.lv, r.lg, r.c].filter(Boolean).join(" · ")));
-          if (r.n) item.appendChild(el("p", "muted", "Atenție: " + r.n + "."));
+          if (r.n) item.appendChild(el("p", "muted", __t("Atenție: ") + r.n + "."));
           item.appendChild(el("span", "dict-chip156 res-" + st[1], st[0]));
           list.appendChild(item);
         });
       });
-      if (!rows.length) list.appendChild(el("p", "muted", "Nicio resursă pentru filtrele alese."));
+      if (!rows.length) list.appendChild(el("p", "muted", __t("Nicio resursă pentru filtrele alese.")));
     }
     [area, kind, hb].forEach(function (x) { x.onchange = render; }); q.oninput = render;
     render();
@@ -2667,16 +2996,17 @@
 
   // ---------------------------------------------------------------- Atelier 1.49
   var FX_DAYS159 = [1, 3, 7, 21];
-  var FX_LEVELS159 = ["Bază", "Edge cases", "Trade-offs", "Fără indicii"];
-  var FX_LEVELS_MENTAL160 = ["Intuiție", "Cazuri limită", "Compromisuri", "Diagnostic"];
-  var FX_TYPES159 = { tradeoff: "Alege decizia", flaw: "Găsește capcana", order: "Ordinea pașilor", slot: "Completează", datacheck: "Verifică pe date", diagnose: "Simptom → Ipoteză" };
-  var FX_KINDS160 = { invariant: "Care e invarianța?", retry: "Ce se strică la retry?", compromise: "Alege compromisul", assumption: "Găsește presupunerea ascunsă", order: "Ordine și dependențe", diagnose: "Simptom → Ipoteză" };
+  var FX_LEVELS159 = [__t("Bază"), __t("Edge cases"), "Trade-offs", __t("Fără indicii")];
+  var FX_LEVELS_MENTAL160 = [__t("Intuiție"), __t("Cazuri limită"), __t("Compromisuri"), __t("Diagnostic")];
+  var FX_TYPES159 = { tradeoff: __t("Alege decizia"), flaw: __t("Găsește capcana"), order: __t("Ordinea pașilor"), slot: __t("Completează"), datacheck: __t("Verifică pe date"), diagnose: __t("Simptom → Ipoteză") };
+  var FX_KINDS160 = { invariant: __t("Care e invarianța?"), retry: __t("Ce se strică la retry?"), compromise: __t("Alege compromisul"), assumption: __t("Găsește presupunerea ascunsă"), order: __t("Ordine și dependențe"), diagnose: __t("Simptom → Ipoteză") };
   function fxTrack160(skillId) { var s = fxSkill159(skillId); return s && s.track === "mental" ? "mental" : "tech"; }
   function fxLevels160(skillId) { return fxTrack160(skillId) === "mental" ? FX_LEVELS_MENTAL160 : FX_LEVELS159; }
   function fxCurrentTrack160() { return (state.settings.atelierTrack160 === "tech") ? "tech" : "mental"; }
   function fxSkills160(track) { return atl159().skills.filter(function (s) { return (s.track || "tech") === track; }).sort(function (x, y) { return x.order - y.order; }); }
   function atl159() { return window.ATELIER159 || { skills: [], exercises: [], cards: [], tags: {} }; }
-  function fxById159(id) { return atl159().exercises.filter(function (e) { return e.id === id; })[0] || null; }
+  var fxIndex164 = null, fxIndexSrc164 = null;
+  function fxById159(id) { var list = atl159().exercises; if (list !== fxIndexSrc164 || !fxIndex164) { fxIndex164 = Object.create(null); list.forEach(function (e) { if (!(e.id in fxIndex164)) fxIndex164[e.id] = e; }); fxIndexSrc164 = list; } return fxIndex164[id] || null; }
   function fxSkill159(id) { return atl159().skills.filter(function (s) { return s.id === id; })[0] || null; }
   function fxOfSkill159(id) { return atl159().exercises.filter(function (e) { return e.skill === id; }); }
   function fxState159() {
@@ -2694,9 +3024,15 @@
     var r = st.ex[ex.id] || { m: 0, att: 0, hints: 0, ok: 0, okNoHint: 0, fail: 0, next: 0, last: null };
     r.att++; if (hinted) r.hints++;
     if (correct) {
-      r.m = Math.min(100, r.m + (hinted ? 10 : 25)); r.ok++; if (!hinted) r.okNoHint++;
+      // 1.55.0: stăpânirea crește doar când exercițiul era scadent (sau greșit ultima dată), nu la repetări imediate.
+      var due = !r.next || now >= r.next || r.last === "fail" || r.last === "hint";
+      if (due) r.m = Math.min(100, r.m + (hinted ? 10 : 25));
+      r.ok++; if (!hinted) r.okNoHint++;
+      // Coroana cere o rezolvare fără indiciu într-o zi diferită de prima.
+      if (!hinted) { var dk = dayKey(now); if (!r.okDay1) r.okDay1 = dk; else if (r.okDay1 !== dk) r.okLater = true; }
       var lvl = r.m >= 100 ? 3 : r.m >= 75 ? 2 : r.m >= 50 ? 1 : 0;
-      r.ivl = FX_DAYS159[lvl]; r.next = now + r.ivl * DAY; r.last = hinted ? "hint" : "ok";
+      if (due) { r.ivl = FX_DAYS159[lvl]; r.next = now + r.ivl * DAY; }
+      r.last = hinted ? "hint" : "ok";
     } else {
       r.m = Math.max(0, r.m - 20); r.fail++; r.ivl = 0; r.next = now; r.last = "fail";
       if (ex.tag) st.errors[ex.tag] = (st.errors[ex.tag] || 0) + 1;
@@ -2712,11 +3048,14 @@
       .map(function (x) { return x.e; });
   }
   /** Treptele unei competențe: 1–3 = toate exercițiile treptei rezolvate; 4 = toate rezolvate fără indiciu. */
+  // Coroanele câștigate înainte de 1.55.0 rămân; de atunci, o coroană cere rezolvarea în zile diferite.
+  var CROWN_RULE164 = Date.UTC(2026, 10, 24);
+  function crownOk164(r) { return !!r && r.ok > 0 && (r.okLater || (r.at && r.at < CROWN_RULE164)); }
   function fxSkillStatus159(skillId) {
     var list = fxOfSkill159(skillId), now = Date.now();
     var crowns = [1, 2, 3].map(function (l) {
       var xs = list.filter(function (e) { return e.level === l; });
-      return xs.length > 0 && xs.every(function (e) { var r = fxRec159(e.id); return r && r.ok > 0; });
+      return xs.length > 0 && xs.every(function (e) { return crownOk164(fxRec159(e.id)); });
     });
     var l4 = list.filter(function (e) { return e.level === 4; });
     crowns.push(l4.length ? l4.every(function (e) { var r = fxRec159(e.id); return r && r.ok > 0; }) :
@@ -2742,21 +3081,21 @@
     if (!pick.length) pick = list.slice();
     var s = fxSkill159(skillId);
     return startRun(pick.slice(0, 6).map(function (e) { return fxItem159(e, noHint); }),
-      { id: "atelier159:" + skillId, titlu: (s ? s.title : "Atelier") + (noHint ? " · fără indicii" : "") });
+      { id: "atelier159:" + skillId, titlu: (s ? s.title : __t("Atelier")) + (noHint ? __t(" · fără indicii") : "") });
   }
   function startRepair159() {
     var q = fxRepairQueue159();
-    if (!q.length) { toast("Nicio lacună de reparat acum."); return false; }
-    return startRun(q.slice(0, 6).map(function (e) { return fxItem159(e, false); }), { id: "atelier159:repair", titlu: "Repară lacunele" });
+    if (!q.length) { toast(__t("Nicio lacună de reparat acum.")); return false; }
+    return startRun(q.slice(0, 6).map(function (e) { return fxItem159(e, false); }), { id: "atelier159:repair", titlu: __t("Repară lacunele") });
   }
   function appendRepairCard159(root) {
     var n = fxRepairQueue159().length;
     if (!n) return;
     var card = el("section", "unit repair159"); card.id = "repair-card159";
     card.appendChild(el("p", "cozy-eyebrow", "ATELIER"));
-    card.appendChild(el("h2", null, "Repară lacunele (" + n + ")"));
-    card.appendChild(el("p", "muted", "Exerciții greșite, rezolvate cu indiciu sau ajunse la recapitulare. O sesiune scurtă de până la 6."));
-    var b = el("button", "btn primary big", "Repară acum"); b.id = "repair-start159"; b.onclick = startRepair159;
+    card.appendChild(el("h2", null, __t("Repară lacunele (") + n + ")"));
+    card.appendChild(el("p", "muted", __t("Exerciții greșite, rezolvate cu indiciu sau ajunse la recapitulare. O sesiune scurtă de până la 6.")));
+    var b = el("button", "btn primary big", __t("Repară acum")); b.id = "repair-start159"; b.onclick = startRepair159;
     card.appendChild(b); root.appendChild(card);
   }
 
@@ -2772,16 +3111,16 @@
       L.reluari[e.id] = (L.reluari[e.id] || 0) + 1;
       if (L.reluari[e.id] <= 1) { L.lesson.items.push(fxItem159(e, it.noHint)); L.total = L.lesson.items.length; }
     }
-    feedback(correct, (wrongWhy ? wrongWhy + " " : "") + (correct && hinted ? "Corect, cu indiciu. Revine curând fără." : ""), correct ? "Corect." : "Aproape. Uite ce a scăpat:");
+    feedback(correct, (wrongWhy ? wrongWhy + " " : "") + (correct && hinted ? __t("Corect, cu indiciu. Revine curând fără.") : ""), correct ? __t("Corect.") : __t("Aproape. Uite ce a scăpat:"));
     var body = $("#ls-body");
-    if (!correct && e.tag && (atl159().tags || {})[e.tag]) { var miss = el("p", "fx-missed160"); miss.appendChild(el("b", null, "Ce ai ratat: ")); miss.appendChild(document.createTextNode(atl159().tags[e.tag])); body.appendChild(miss); }
+    if (!correct && e.tag && (atl159().tags || {})[e.tag]) { var miss = el("p", "fx-missed160"); miss.appendChild(el("b", null, __t("Ce ai ratat: "))); miss.appendChild(document.createTextNode(atl159().tags[e.tag])); body.appendChild(miss); }
     if (detail) body.appendChild(detail);
     var ex = el("div", "md ex-model"); ex.innerHTML = renderMd(e.explanation); body.appendChild(ex);
-    var prod = el("details", "unit fx-impact159"); prod.appendChild(el("summary", null, "De ce contează în producție"));
+    var prod = el("details", "unit fx-impact159"); prod.appendChild(el("summary", null, __t("De ce contează în producție")));
     var pm = el("div", "md"); pm.innerHTML = renderMd(e.impact); prod.appendChild(pm); body.appendChild(prod);
     $("#ls-alt").hidden = true;
     bumpStreak(Date.now());
-    setFoot("Continuă", true, avanseaza);
+    setFoot(__t("Continuă"), true, avanseaza);
     save();
   }
   function renderFx159(body, it) {
@@ -2799,8 +3138,8 @@
     $("#ls-fb").hidden = true;
     var alt = $("#ls-alt");
     if (!noHint && e.hint) {
-      alt.hidden = false; alt.textContent = "Indiciu";
-      alt.onclick = function () { if (L.verificat || L.hint) return; L.hint = 1; var h = el("p", "hint fx-hint159", "Indiciu: " + e.hint); body.insertBefore(h, body.children[2] || null); alt.hidden = true; };
+      alt.hidden = false; alt.textContent = __t("Indiciu");
+      alt.onclick = function () { if (L.verificat || L.hint) return; L.hint = 1; var h = el("p", "hint fx-hint159", __t("Indiciu: ") + e.hint); body.insertBefore(h, body.children[2] || null); alt.hidden = true; };
     }
     if (e.type === "tradeoff" || e.type === "datacheck") {
       if (e.type === "datacheck") body.appendChild(fxTable159(p.columns, p.rows));
@@ -2809,11 +3148,11 @@
       ord.forEach(function (i, pos) {
         var o = p.options[i], b = el("button", "opt" + (e.type === "datacheck" ? " mono" : ""), o.t);
         b.setAttribute("data-fx-opt", String(i));
-        b.onclick = function () { if (L.verificat) return; L.raspuns = i; list.querySelectorAll(".opt").forEach(function (x) { x.classList.toggle("sel", x === b); }); setFoot("Verifică", true, check); };
+        b.onclick = function () { if (L.verificat) return; L.raspuns = i; list.querySelectorAll(".opt").forEach(function (x) { x.classList.toggle("sel", x === b); }); setFoot(__t("Verifică"), true, check); };
         list.appendChild(b);
       });
       body.appendChild(list);
-      setFoot("Verifică", false, check);
+      setFoot(__t("Verifică"), false, check);
       function check() {
         if (L.raspuns === null || L.raspuns === undefined) return;
         var chosen = p.options[L.raspuns], correct, detail = null, why = chosen.why || "";
@@ -2821,7 +3160,7 @@
           var res = fxRunCheck159(p, L.raspuns);
           correct = p.accept ? p.accept.indexOf(L.raspuns) >= 0 : res.passed;
           detail = fxDiff159(res, p);
-          if (!correct && res.passed) why = "Pe acest set dă rezultatul așteptat, dar nu respectă toată cerința.";
+          if (!correct && res.passed) why = __t("Pe acest set dă rezultatul așteptat, dar nu respectă toată cerința.");
         } else correct = !!chosen.ok;
         list.querySelectorAll(".opt").forEach(function (x) {
           var i = Number(x.getAttribute("data-fx-opt")); x.disabled = true;
@@ -2833,26 +3172,26 @@
     }
     if (e.type === "diagnose") {
       var pick = { h: null, t: null }, groups = {};
-      [["hypotheses", "h", "1. Ce ipoteză explică cel mai bine?"], ["tests", "t", "2. Cum o testezi?"]].forEach(function (g) {
+      [["hypotheses", "h", __t("1. Ce ipoteză explică cel mai bine?")], ["tests", "t", __t("2. Cum o testezi?")]].forEach(function (g) {
         body.appendChild(el("h4", "fx-dx-title160", g[2]));
         var box = el("div", "opts"); groups[g[1]] = box;
         var ord = (it.ord = it.ord || {})[g[1]] || (it.ord[g[1]] = shuffle(p[g[0]].map(function (_, i) { return i; })));
         ord.forEach(function (i) {
           var b = el("button", "opt", p[g[0]][i].t); b.setAttribute("data-fx-" + g[1], String(i));
-          b.onclick = function () { if (L.verificat) return; pick[g[1]] = i; box.querySelectorAll(".opt").forEach(function (x) { x.classList.toggle("sel", x === b); }); setFoot("Verifică", pick.h !== null && pick.t !== null, checkDx); };
+          b.onclick = function () { if (L.verificat) return; pick[g[1]] = i; box.querySelectorAll(".opt").forEach(function (x) { x.classList.toggle("sel", x === b); }); setFoot(__t("Verifică"), pick.h !== null && pick.t !== null, checkDx); };
           box.appendChild(b);
         });
         body.appendChild(box);
       });
-      setFoot("Verifică", false, checkDx);
+      setFoot(__t("Verifică"), false, checkDx);
       function checkDx() {
         if (pick.h === null || pick.t === null) return;
         var hOk = !!p.hypotheses[pick.h].ok, tOk = !!p.tests[pick.t].ok, why = [];
         [["hypotheses", "h"], ["tests", "t"]].forEach(function (g) {
           groups[g[1]].querySelectorAll(".opt").forEach(function (x) { var i = Number(x.getAttribute("data-fx-" + g[1])); x.disabled = true; if (p[g[0]][i].ok) x.classList.add("ok"); else if (i === pick[g[1]]) x.classList.add("rau"); });
         });
-        if (!hOk) why.push("Ipoteza: " + (p.hypotheses[pick.h].why || ""));
-        if (!tOk) why.push("Testul: " + (p.tests[pick.t].why || ""));
+        if (!hOk) why.push(__t("Ipoteza: ") + (p.hypotheses[pick.h].why || ""));
+        if (!tOk) why.push(__t("Testul: ") + (p.tests[pick.t].why || ""));
         fxDone159(it, hOk && tOk, null, why.join(" "));
       }
       return;
@@ -2863,30 +3202,30 @@
         var b = el("button", "fx-line159");
         b.appendChild(el("span", "fx-ln159", String(i + 1))); b.appendChild(el("code", null, line));
         b.setAttribute("data-fx-line", String(i));
-        b.onclick = function () { if (L.verificat) return; L.raspuns = i; code.querySelectorAll(".fx-line159").forEach(function (x) { x.classList.toggle("sel", x === b); }); setFoot("Verifică", true, checkFlaw); };
+        b.onclick = function () { if (L.verificat) return; L.raspuns = i; code.querySelectorAll(".fx-line159").forEach(function (x) { x.classList.toggle("sel", x === b); }); setFoot(__t("Verifică"), true, checkFlaw); };
         code.appendChild(b);
       });
-      body.appendChild(el("p", "muted", "Atinge linia care produce problema."));
+      body.appendChild(el("p", "muted", __t("Atinge linia care produce problema.")));
       body.appendChild(code);
-      setFoot("Verifică", false, checkFlaw);
+      setFoot(__t("Verifică"), false, checkFlaw);
       function checkFlaw() {
         if (L.raspuns === null || L.raspuns === undefined) return;
         var correct = L.raspuns === p.bad;
         code.querySelectorAll(".fx-line159").forEach(function (x) { var i = Number(x.getAttribute("data-fx-line")); x.disabled = true; if (i === p.bad) x.classList.add("ok"); else if (i === L.raspuns) x.classList.add("rau"); });
-        fxDone159(it, correct, null, correct ? "" : "Problema e la linia " + (p.bad + 1) + ".");
+        fxDone159(it, correct, null, correct ? "" : __t("Problema e la linia ") + (p.bad + 1) + ".");
       }
       return;
     }
     if (e.type === "order") {
       var pool = it.ord || (it.ord = shuffle(p.steps.map(function (_, i) { return i; })));
       var seq = [], mine = el("ol", "fx-seq159"), avail = el("div", "fx-avail159");
-      body.appendChild(el("p", "muted", "Atinge pașii în ordinea corectă. Atinge un pas din listă ca să-l scoți."));
+      body.appendChild(el("p", "muted", __t("Atinge pașii în ordinea corectă. Atinge un pas din listă ca să-l scoți.")));
       body.appendChild(mine); body.appendChild(avail);
       function draw() {
         mine.innerHTML = ""; avail.innerHTML = "";
         seq.forEach(function (i, pos) { var li = el("li"); var b = el("button", "fx-step159 on", p.steps[i]); b.setAttribute("data-fx-seq", String(i)); b.onclick = function () { if (L.verificat) return; seq.splice(pos, 1); draw(); }; li.appendChild(b); mine.appendChild(li); });
         pool.forEach(function (i) { if (seq.indexOf(i) >= 0) return; var b = el("button", "fx-step159", p.steps[i]); b.setAttribute("data-fx-step", String(i)); b.onclick = function () { if (L.verificat) return; seq.push(i); draw(); }; avail.appendChild(b); });
-        setFoot("Verifică", seq.length === p.steps.length, checkOrder);
+        setFoot(__t("Verifică"), seq.length === p.steps.length, checkOrder);
       }
       draw();
       function checkOrder() {
@@ -2894,15 +3233,15 @@
         var correct = seq.every(function (v, i) { return v === i; });
         mine.querySelectorAll(".fx-step159").forEach(function (x, pos) { x.disabled = true; x.classList.add(seq[pos] === pos ? "ok" : "rau"); });
         var detail = null;
-        if (!correct) { detail = el("div", "unit"); detail.appendChild(el("b", null, "Ordinea corectă")); var ol = el("ol"); p.steps.forEach(function (s) { ol.appendChild(el("li", null, s)); }); detail.appendChild(ol); }
-        fxDone159(it, correct, detail, correct ? "" : "Pașii marcați cu roșu nu sunt la locul lor.");
+        if (!correct) { detail = el("div", "unit"); detail.appendChild(el("b", null, __t("Ordinea corectă"))); var ol = el("ol"); p.steps.forEach(function (s) { ol.appendChild(el("li", null, s)); }); detail.appendChild(ol); }
+        fxDone159(it, correct, detail, correct ? "" : __t("Pașii marcați cu roșu nu sunt la locul lor."));
       }
       return;
     }
     if (e.type === "slot") {
       var filled = p.answers.map(function () { return null; }), tpl = el("pre", "fx-tpl159"), chips = el("div", "chips fx-chips159");
       var chipOrd = it.ord || (it.ord = shuffle(p.chips.map(function (_, i) { return i; })));
-      body.appendChild(tpl); body.appendChild(el("p", "muted", "Atinge un jeton ca să completezi următorul spațiu liber. Atinge un spațiu completat ca să-l golești."));
+      body.appendChild(tpl); body.appendChild(el("p", "muted", __t("Atinge un jeton ca să completezi următorul spațiu liber. Atinge un spațiu completat ca să-l golești.")));
       body.appendChild(chips);
       function drawSlots() {
         tpl.innerHTML = "";
@@ -2921,7 +3260,7 @@
           b.onclick = function () { if (L.verificat) return; var k = filled.indexOf(null); if (k < 0) return; filled[k] = i; drawSlots(); };
           chips.appendChild(b);
         });
-        setFoot("Verifică", filled.indexOf(null) < 0, checkSlot);
+        setFoot(__t("Verifică"), filled.indexOf(null) < 0, checkSlot);
       }
       drawSlots();
       function checkSlot() {
@@ -2931,7 +3270,7 @@
         chips.querySelectorAll("button").forEach(function (x) { x.disabled = true; });
         var correct = ok.every(Boolean);
         var detail = correct ? null : el("pre", "fx-tpl159 fx-solution159", p.template.replace(/\{(\d+)\}/g, function (_, k) { return p.answers[Number(k)]; }));
-        fxDone159(it, correct, detail, correct ? "" : "Varianta corectă e mai jos.");
+        fxDone159(it, correct, detail, correct ? "" : __t("Varianta corectă e mai jos."));
       }
       return;
     }
@@ -2939,7 +3278,7 @@
   /** Diagramă schematică randată local: cutii și săgeți, cu pasul eșuat marcat. */
   function fxFlow160(d) {
     var box = el("div", "fx-flow160"); box.setAttribute("role", "img");
-    box.setAttribute("aria-label", "Schemă: " + d.steps.join(", apoi ") + (typeof d.fail === "number" ? "; eșuează la " + d.steps[d.fail] : ""));
+    box.setAttribute("aria-label", __t("Schemă: ") + d.steps.join(__t(", apoi ")) + (typeof d.fail === "number" ? __t("; eșuează la ") + d.steps[d.fail] : ""));
     d.steps.forEach(function (s, i) {
       if (i) box.appendChild(el("span", "fx-arrow160", "→"));
       box.appendChild(el("span", "fx-box160" + (d.fail === i ? " fail" : ""), (d.fail === i ? "✕ " : "") + s));
@@ -2963,32 +3302,32 @@
   }
   function fxDiff159(res, p) {
     var box = el("div", "unit fx-diff159");
-    box.appendChild(el("b", null, res.passed ? "Verificare pe date: trece" : "Verificare pe date: nu trece"));
-    box.appendChild(el("p", "mono", "Rezultatul tău (" + p.key + "): " + (res.got.length ? res.got.join(", ") : "niciun rând")));
-    box.appendChild(el("p", "mono", "Așteptat: " + res.want.join(", ")));
-    if (res.extra.length) box.appendChild(el("p", "mono", "În plus: " + res.extra.join(", ")));
-    if (res.missing.length) box.appendChild(el("p", "mono", "Lipsă: " + res.missing.join(", ")));
+    box.appendChild(el("b", null, res.passed ? __t("Verificare pe date: trece") : __t("Verificare pe date: nu trece")));
+    box.appendChild(el("p", "mono", __t("Rezultatul tău (") + p.key + "): " + (res.got.length ? res.got.join(", ") : __t("niciun rând"))));
+    box.appendChild(el("p", "mono", __t("Așteptat: ") + res.want.join(", ")));
+    if (res.extra.length) box.appendChild(el("p", "mono", __t("În plus: ") + res.extra.join(", ")));
+    if (res.missing.length) box.appendChild(el("p", "mono", __t("Lipsă: ") + res.missing.join(", ")));
     return box;
   }
 
   // ---- Sertarul „Materiale”, deschis de oriunde, inclusiv în timpul unui exercițiu ----
   function currentFx159() { var it = L && L.lesson && L.lesson.items[L.i]; return it && it.type === "fx" ? it.ex : null; }
   function openDrawer159(tab) {
-    var body = $("#modal-body"); body.innerHTML = ""; $("#modal-title").textContent = "Materiale";
+    var body = $("#modal-body"); body.innerHTML = ""; $("#modal-title").textContent = __t("Materiale");
     var cur = currentFx159(), skill = cur ? cur.skill : (state.settings.drawer159 || {}).skill || "";
     var seg = el("div", "seg"), active = tab || (state.settings.drawer159 || {}).tab || "cheat";
-    [["cheat", "Principii"], ["traps", "Capcane & scenarii"], ["notes", "Jurnalul meu"]].forEach(function (t) {
+    [["cheat", __t("Principii")], ["traps", __t("Capcane & scenarii")], ["notes", __t("Jurnalul meu")]].forEach(function (t) {
       var b = el("button", "seg-b" + (active === t[0] ? " on" : ""), t[1]); b.setAttribute("data-drawer-tab", t[0]);
       b.onclick = function () { state.settings.drawer159 = { tab: t[0], skill: skill }; save(); openDrawer159(t[0]); };
       seg.appendChild(b);
     });
     body.appendChild(seg);
-    var pick = el("select"); pick.id = "drawer-skill159"; pick.setAttribute("aria-label", "Competență");
-    pick.appendChild(new Option("Toate competențele", ""));
+    var pick = el("select"); pick.id = "drawer-skill159"; pick.setAttribute("aria-label", __t("Competență"));
+    pick.appendChild(new Option(__t("Toate competențele"), ""));
     atl159().skills.forEach(function (s) { pick.appendChild(new Option(s.title, s.id)); });
     pick.value = skill; pick.onchange = function () { skill = pick.value; state.settings.drawer159 = { tab: active, skill: skill }; save(); draw(); };
     body.appendChild(pick);
-    var q = el("input"); q.type = "search"; q.id = "drawer-search159"; q.placeholder = "Caută în materiale…"; q.setAttribute("aria-label", "Caută în materiale");
+    var q = el("input"); q.type = "search"; q.id = "drawer-search159"; q.placeholder = __t("Caută în materiale…"); q.setAttribute("aria-label", __t("Caută în materiale"));
     body.appendChild(q);
     var list = el("div"); list.id = "drawer-list159"; body.appendChild(list);
     function draw() {
@@ -2996,43 +3335,43 @@
       var needle = searchKey(q.value.trim());
       if (active === "notes") {
         if (cur) {
-          var box = el("div", "unit"); box.appendChild(el("b", null, "Notiță pentru exercițiul curent"));
+          var box = el("div", "unit"); box.appendChild(el("b", null, __t("Notiță pentru exercițiul curent")));
           var ta = el("textarea"); ta.id = "drawer-note159"; ta.rows = 4; ta.style.width = "100%"; ta.value = (fxState159().notes[cur.id] || {}).text || "";
           box.appendChild(ta);
-          var sv = el("button", "btn primary", "Salvează notița"); sv.id = "drawer-save-note159";
-          sv.onclick = function () { var t = ta.value.trim(), n = fxState159().notes; if (t) n[cur.id] = { text: t, at: Date.now(), skill: cur.skill }; else delete n[cur.id]; save(true); toast("Notiță salvată."); draw(); };
+          var sv = el("button", "btn primary", __t("Salvează notița")); sv.id = "drawer-save-note159";
+          sv.onclick = function () { var t = ta.value.trim(), n = fxState159().notes; if (t) n[cur.id] = { text: t, at: Date.now(), skill: cur.skill }; else delete n[cur.id]; save(true); toast(__t("Notiță salvată.")); draw(); };
           box.appendChild(sv); list.appendChild(box);
         } else {
-          var jb = el("div", "unit"); jb.appendChild(el("b", null, "Notiță nouă în jurnal"));
-          jb.appendChild(el("p", "muted", "Ce ai înțeles, un exemplu din munca ta sau o regulă pe care nu vrei s-o uiți."));
+          var jb = el("div", "unit"); jb.appendChild(el("b", null, __t("Notiță nouă în jurnal")));
+          jb.appendChild(el("p", "muted", __t("Ce ai înțeles, un exemplu din munca ta sau o regulă pe care nu vrei s-o uiți.")));
           var jt = el("textarea"); jt.id = "drawer-journal160"; jt.rows = 4; jt.style.width = "100%"; jb.appendChild(jt);
-          var js = el("button", "btn primary", "Salvează în jurnal"); js.id = "drawer-journal-save160";
-          js.onclick = function () { var t = jt.value.trim(); if (!t) return; fxState159().notes["j-" + Date.now().toString(36)] = { text: t, at: Date.now(), skill: skill || "" }; save(true); toast("Salvat în jurnal."); draw(); };
+          var js = el("button", "btn primary", __t("Salvează în jurnal")); js.id = "drawer-journal-save160";
+          js.onclick = function () { var t = jt.value.trim(); if (!t) return; fxState159().notes["j-" + Date.now().toString(36)] = { text: t, at: Date.now(), skill: skill || "" }; save(true); toast(__t("Salvat în jurnal.")); draw(); };
           jb.appendChild(js); list.appendChild(jb);
         }
         var notes = fxState159().notes, ids = Object.keys(notes).filter(function (id) { return !skill || notes[id].skill === skill; })
           .filter(function (id) { return !needle || searchKey(notes[id].text).indexOf(needle) >= 0; })
           .sort(function (a, b) { return notes[b].at - notes[a].at; });
-        if (!ids.length) list.appendChild(el("p", "muted", "Nicio notiță încă. Notițele salvate în timpul exercițiilor apar aici."));
-        ids.forEach(function (id) { var e = fxById159(id), sk = fxSkill159(notes[id].skill), c = el("div", "unit"); c.appendChild(el("b", null, e ? e.prompt.slice(0, 90) : (sk ? sk.title : "Notiță liberă"))); c.appendChild(el("p", "muted", new Date(notes[id].at).toLocaleDateString("ro-RO"))); c.appendChild(el("p", null, notes[id].text)); list.appendChild(c); });
+        if (!ids.length) list.appendChild(el("p", "muted", __t("Nicio notiță încă. Notițele salvate în timpul exercițiilor apar aici.")));
+        ids.forEach(function (id) { var e = fxById159(id), sk = fxSkill159(notes[id].skill), c = el("div", "unit"); c.appendChild(el("b", null, e ? e.prompt.slice(0, 90) : (sk ? sk.title : __t("Notiță liberă")))); c.appendChild(el("p", "muted", new Date(notes[id].at).toLocaleDateString(__t.locale))); c.appendChild(el("p", null, notes[id].text)); list.appendChild(c); });
         var other = savedMaterials().filter(function (r) { return r && r.note; });
-        if (other.length && !skill) { list.appendChild(el("h3", null, "Alte notițe din aplicație")); other.slice(0, 20).forEach(function (r) { var c = el("div", "unit"); c.appendChild(el("b", null, r.title)); c.appendChild(el("p", null, r.note)); list.appendChild(c); }); }
+        if (other.length && !skill) { list.appendChild(el("h3", null, __t("Alte notițe din aplicație"))); other.slice(0, 20).forEach(function (r) { var c = el("div", "unit"); c.appendChild(el("b", null, r.title)); c.appendChild(el("p", null, r.note)); list.appendChild(c); }); }
         return;
       }
       var cats = active === "cheat" ? ["cheat_sheet", "model", "matrix"] : ["anti_pattern", "incident", "pitfall", "scenario"];
       var cards = atl159().cards.filter(function (c) { return cats.indexOf(c.category) >= 0 && (!skill || c.skill === skill) && (!needle || searchKey(c.title + " " + c.body).indexOf(needle) >= 0); });
-      if (!cards.length) list.appendChild(el("p", "muted", "Nicio fișă pentru alegerea asta."));
+      if (!cards.length) list.appendChild(el("p", "muted", __t("Nicio fișă pentru alegerea asta.")));
       cards.forEach(function (c) {
         var d = el("details", "unit glossary-row133"); d.setAttribute("data-drawer-card", c.id);
         var s = el("summary"); s.appendChild(el("span", "glossary-term133", c.title));
-        s.appendChild(el("span", "dict-chip156", (FX_CAT160[c.category] || "fișă").toLowerCase())); d.appendChild(s);
+        s.appendChild(el("span", "dict-chip156", (FX_CAT160[c.category] || __t("fișă")).toLowerCase())); d.appendChild(s);
         var m = el("div", "md"); m.innerHTML = renderMd(c.body); d.appendChild(m);
         if (cur && c.skill === cur.skill) d.open = true;
         list.appendChild(d);
       });
       var more = el("div", "dict-refs156");
-      var dict = el("button", "btn mini secondary", "Dicționar A–Z"); dict.onclick = function () { openDictionary156(); }; more.appendChild(dict);
-      var res = el("button", "btn mini secondary", "Bibliotecă de resurse"); res.onclick = function () { openResources156(""); }; more.appendChild(res);
+      var dict = el("button", "btn mini secondary", __t("Dicționar A–Z")); dict.onclick = function () { openDictionary156(); }; more.appendChild(dict);
+      var res = el("button", "btn mini secondary", __t("Bibliotecă de resurse")); res.onclick = function () { openResources156(""); }; more.appendChild(res);
       list.appendChild(more);
     }
     q.oninput = draw; draw();
@@ -3048,7 +3387,7 @@
   }
   function fxTrackSeg160(root) {
     var track = fxCurrentTrack160(), seg = el("div", "seg fx-track160");
-    [["mental", "Modele mentale"], ["tech", "Tehnic"]].forEach(function (t) {
+    [["mental", __t("Modele mentale")], ["tech", __t("Tehnic")]].forEach(function (t) {
       var b = el("button", "seg-b" + (track === t[0] ? " on" : ""), t[1]); b.setAttribute("data-fx-track", t[0]);
       b.onclick = function () { state.settings.atelierTrack160 = t[0]; save(); renderLearn(); };
       seg.appendChild(b);
@@ -3060,42 +3399,42 @@
     var track = fxTrackSeg160(root);
     var a = fxAutonomy159(), skills = fxSkills160(track);
     var bar = el("div", "fx-bar159");
-    [[String(state.streak && state.streak.count || 0), "zile la rând"], [a.ok ? a.rate + "%" : "–", "fără indicii"],
-     [String(Math.round(skills.reduce(function (s, k) { return s + fxSkillStatus159(k.id).mastery; }, 0) / Math.max(1, skills.length))), "stăpânire medie"]]
+    [[String(state.streak && state.streak.count || 0), __t("zile la rând")], [a.ok ? a.rate + "%" : "–", __t("fără indicii")],
+     [String(Math.round(skills.reduce(function (s, k) { return s + fxSkillStatus159(k.id).mastery; }, 0) / Math.max(1, skills.length))), __t("stăpânire medie")]]
       .forEach(function (x) { var c = el("div", "fx-stat159"); c.appendChild(el("b", null, x[0])); c.appendChild(el("span", "muted", x[1])); bar.appendChild(c); });
-    var find = el("button", "btn mini secondary fx-find159", "Caută în materiale"); find.onclick = function () { openDrawer159("cheat"); }; bar.appendChild(find);
+    var find = el("button", "btn mini secondary fx-find159", __t("Caută în materiale")); find.onclick = function () { openDrawer159("cheat"); }; bar.appendChild(find);
     root.appendChild(bar);
     var path = el("div", "fx-path159");
-    var LABEL = { "new": "neînceput", progress: "în progres", solid: "solid", rusty: "necesită recapitulare" };
+    var LABEL = { "new": __t("neînceput"), progress: __t("în progres"), solid: "solid", rusty: __t("necesită recapitulare") };
     skills.forEach(function (s, i) {
       var st = fxSkillStatus159(s.id), node = el("section", "fx-node159 " + st.state); node.setAttribute("data-fx-skill", s.id);
       var dot = el("div", "fx-dot159", String(i + 1)); node.appendChild(dot);
       var txt = el("div", "fx-node-txt159");
       txt.appendChild(el("h3", null, s.title));
-      txt.appendChild(el("p", "muted", LABEL[st.state] + " · stăpânire " + st.mastery + "/100" + (st.due ? " · " + st.due + " de reparat" : "")));
+      txt.appendChild(el("p", "muted", LABEL[st.state] + __t(" · stăpânire ") + st.mastery + "/100" + (st.due ? " · " + st.due + __t(" de reparat") : "")));
       var crowns = el("div", "fx-crowns159");
       fxLevels160(s.id).forEach(function (l, k) { var c = el("span", "fx-crown159" + (st.crowns[k] ? " on" : ""), (st.crowns[k] ? "★ " : "☆ ") + l); crowns.appendChild(c); });
       txt.appendChild(crowns);
       var acts = el("div", "dict-refs156");
-      var go = el("button", "btn mini primary", st.state === "new" ? "Începe" : "Continuă"); go.setAttribute("data-fx-start", s.id); go.onclick = function () { startSkillSession159(s.id, false); }; acts.appendChild(go);
-      if (track === "tech" && st.crowns[0] && st.crowns[1] && st.crowns[2] && !st.crowns[3]) { var nh = el("button", "btn mini secondary", "Fără indicii"); nh.onclick = function () { startSkillSession159(s.id, true); }; acts.appendChild(nh); }
-      var ref = el("button", "btn mini ghost", "Materiale"); ref.onclick = function () { state.settings.drawer159 = { tab: "cheat", skill: s.id }; openDrawer159("cheat"); }; acts.appendChild(ref);
+      var go = el("button", "btn mini primary", st.state === "new" ? __t("Începe") : __t("Continuă")); go.setAttribute("data-fx-start", s.id); go.onclick = function () { startSkillSession159(s.id, false); }; acts.appendChild(go);
+      if (track === "tech" && st.crowns[0] && st.crowns[1] && st.crowns[2] && !st.crowns[3]) { var nh = el("button", "btn mini secondary", __t("Fără indicii")); nh.onclick = function () { startSkillSession159(s.id, true); }; acts.appendChild(nh); }
+      var ref = el("button", "btn mini ghost", __t("Materiale")); ref.onclick = function () { state.settings.drawer159 = { tab: "cheat", skill: s.id }; openDrawer159("cheat"); }; acts.appendChild(ref);
       txt.appendChild(acts);
       node.appendChild(txt); path.appendChild(node);
     });
     root.appendChild(path);
     var n = fxRepairQueue159().length;
-    if (!n) { root.appendChild(el("p", "muted center", "Nicio lacună de reparat. Exercițiile greșite sau rezolvate cu indiciu apar aici.")); return; }
-    var fab = el("button", "btn big primary fx-repair159", "Repară lacunele (" + n + ")");
+    if (!n) { root.appendChild(el("p", "muted center", __t("Nicio lacună de reparat. Exercițiile greșite sau rezolvate cu indiciu apar aici."))); return; }
+    var fab = el("button", "btn big primary fx-repair159", __t("Repară lacunele (") + n + ")");
     fab.id = "repair-fab159"; fab.onclick = startRepair159; root.insertBefore(fab, path);
   }
-  var FX_CAT160 = { cheat_sheet: "Regulă", anti_pattern: "Capcană", incident: "Incident", model: "Model mental", pitfall: "Capcană universală", matrix: "Matricea compromisurilor", scenario: "Scenariu de gândire" };
+  var FX_CAT160 = { cheat_sheet: __t("Regulă"), anti_pattern: __t("Capcană"), incident: __t("Incident"), model: __t("Model mental"), pitfall: __t("Capcană universală"), matrix: __t("Matricea compromisurilor"), scenario: __t("Scenariu de gândire") };
   function renderAtelierLearn159(root) {
     var track = fxTrackSeg160(root);
     if (track === "mental") {
       var pits = atl159().cards.filter(function (c) { return c.category === "pitfall"; });
       var cat = el("details", "unit"); cat.setAttribute("data-fx-pitfalls", "1");
-      cat.appendChild(el("summary", null, "Catalogul capcanelor universale · " + pits.length));
+      cat.appendChild(el("summary", null, __t("Catalogul capcanelor universale · ") + pits.length));
       pits.forEach(function (c) { cat.appendChild(el("h4", null, c.title)); var m = el("div", "md"); m.innerHTML = renderMd(c.body); cat.appendChild(m); });
       root.appendChild(cat);
     }
@@ -3103,71 +3442,71 @@
       var d = el("details", "unit"); d.setAttribute("data-fx-learn", s.id);
       var sum = el("summary"); sum.appendChild(el("b", null, s.title)); sum.appendChild(el("span", "glossary-brief133", s.summary)); d.appendChild(sum);
       atl159().cards.filter(function (c) { return c.skill === s.id; }).forEach(function (c) {
-        d.appendChild(el("h4", null, (FX_CAT160[c.category] || "Fișă") + " · " + c.title));
+        d.appendChild(el("h4", null, (FX_CAT160[c.category] || __t("Fișă")) + " · " + c.title));
         var m = el("div", "md"); m.innerHTML = renderMd(c.body); d.appendChild(m);
       });
-      var go = el("button", "btn mini primary", "Exersează competența"); go.onclick = function () { startSkillSession159(s.id, false); }; d.appendChild(go);
+      var go = el("button", "btn mini primary", __t("Exersează competența")); go.onclick = function () { startSkillSession159(s.id, false); }; d.appendChild(go);
       root.appendChild(d);
     });
   }
   function renderAutonomy159(root) {
     var a = fxAutonomy159(), st = fxState159(), tags = atl159().tags || {};
     var box = el("section", "unit autonomy159"); box.id = "autonomy159";
-    box.appendChild(el("h2", "sec-title", "Claritate & autonomie"));
+    box.appendChild(el("h2", "sec-title", __t("Claritate & autonomie")));
     var g = el("div", "grid");
-    g.appendChild(stat(a.ok ? a.rate + "%" : "–", "rezolvări fără indicii"));
-    g.appendChild(stat(String(a.att), "încercări"));
-    g.appendChild(stat(String(fxRepairQueue159().length), "de reparat"));
+    g.appendChild(stat(a.ok ? a.rate + "%" : "–", __t("rezolvări fără indicii")));
+    g.appendChild(stat(String(a.att), __t("încercări")));
+    g.appendChild(stat(String(fxRepairQueue159().length), __t("de reparat")));
     box.appendChild(g);
     var good = atl159().skills.filter(function (s) { return fxSkillStatus159(s.id).mastery >= 75; }),
         rusty = atl159().skills.filter(function (s) { return fxSkillStatus159(s.id).due > 0; });
-    box.appendChild(el("p", null, "Stăpânești bine: " + (good.length ? good.map(function (s) { return s.title; }).join(", ") : "încă niciun model")));
-    box.appendChild(el("p", null, "Necesită recapitulare: " + (rusty.length ? rusty.map(function (s) { return s.title; }).join(", ") : "nimic acum")));
-    [["mental", "Modele mentale"], ["tech", "Tehnic"]].forEach(function (tr) {
-    box.appendChild(el("h3", null, "Acoperire · " + tr[1]));
+    box.appendChild(el("p", null, __t("Stăpânești bine: ") + (good.length ? good.map(function (s) { return s.title; }).join(", ") : __t("încă niciun model"))));
+    box.appendChild(el("p", null, __t("Necesită recapitulare: ") + (rusty.length ? rusty.map(function (s) { return s.title; }).join(", ") : "nimic acum")));
+    [["mental", __t("Modele mentale")], ["tech", __t("Tehnic")]].forEach(function (tr) {
+    box.appendChild(el("h3", null, __t("Acoperire · ") + tr[1]));
     fxSkills160(tr[0]).forEach(function (s) {
       var k = fxSkillStatus159(s.id), row = el("div", "fx-cov159");
       row.appendChild(el("span", null, s.title));
       var pb = el("div", "pbar"), pf = el("div", "pbar-f"); pf.style.width = k.mastery + "%"; pb.appendChild(pf); row.appendChild(pb);
-      row.appendChild(el("span", "muted", k.mastery >= 75 ? "sigur" : k.mastery >= 25 ? "în lucru" : k.mastery ? "nevoie de exercițiu" : "neînceput"));
+      row.appendChild(el("span", "muted", k.mastery >= 75 ? "sigur" : k.mastery >= 25 ? __t("în lucru") : k.mastery ? __t("nevoie de exercițiu") : __t("neînceput")));
       box.appendChild(row);
     });
     });
     var errs = Object.keys(st.errors).sort(function (x, y) { return st.errors[y] - st.errors[x]; });
-    box.appendChild(el("h3", null, "Unde tinzi să sari peste cazuri limită"));
-    if (!errs.length) box.appendChild(el("p", "muted", "Încă nicio greșeală înregistrată în Atelier."));
-    errs.slice(0, 6).forEach(function (t) { box.appendChild(el("p", null, (tags[t] || t) + " · " + st.errors[t] + (st.errors[t] === 1 ? " greșeală" : " greșeli"))); });
-    var go = el("button", "btn secondary", "Deschide Atelierul"); go.onclick = function () { learnTab = "workshop"; setTabMode156("workshop", "practice"); show("learn"); };
+    box.appendChild(el("h3", null, __t("Unde tinzi să sari peste cazuri limită")));
+    if (!errs.length) box.appendChild(el("p", "muted", __t("Încă nicio greșeală înregistrată în Atelier.")));
+    errs.slice(0, 6).forEach(function (t) { box.appendChild(el("p", null, (tags[t] || t) + " · " + st.errors[t] + (st.errors[t] === 1 ? __t(" greșeală") : __t(" greșeli")))); });
+    var go = el("button", "btn secondary", __t("Deschide Atelierul")); go.onclick = function () { learnTab = "workshop"; setTabMode156("workshop", "practice"); show("learn"); };
     box.appendChild(go);
     root.appendChild(box);
   }
 
   // ---------------------------------------------------------------- Moduri pe taburi
   var TAB_LEARN_HINT156 = {
-    paths: "Cursurile complete: lecții, explicații și exemple, în ordine.",
-    career: "Etapele parcursului de carieră și ce trebuie să știi la fiecare.",
-    concepts: "Conceptele structurate pe domenii, cu explicații și legături.",
-    terms: "Lecții de termeni noi, glosarul și dicționarul A–Z.",
-    scen: "Citește situațiile rezolvate: răspunsul corect și de ce.",
-    sql: "Cursul SQL: lecții și explicații înainte de exerciții.",
-    py: "Cursurile Python și Spark: lecții și explicații înainte de laboratoare.",
-    cert: "Certificările, programa și materialele de studiu.",
-    projects: "Proiectele finale: context, cerințe și criterii.",
-    saved: "Materialele salvate și notițele tale, de recitit.",
-    workshop: "Fișe scurte: reguli, capcane frecvente și incidente reale, pe competențe."
+    paths: __t("Cursurile complete: lecții, explicații și exemple, în ordine."),
+    career: __t("Etapele parcursului de carieră și ce trebuie să știi la fiecare."),
+    concepts: __t("Conceptele structurate pe domenii, cu explicații și legături."),
+    terms: __t("Lecții de termeni noi, glosarul și dicționarul A–Z."),
+    scen: __t("Citește situațiile rezolvate: răspunsul corect și de ce."),
+    sql: __t("Cursul SQL: lecții și explicații înainte de exerciții."),
+    py: __t("Cursurile Python și Spark: lecții și explicații înainte de laboratoare."),
+    cert: __t("Certificările, programa și materialele de studiu."),
+    projects: __t("Proiectele finale: context, cerințe și criterii."),
+    saved: __t("Materialele salvate și notițele tale, de recitit."),
+    workshop: __t("Fișe scurte: reguli, capcane frecvente și incidente reale, pe competențe.")
   };
   var TAB_PRACTICE_HINT156 = {
-    paths: "Întrebări, carduri, termeni și scenarii din cursul ales.",
-    career: "Exersezi materia unei etape din parcurs.",
-    concepts: "Exersezi un domeniu: întrebări, carduri, termeni, scenarii.",
-    terms: "Repetă termenii scadenți sau alege ce termeni exersezi.",
-    scen: "Rezolvă scenariile: alegi varianta, apoi „Și dacă…”.",
-    sql: "Exerciții SQL executabile și întrebări de verificare.",
-    py: "Laboratoare Python și PySpark și întrebări de verificare.",
-    cert: "Teste, greșeli de recapitulat, simulări și progres pe domenii.",
-    projects: "Studii de caz și exerciții practice de rezolvat.",
-    saved: "Repetă favoritele, greșelile sau cardurile scadente.",
-    workshop: "Traseul pe competențe: decizii, capcane, ordinea pașilor, completare și verificare pe date."
+    paths: __t("Întrebări, carduri, termeni și scenarii din cursul ales."),
+    career: __t("Exersezi materia unei etape din parcurs."),
+    concepts: __t("Exersezi un domeniu: întrebări, carduri, termeni, scenarii."),
+    terms: __t("Repetă termenii scadenți sau alege ce termeni exersezi."),
+    scen: __t("Rezolvă scenariile: alegi varianta, apoi „Și dacă…”."),
+    sql: __t("Exerciții SQL executabile și întrebări de verificare."),
+    py: __t("Laboratoare Python și PySpark și întrebări de verificare."),
+    cert: __t("Teste, greșeli de recapitulat, simulări și progres pe domenii."),
+    projects: __t("Studii de caz și exerciții practice de rezolvat."),
+    saved: __t("Repetă favoritele, greșelile sau cardurile scadente."),
+    workshop: __t("Traseul pe competențe: decizii, capcane, ordinea pașilor, completare și verificare pe date.")
   };
   function tabMode156(tab) {
     var modes = state.settings.tabModes156 || {};
@@ -3193,8 +3532,8 @@
     if (tab === "career") {
       return (((SEED.career142 || {}).stages) || []).map(function (s) { return { id: s.id, name: s.name, decks: s.decks || [], certs: [] }; });
     }
-    if (tab === "sql") return [{ id: "sql", name: "SQL și baze relaționale", decks: named(["sql", "relational"]), certs: [] }];
-    if (tab === "py") return [{ id: "py", name: "Python și Spark", decks: named(["python", "spark"]), certs: [] }];
+    if (tab === "sql") return [{ id: "sql", name: __t("SQL și baze relaționale"), decks: named(["sql", "relational"]), certs: [] }];
+    if (tab === "py") return [{ id: "py", name: __t("Python și Spark"), decks: named(["python", "spark"]), certs: [] }];
     return allDecks().map(function (d) { return { id: d.id, name: d.name, decks: [d.id], certs: [] }; });
   }
   /** Ce poate fi exersat în domeniile date, pe tipuri. Fiecare element are o stare: new / wrong / ok. */
@@ -3239,7 +3578,7 @@
     }
     return out;
   }
-  var PRACTICE_KINDS156 = [["question", "Întrebări grilă"], ["card", "Carduri (autoevaluare)"], ["term", "Termeni"], ["scen", "Scenarii"]];
+  var PRACTICE_KINDS156 = [["question", __t("Întrebări grilă")], ["card", __t("Carduri (autoevaluare)")], ["term", __t("Termeni")], ["scen", __t("Scenarii")]];
   function renderTabPractice156(root, tab) {
     var scopes = practiceScopes156(tab);
     var key = "practice156_" + tab, raw = (state.settings.tabPractice156 || {})[tab] || {};
@@ -3247,10 +3586,10 @@
       scope: scopes.some(function (s) { return s.id === raw.scope; }) ? raw.scope : (scopes[0] || {}).id,
       kind: ["mix", "question", "card", "term", "scen"].indexOf(raw.kind) >= 0 ? raw.kind : (tab === "sql" || tab === "py" ? "question" : "mix"),
       filter: ["todo", "wrong", "all"].indexOf(raw.filter) >= 0 ? raw.filter : "todo",
-      count: [10, 20, 30, 50].indexOf(raw.count) >= 0 ? raw.count : 20
+      count: [5, 10, 20, 30, 50].indexOf(raw.count) >= 0 ? raw.count : 20
     };
     var box = el("section", "unit tab-practice156"); box.id = key;
-    box.appendChild(el("h2", "sec-title", tab === "sql" || tab === "py" ? "Întrebări de verificare" : "Practică la alegere"));
+    box.appendChild(el("h2", "sec-title", tab === "sql" || tab === "py" ? __t("Întrebări de verificare") : __t("Practică la alegere")));
     var form = el("div", "practice-form156"); box.appendChild(form);
     function field(label, id, rows, value, onChange) {
       var f = el("label", "filter-field"); f.appendChild(el("span", null, label));
@@ -3259,13 +3598,13 @@
       s.value = String(value); s.onchange = function () { onChange(s.value); update(); };
       f.appendChild(s); form.appendChild(f); return s;
     }
-    var scopeLabel = { paths: "Curs", career: "Etapă", concepts: "Domeniu", saved: "Domeniu" }[tab] || "Domeniu";
+    var scopeLabel = { paths: __t("Curs"), career: __t("Etapă"), concepts: __t("Domeniu"), saved: __t("Domeniu") }[tab] || __t("Domeniu");
     if (scopes.length > 1) field(scopeLabel, key + "-scope", scopes.map(function (s) { return [s.id, s.name]; }), cfg.scope, function (v) { cfg.scope = v; });
-    field("Ce exersezi", key + "-kind", [["mix", "Mixt"]].concat(PRACTICE_KINDS156), cfg.kind, function (v) { cfg.kind = v; });
-    field("Care", key + "-filter", [["todo", "Nefăcute, greșite, scadente"], ["wrong", "Doar greșite"], ["all", "Toate"]], cfg.filter, function (v) { cfg.filter = v; });
-    field("Câte", key + "-count", [["10", "10"], ["20", "20"], ["30", "30"], ["50", "50"]], cfg.count, function (v) { cfg.count = Number(v); });
+    field(__t("Ce exersezi"), key + "-kind", [["mix", __t("Mixt")]].concat(PRACTICE_KINDS156), cfg.kind, function (v) { cfg.kind = v; });
+    field(__t("Care"), key + "-filter", [["todo", __t("Nefăcute, greșite, scadente")], ["wrong", __t("Doar greșite")], ["all", __t("Toate")]], cfg.filter, function (v) { cfg.filter = v; });
+    field(__t("Câte"), key + "-count", [["5", "5"], ["10", "10"], ["20", "20"], ["30", "30"], ["50", "50"]], cfg.count, function (v) { cfg.count = Number(v); });
     var info = el("p", "muted"); info.id = key + "-info"; info.setAttribute("aria-live", "polite"); box.appendChild(info);
-    var go = el("button", "btn big primary", "Începe practica"); go.id = key + "-start"; go.style.width = "100%"; box.appendChild(go);
+    var go = el("button", "btn big primary", __t("Începe practica")); go.id = key + "-start"; go.style.width = "100%"; box.appendChild(go);
     root.appendChild(box);
     function pool() {
       var scope = scopes.filter(function (s) { return s.id === cfg.scope; })[0];
@@ -3279,8 +3618,8 @@
       var rows = pool(), by = {};
       rows.forEach(function (r) { by[r.kind] = (by[r.kind] || 0) + 1; });
       var parts = PRACTICE_KINDS156.filter(function (k) { return by[k[0]]; }).map(function (k) { return by[k[0]] + " " + k[1].toLowerCase(); });
-      info.textContent = rows.length ? rows.length + " disponibile (" + parts.join(", ") + ") · sesiunea folosește " + Math.min(rows.length, cfg.count) :
-        cfg.filter === "wrong" ? "Nicio greșeală de recapitulat aici." : cfg.filter === "todo" ? "Totul e făcut și la zi. Alege „Toate” ca să reiei." : "Nimic de exersat pentru alegerea asta.";
+      info.textContent = rows.length ? rows.length + __t(" disponibile (") + parts.join(", ") + __t(") · sesiunea folosește ") + Math.min(rows.length, cfg.count) :
+        cfg.filter === "wrong" ? __t("Nicio greșeală de recapitulat aici.") : cfg.filter === "todo" ? __t("Totul e făcut și la zi. Alege „Toate” ca să reiei.") : __t("Nimic de exersat pentru alegerea asta.");
       go.disabled = !rows.length;
     }
     go.onclick = function () {
@@ -3289,7 +3628,7 @@
       var wrong = shuffle(rows.filter(function (r) { return r.status === "wrong"; })), other = shuffle(rows.filter(function (r) { return r.status !== "wrong"; }));
       var picked = wrong.concat(other).slice(0, cfg.count).map(function (r) { return r.item; });
       var scope = scopes.filter(function (s) { return s.id === cfg.scope; })[0];
-      startRun(shuffle(picked), { titlu: "Practică · " + (scope ? scope.name : "") });
+      startRun(shuffle(picked), { titlu: __t("Practică · ") + (scope ? scope.name : "") });
     };
     update();
   }
@@ -3299,27 +3638,27 @@
     var api = courses145Api(), courses = ((SEED.courses145 || {}).courses || []).filter(function (c) {
       return (c.deckIds || []).some(function (d) { return deckIds.indexOf(d) >= 0; });
     });
-    root.appendChild(el("h2", "sec-title", "Cursuri"));
-    if (!courses.length || !api) root.appendChild(el("p", "muted", "Nu există un curs local pentru aceste domenii."));
+    root.appendChild(el("h2", "sec-title", __t("Cursuri")));
+    if (!courses.length || !api) root.appendChild(el("p", "muted", __t("Nu există un curs local pentru aceste domenii.")));
     courses.forEach(function (c) {
       var p = api ? api.progress(c) : { read: 0, total: 0 };
       var card = el("article", "unit course-card145"); card.setAttribute("data-learn-course156", c.id);
       card.appendChild(el("h3", null, c.name));
-      card.appendChild(el("p", "muted", p.read + "/" + p.total + " lecții parcurse"));
+      card.appendChild(el("p", "muted", p.read + "/" + p.total + __t(" lecții parcurse")));
       if (c.intro) card.appendChild(el("p", null, c.intro.length > 220 ? c.intro.slice(0, 217) + "…" : c.intro));
-      var start = el("button", "btn primary", p.read === p.total && p.total ? "Recapitulează cursul" : p.read ? "Continuă cursul" : "Începe cursul");
+      var start = el("button", "btn primary", p.read === p.total && p.total ? __t("Recapitulează cursul") : p.read ? __t("Continuă cursul") : __t("Începe cursul"));
       start.onclick = function () { api.start(c.id); };
-      var toc = el("button", "btn mini secondary", "Cuprins");
+      var toc = el("button", "btn mini secondary", __t("Cuprins"));
       toc.onclick = function () { api.intro(c.id); };
       var row = el("div", "dict-refs156"); row.appendChild(start); row.appendChild(toc); card.appendChild(row);
       root.appendChild(card);
     });
-    resButton156(root, deckIds, "Resurse externe pentru domeniu");
-    root.appendChild(el("h2", "sec-title", "Termenii domeniului"));
+    resButton156(root, deckIds, __t("Resurse externe pentru domeniu"));
+    root.appendChild(el("h2", "sec-title", __t("Termenii domeniului")));
     deckIds.forEach(function (d) {
       var deck = deckById(d), n = termsOfDeck(d).length; if (!deck || !n) return;
-      var b = el("button", "btn secondary", deck.name + " · " + n + " termeni în dicționar");
-      b.style.cssText = "width:100%;margin:0 0 8px";
+      var b = el("button", "btn secondary", deck.name + " · " + n + __t(" termeni în dicționar"));
+      b.style.cssText = __t("width:100%;margin:0 0 8px");
       b.onclick = function () {
         state.settings.dictionary156 = Object.assign({}, state.settings.dictionary156 || {}, { deck: d, letter: "", show: "terms", stage: "" });
         openDictionary156();
@@ -3334,28 +3673,28 @@
       if (!m.sc.length) return;
       var mod = el("details", "unit scen-learn156"); mod.setAttribute("data-scen-learn-mod", m.mod.id);
       var sum = el("summary"); sum.appendChild(el("b", null, m.mod.nume));
-      sum.appendChild(el("span", "glossary-brief133", m.sc.length + " situații · " + m.done + " rezolvate · " + (m.mod.scurt || "")));
+      sum.appendChild(el("span", "glossary-brief133", m.sc.length + __t(" situații · ") + m.done + __t(" rezolvate · ") + (m.mod.scurt || "")));
       mod.appendChild(sum);
       var loaded = false;
       mod.addEventListener("toggle", function () {
         if (!mod.open || loaded) return; loaded = true;
-        if (m.mod.final) mod.appendChild(el("p", "muted", "La final: " + m.mod.final));
+        if (m.mod.final) mod.appendChild(el("p", "muted", __t("La final: ") + m.mod.final));
         m.sc.forEach(function (sc) {
           var row = el("details", "unit glossary-row133"); row.setAttribute("data-scen-learn", sc.id);
           var s2 = el("summary"); s2.appendChild(el("span", "glossary-term133", sc.titlu)); row.appendChild(s2);
           var done = false;
           row.addEventListener("toggle", function () {
             if (!row.open || done) return; done = true;
-            [[sc, "Situație"], [sc.v, "Și dacă…"]].forEach(function (pair) {
+            [[sc, __t("Situație")], [sc.v, __t("Și dacă…")]].forEach(function (pair) {
               var d = pair[0]; if (!d || !d.q) return;
               row.appendChild(el("h4", null, pair[1]));
               var s = el("div", "md"); s.innerHTML = renderMd(d.s || ""); row.appendChild(s);
               var q = el("div", "md"); q.innerHTML = renderMd("**" + d.q + "**"); row.appendChild(q);
               var ok = (d.o || []).filter(function (o) { return o.ok; })[0];
-              if (ok) { var a = el("div", "md ex-model"); a.innerHTML = renderMd("**Răspuns:** " + ok.t); row.appendChild(a); }
+              if (ok) { var a = el("div", "md ex-model"); a.innerHTML = renderMd(__t("**Răspuns:** ") + ok.t); row.appendChild(a); }
               if (d.e) { var e = el("div", "md hint"); e.innerHTML = renderMd(d.e); row.appendChild(e); }
             });
-            var b = el("button", "btn mini primary", "Rezolvă-l acum");
+            var b = el("button", "btn mini primary", __t("Rezolvă-l acum"));
             b.onclick = function () { startRun([{ type: "scen", sc: sc, pas: 0 }], { titlu: sc.titlu }); };
             row.appendChild(b);
           });
@@ -3376,22 +3715,22 @@
       var top = el("div", "exam-top"); top.appendChild(ico(icoDeck(e.id), "ico"));
       var txt = el("div", "exam-txt"), t = el("div", "exam-titlu");
       if (e.furnizor) t.appendChild(el("span", "exam-cod", e.cod)); t.appendChild(el("span", null, e.scurt)); txt.appendChild(t);
-      txt.appendChild(el("div", "muted exam-sub", qs.length + " întrebări · " + answered + " rezolvate · " + wrong + " greșite"));
+      txt.appendChild(el("div", "muted exam-sub", qs.length + __t(" întrebări · ") + answered + __t(" rezolvate · ") + wrong + __t(" greșite")));
       top.appendChild(txt); row.appendChild(top);
       var actions = el("div", "dict-refs156");
       function btn(label, cls, fn, attr) { var b = el("button", "btn mini " + cls, label); if (attr) b.setAttribute(attr, e.id); b.onclick = fn; actions.appendChild(b); return b; }
-      btn("Test scurt · " + Math.min(10, qs.length), "primary", function () { startExamPractice(e.id, "short", ""); }, "data-cert-test141");
-      btn("Toate întrebările", "secondary", function () { startExamPractice(e.id, "all", ""); });
-      var w = btn("Greșelile · " + wrong, "secondary", function () { startExamPractice(e.id, "mistakes", ""); }); w.disabled = !wrong;
-      if (e.furnizor) btn("Progres pe domenii", "ghost", function () { openDomainMastery(e.id); });
-      btn("Simulări și programă", "ghost", function () { deschideExamen(e.id); });
+      btn(__t("Test scurt · ") + Math.min(10, qs.length), "primary", function () { startExamPractice(e.id, "short", ""); }, "data-cert-test141");
+      btn(__t("Toate întrebările"), "secondary", function () { startExamPractice(e.id, "all", ""); });
+      var w = btn(__t("Greșelile · ") + wrong, "secondary", function () { startExamPractice(e.id, "mistakes", ""); }); w.disabled = !wrong;
+      if (e.furnizor) btn(__t("Progres pe domenii"), "ghost", function () { openDomainMastery(e.id); });
+      btn(__t("Simulări și programă"), "ghost", function () { deschideExamen(e.id); });
       row.appendChild(actions); root.appendChild(row);
     });
   }
 
   /** Practică pentru Proiecte: studiile de caz și exercițiile practice. */
   function renderProjectPractice156(root) {
-    var groups = [["Studii de caz", SEED.caseStudies || []], ["Exerciții practice", SEED.exercitii || []]];
+    var groups = [[__t("Studii de caz"), SEED.caseStudies || []], [__t("Exerciții practice"), SEED.exercitii || []]];
     groups.forEach(function (g) {
       if (!g[1].length) return;
       var byExam = {};
@@ -3399,9 +3738,9 @@
       root.appendChild(el("h2", "sec-title", g[0] + " · " + g[1].length));
       Object.keys(byExam).forEach(function (k) {
         var ex = examenById(k), d = el("details", "unit"); d.setAttribute("data-project-practice156", g[0] + ":" + k);
-        d.appendChild(el("summary", null, (ex ? (ex.cod ? ex.cod + " · " : "") + ex.scurt : "General") + " · " + byExam[k].length));
+        d.appendChild(el("summary", null, (ex ? (ex.cod ? ex.cod + " · " : "") + ex.scurt : __t("General")) + " · " + byExam[k].length));
         byExam[k].forEach(function (x) {
-          var b = el("button", "btn mini secondary", x.titlu); b.style.cssText = "display:block;width:100%;text-align:left;margin:6px 0";
+          var b = el("button", "btn mini secondary", x.titlu); b.style.cssText = __t("display:block;width:100%;text-align:left;margin:6px 0");
           b.onclick = function () { openCaseStudy(x.id); };
           d.appendChild(b);
         });
@@ -3412,8 +3751,8 @@
 
   /** Practică pentru Salvate: aceleași surse ca recapitularea personalizată, direct în pagină. */
   function renderSavedPractice156(root) {
-    [["favorites", "Repetă favoritele", "Materialele marcate cu stea."], ["mistakes", "Greșeli și concepte de consolidat", "Întrebări, termeni, carduri și scenarii la care ai greșit ultima dată."],
-     ["due", "Carduri scadente", "Cardurile pe care repetiția spațiată le aduce azi."]].forEach(function (s) {
+    [["favorites", __t("Repetă favoritele"), __t("Materialele marcate cu stea.")], ["mistakes", __t("Greșeli și concepte de consolidat"), __t("Întrebări, termeni, carduri și scenarii la care ai greșit ultima dată.")],
+     ["due", __t("Carduri scadente"), __t("Cardurile pe care repetiția spațiată le aduce azi.")]].forEach(function (s) {
       var n = practiceCandidates(s[0], "", "").length;
       var b = el("button", "practice-deck-row156"); b.setAttribute("data-saved-practice156", s[0]);
       var meta = el("div", "deck-meta"); meta.appendChild(el("div", "deck-name", s[1] + " · " + n)); meta.appendChild(el("div", "deck-desc", s[2]));
@@ -3421,26 +3760,26 @@
       b.onclick = function () { startRun(practiceCandidates(s[0], "", "").slice(0, 20), { titlu: s[1] }); };
       root.appendChild(b);
     });
-    var more = el("button", "btn secondary", "Filtre avansate (certificare, nivel, număr)");
+    var more = el("button", "btn secondary", __t("Filtre avansate (certificare, nivel, număr)"));
     more.style.width = "100%"; more.onclick = function () { openPractice("mistakes"); }; root.appendChild(more);
   }
 
   // ---------------------------------------------------------------- Practică termeni
   var PRACTICE_SETS156 = [
-    ["due", "Scadenți azi", "Termenii care trebuie repetați acum."],
-    ["wrong", "Greșiți recent", "Ultimul răspuns a fost greșit."],
-    ["learning", "În curs de învățare", "Începuți, dar încă neștiuți."],
-    ["known", "Știuți (recapitulare)", "Verifică dacă îi mai știi."],
-    ["learned", "Toți termenii învățați", "Orice termen început sau știut."],
-    ["favorite", "Favorite", "Termenii marcați cu stea."],
-    ["all", "Toți termenii", "Inclusiv cei noi, pe care nu i-ai văzut încă."]
+    ["due", __t("Scadenți azi"), __t("Termenii care trebuie repetați acum.")],
+    ["wrong", __t("Greșiți recent"), __t("Ultimul răspuns a fost greșit.")],
+    ["learning", __t("În curs de învățare"), __t("Începuți, dar încă neștiuți.")],
+    ["known", __t("Știuți (recapitulare)"), __t("Verifică dacă îi mai știi.")],
+    ["learned", __t("Toți termenii învățați"), __t("Orice termen început sau știut.")],
+    ["favorite", __t("Favorite"), __t("Termenii marcați cu stea.")],
+    ["all", __t("Toți termenii"), __t("Inclusiv cei noi, pe care nu i-ai văzut încă.")]
   ];
   var PRACTICE_TYPES156 = [
-    ["mix", "Mixt, după nivel", "Recunoaștere pentru cei noi, invers pentru cei începuți, scris pentru cei știuți."],
-    ["mcq", "Alege definiția", "Vezi termenul, alegi definiția."],
-    ["rev", "Alege termenul", "Vezi definiția, alegi termenul."],
-    ["recall", "Scrie termenul", "Vezi definiția, scrii termenul din memorie."],
-    ["pairs", "Potriviri", "Potrivești câte 4 termeni cu definițiile lor."]
+    ["mix", __t("Mixt, după nivel"), __t("Recunoaștere pentru cei noi, invers pentru cei începuți, scris pentru cei știuți.")],
+    ["mcq", __t("Alege definiția"), __t("Vezi termenul, alegi definiția.")],
+    ["rev", __t("Alege termenul"), __t("Vezi definiția, alegi termenul.")],
+    ["recall", __t("Scrie termenul"), __t("Vezi definiția, scrii termenul din memorie.")],
+    ["pairs", __t("Potriviri"), __t("Potrivești câte 4 termeni cu definițiile lor.")]
   ];
   function practicePool156(set, deck) {
     var fav = {};
@@ -3480,36 +3819,36 @@
     var terms = practicePool156(cfg.set, cfg.deck).slice(0, cfg.count);
     if (cfg.type === "pairs") terms = terms.slice(0, terms.length - terms.length % 4);
     var items = practiceItems156(terms, cfg.type);
-    if (!items.length) { toast("Nu sunt destui termeni pentru alegerea asta."); return false; }
+    if (!items.length) { toast(__t("Nu sunt destui termeni pentru alegerea asta.")); return false; }
     var label = PRACTICE_TYPES156.filter(function (x) { return x[0] === cfg.type; })[0];
-    return startRun(items, { titlu: "Practică · " + (label ? label[1] : "termeni") });
+    return startRun(items, { titlu: __t("Practică · ") + (label ? label[1] : __t("termeni")) });
   }
   function renderTermPractice156(root) {
     var p = learnProgress(), due = dueTerms();
     var hero = el("div", "hero");
     var left = el("div", "hero-l");
     left.appendChild(el("div", "hero-num", String(due.length)));
-    left.appendChild(el("div", "hero-lbl", "de repetat azi"));
+    left.appendChild(el("div", "hero-lbl", __t("de repetat azi")));
     hero.appendChild(left);
     var right = el("div", "hero-r");
     right.appendChild(el("div", "streak-n", String(p.stiute)));
-    right.appendChild(el("div", "hero-sub", "știuți · " + p.incepute + " în curs din " + p.total));
+    right.appendChild(el("div", "hero-sub", __t("știuți · ") + p.incepute + __t(" în curs din ") + p.total));
     hero.appendChild(right);
     root.appendChild(hero);
 
     var quick = el("button", "btn big " + (due.length ? "primary" : "secondary"),
-      due.length ? "Repetă termenii scadenți · " + due.length : "Niciun termen scadent acum");
-    quick.id = "practice-due156"; quick.style.cssText = "width:100%;margin:0 0 18px"; quick.disabled = !due.length;
+      due.length ? __t("Repetă termenii scadenți · ") + due.length : __t("Niciun termen scadent acum"));
+    quick.id = "practice-due156"; quick.style.cssText = __t("width:100%;margin:0 0 18px"); quick.disabled = !due.length;
     quick.onclick = startTermReview;
     root.appendChild(quick);
 
-    root.appendChild(el("h2", "sec-title", "Practică la alegere"));
+    root.appendChild(el("h2", "sec-title", __t("Practică la alegere")));
     var raw = state.settings.termPractice156 || {};
     var cfg = {
       set: PRACTICE_SETS156.some(function (x) { return x[0] === raw.set; }) ? raw.set : "learned",
       type: PRACTICE_TYPES156.some(function (x) { return x[0] === raw.type; }) ? raw.type : "mix",
       deck: typeof raw.deck === "string" ? raw.deck : "",
-      count: [10, 20, 30, 50].indexOf(raw.count) >= 0 ? raw.count : 20
+      count: [5, 10, 20, 30, 50].indexOf(raw.count) >= 0 ? raw.count : 20
     };
     var form = el("div", "practice-form156"); root.appendChild(form);
     function field(label, id, rows, value, onChange) {
@@ -3520,20 +3859,20 @@
       f.appendChild(s); form.appendChild(f); return s;
     }
     var decks = allDecks().filter(function (d) { return termsOfDeck(d.id).length; });
-    var setSel = field("Ce termeni", "practice-set156", PRACTICE_SETS156, cfg.set, function (v) { cfg.set = v; });
+    var setSel = field(__t("Ce termeni"), "practice-set156", PRACTICE_SETS156, cfg.set, function (v) { cfg.set = v; });
     var setHelp = el("p", "muted practice-help156"); form.appendChild(setHelp);
-    field("Domeniu", "practice-deck156", [["", "Domeniile active"]].concat(decks.map(function (d) { return [d.id, d.name]; })), cfg.deck, function (v) { cfg.deck = v; });
-    field("Tip de exercițiu", "practice-type156", PRACTICE_TYPES156, cfg.type, function (v) { cfg.type = v; });
+    field(__t("Domeniu"), "practice-deck156", [["", __t("Domeniile active")]].concat(decks.map(function (d) { return [d.id, d.name]; })), cfg.deck, function (v) { cfg.deck = v; });
+    field(__t("Tip de exercițiu"), "practice-type156", PRACTICE_TYPES156, cfg.type, function (v) { cfg.type = v; });
     var typeHelp = el("p", "muted practice-help156"); form.appendChild(typeHelp);
-    field("Câți termeni", "practice-count156", [["10", "10"], ["20", "20"], ["30", "30"], ["50", "50"]], cfg.count, function (v) { cfg.count = Number(v); });
+    field(__t("Câți termeni"), "practice-count156", [["5", "5"], ["10", "10"], ["20", "20"], ["30", "30"], ["50", "50"]], cfg.count, function (v) { cfg.count = Number(v); });
 
     var info = el("p", "muted"); info.id = "practice-info156"; info.setAttribute("aria-live", "polite"); root.appendChild(info);
-    var go = el("button", "btn big primary", "Începe practica"); go.id = "practice-start156"; go.style.width = "100%";
+    var go = el("button", "btn big primary", __t("Începe practica")); go.id = "practice-start156"; go.style.width = "100%";
     go.onclick = function () { startTermPractice156(cfg); };
     root.appendChild(go);
 
     // Sesiuni rapide pe fiecare domeniu: termenii învățați din domeniu, exercițiu mixt.
-    root.appendChild(el("h2", "sec-title", "Pe domenii"));
+    root.appendChild(el("h2", "sec-title", __t("Pe domenii")));
     var rest = el("details", "unit practice-rest156"), restN = 0;
     decks.forEach(function (d) {
       var ts = termsOfDeck(d.id), learned = ts.filter(function (t) { return termStrength(t.id) > 0; }).length,
@@ -3543,7 +3882,7 @@
       row.appendChild(ico(icoDeck(d.id), "deck-ico"));
       var meta = el("div", "deck-meta");
       meta.appendChild(el("div", "deck-name", d.name));
-      meta.appendChild(el("div", "deck-desc", learned + " din " + ts.length + " învățați" + (dueN ? " · " + dueN + " de repetat" : "")));
+      meta.appendChild(el("div", "deck-desc", learned + __t(" din ") + ts.length + __t(" învățați") + (dueN ? " · " + dueN + __t(" de repetat") : "")));
       row.appendChild(meta);
       // Domeniile neîncepute stau strânse la final: practica are sens pe ce ai învățat.
       if (learned) row.onclick = function () { startTermPractice156({ set: dueN ? "due" : "learned", deck: d.id, type: "mix", count: 20 }); };
@@ -3551,12 +3890,12 @@
       (learned ? root : rest).appendChild(row);
     });
     if (restN) {
-      var sum = el("summary", null, "Domenii neîncepute · " + restN);
+      var sum = el("summary", null, __t("Domenii neîncepute · ") + restN);
       rest.insertBefore(sum, rest.firstChild);
-      rest.appendChild(el("p", "muted", "Aici exersezi direct pe termeni noi, cu grile de recunoaștere."));
+      rest.appendChild(el("p", "muted", __t("Aici exersezi direct pe termeni noi, cu grile de recunoaștere.")));
       root.appendChild(rest);
     }
-    if (restN === decks.length) root.insertBefore(el("p", "muted", "Încă n-ai început niciun domeniu. Fă o lecție în modul Învață sau alege un domeniu de mai jos."), rest);
+    if (restN === decks.length) root.insertBefore(el("p", "muted", __t("Încă n-ai început niciun domeniu. Fă o lecție în modul Învață sau alege un domeniu de mai jos.")), rest);
 
     function update() {
       state.settings.termPractice156 = { set: cfg.set, type: cfg.type, deck: cfg.deck, count: cfg.count }; save();
@@ -3564,9 +3903,9 @@
       typeHelp.textContent = (PRACTICE_TYPES156.filter(function (x) { return x[0] === cfg.type; })[0] || [])[2] || "";
       var n = practicePool156(cfg.set, cfg.deck).length, use = Math.min(n, cfg.count);
       if (cfg.type === "pairs") use -= use % 4;
-      info.textContent = n ? (n + (n === 1 ? " termen disponibil" : " termeni disponibili") + " · sesiunea folosește " + use) :
-        (cfg.set === "due" ? "Nimic scadent acum. Alege „Toți termenii învățați” sau alt set." :
-         cfg.set === "all" ? "Niciun termen în domeniul ales." : "Niciun termen în setul ales. Învață câteva lecții în modul Învață.");
+      info.textContent = n ? (n + (n === 1 ? " termen disponibil" : __t(" termeni disponibili")) + __t(" · sesiunea folosește ") + use) :
+        (cfg.set === "due" ? __t("Nimic scadent acum. Alege „Toți termenii învățați” sau alt set.") :
+         cfg.set === "all" ? __t("Niciun termen în domeniul ales.") : __t("Niciun termen în setul ales. Învață câteva lecții în modul Învață."));
       go.disabled = !use;
     }
     update();
@@ -3612,10 +3951,10 @@
   /** Repetiție pentru termenii scadenți: exercițiul se alege după cât de bine îi știi. */
   function startTermReview() {
     var terms = dueTerms().slice(0, 15);
-    if (!terms.length) { toast("Niciun termen scadent acum."); return false; }
+    if (!terms.length) { toast(__t("Niciun termen scadent acum.")); return false; }
     var items = terms.map(termExercise);
     if (terms.length >= 4) items.push(pairsItem(terms.slice(0, 8)));
-    return startRun(items, { titlu: "Repetă termenii" });
+    return startRun(items, { titlu: __t("Repetă termenii") });
   }
 
   function termStrength(id) {
@@ -3638,6 +3977,8 @@
     if (state.learn.xpDay.date !== k) state.learn.xpDay = { date: k, n: 0 };
     state.learn.xp += n;
     state.learn.xpDay.n += n;
+    var w = state.learn.xpWeek168 || (state.learn.xpWeek168 = {}); w[k] = (w[k] || 0) + n;
+    var ks = Object.keys(w).sort(); while (ks.length > 14) delete w[ks.shift()];
   }
 
   /** 3 distractori: definiții ale altor termeni, întâi din aceeași unitate. */
@@ -3727,7 +4068,7 @@
   var L = null;
 
   function startRun(items, meta) {
-    if (!items || !items.length) { toast("Nu am ce să îți dau acum."); return false; }
+    if (!items || !items.length) { toast(__t("Nu am ce să îți dau acum.")); return false; }
     meta = meta || {};
     L = {
       lesson: { items: items, id: meta.id || null, deck: meta.deck || null,
@@ -3748,7 +4089,7 @@
 
   function startLesson(deckId, idx) {
     var lesson = buildLesson(deckId, idx);
-    if (!lesson || !lesson.items.length) { toast("Lecția nu are conținut."); return false; }
+    if (!lesson || !lesson.items.length) { toast(__t("Lecția nu are conținut.")); return false; }
     return startRun(lesson.items, { id: lesson.id, deck: deckId, idx: idx,
                                     terms: lesson.terms, titlu: deckById(deckId).name });
   }
@@ -3756,6 +4097,7 @@
   function endLesson() {
     if(state.returnSession){save(true);restoreRelatedParent();return;}
     save(true); ui.activeFlow = null;
+    if (state.resume && L && L.i < L.total) toast(__t("Sesiune salvată · o poți relua din Azi"));
     L = null;
     $("#lesson").hidden = true;
     $("#nav").hidden = false;
@@ -3764,15 +4106,22 @@
     returnToDiscovery129();
   }
 
-  function markTerm(id, corect) {
+  // 1.55.0: o greșeală marchează ziua (nicio creștere de forță în aceeași zi) și scade forța la jumătate
+  // pentru termenii bine știuți; primul răspuns corect după greșeală dă cel mult 1 zi.
+  // recognition: potrivirile recunosc termenul, dar nu îi cresc forța.
+  function markTerm(id, corect, recognition) {
     var t = state.learn.terms[id] || { s: 0, c: 0, g: 0 };
     var now = Date.now(), azi = dayKey(now);
-    if (corect) {
-      // A doua reușită în aceeași zi nu mai urcă forța: memoria se verifică peste zile.
-      if (t.up !== azi || t.s === 0) { t.s = Math.min(MAX_STRENGTH, t.s + 1); t.up = azi; }
-      t.due = now + TERM_IVL_DAYS[t.s] * DAY;
+    if (corect && recognition) {
+      // doar statistica de mai jos
+    } else if (corect) {
+      if (t.s === 0 || (t.up !== azi && t.lapseDay !== azi)) { t.s = Math.min(MAX_STRENGTH, t.s + 1); t.up = azi; }
+      var days = TERM_IVL_DAYS[t.s];
+      if (t.lapseDay) { if (t.lapseDay === azi) days = Math.min(days, 1); else t.lapseDay = null; }
+      t.due = now + days * DAY;
     } else {
-      t.s = Math.max(0, t.s - 1);
+      t.s = t.s >= 3 ? Math.max(1, Math.floor(t.s / 2)) : Math.max(0, t.s - 1);
+      t.up = azi; t.lapseDay = azi;
       t.due = now + TERM_RETRY_MIN * MIN;
     }
     t[corect ? "c" : "g"] = (t[corect ? "c" : "g"] || 0) + 1;
@@ -3803,7 +4152,7 @@
       var pas = it.pas || 0;
       var d = pas === 0 ? sc : sc.v;
 
-      body.appendChild(el("div", "ls-kicker", pas === 0 ? "Situație" : "Și dacă…"));
+      body.appendChild(el("div", "ls-kicker", pas === 0 ? __t("Situație") : __t("Și dacă…")));
       if (pas === 0) body.appendChild(el("div", "ls-term", sc.titlu));
       var sb = el("div", "md scen-s");
       sb.innerHTML = renderMd(d.s);
@@ -3824,13 +4173,13 @@
           L.raspuns = poz;
           var all = lista.querySelectorAll(".opt");
           for (var k = 0; k < all.length; k++) all[k].classList.toggle("sel", k === poz);
-          setFoot("Verifică", true, verificaScen);
+          setFoot(__t("Verifică"), true, verificaScen);
         };
         lista.appendChild(b);
       });
       body.appendChild(lista);
       $("#ls-fb").hidden = true;
-      setFoot("Verifică", false, verificaScen);
+      setFoot(__t("Verifică"), false, verificaScen);
 
       function verificaScen() {
         if (L.verificat || L.raspuns === null) return;
@@ -3844,14 +4193,14 @@
         }
         scenMark(sc.id, pas, corect);
         if (corect) { L.corecte++; L.xp += XP_SCEN; } else L.gresite++;
-        feedback(corect, corect ? "Exact." : "Nu e varianta asta.");
+        feedback(corect, corect ? __t("Exact.") : __t("Nu e varianta asta."));
         var aleasa = d.o[variante[L.raspuns]];
         if (!corect && aleasa && aleasa.w) body.appendChild(deCeNu(aleasa.w));
         var ex = el("div", "md hint");
         ex.innerHTML = renderMd(d.e);
         body.appendChild(ex);
         appendLearningSources(body, sc.surse);
-        setFoot(pas === 0 ? "Și dacă se schimbă ceva?" : "Continuă", true, function () {
+        setFoot(pas === 0 ? __t("Și dacă se schimbă ceva?") : __t("Continuă"), true, function () {
           if (pas === 0) {
             it.pas = 1;
             it.ord = null;
@@ -3869,10 +4218,10 @@
 
     if (it.type === "lab") {
       if (!SQLjs) {
-        body.appendChild(el("div", "ls-kicker", "Laborator SQL"));
-        body.appendChild(scheletLaborator("Se pregătește motorul SQL…"));
+        body.appendChild(el("div", "ls-kicker", __t("Laborator SQL")));
+        body.appendChild(scheletLaborator(__t("Se pregătește motorul SQL…")));
         $("#ls-fb").hidden = true;
-        setFoot("Se pregătește…", false, function () {});
+        setFoot(__t("Se pregătește…"), false, function () {});
         loadSql().then(function () { renderItem(); },
                        function () { L.i++; renderItem(); });
         return;
@@ -3889,10 +4238,10 @@
 
     if (it.type === "pylab") {
       if (!window.PYLAB.gata()) {
-        body.appendChild(el("div", "ls-kicker", "Laborator Python"));
-        body.appendChild(scheletLaborator("Se pregătește motorul Python…"));
+        body.appendChild(el("div", "ls-kicker", __t("Laborator Python")));
+        body.appendChild(scheletLaborator(__t("Se pregătește motorul Python…")));
         $("#ls-fb").hidden = true;
-        setFoot("Se pregătește…", false, function () {});
+        setFoot(__t("Se pregătește…"), false, function () {});
         window.PYLAB.load().then(function () { renderItem(); },
                                  function () { L.i++; renderItem(); });
         return;
@@ -3928,7 +4277,7 @@
       $("#ls-fb").hidden = true;
       if (state.settings.hideAnswer) {
         ans.hidden = true; tg.hidden = true;
-        setFoot("Arată răspunsul", true, function () {
+        setFoot(__t("Arată răspunsul"), true, function () {
           ans.hidden = false; tg.hidden = false; cardRating(c);
         });
       } else {
@@ -3940,22 +4289,23 @@
     if (it.type === "fx") { renderFx159(body, it); return; }
 
     if (it.type === "intro") {
-      body.appendChild(el("div", "ls-kicker", "Termen nou"));
+      body.appendChild(el("div", "ls-kicker", __t("Termen nou")));
       body.appendChild(el("div", "ls-term", it.term.t));
       appendTermOrigin(body,it.term);
       var d = el("div", "ls-def");
       d.innerHTML = renderMd(it.term.d);
       body.appendChild(d);
       appendTermDetails(body,it.term,true);
-      setFoot("Continuă", true, function () { L.i++; renderItem(); });
+      setFoot(__t("Continuă"), true, function () { L.i++; renderItem(); });
       $("#ls-fb").hidden = true;
       return;
     }
 
     if (it.type === "exam") {
       var q = it.q;
-      if (q.dom) body.appendChild(el("div", "ls-kicker", q.dom));
-      if (q.mode === "multiple") body.appendChild(el("p", "muted", "Răspuns multiplu · alege " + q.o.filter(function(o){return o.ok;}).length + " variante."));
+      if (q.dom) body.appendChild(el("div", "ls-kicker" + (L.mix168 ? " hide168" : ""), tc163(q.dom)));
+      if (q.ro167) { var ro = el("span", "ro-badge167", "RO"); ro.title = __t("Încă netradusă; apare în română."); body.appendChild(ro); }
+      body.appendChild(el("p", "muted pick-hint170", q.mode === "multiple" ? __t("Alege {n} variante.", { n: q.o.filter(function(o){return o.ok;}).length }) : __t("Alege o variantă.")));
       var qd = el("div", "md q");
       qd.innerHTML = renderMd(q.q);
       body.appendChild(qd);
@@ -3981,19 +4331,20 @@
             all[k].classList.toggle("sel", selected);
             all[k].setAttribute("aria-pressed", selected ? "true" : "false");
           }
-          setFoot("Verifică", L.selected.length > 0, verificaExamen);
+          setFoot(__t("Verifică"), L.selected.length > 0, verificaExamen);
         };
         lx.appendChild(b);
       });
       body.appendChild(lx);
-      setFoot("Verifică", false, verificaExamen);
+      if (state.settings.confidence170) appendConfidence170(body);
+      setFoot(__t("Verifică"), false, verificaExamen);
       $("#ls-fb").hidden = true;
       save(true);
       return;
     }
 
     if (it.type === "mcq") {
-      body.appendChild(el("div", "ls-kicker", "Ce înseamnă?"));
+      body.appendChild(el("div", "ls-kicker", __t("Ce înseamnă?")));
       body.appendChild(el("div", "ls-term", it.term.t));
       var list = el("div", "opts");
       it.options.forEach(function (o, i) {
@@ -4004,18 +4355,18 @@
           L.raspuns = i;
           var all = list.querySelectorAll(".opt");
           for (var k = 0; k < all.length; k++) all[k].classList.toggle("sel", k === i);
-          setFoot("Verifică", true, verifica);
+          setFoot(__t("Verifică"), true, verifica);
         };
         list.appendChild(b);
       });
       body.appendChild(list);
-      setFoot("Verifică", false, verifica);
+      setFoot(__t("Verifică"), false, verifica);
       $("#ls-fb").hidden = true;
       return;
     }
 
     if (it.type === "rev") {
-      body.appendChild(el("div", "ls-kicker", "Care termen are definiția asta?"));
+      body.appendChild(el("div", "ls-kicker", __t("Care termen are definiția asta?")));
       var rd = el("div", "ls-def md");
       rd.innerHTML = renderMd(maskTerm(it.term, it.term.d));
       body.appendChild(rd);
@@ -4028,43 +4379,43 @@
           L.raspuns = i;
           var all = rl.querySelectorAll(".opt");
           for (var k = 0; k < all.length; k++) all[k].classList.toggle("sel", k === i);
-          setFoot("Verifică", true, verifica);
+          setFoot(__t("Verifică"), true, verifica);
         };
         rl.appendChild(b);
       });
       body.appendChild(rl);
-      setFoot("Verifică", false, verifica);
+      setFoot(__t("Verifică"), false, verifica);
       $("#ls-fb").hidden = true;
       return;
     }
 
     if (it.type === "recall") {
-      body.appendChild(el("div", "ls-kicker", "Scrie termenul"));
+      body.appendChild(el("div", "ls-kicker", __t("Scrie termenul")));
       var cd = el("div", "ls-def md");
       cd.innerHTML = renderMd(maskTerm(it.term, it.term.d));
       body.appendChild(cd);
       var inp = el("input", "recall-in");
       inp.id = "recall-input"; inp.type = "text"; inp.maxLength = 80;
       inp.autocomplete = "off"; inp.setAttribute("autocapitalize", "off"); inp.spellcheck = false;
-      inp.placeholder = "Denumirea sau acronimul…";
-      inp.setAttribute("aria-label", "Scrie termenul");
-      inp.style.cssText = "width:100%;font-size:1.1em;padding:12px;margin:12px 0;border-radius:12px;border:1px solid var(--line, #8884)";
+      inp.placeholder = __t("Denumirea sau acronimul…");
+      inp.setAttribute("aria-label", __t("Scrie termenul"));
+      inp.style.cssText = __t("width:100%;font-size:1.1em;padding:12px;margin:12px 0;border-radius:12px;border:1px solid var(--line, #8884)");
       body.appendChild(inp);
       var hintBox = el("p", "muted mono");
       hintBox.id = "recall-hint"; hintBox.hidden = true;
       body.appendChild(hintBox);
       L.hint = 0;
-      inp.oninput = function () { setFoot("Verifică", !!inp.value.trim(), function () { verificaScris(false); }); };
+      inp.oninput = function () { setFoot(__t("Verifică"), !!inp.value.trim(), function () { verificaScris(false); }); };
       inp.onkeydown = function (e) { if (e.key === "Enter" && inp.value.trim()) { e.preventDefault(); verificaScris(false); } };
-      setFoot("Verifică", false, function () { verificaScris(false); });
+      setFoot(__t("Verifică"), false, function () { verificaScris(false); });
       var alt = $("#ls-alt");
-      alt.hidden = false; alt.textContent = "Indiciu";
+      alt.hidden = false; alt.textContent = __t("Indiciu");
       alt.onclick = function () {
         if (L.verificat) return;
         if (!L.hint) {
           L.hint = 1; hintBox.hidden = false;
-          hintBox.textContent = "Indiciu: " + recallHint(it.term);
-          alt.textContent = "Nu știu";
+          hintBox.textContent = __t("Indiciu: ") + recallHint(it.term);
+          alt.textContent = __t("Nu știu");
           inp.focus();
         } else { verificaScris(true); }
       };
@@ -4074,7 +4425,7 @@
     }
 
     if (it.type === "pairs") {
-      body.appendChild(el("div", "ls-kicker", "Potrivește termenii cu definițiile"));
+      body.appendChild(el("div", "ls-kicker", __t("Potrivește termenii cu definițiile")));
       var wrapT = el("div", "chips");
       it.stanga.forEach(function (t) {
         var b = el("button", "chip", t.t);
@@ -4091,7 +4442,7 @@
         wrapD.appendChild(b);
       });
       body.appendChild(wrapD);
-      setFoot("Continuă", false, function () { L.i++; renderItem(); });
+      setFoot(__t("Continuă"), false, function () { L.i++; renderItem(); });
       $("#ls-fb").hidden = true;
       return;
     }
@@ -4115,12 +4466,12 @@
       if (chip) { chip.classList.remove("sel"); chip.classList.add("ok"); chip.disabled = true; }
       btn.classList.add("ok"); btn.disabled = true;
       L.pairsSel = null;
-      markTerm(id, true);
+      markTerm(id, true, true);
       var it = L.lesson.items[L.i];
       if (Object.keys(L.pairsOk).length === it.terms.length) {
         if (!L.pairsGresit) { L.corecte++; L.xp += XP_CORECT; addXp(XP_CORECT); }
-        setFoot("Continuă", true, function () { L.i++; renderItem(); });
-        feedback(true, "Toate perechile sunt corecte.");
+        setFoot(__t("Continuă"), true, function () { L.i++; renderItem(); });
+        feedback(true, __t("Toate perechile sunt corecte."));
       }
     } else {
       L.pairsGresit = true;
@@ -4141,6 +4492,7 @@
     var selected = L.selected && L.selected.length ? L.selected : [L.raspuns];
     var corect = q.o.every(function (o, i) { return !!o.ok === (selected.indexOf(i) >= 0); });
     L.verificat = true;
+    var kick168 = $("#ls-body .ls-kicker.hide168"); if (kick168) kick168.classList.remove("hide168");
     var opts = $("#ls-body").querySelectorAll(".opt");
     for (var i = 0; i < opts.length; i++) {
       var optionIndex=Number(opts[i].getAttribute("data-opt"));
@@ -4148,9 +4500,11 @@
       else if (selected.indexOf(optionIndex) >= 0) opts[i].classList.add("rau");
       opts[i].disabled = true;
     }
+    var priorXp164 = state.assessments[q.id];
+    var freshXp164 = !priorXp164 || !priorXp164.last || Date.now() - priorXp164.last >= DAY;
     if (corect) {
-      L.corecte++; L.xp += XP_CORECT; addXp(XP_CORECT);
-      feedback(true, "Corect.");
+      L.corecte++; if (freshXp164) { L.xp += XP_CORECT; addXp(XP_CORECT); }
+      feedback(true, "");
     } else {
       L.gresite++;
       // explicația pe varianta aleasă: de ce suna bine și unde cade
@@ -4159,33 +4513,36 @@
       fb.className = "ls-fb bad";
       var reasons = selected.filter(function (i) { return !q.o[i].ok; }).map(function (i) { return q.o[i].w || ""; });
       var missed = q.o.filter(function (o, i) { return o.ok && selected.indexOf(i) < 0; }).length;
-      fb.textContent = (missed ? "Ai omis " + missed + " variante corecte. " : "Nu. ") + reasons.join(" ");
+      fb.textContent = __t("Greșit.") + " " + (missed && q.mode === "multiple" ? __t("Ai omis ") + missed + (missed === 1 ? __t(" variantă corectă. ") : __t(" variante corecte. ")) : __t("Varianta corectă era alta. ")) + reasons.join(" ");
+      markOpts170($("#ls-body"));
     }
     // Explicația finală se arată în ambele cazuri: și când nimerești, e util să
     // știi de ce era corect, nu doar că a fost.
     var ex = el("div", "ex-model");
-    ex.appendChild(el("div", "cheie-et", corect ? "DE CE E CORECT" : "RĂSPUNSUL CORECT"));
+    ex.appendChild(el("div", "cheie-et", corect ? __t("DE CE E CORECT") : __t("RĂSPUNSUL CORECT")));
     var ed = el("div", "md");
     ed.innerHTML = renderMd(q.e);
     ex.appendChild(ed);
     $("#ls-body").appendChild(ex);
     appendLearningSources($("#ls-body"), q.sources);
-    appendRelated($("#ls-body"),q.id,corect?"Aprofundează subiectul":"De la greșeală la explicație și practică");
-    var prior = state.assessments[q.id] || {};
+    appendRelated($("#ls-body"),q.id,corect?__t("Aprofundează subiectul"):__t("De la greșeală la explicație și practică"));
+    var prior = state.assessments[q.id] || {}, nowA = Date.now();
     state.assessments[q.id] = { correct: corect, attempts: (prior.attempts || 0) + 1,
-      errors: (prior.errors || 0) + (corect ? 0 : 1), last: Date.now(),
-      exam: it.exam || null, dom: q.dom || "", competency: q.competency || null };
+      errors: (prior.errors || 0) + (corect ? 0 : 1), last: nowA,
+      exam: it.exam || null, dom: q.dom || "", competency: q.competency || null,
+      sc: scoredResult164(prior.last ? prior : null, corect, nowA, false) };
     qReview162(q.id, corect, it.exam || null);
+    recordConfidence170(q, corect, it.exam || null);
     if (q.competency && q.level) {
       var canonicalId = q.competency + "-q-" + q.level;
       if (canonicalId !== q.id) {
         var shared = state.assessments[canonicalId] || {};
         state.assessments[canonicalId] = { correct: corect, attempts: (shared.attempts || 0) + 1,
-          errors: (shared.errors || 0) + (corect ? 0 : 1), last: Date.now(),
+          errors: (shared.errors || 0) + (corect ? 0 : 1), last: Date.now(), sc: scoredResult164(shared.last ? shared : null, corect, nowA, false),
           exam: null, dom: q.dom || "", competency: q.competency };
       }
     }
-    setFoot("Continuă", true, avanseaza);
+    setFoot(__t("Continuă"), true, avanseaza);
     save();
   }
 
@@ -4203,17 +4560,17 @@
     }
     if (corect) {
       L.corecte++; L.xp += XP_CORECT; addXp(XP_CORECT);
-      feedback(true, "Corect.");
-      setFoot("Continuă", true, avanseaza);
+      feedback(true, __t("Corect."));
+      setFoot(__t("Continuă"), true, avanseaza);
     } else {
       L.gresite++;
       var aleasa = it.options[L.raspuns];
       if (aleasa && aleasa.term && it.type === "rev") {
-        feedback(false, "Ai ales „" + aleasa.term.t + "”, care înseamnă: " + aleasa.term.d +
-                        " Definiția de aici este a lui „" + it.term.t + "”.");
+        feedback(false, __t("Ai ales „") + aleasa.term.t + __t("”, care înseamnă: ") + aleasa.term.d +
+                        __t(" Definiția de aici este a lui „") + it.term.t + "”.");
       } else if (aleasa && aleasa.term) {
-        feedback(false, "Ai ales definiția lui „" + aleasa.term.t + "”. " +
-                        it.term.t + " înseamnă: " + it.term.d);
+        feedback(false, __t("Ai ales definiția lui „") + aleasa.term.t + "”. " +
+                        it.term.t + __t(" înseamnă: ") + it.term.d);
       } else {
         feedback(false, it.term.t + ": " + it.term.d);
       }
@@ -4228,13 +4585,13 @@
         L.lesson.items.push(L.reluari[k] === 1 ? (it.type === "rev" ? revItem(it.term) : mcqItem(it.term)) : (it.type === "rev" ? mcqItem(it.term) : revItem(it.term)));
         L.total = L.lesson.items.length;
       }
-      setFoot("Continuă", true, avanseaza);
+      setFoot(__t("Continuă"), true, avanseaza);
       loseHeart();
     }
     appendTermOrigin($("#ls-body"),it.term);
     if(!corect){
-      if(it.term.example)sectiuneMd($("#ls-body"),"Exemplu ca să-l ții minte",it.term.example);
-      appendRelated($("#ls-body"),it.term.id,"Explicații și practică pentru termenul greșit");
+      if(it.term.example)sectiuneMd($("#ls-body"),__t("Exemplu ca să-l ții minte"),it.term.example);
+      appendRelated($("#ls-body"),it.term.id,__t("Explicații și practică pentru termenul greșit"));
     }
     save();
   }
@@ -4258,20 +4615,20 @@
       L.corecte++;
       var xp = L.hint ? XP_CORECT : XP_CORECT * 2;
       L.xp += xp; addXp(xp);
-      feedback(true, rez === 1 ? "Aproape exact. Se scrie: " + it.term.t + "." : (L.hint ? "Corect, cu indiciu. Revine curând fără." : "Corect, din memorie."));
+      feedback(true, rez === 1 ? __t("Aproape exact. Se scrie: ") + it.term.t + "." : (L.hint ? __t("Corect, cu indiciu. Revine curând fără.") : __t("Corect, din memorie.")));
     } else {
       markTerm(it.term.id, false);
       L.gresite++;
-      feedback(false, (renunt ? "" : "Ai scris „" + typed.trim() + "”. ") + "Termenul este: " + it.term.t + ".", renunt ? "Uite-l." : "Nu chiar.");
+      feedback(false, (renunt ? "" : __t("Ai scris „") + typed.trim() + "”. ") + __t("Termenul este: ") + it.term.t + ".", renunt ? "Uite-l." : __t("Nu chiar."));
       var k = it.term.id;
       L.reluari[k] = (L.reluari[k] || 0) + 1;
       // Revine ca grilă inversă: întâi îl recunoști, apoi îl vei scrie altă dată.
       if (L.reluari[k] <= MAX_RELUARI) { L.lesson.items.push(revItem(it.term)); L.total = L.lesson.items.length; }
-      if (it.term.example) sectiuneMd($("#ls-body"), "Exemplu ca să-l ții minte", it.term.example);
+      if (it.term.example) sectiuneMd($("#ls-body"), __t("Exemplu ca să-l ții minte"), it.term.example);
     }
     var other = termAnswers(it.term).filter(function (a) { return a !== it.term.t; });
-    if (other.length) $("#ls-body").appendChild(el("p", "muted", "Accepți și: " + other.join(", ")));
-    setFoot("Continuă", true, avanseaza);
+    if (other.length) $("#ls-body").appendChild(el("p", "muted", __t("Accepți și: ") + other.join(", ")));
+    setFoot(__t("Continuă"), true, avanseaza);
     save();
   }
 
@@ -4288,7 +4645,7 @@
    */
   function deCeNu(text) {
     var d = el("div", "md de-ce-nu");
-    d.innerHTML = renderMd("**De ce nu varianta ta.** " + text);
+    d.innerHTML = renderMd(__t("**De ce nu varianta ta.** ") + text);
     return d;
   }
 
@@ -4297,8 +4654,23 @@
     fb.hidden = false;
     fb.className = "ls-fb " + (ok ? "good" : "bad");
     fb.innerHTML = "";
-    fb.appendChild(el("b", null, titlu || (ok ? "Bine!" : "Nu chiar.")));
-    fb.appendChild(el("span", null, text));
+    // 1.61 (A4): rezultatul începe mereu cu „Corect.” sau „Greșit.”, ca să fie anunțat clar de cititorul de ecran.
+    var head = ok ? __t("Corect.") : __t("Greșit.");
+    fb.appendChild(el("b", null, titlu ? head + " " + titlu : head));
+    if (text && text !== head) fb.appendChild(el("span", null, " " + text));
+    markOpts170($("#ls-body"));
+  }
+  /** Variantele verificate primesc ✓/✗ vizibil și text pentru cititorul de ecran; aria-disabled în loc de disabled,
+   *  ca butoanele să rămână în ordinea de focus și să poată fi citite. */
+  function markOpts170(root) {
+    if (!root) return;
+    root.querySelectorAll(".opt.ok, .opt.rau").forEach(function (o) {
+      if (o.querySelector(".mark170")) return;
+      var good = o.classList.contains("ok"), m = el("span", "mark170", good ? "✓ " : "✗ ");
+      m.setAttribute("aria-hidden", "true"); o.insertBefore(m, o.firstChild);
+      o.appendChild(el("span", "sr-only", good ? __t(" (răspuns corect)") : __t(" (răspunsul tău, greșit)")));
+    });
+    root.querySelectorAll(".opt[disabled]").forEach(function (o) { o.disabled = false; o.setAttribute("aria-disabled", "true"); });
   }
 
   function cardRating(c) {
@@ -4307,8 +4679,8 @@
     row.hidden = false;
     row.innerHTML = "";
     var s0 = sched(c.id), now = Date.now();
-    [[AGAIN, "Din nou", "r-1"], [HARD, "Greu", "r-2"],
-     [GOOD, "Bine", "r-3"], [EASY, "Ușor", "r-4"]].forEach(function (pp) {
+    [[AGAIN, __t("Din nou"), "r-1"], [HARD, __t("Greu"), "r-2"],
+     [GOOD, __t("Bine"), "r-3"], [EASY, __t("Ușor"), "r-4"]].forEach(function (pp) {
       var n = nextState(s0, pp[0], now);
       var b = el("button", "rbtn " + pp[2]);
       b.appendChild(el("b", null, pp[1]));
@@ -4352,7 +4724,7 @@
     for (var vi = 0; vi < MAX_HEARTS; vi++) {
       h.appendChild(ico("inima", vi < L.hearts ? "viata plina" : "viata goala"));
     }
-    h.setAttribute("aria-label", L.hearts + " vieți din " + MAX_HEARTS);
+    h.setAttribute("aria-label", L.hearts + __t(" vieți din ") + MAX_HEARTS);
     h.classList.toggle("low", L.hearts <= 1);
   }
 
@@ -4370,19 +4742,19 @@
     var body = $("#ls-body");
     body.innerHTML = "";
     body.appendChild(ico("inima_frantă", "ls-big rau"));
-    body.appendChild(el("div", "ls-term", "Ai rămas fără vieți"));
+    body.appendChild(el("div", "ls-term", __t("Ai rămas fără vieți")));
     body.appendChild(el("p", "muted center",
-      "Ai răspuns corect la " + L.corecte + " exerciții. Reia lecția când vrei."));
+      __t("Ai răspuns corect la ") + L.corecte + __t(" exerciții. Reia lecția când vrei.")));
     $("#ls-fb").hidden = true;
     var deck = L.lesson.deck, idx = L.lesson.idx, lid2 = L.lesson.id;
     var original = L.original, title = L.titlu;
-    setFoot("Reîncearcă", true, function () {
+    setFoot(__t("Reîncearcă"), true, function () {
       if (lid2) startLesson(deck, idx);
       else startRun((original || []).map(decodeSessionItem).filter(Boolean), {titlu:title});
     });
     var alt = $("#ls-alt");
     alt.hidden = false;
-    alt.textContent = "Ieși din lecție";
+    alt.textContent = __t("Ieși din lecție");
     alt.onclick = endLesson;
     save();
   }
@@ -4410,7 +4782,7 @@
     var body = $("#ls-body");
     body.innerHTML = "";
     body.appendChild(ico(pct >= 80 ? "trofeu" : "bifa", "ls-big bun"));
-    body.appendChild(el("div", "ls-term", "Lecție terminată"));
+    body.appendChild(el("div", "ls-term", __t("Lecție terminată")));
     var g = el("div", "grid");
     g.appendChild(stat("+" + L.xp, "XP"));
     g.appendChild(stat(pct + "%", "corect"));
@@ -4418,7 +4790,7 @@
     $("#ls-bar").style.width = "100%";
     $("#ls-fb").hidden = true;
     $("#ls-alt").hidden = true;
-    if(state.returnSession){setFoot("Revino la sesiunea inițială",true,endLesson);return;}
+    if(state.returnSession){setFoot(__t("Revino la sesiunea inițială"),true,endLesson);return;}
 
     var deck = L.lesson.deck, idx = L.lesson.idx;
     var urm = null;
@@ -4431,30 +4803,30 @@
     if (!lid) {
       var atins = xpAzi() >= obiectivZi();
       body.appendChild(el("p", "muted center", atins
-        ? "Obiectivul de azi e atins. Poți continua oricât vrei."
-        : "Încă " + Math.max(0, obiectivZi() - xpAzi()) + " XP până la obiectivul de azi."));
+        ? __t("Obiectivul de azi e atins. Poți continua oricât vrei.")
+        : __t("Încă ") + Math.max(0, obiectivZi() - xpAzi()) + __t(" XP până la obiectivul de azi.")));
     }
-    setFoot(lid ? (urm ? "Lecția următoare" : "Gata") : "Încă o sesiune", true, function () {
+    setFoot(lid ? (urm ? __t("Lecția următoare") : __t("Gata")) : __t("Încă o sesiune"), true, function () {
       if (lid && urm) startLesson(deck, idx + 1);
       else if (!lid) { if (!startDaily()) endLesson(); }
       else endLesson();
     });
     var alt2 = $("#ls-alt");
     alt2.hidden = false;
-    alt2.textContent = "Gata pentru azi";
+    alt2.textContent = __t("Gata pentru azi");
     alt2.onclick = endLesson;
   }
 
   // ---------------------------------------------------------------- personalizare
   var NIVELE = {
-    incepator: { nume: "Început", noi: 3, carduri: 6 },
-    mediu:     { nume: "Mediu",   noi: 6, carduri: 12 },
-    avansat:   { nume: "Avansat", noi: 10, carduri: 20 }
+    incepator: { nume: __t("Început"), noi: 3, carduri: 6 },
+    mediu:     { nume: __t("Mediu"),   noi: 6, carduri: 12 },
+    avansat:   { nume: __t("Avansat"), noi: 10, carduri: 20 }
   };
   var OBIECTIVE = [
-    { xp: 30, nume: "Ușor", sub: "~5 minute pe zi" },
-    { xp: 60, nume: "Normal", sub: "~10 minute pe zi" },
-    { xp: 120, nume: "Serios", sub: "~20 minute pe zi" }
+    { xp: 30, nume: __t("Ușor"), sub: __t("~5 minute pe zi") },
+    { xp: 60, nume: __t("Normal"), sub: __t("~10 minute pe zi") },
+    { xp: 120, nume: __t("Serios"), sub: __t("~20 minute pe zi") }
   ];
 
   function nivel() { return NIVELE[state.settings.level] || NIVELE.mediu; }
@@ -4472,6 +4844,7 @@
       return s && s.last && dayKey(s.last) === today;
     }).length;
     var lessons = Object.keys(state.learn.lessons || {}).filter(function (id) {
+      if (!/^[^:]+:\d+$/.test(id)) return false;
       var s = state.learn.lessons[id];
       return s && s.done && s.last && dayKey(s.last) === today;
     }).length;
@@ -4480,9 +4853,9 @@
       return s && s.p1 && s.p2 && s.at && dayKey(s.at) === today;
     }).length;
     return [
-      { id: "terms", title: "Exersează 5 concepte", progress: Math.min(5, terms), target: 5, reward: 10 },
-      { id: "lesson", title: "Încheie o lecție", progress: Math.min(1, lessons), target: 1, reward: 10 },
-      { id: "scenario", title: "Rezolvă un scenariu", progress: Math.min(1, scenarios), target: 1, reward: 10 }
+      { id: "terms", title: __t("Exersează 5 concepte"), progress: Math.min(5, terms), target: 5, reward: 10 },
+      { id: "lesson", title: __t("Încheie o lecție"), progress: Math.min(1, lessons), target: 1, reward: 10 },
+      { id: "scenario", title: __t("Rezolvă un scenariu"), progress: Math.min(1, scenarios), target: 1, reward: 10 }
     ];
   }
 
@@ -4508,7 +4881,7 @@
     var done = data.rows.filter(function (q) { return !!data.claimed[q.id]; }).length;
     var box = el("div", "quests");
     var head = el("div", "quests-head");
-    head.appendChild(el("h2", null, "Provocările de azi"));
+    head.appendChild(el("h2", null, __t("Provocările de azi")));
     head.appendChild(el("span", "quests-total", done + "/" + data.rows.length));
     box.appendChild(head);
     data.rows.forEach(function (q) {
@@ -4529,7 +4902,7 @@
       track.appendChild(fill);
       row.appendChild(track);
       row.appendChild(el("div", "quest-count", q.progress + "/" + q.target));
-      var start=el("button","btn secondary quest-start135",gata?"Reia practica":"Începe");start.setAttribute("data-quest-start135",q.id);
+      var start=el("button","btn secondary quest-start135",gata?__t("Reia practica"):__t("Începe"));start.setAttribute("data-quest-start135",q.id);
       start.onclick=function(){if(q.id==="terms"){learnTab="terms";show("learn");}else if(q.id==="lesson"){var u=urmatoareaLectie();if(u)startLesson(u.lectie.deck,u.lectie.idx);else{var units=learnUnits();if(units.length && units[0].lessons.length)startLesson(units[0].deck.id,0);}}else{var s=scenNext();if(s)startScenModule(s.mod);else{learnTab="scen";show("learn");}}};row.appendChild(start);
       box.appendChild(row);
     });
@@ -4627,19 +5000,19 @@
     var t = termeniTinta(cfg.noi);
     var carduri = buildQueue(null).length;
     var p = [];
-    if (t.noi.length) p.push(t.noi.length + " termeni noi");
-    if (t.slabi.length) p.push(Math.min(t.slabi.length, Math.round(obiectivZi() / 5)) + " de repetat");
-    if (carduri) p.push(Math.min(carduri, cfg.carduri) + " carduri");
-    if (scenNext(true)) p.push("1 scenariu");
+    if (t.noi.length) p.push(t.noi.length + __t(" termeni noi"));
+    if (t.slabi.length) p.push(Math.min(t.slabi.length, Math.round(obiectivZi() / 5)) + __t(" de repetat"));
+    if (carduri) p.push(Math.min(carduri, cfg.carduri) + __t(" carduri"));
+    if (scenNext(true)) p.push(__t("1 scenariu"));
     var fin = exercitiuFinal();
-    if (fin) p.push(fin.type === "pylab" ? "1 laborator Python" : "1 exercițiu SQL");
+    if (fin) p.push(fin.type === "pylab" ? __t("1 laborator Python") : __t("1 exercițiu SQL"));
     return p.join(" · ");
   }
 
   function startDaily() {
     var items = buildDaily();
-    if (!items.length) { toast("Nimic de învățat acum. Revino mai târziu."); return false; }
-    return startRun(items, { titlu: "Sesiunea de azi" });
+    if (!items.length) { toast(__t("Nimic de învățat acum. Revino mai târziu.")); return false; }
+    return startRun(items, { titlu: __t("Sesiunea de azi") });
   }
 
   // ---------------------------------------------------------------- ecranul de configurare
@@ -4650,8 +5023,11 @@
     setupTmp = {
       decks: Object.assign({}, state.settings.decks),
       level: state.settings.level || "mediu",
-      goal: state.settings.goal || 60
+      goal: state.settings.goal || 60,
+      target: Object.assign({ kind: state.settings.target166 ? "exam" : "course", exam: "", date: "", minutes: planMinutes166() }, state.settings.target166 || {})
     };
+    // 1.58: prima configurare pornește doar cu domeniile principale (fără modulele de certificare).
+    if (!state.settings.setup) allDecks().forEach(function (d) { setupTmp.decks[d.id] = !isCertDeck156(d.id); });
     $("#setup").hidden = false;
     renderSetup();
   }
@@ -4659,17 +5035,17 @@
   function renderSetup() {
     var body = $("#su-body");
     body.innerHTML = "";
-    $("#su-step").textContent = "Pasul " + (setupStep + 1) + " din 3";
+    $("#su-step").textContent = __t("Pasul ") + (setupStep + 1) + __t(" din 4");
 
     if (setupStep === 0) {
-      body.appendChild(el("h2", "su-title", "Ce vrei să înveți?"));
-      body.appendChild(el("p", "muted", "Sesiunile zilnice se construiesc doar din domeniile bifate. Le poți schimba oricând."));
+      body.appendChild(el("h2", "su-title", __t("Ce vrei să înveți?")));
+      body.appendChild(el("p", "muted", __t("Sesiunile zilnice se construiesc doar din domeniile bifate. Le poți schimba oricând.")));
       var stats = setupDeckStats156();
       var decks = allDecks().filter(function (d) { return stats[d.id] && stats[d.id].total; });
       var counter = el("div", "su-counter156"); counter.id = "su-counter156"; counter.setAttribute("aria-live", "polite");
       body.appendChild(counter);
       var quick = el("div", "su-quick156");
-      [["all", "Bifează toate"], ["main", "Doar principale"], ["cert", "Doar certificări"], ["none", "Debifează tot"]].forEach(function (q) {
+      [["all", __t("Bifează toate")], ["main", __t("Doar principale")], ["cert", __t("Doar certificări")], ["none", __t("Debifează tot")]].forEach(function (q) {
         var b = el("button", "btn mini secondary", q[1]); b.setAttribute("data-su-quick", q[0]);
         b.onclick = function () {
           decks.forEach(function (d) { var cert = isCertDeck156(d.id); setupTmp.decks[d.id] = q[0] === "all" || (q[0] === "main" && !cert) || (q[0] === "cert" && cert); });
@@ -4682,15 +5058,15 @@
       function refresh() {
         var on = decks.filter(function (d) { return setupTmp.decks[d.id] !== false; });
         var mat = on.reduce(function (s, d) { return s + stats[d.id].total; }, 0);
-        counter.textContent = on.length + " din " + decks.length + " domenii bifate · " + mat + " materiale în sesiuni";
+        counter.textContent = on.length + __t(" din ") + decks.length + __t(" domenii bifate · ") + mat + __t(" materiale în sesiuni");
         counter.classList.toggle("warn", !on.length);
         boxes.forEach(function (g) {
           var n = g.decks.filter(function (d) { return setupTmp.decks[d.id] !== false; }).length;
           g.count.textContent = n + "/" + g.decks.length;
         });
       }
-      [["Domenii principale", decks.filter(function (d) { return !isCertDeck156(d.id); })],
-       ["Module de certificare", decks.filter(function (d) { return isCertDeck156(d.id); })]].forEach(function (group) {
+      [[__t("Domenii principale"), decks.filter(function (d) { return !isCertDeck156(d.id); })],
+       [__t("Module de certificare"), decks.filter(function (d) { return isCertDeck156(d.id); })]].forEach(function (group) {
         if (!group[1].length) return;
         var head = el("div", "su-group156"); head.appendChild(el("b", null, group[0]));
         var gc = el("span", "muted"); head.appendChild(gc);
@@ -4713,16 +5089,16 @@
           wrap.appendChild(row);
           // Săgeata din dreapta: tot ce conține domeniul.
           var more = el("button", "su-more156", "›");
-          more.setAttribute("aria-label", "Ce conține " + d.name); more.setAttribute("aria-expanded", "false");
+          more.setAttribute("aria-label", __t("Ce conține ") + d.name); more.setAttribute("aria-expanded", "false");
           var detail = el("div", "su-detail156"); detail.hidden = true;
           if (d.desc) detail.appendChild(el("p", null, d.desc));
           var list = el("div", "su-chips156");
-          [["cards", "carduri"], ["terms", "termeni"], ["questions", "întrebări"], ["scen", "scenarii"], ["lessons", "lecții de curs"], ["sql", "exerciții SQL"], ["py", "laboratoare Python"]].forEach(function (k) {
+          [["cards", __t("carduri")], ["terms", __t("termeni")], ["questions", __t("întrebări")], ["scen", __t("scenarii")], ["lessons", __t("lecții de curs")], ["sql", __t("exerciții SQL")], ["py", __t("laboratoare Python")]].forEach(function (k) {
             if (st[k[0]]) list.appendChild(el("span", "su-chip156", st[k[0]] + " " + k[1]));
           });
           detail.appendChild(list);
-          if (st.courses.length) detail.appendChild(el("p", "muted", "Curs: " + st.courses.join(", ")));
-          var nr = resCount156([d.id]); if (nr) detail.appendChild(el("p", "muted", nr + " resurse externe în biblioteca aplicației"));
+          if (st.courses.length) detail.appendChild(el("p", "muted", __t("Curs: ") + st.courses.join(", ")));
+          var nr = resCount156([d.id]); if (nr) detail.appendChild(el("p", "muted", nr + __t(" resurse externe în biblioteca aplicației")));
           more.onclick = function (e) {
             e.preventDefault();
             detail.hidden = !detail.hidden;
@@ -4740,21 +5116,22 @@
     }
 
     if (setupStep === 1) {
-      body.appendChild(el("h2", "su-title", "Cât de în largul tău ești?"));
-      body.appendChild(el("p", "muted", "Decide câte lucruri noi primești într-o sesiune."));
+      body.appendChild(el("h2", "su-title", __t("Cât de în largul tău ești?")));
+      body.appendChild(el("p", "muted", __t("Decide câte lucruri noi primești într-o sesiune.")));
       Object.keys(NIVELE).forEach(function (k) {
         var n = NIVELE[k];
         var b = el("button", "pick" + (setupTmp.level === k ? " on" : ""));
         b.appendChild(el("b", null, n.nume));
-        b.appendChild(el("span", null, n.noi + " termeni noi și până la " + n.carduri + " carduri per sesiune"));
+        b.appendChild(el("span", null, n.noi + __t(" termeni noi și până la ") + n.carduri + __t(" carduri per sesiune")));
         b.onclick = function () { setupTmp.level = k; renderSetup(); };
         body.appendChild(b);
       });
       return;
     }
 
-    body.appendChild(el("h2", "su-title", "Cât vrei să exersezi zilnic?"));
-    body.appendChild(el("p", "muted", "Obiectivul decide lungimea sesiunii. Poți continua și după ce l-ai atins."));
+    if (setupStep === 3) { renderSetupTarget166(body); return; }
+    body.appendChild(el("h2", "su-title", __t("Cât vrei să exersezi zilnic?")));
+    body.appendChild(el("p", "muted", __t("Obiectivul decide lungimea sesiunii. Poți continua și după ce l-ai atins.")));
     OBIECTIVE.forEach(function (o) {
       var b = el("button", "pick" + (setupTmp.goal === o.xp ? " on" : ""));
       b.appendChild(el("b", null, o.nume));
@@ -4762,6 +5139,29 @@
       b.onclick = function () { setupTmp.goal = o.xp; renderSetup(); };
       body.appendChild(b);
     });
+  }
+
+  /** Pasul 4 (1.58): un curs sau un examen, cu data examenului și minutele pe zi. */
+  function renderSetupTarget166(body) {
+    var tg = setupTmp.target;
+    body.appendChild(el("h2", "su-title", __t("Ce vrei?")));
+    body.appendChild(el("p", "muted", __t("Planul zilei se construiește după alegerea ta. O poți schimba oricând din Setări.")));
+    [["course", __t("Un curs"), __t("Înveți pas cu pas, fără o dată fixă.")], ["exam", __t("Un examen"), __t("Te pregătești pentru o certificare, cu numărătoare inversă și simulări.")]].forEach(function (k) {
+      var b = el("button", "pick" + (tg.kind === k[0] ? " on" : "")); b.setAttribute("data-su-kind", k[0]);
+      b.appendChild(el("b", null, k[1])); b.appendChild(el("span", null, k[2]));
+      b.onclick = function () { tg.kind = k[0]; renderSetup(); }; body.appendChild(b);
+    });
+    if (tg.kind === "exam") {
+      var lab = el("label", "su-field166", __t("Examenul")); var sel = el("select"); sel.id = "su-exam166";
+      sel.appendChild(new Option(__t("Alege examenul"), ""));
+      (SEED.certificari || []).filter(function (e) { return e.id !== "examen"; }).forEach(function (e) { sel.appendChild(new Option(e.cod + " · " + e.scurt, e.id)); });
+      sel.value = tg.exam || ""; sel.onchange = function () { tg.exam = this.value; }; lab.appendChild(sel); body.appendChild(lab);
+      var dl = el("label", "su-field166", __t("Data examenului")); var di = el("input"); di.type = "date"; di.id = "su-date166"; di.value = tg.date || "";
+      di.min = dayKey(); di.onchange = function () { tg.date = this.value; }; dl.appendChild(di); body.appendChild(dl);
+    }
+    var ml = el("label", "su-field166", __t("Minute pe zi")); var ms = el("select"); ms.id = "su-minutes166";
+    [10, 15, 20, 30, 45, 60].forEach(function (m) { ms.appendChild(new Option(m + " min", String(m))); });
+    ms.value = String(tg.minutes || 20); ms.onchange = function () { tg.minutes = Number(this.value); }; ml.appendChild(ms); body.appendChild(ml);
   }
 
   /** Modulele de certificare sunt deck-urile cu sufix -mN (ex. dp750-m1). */
@@ -4787,7 +5187,11 @@
   }
 
   function setupNext() {
-    if (setupStep < 2) { setupStep++; renderSetup(); return; }
+    if (setupStep < 3) { setupStep++; renderSetup(); return; }
+    var tg = setupTmp.target;
+    if (tg.kind === "exam" && tg.exam) state.settings.target166 = { exam: tg.exam, date: tg.date || "", minutes: tg.minutes || 20 };
+    else delete state.settings.target166;
+    state.settings.minutes166 = tg.minutes || 20;
     state.settings.decks = setupTmp.decks;
     state.settings.level = setupTmp.level;
     state.settings.goal = setupTmp.goal;
@@ -4795,7 +5199,7 @@
     save(true);
     $("#setup").hidden = true;
     show("home");
-    toast("Gata. Apasă Continuă ca să începi.");
+    toast(__t("Gata. Apasă Continuă ca să începi."));
   }
 
   function setupBack() {
@@ -4827,7 +5231,7 @@
         } catch (e) { sqlFail = e; rej(e); }
       };
       s.onerror = function () {
-        sqlFail = new Error("motorul SQL nu a putut fi încărcat");
+        sqlFail = new Error(__t("motorul SQL nu a putut fi încărcat"));
         rej(sqlFail);
       };
       document.head.appendChild(s);
@@ -4837,7 +5241,7 @@
 
   /** Rulează pe o bază nouă de fiecare dată, deci exercițiile nu se influențează. */
   function labRun(sql, setup, validation) {
-    if (!SQLjs) return { error: "Motorul SQL nu e pregătit." };
+    if (!SQLjs) return { error: __t("Motorul SQL nu e pregătit.") };
     var db = null;
     try {
       db = new SQLjs.Database();
@@ -4874,7 +5278,7 @@
         (validation.historyChecks || []).forEach(function (probe,i) { checks.push({label:probe.label,ok:history[i]}); });
         (validation.effects || []).forEach(function (rule) {
           var count=effects.filter(function (effect) {return effect.operation===rule.operation && effect.table===rule.table && (!rule.database || effect.database===rule.database);}).length;
-          checks.push({label:"Operația "+rule.operation+" pe "+rule.table,ok:count >= (rule.min || 1)});
+          checks.push({label:__t("Operația ")+rule.operation+" pe "+rule.table,ok:count >= (rule.min || 1)});
         });
         (validation.bytecode || []).forEach(function (rule) {
           var found=bytecode.some(function (op) {return op[1]===rule.opcode && (rule.p1===undefined || op[2]===rule.p1) && (rule.p2===undefined || op[3]===rule.p2) && (rule.p4===undefined || op[5]===rule.p4);});
@@ -4910,25 +5314,25 @@
 
   /** Compară seturile de rezultate, nu textul interogărilor. */
   function labCheck(user, sol, ordered) {
-    if (user.error) return { ok: false, motiv: "Eroare SQL: " + user.error };
-    if(sol.error)return {ok:false,motiv:"Datele acestui exercițiu nu au putut fi verificate."};
+    if (user.error) return { ok: false, motiv: __t("Eroare SQL: ") + user.error };
+    if(sol.error)return {ok:false,motiv:__t("Datele acestui exercițiu nu au putut fi verificate.")};
     if (!user.values.length || !sol.values.length) {
       var same=user.values.length === sol.values.length && user.columns.length > 0 && user.columns.length === sol.columns.length;
-      return {ok:same,motiv:same?undefined:"Verifică numărul de coloane și dacă rezultatul trebuie să fie gol."};
+      return {ok:same,motiv:same?undefined:__t("Verifică numărul de coloane și dacă rezultatul trebuie să fie gol.")};
     }
     var cu = user.values[0].length, cs = sol.values[0].length;
     if (cu !== cs) {
-      return { ok: false, motiv: "Ai " + cu + (cu === 1 ? " coloană" : " coloane") +
-               ", se așteptau " + cs + "." };
+      return { ok: false, motiv: "Ai " + cu + (cu === 1 ? __t(" coloană") : " coloane") +
+               __t(", se așteptau ") + cs + "." };
     }
     if (user.values.length !== sol.values.length) {
-      return { ok: false, motiv: "Ai " + user.values.length + " rânduri, se așteptau " +
+      return { ok: false, motiv: "Ai " + user.values.length + __t(" rânduri, se așteptau ") +
                sol.values.length + "." };
     }
     if (labKey(user, ordered) !== labKey(sol, ordered)) {
       return { ok: false, motiv: ordered
-        ? "Numărul de rânduri e bun, dar valorile sau ordinea diferă."
-        : "Numărul de rânduri e bun, dar valorile diferă." };
+        ? __t("Numărul de rânduri e bun, dar valorile sau ordinea diferă.")
+        : __t("Numărul de rânduri e bun, dar valorile diferă.") };
     }
     return { ok: true };
   }
@@ -4938,13 +5342,13 @@
     if(!check.ok)return check;
     if(ex.validation && (!user.validation || !user.validation.ok)) {
       var failed=user.validation && user.validation.checks.filter(function (probe) {return !probe.ok;})[0];
-      return {ok:false,motiv:"Transformarea bazei nu este încă verificată: "+(failed ? failed.label : "probe locale indisponibile")+"."};
+      return {ok:false,motiv:__t("Transformarea bazei nu este încă verificată: ")+(failed ? failed.label : __t("probe locale indisponibile"))+"."};
     }
     var cases=ex.validationCases || [];
     for(var i=0;i<cases.length;i++){
       var test=cases[i],actual=labRun(sql,test.setup,test.validation),expected={columns:sol.columns,values:test.expected},extra=labCheck(actual,expected,ex.ordered);
-      if(!extra.ok)return {ok:false,motiv:"Caz suplimentar · "+test.label+": "+extra.motiv,caseName:test.name,actual:actual,expected:expected};
-      if(test.validation && (!actual.validation || !actual.validation.ok))return {ok:false,motiv:"Caz suplimentar · "+test.label+": transformarea obiectelor locale nu respectă probele exercițiului.",caseName:test.name};
+      if(!extra.ok)return {ok:false,motiv:__t("Caz suplimentar · ")+test.label+": "+extra.motiv,caseName:test.name,actual:actual,expected:expected};
+      if(test.validation && (!actual.validation || !actual.validation.ok))return {ok:false,motiv:__t("Caz suplimentar · ")+test.label+__t(": transformarea obiectelor locale nu respectă probele exercițiului."),caseName:test.name};
     }
     return {ok:true,casesPassed:cases.length};
   }
@@ -4974,30 +5378,30 @@
     });
     w.appendChild(t);
     if (res.values.length > max) {
-      w.appendChild(el("div", "muted", "… și încă " + (res.values.length - max) + " rânduri"));
+      w.appendChild(el("div", "muted", __t("… și încă ") + (res.values.length - max) + __t(" rânduri")));
     }
-    if (!res.values.length) w.appendChild(el("div", "muted", "(niciun rând)"));
+    if (!res.values.length) w.appendChild(el("div", "muted", __t("(niciun rând)")));
     return w;
   }
 
   function labSchema() {
     var d = labData().dataset;
     var box = el("div", "schema");
-    var head = el("button", "schema-h", "Vezi tabelele");
+    var head = el("button", "schema-h", __t("Vezi tabelele"));
     var body = el("div", "schema-b");
     body.hidden = true;
-    var res = labRun("SELECT name FROM sqlite_master WHERE type='table' ORDER BY name");
+    var res = labRun(__t("SELECT name FROM sqlite_master WHERE type='table' ORDER BY name"));
     if (!res.error) {
       res.values.forEach(function (r) {
         var nume = r[0];
-        var cols = labRun("SELECT * FROM " + nume + " LIMIT 0");
+        var cols = labRun(__t("SELECT * FROM ") + nume + __t(" LIMIT 0"));
         body.appendChild(el("div", "schema-t", nume + "(" + (cols.columns || []).join(", ") + ")"));
       });
     }
     (d.note || []).forEach(function (n) { body.appendChild(el("div", "muted", "· " + n)); });
     head.onclick = function () {
       body.hidden = !body.hidden;
-      head.textContent = body.hidden ? "Vezi tabelele" : "Ascunde tabelele";
+      head.textContent = body.hidden ? __t("Vezi tabelele") : __t("Ascunde tabelele");
     };
     box.appendChild(head);
     box.appendChild(body);
@@ -5032,21 +5436,21 @@
    * pe care tocmai le-ai văzut.
    */
   function difera(ales, sol) {
-    if (!ales || ales.error) return "Varianta aia nici măcar nu rulează.";
+    if (!ales || ales.error) return __t("Varianta aia nici măcar nu rulează.");
     var na = ales.values.length, ns = sol.values.length;
     if (na !== ns) {
-      return "Varianta ta întoarce " + na + (na === 1 ? " rând" : " rânduri") +
-             ", cea corectă " + ns + ". Întreabă-te care rânduri intră în plus " +
-             "sau lipsesc, și din ce cauză.";
+      return __t("Varianta ta întoarce ") + na + (na === 1 ? __t(" rând") : __t(" rânduri")) +
+             __t(", cea corectă ") + ns + ". Întreabă-te care rânduri intră în plus " +
+             __t("sau lipsesc, și din ce cauză.");
     }
     var ca = ales.values[0] ? ales.values[0].length : 0;
     var cs = sol.values[0] ? sol.values[0].length : 0;
     if (ca !== cs) {
-      return "Numărul de rânduri e același, dar varianta ta are " + ca +
-             (ca === 1 ? " coloană" : " coloane") + ", nu " + cs + ".";
+      return __t("Numărul de rânduri e același, dar varianta ta are ") + ca +
+             (ca === 1 ? __t(" coloană") : " coloane") + __t(", nu ") + cs + ".";
     }
-    return "Același număr de rânduri și de coloane, dar valorile sau ordinea " +
-           "diferă. Compară rând cu rând primele două.";
+    return __t("Același număr de rânduri și de coloane, dar valorile sau ordinea ") +
+           __t("diferă. Compară rând cu rând primele două.");
   }
 
   /* ---------------------------------------------------------------- asistent
@@ -5086,39 +5490,39 @@
 
   function taie(text, maxim) {
     text = String(text || "");
-    return text.length > maxim ? text.slice(0, maxim) + "\n… (restul tăiat)" : text;
+    return text.length > maxim ? text.slice(0, maxim) + __t("\n… (restul tăiat)") : text;
   }
 
   /** Promptul pentru un laborator: enunț, date, codul tău, ce a picat. */
   function promptLaborator(ex, cod, rezultat, limbaj) {
     var p = [];
-    p.push("Sunt la un exercițiu de data engineering și m-am blocat. " +
-           "Nu-mi da soluția completă: spune-mi ce greșesc și dă-mi un indiciu, " +
-           "ca să-l termin singur.");
+    p.push(__t("Sunt la un exercițiu de data engineering și m-am blocat. ") +
+           __t("Nu-mi da soluția completă: spune-mi ce greșesc și dă-mi un indiciu, ") +
+           __t("ca să-l termin singur."));
     p.push("");
-    p.push("## Exercițiul (" + limbaj + ")");
+    p.push(__t("## Exercițiul (") + limbaj + ")");
     p.push(ex.titlu);
     p.push("");
     p.push(taie(ex.task || "", 2000));
     if (ex.date) {
       p.push("");
-      p.push("## Datele exercițiului");
+      p.push(__t("## Datele exercițiului"));
       p.push("```python");
       p.push(taie(ex.date, 1200));
       p.push("```");
     }
     p.push("");
-    p.push("## Ce am scris");
+    p.push(__t("## Ce am scris"));
     p.push("```" + (limbaj === "SQL" ? "sql" : "python"));
     p.push(taie(cod, 2500));
     p.push("```");
     if (rezultat) {
       p.push("");
-      p.push("## Ce nu merge");
+      p.push(__t("## Ce nu merge"));
       p.push(taie(rezultat, 1200));
     }
     p.push("");
-    p.push("Răspunde în română.");
+    p.push(__t("Răspunde în română."));
     return p.join("\n");
   }
 
@@ -5130,14 +5534,14 @@
   function butonAsistent(da) {
     var b = el("button", "btn mini ghost asistent");
     b.appendChild(ico("copiaza"));
-    b.appendChild(el("span", null, "Întreabă un asistent"));
-    b.title = "Copiază întrebarea în clipboard";
+    b.appendChild(el("span", null, __t("Întreabă un asistent")));
+    b.title = __t("Copiază întrebarea în clipboard");
     b.onclick = function () {
       var text = da();
       if (!text) return;
       var ok = copiazaText(text);
-      toast(ok ? "Întrebarea e în clipboard. Lipește-o unde vrei."
-               : "N-am putut copia pe acest dispozitiv.");
+      toast(ok ? __t("Întrebarea e în clipboard. Lipește-o unde vrei.")
+               : __t("N-am putut copia pe acest dispozitiv."));
     };
     return b;
   }
@@ -5146,22 +5550,22 @@
     var incercari = 0, indicii = 0, ales = null, blocuri = [];
     var sol = labRun(ex.solution);
 
-    host.appendChild(el("div", "ls-kicker", "SQL · " + ex.cap));
+    host.appendChild(el("div", "ls-kicker", __t("SQL · ") + ex.cap));
     host.appendChild(el("div", "ls-term", ex.titlu));
     var t = el("div", "md");
     t.innerHTML = renderMd(ex.task);
     host.appendChild(t);
     libraryControls(host,"sql",ex.id);
     var materialNotice148=null;
-    if(sqlMaterialStale148(ex.id)){materialNotice148=el("p","course-notice145","Materialul și datele acestui exercițiu au fost corectate. Ciorna și rezultatul anterior sunt păstrate; verifică din nou soluția pe datele actuale.");host.appendChild(materialNotice148);}
-    if((ex.validationCases || []).length){var cases=el("details","unit lab-cases");cases.appendChild(el("summary",null,"Date suplimentare de verificare · "+ex.validationCases.length));ex.validationCases.forEach(function(test){sectiuneMd(cases,test.label,(test.description || "Verifică aceeași regulă pe aceste date suplimentare.")+"\n\n```sql\n"+test.setup+"\n```");});host.appendChild(cases);}
+    if(sqlMaterialStale148(ex.id)){materialNotice148=el("p","course-notice145",__t("Materialul și datele acestui exercițiu au fost corectate. Ciorna și rezultatul anterior sunt păstrate; verifică din nou soluția pe datele actuale."));host.appendChild(materialNotice148);}
+    if((ex.validationCases || []).length){var cases=el("details","unit lab-cases");cases.appendChild(el("summary",null,__t("Date suplimentare de verificare · ")+ex.validationCases.length));ex.validationCases.forEach(function(test){sectiuneMd(cases,test.label,(test.description || __t("Verifică aceeași regulă pe aceste date suplimentare."))+"\n\n```sql\n"+test.setup+"\n```");});host.appendChild(cases);}
 
     var zona = el("div", "lab-zona");
     host.appendChild(zona);
     var rez = el("div", "lab-rez");
     host.appendChild(rez);
 
-    var hintBtn = el("button", "btn mini ghost hintbtn", "Dă-mi un indiciu");
+    var hintBtn = el("button", "btn mini ghost hintbtn", __t("Dă-mi un indiciu"));
     hintBtn.hidden = true;
     hintBtn.onclick = function () {
       var h = (ex.hints || [])[indicii];
@@ -5175,7 +5579,7 @@
     host.appendChild(hintBtn);
 
     function gata(okTxt) {
-      api.feedback(true, okTxt || "Corect.");
+      api.feedback(true, okTxt || __t("Corect."));
       hintBtn.hidden = true;
       if (!labIsDone(ex.id)) labMark(ex.id, incercari, indicii);
       if(materialNotice148&&!sqlMaterialStale148(ex.id))materialNotice148.remove();
@@ -5184,17 +5588,17 @@
         var exp = el("div", "md hint");
         exp.innerHTML = renderMd(ex.explain || "");
         rez.appendChild(exp);
-        api.setFoot("Continuă", true, function () { api.onSolved(); });
+        api.setFoot(__t("Continuă"), true, function () { api.onSolved(); });
       }
       if (!ex.decizie) { explica(); return; }
-      api.setFoot("Justifică decizia", true, function () {
+      api.setFoot(__t("Justifică decizia"), true, function () {
         zona.hidden = true;
         rez.innerHTML = "";
         decizieMount(rez, ex.decizie, api.setFoot, function (corect) {
           api.feedback(corect,
-            corect ? "Ai ales motivul potrivit."
-                   : "Argumentul ăsta sună plauzibil, dar nu e cel care decide.",
-            corect ? "Exact." : "Nu asta decide.");
+            corect ? __t("Ai ales motivul potrivit.")
+                   : __t("Argumentul ăsta sună plauzibil, dar nu e cel care decide."),
+            corect ? __t("Exact.") : __t("Nu asta decide."));
           labMark(ex.id, incercari, indicii, corect);
           explica();
         });
@@ -5211,7 +5615,7 @@
         (ex.distractors || []).map(function (d) { return { sql: d, ok: false }; })));
       variante.forEach(function (v, i) {
         var b = el("button", "optbox");
-        b.appendChild(el("div", "optbox-h", "Varianta " + (i + 1)));
+        b.appendChild(el("div", "optbox-h", __t("Varianta ") + (i + 1)));
         b.appendChild(labTable(labRun(v.sql), 6));
         b.setAttribute("data-pred", String(i));
         b.onclick = function () {
@@ -5219,7 +5623,7 @@
           ales = i;
           var all = zona.querySelectorAll(".optbox");
           for (var k = 0; k < all.length; k++) all[k].classList.toggle("sel", k === i);
-          api.setFoot("Verifică", true, verificaPredict);
+          api.setFoot(__t("Verifică"), true, verificaPredict);
         };
         zona.appendChild(b);
       });
@@ -5229,13 +5633,13 @@
         var b = zona.querySelectorAll(".optbox")[ales];
         if (variante[ales].ok) {
           b.classList.add("ok");
-          gata("Exact asta întoarce interogarea.");
+          gata(__t("Exact asta întoarce interogarea."));
         } else {
           b.classList.add("rau");
           gresit(difera(labRun(variante[ales].sql), sol));
         }
       }
-      api.setFoot("Verifică", false, verificaPredict);
+      api.setFoot(__t("Verifică"), false, verificaPredict);
       return;
     }
 
@@ -5243,7 +5647,7 @@
     if (ex.type === "blocks") {
       var sursa = el("div", "chips");
       var tinta = el("div", "asamblat");
-      zona.appendChild(el("div", "muted", "Atinge fragmentele în ordinea corectă:"));
+      zona.appendChild(el("div", "muted", __t("Atinge fragmentele în ordinea corectă:")));
       zona.appendChild(tinta);
       zona.appendChild(sursa);
       var amestec = shuffle((ex.blocks || []).slice());
@@ -5260,17 +5664,17 @@
           c.onclick = function () { blocuri.splice(i, 1); deseneaza(); };
           tinta.appendChild(c);
         });
-        api.setFoot("Rulează", blocuri.length > 0, ruleazaBlocuri);
+        api.setFoot(__t("Rulează"), blocuri.length > 0, ruleazaBlocuri);
       }
       function ruleazaBlocuri() {
         incercari++;
         var sqlTxt = blocuri.join(" ");
         var r = labRun(sqlTxt);
         rez.innerHTML = "";
-        rez.appendChild(el("div", "lab-lbl", "Rezultatul tău"));
+        rez.appendChild(el("div", "lab-lbl", __t("Rezultatul tău")));
         rez.appendChild(labTable(r));
         var c = labEvaluate(ex,sqlTxt,r,sol);
-        if (c.ok) gata("Ordinea e corectă.");
+        if (c.ok) gata(__t("Ordinea e corectă."));
         else gresit(c.motiv);
       }
       deseneaza();
@@ -5287,20 +5691,20 @@
     state.lab.work=state.lab.work || {};
     if(state.lab.work[ex.id]){incercari=state.lab.work[ex.id].attempts || 0;indicii=state.lab.work[ex.id].hints || 0;}
     var sqlStatus=el("p","muted sql-code-status143");sqlStatus.setAttribute("aria-live","polite");
-    function rememberSql143(status){state.lab.work[ex.id]={codeStatus:status,attempts:incercari,hints:indicii};sqlStatus.setAttribute("data-sql-code-status143",status);sqlStatus.textContent=status==="passed"?"Codul actual a trecut verificarea.":status==="failed"?"Codul actual nu trece verificarea. Rezolvările anterioare rămân în istoric.":"Ciorna curentă trebuie verificată. Rezolvările anterioare rămân în istoric.";}
+    function rememberSql143(status){state.lab.work[ex.id]={codeStatus:status,attempts:incercari,hints:indicii};sqlStatus.setAttribute("data-sql-code-status143",status);sqlStatus.textContent=status==="passed"?__t("Codul actual a trecut verificarea."):status==="failed"?__t("Codul actual nu trece verificarea. Rezolvările anterioare rămân în istoric."):__t("Ciorna curentă trebuie verificată. Rezolvările anterioare rămân în istoric.");}
     rememberSql143("unverified");
     ta.oninput = function () {
       state.lab.draft = state.lab.draft || {};
       state.lab.draft[ex.id] = ta.value;
       rez.innerHTML="";$("#lab-fb").hidden=true;$("#ls-fb").hidden=true;rememberSql143("unverified");
       save();
-      api.setFoot("Rulează", ta.value.trim().length > 0, ruleaza);
+      api.setFoot(__t("Rulează"), ta.value.trim().length > 0, ruleaza);
     };
     zona.appendChild(ta);
     zona.appendChild(sqlStatus);
 
     var bar = el("div", "lab-bar");
-    var reset = el("button", "btn mini ghost", "Resetează");
+    var reset = el("button", "btn mini ghost", __t("Resetează"));
     reset.onclick = function () {
       ta.value = ex.starter || "";
       ta.oninput();
@@ -5309,7 +5713,7 @@
     if (asistentPornit()) {
       bar.appendChild(butonAsistent(function () {
         var r = labRun(ta.value);
-        var ce = r.error ? "Interogarea dă eroare: " + r.error
+        var ce = r.error ? __t("Interogarea dă eroare: ") + r.error
                          : labEvaluate(ex,ta.value,r,sol).motiv || "";
         return promptLaborator(ex, ta.value, ce, "SQL");
       }));
@@ -5322,21 +5726,21 @@
       rez.innerHTML = "";
       var gasiteSql = r.error ? [] : diagnosticSql(ex, r);
       if (gasiteSql.length) rez.appendChild(cutieDiagnostic(gasiteSql.slice(0, 2)));
-      rez.appendChild(el("div", "lab-lbl", "Rezultatul tău"));
+      rez.appendChild(el("div", "lab-lbl", __t("Rezultatul tău")));
       rez.appendChild(labTable(r));
       var c = labEvaluate(ex,ta.value,r,sol);
       rememberSql143(c.ok?"passed":"failed");save();
       if (c.ok) gata();
       else {
         gresit(c.motiv);
-        if(c.caseName){rez.appendChild(el("div","lab-lbl","Rezultatul pe datele suplimentare"));rez.appendChild(labTable(c.actual));}
+        if(c.caseName){rez.appendChild(el("div","lab-lbl",__t("Rezultatul pe datele suplimentare")));rez.appendChild(labTable(c.actual));}
         if (incercari >= 3 && !r.error) {
-          rez.appendChild(el("div", "lab-lbl", "Ce ar trebui să iasă"));
+          rez.appendChild(el("div", "lab-lbl", __t("Ce ar trebui să iasă")));
           rez.appendChild(labTable(sol, 6));
         }
       }
     }
-    api.setFoot("Rulează", ta.value.trim().length > 0, ruleaza);
+    api.setFoot(__t("Rulează"), ta.value.trim().length > 0, ruleaza);
   }
 
   // ---------------------------------------------------------------- progres
@@ -5390,8 +5794,8 @@
     var body = $("#lab-body");
     body.innerHTML = "";
     $("#lab-fb").hidden = true;
-    $("#lab-cap").textContent = "Laborator SQL";
-    body.appendChild(scheletLaborator("Se pregătește motorul SQL…"));
+    $("#lab-cap").textContent = __t("Laborator SQL");
+    body.appendChild(scheletLaborator(__t("Se pregătește motorul SQL…")));
     $("#lab-go").disabled = true;
     labCur = ex;
     pyCur = null;
@@ -5404,11 +5808,11 @@
       $("#lab-scroll").scrollTop = 0;
     }, function () {
       body.innerHTML = "";
-      body.appendChild(el("div", "ls-term", "Motorul SQL nu pornește"));
+      body.appendChild(el("div", "ls-term", __t("Motorul SQL nu pornește")));
       body.appendChild(el("p", "muted",
-        "Laboratorul are nevoie de WebAssembly, care pare indisponibil pe acest WebView. " +
-        "Restul aplicației funcționează normal."));
-      setFootLab("Închide", true, closeLab);
+        __t("Laboratorul are nevoie de WebAssembly, care pare indisponibil pe acest WebView. ") +
+        __t("Restul aplicației funcționează normal.")));
+      setFootLab(__t("Închide"), true, closeLab);
     });
     return true;
   }
@@ -5421,7 +5825,7 @@
         fb.hidden = false;
         fb.className = "ls-fb " + (ok ? "good" : "bad");
         fb.innerHTML = "";
-        fb.appendChild(el("b", null, ok ? "Bine!" : "Încă nu."));
+        fb.appendChild(el("b", null, ok ? __t("Bine!") : __t("Încă nu.")));
         fb.appendChild(el("span", null, text));
       },
       onSolved: function () {
@@ -5455,31 +5859,31 @@
   }
 
   function addLabSearch(root,kind,exercises) {
-    var name=kind==="sql"?"SQL":"Python",key=kind+"-list",saved=contentFilterState[key] || {},box=el("div","lab-search");
-    var input=el("input");input.type="search";input.id=kind+"-search";input.placeholder="Caută exerciții sau concepte "+name+"…";input.setAttribute("aria-label","Caută în "+name);input.value=saved.query || "";box.appendChild(input);
+    var name=kind==="sql"?"SQL":__t("Python"),key=kind+"-list",saved=contentFilterState[key] || {},box=el("div","lab-search");
+    var input=el("input");input.type="search";input.id=kind+"-search";input.placeholder=__t("Caută exerciții sau concepte ")+name+"…";input.setAttribute("aria-label",__t("Caută în ")+name);input.value=saved.query || "";box.appendChild(input);
     var count=el("p","muted");count.id=kind+"-search-count";count.setAttribute("aria-live","polite");box.appendChild(count);
-    var empty=el("div");empty.id=kind+"-empty";empty.hidden=true;empty.appendChild(el("p","muted","Niciun exercițiu pentru căutarea aceasta."));var clear=el("button","btn secondary","Șterge căutarea");clear.onclick=function(){input.value="";render();input.focus();};empty.appendChild(clear);box.appendChild(empty);
+    var empty=el("div");empty.id=kind+"-empty";empty.hidden=true;empty.appendChild(el("p","muted",__t("Niciun exercițiu pentru căutarea aceasta.")));var clear=el("button","btn secondary",__t("Șterge căutarea"));clear.onclick=function(){input.value="";render();input.focus();};empty.appendChild(clear);box.appendChild(empty);
     root.insertBefore(box,root.querySelector(".hero"));
     function render(){var query=searchKey(input.value),visible=exercises.filter(function(e){return !query || searchKey(e.titlu+" "+e.cap+" "+(e.concepte || "")+" "+(e.task || "")).indexOf(query)>=0;});
       contentFilterState[key]={query:input.value};var ids={};visible.forEach(function(e){ids[e.id]=true;});var attr=kind==="sql"?"data-ex":"data-pyex";
       root.querySelectorAll("["+attr+"]").forEach(function(row){row.hidden=!ids[row.getAttribute(attr)];});
       root.querySelectorAll(".unit").forEach(function(unit){var rows=unit.querySelectorAll("["+attr+"]");if(rows.length)unit.hidden=!Array.from(rows).some(function(row){return !row.hidden;});});
-      count.textContent=visible.length+" / "+exercises.length+" exerciții";empty.hidden=!!visible.length;
+      count.textContent=visible.length+" / "+exercises.length+__t(" exerciții");empty.hidden=!!visible.length;
       var next=visible.filter(function(e){return kind==="sql"?!labIsDone(e.id):!pyComplet(e);})[0],go=$(kind==="sql"?"#btn-lab":"#btn-py");
-      go.disabled=!next;go.textContent=next?"Continuă în laborator":visible.length?(query?"Selecția este rezolvată":"Tot laboratorul e rezolvat"):"Niciun exercițiu selectat";go.onclick=function(){if(next)(kind==="sql"?openLab:openPyLab)(next.id);};
+      go.disabled=!next;go.textContent=next?__t("Continuă în laborator"):visible.length?(query?__t("Selecția este rezolvată"):__t("Tot laboratorul e rezolvat")):__t("Niciun exercițiu selectat");go.onclick=function(){if(next)(kind==="sql"?openLab:openPyLab)(next.id);};
     }
     input.oninput=render;render();
   }
 
   function renderLabPath(root) {
     var ex = labData().exercises;
-    if (!ex.length) { root.appendChild(el("p", "muted center", "Laboratorul e gol.")); return; }
+    if (!ex.length) { root.appendChild(el("p", "muted center", __t("Laboratorul e gol."))); return; }
     var done = ex.filter(function (x) { return labIsDone(x.id); }).length;
 
     var hero = el("div", "hero");
     var l = el("div", "hero-l");
     l.appendChild(el("div", "hero-num", done + "/" + ex.length));
-    l.appendChild(el("div", "hero-lbl", "exerciții rezolvate"));
+    l.appendChild(el("div", "hero-lbl", __t("exerciții rezolvate")));
     hero.appendChild(l);
     var r = el("div", "hero-r");
     r.appendChild(el("div", "hero-sub", labData().dataset.name));
@@ -5487,7 +5891,7 @@
     root.appendChild(hero);
 
     var urm = labNext();
-    var cta = el("button", "btn big primary", urm ? "Continuă în laborator" : "Tot laboratorul e rezolvat");
+    var cta = el("button", "btn big primary", urm ? __t("Continuă în laborator") : __t("Tot laboratorul e rezolvat"));
     cta.id = "btn-lab";
     cta.disabled = !urm;
     cta.onclick = function () { if (urm) openLab(urm.id); };
@@ -5500,8 +5904,8 @@
       var head = el("div", "deck-h");
       head.appendChild(ico("eprubeta", "deck-ico"));
       var meta = el("div", "deck-meta");
-      meta.appendChild(el("div", "deck-name", "SQL · " + c.cap));
-      meta.appendChild(el("div", "deck-desc", c.done + "/" + c.ex.length + " rezolvate"));
+      meta.appendChild(el("div", "deck-name", __t("SQL · ") + c.cap));
+      meta.appendChild(el("div", "deck-desc", c.done + "/" + c.ex.length + __t(" rezolvate")));
       head.appendChild(meta);
       card.appendChild(head);
       var pb = el("div", "pbar");
@@ -5529,10 +5933,10 @@
   }
 
   var TIPURI = {
-    predict: "Prezice rezultatul",
-    blocks: "Construiește din blocuri",
-    fix: "Repară interogarea",
-    write: "Scrie și rulează"
+    predict: __t("Prezice rezultatul"),
+    blocks: __t("Construiește din blocuri"),
+    fix: __t("Repară interogarea"),
+    write: __t("Scrie și rulează")
   };
 
   // ================================================================ Laborator Python
@@ -5542,36 +5946,37 @@
   var XP_PY = 8;
 
   function sparkExercises(){return ((SEED.sparkLab || {}).exercises || []);}
-  function sparkById(id){return sparkExercises().filter(function(e){return e.id===id;})[0] || null;}
-  function openSparkLab(id){var ex=sparkById(id);return ex?startRun([{type:"spark",ex:ex}],{titlu:"PySpark offline · "+ex.titlu}):false;}
+  var sparkIndex164=null,sparkIndexSrc164=null;
+  function sparkById(id){var list=sparkExercises();if(list!==sparkIndexSrc164 || !sparkIndex164){sparkIndex164=Object.create(null);list.forEach(function(e){if(!(e.id in sparkIndex164))sparkIndex164[e.id]=e;});sparkIndexSrc164=list;}return sparkIndex164[id] || null;}
+  function openSparkLab(id){var ex=sparkById(id);return ex?startRun([{type:"spark",ex:ex}],{titlu:__t("PySpark offline · ")+ex.titlu}):false;}
   function renderSparkItem(body,it){
     var ex=it.ex,choice=state.sparkPractice.draft[ex.id];
-    body.appendChild(el("div","ls-kicker",{predict:"Prezice rezultatul",fix:"Repară prin alegerea unui patch",plan:"Citește planul de execuție"}[ex.kind]));
+    body.appendChild(el("div","ls-kicker",{predict:__t("Prezice rezultatul"),fix:__t("Repară prin alegerea unui patch"),plan:__t("Citește planul de execuție")}[ex.kind]));
     body.appendChild(el("h2",null,ex.titlu));
-    body.appendChild(el("p","muted","Analiză offline · Nu se execută Spark pe telefon."));
-    sectiuneMd(body,"Context și contract",ex.context);
-    if(ex.kind!=="plan")body.appendChild(el("p","muted","În mediul PySpark presupunem SparkSession spark și importurile functions as F și Window."));
-    sectiuneMd(body,ex.kind==="plan"?"Plan / log didactic":"Cod PySpark","```\n"+ex.code+"\n```");
+    body.appendChild(el("p","muted",__t("Analiză offline · Nu se execută Spark pe telefon.")));
+    sectiuneMd(body,__t("Context și contract"),ex.context);
+    if(ex.kind!=="plan")body.appendChild(el("p","muted",__t("În mediul PySpark presupunem SparkSession spark și importurile functions as F și Window.")));
+    sectiuneMd(body,ex.kind==="plan"?__t("Plan / log didactic"):__t("Cod PySpark"),"```\n"+ex.code+"\n```");
     body.appendChild(el("h3",null,ex.q));libraryControls(body,"spark",ex.id);
     var list=el("div","opts");body.appendChild(list);
     ex.o.forEach(function(o,i){var b=el("button","opt",o.t);b.setAttribute("data-spark-option",String(i));b.classList.toggle("sel",choice===i);
-      b.onclick=function(){if(L.verificat)return;choice=i;state.sparkPractice.draft[ex.id]=i;L.raspuns=i;Array.from(list.children).forEach(function(n,j){n.classList.toggle("sel",j===i);});save(true);setFoot("Verifică alegerea",true,verify);};list.appendChild(b);
+      b.onclick=function(){if(L.verificat)return;choice=i;state.sparkPractice.draft[ex.id]=i;L.raspuns=i;Array.from(list.children).forEach(function(n,j){n.classList.toggle("sel",j===i);});save(true);setFoot(__t("Verifică alegerea"),true,verify);};list.appendChild(b);
     });
     function verify(){if(L.verificat || !Number.isInteger(choice) || !ex.o[choice])return;L.verificat=true;var ok=!!ex.o[choice].ok,prior=state.sparkPractice.done[ex.id] || {};
       state.sparkPractice.done[ex.id]={correct:ok || !!prior.correct,lastCorrect:ok,attempts:(prior.attempts || 0)+1,last:Date.now()};
       if(ok){L.corecte++;if(!prior.correct){addXp(5);L.xp+=5;}}else L.gresite++;
       Array.from(list.children).forEach(function(n,i){n.disabled=true;if(ex.o[i].ok)n.classList.add("ok");else if(i===choice)n.classList.add("rau");});
-      feedback(ok,ok?"Alegere justificată de modelul dat.":"Revezi premisa și operatorul ales.");if(!ok)body.appendChild(deCeNu(ex.o[choice].w));sectiuneMd(body,"Explicație",ex.e);
-      if(ex.patch)sectiuneMd(body,"Patchul propus","```python\n"+ex.patch+"\n```");
-      setFoot("Continuă",true,function(){L.i++;renderItem();});save(true);
+      feedback(ok,ok?__t("Alegere justificată de modelul dat."):__t("Revezi premisa și operatorul ales."));if(!ok)body.appendChild(deCeNu(ex.o[choice].w));sectiuneMd(body,__t("Explicație"),ex.e);
+      if(ex.patch)sectiuneMd(body,__t("Patchul propus"),"```python\n"+ex.patch+"\n```");
+      setFoot(__t("Continuă"),true,function(){L.i++;renderItem();});save(true);
     }
-    $("#ls-fb").hidden=true;setFoot("Verifică alegerea",Number.isInteger(choice),verify);
+    $("#ls-fb").hidden=true;setFoot(__t("Verifică alegerea"),Number.isInteger(choice),verify);
   }
   function renderSparkPath(root){
     var all=sparkExercises();if(!all.length)return;
-    var section=el("details","unit");section.id="spark-practice-list";section.appendChild(el("summary",null,"PySpark offline · "+all.length+" exerciții"));
+    var section=el("details","unit");section.id="spark-practice-list";section.appendChild(el("summary",null,__t("PySpark offline · ")+all.length+__t(" exerciții")));
     section.appendChild(el("p","muted",(SEED.sparkLab || {}).note));
-    all.forEach(function(ex){var done=state.sparkPractice.done[ex.id],latest=done && (typeof done.lastCorrect==="boolean"?done.lastCorrect:done.correct),label=latest?"✓ ":done?"De revizuit · ":"",b=el("button","exrow",label+ex.titlu+" · "+{predict:"rezultat",fix:"patch",plan:"plan"}[ex.kind]);b.setAttribute("data-spark-ex",ex.id);b.setAttribute("data-spark-latest143",latest?"correct":done?"review":"new");b.onclick=function(){openSparkLab(ex.id);};section.appendChild(b);});root.appendChild(section);
+    all.forEach(function(ex){var done=state.sparkPractice.done[ex.id],latest=done && (typeof done.lastCorrect==="boolean"?done.lastCorrect:done.correct),label=latest?"✓ ":done?__t("De revizuit · "):"",b=el("button","exrow",label+ex.titlu+" · "+{predict:"rezultat",fix:"patch",plan:"plan"}[ex.kind]);b.setAttribute("data-spark-ex",ex.id);b.setAttribute("data-spark-latest143",latest?"correct":done?"review":"new");b.onclick=function(){openSparkLab(ex.id);};section.appendChild(b);});root.appendChild(section);
   }
 
   function pyData() { return (SEED.pylab || { exercises: [] }); }
@@ -5624,7 +6029,7 @@
   function pyRamas(ex) {
     var d = (state.py.done || {})[ex.id] || {};
     var p = [];
-    if (ex.variatie && !d.v) p.push("variația");
+    if (ex.variatie && !d.v) p.push(__t("variația"));
     if (ex.decizie && d.d === undefined) p.push("justificarea");
     return p;
   }
@@ -5640,25 +6045,25 @@
     var body = $("#lab-body");
     body.innerHTML = "";
     $("#lab-fb").hidden = true;
-    $("#lab-cap").textContent = "Laborator Python";
-    body.appendChild(scheletLaborator("Se pregătește motorul Python…"));
+    $("#lab-cap").textContent = __t("Laborator Python");
+    body.appendChild(scheletLaborator(__t("Se pregătește motorul Python…")));
     $("#lab-go").disabled = true;
     pyCur = ex;
     labCur = null;
     window.PYLAB.load().then(function () {
       if (pyCur !== ex) return;
       body.innerHTML = "";
-      $("#lab-cap").textContent = "Python · " + ex.cap;
+      $("#lab-cap").textContent = __t("Python · ") + ex.cap;
       pyMount(body, ex, pyApi(ex));
       $("#lab-scroll").scrollTop = 0;
     }, function () {
       if (pyCur !== ex) return;
       body.innerHTML = "";
-      body.appendChild(el("div", "ls-term", "Motorul Python nu pornește"));
+      body.appendChild(el("div", "ls-term", __t("Motorul Python nu pornește")));
       body.appendChild(el("p", "muted",
-        "Laboratorul Python are nevoie de un interpretor care rulează în pagină. " +
-        "Pe acest WebView nu a pornit. Restul aplicației funcționează normal."));
-      setFootLab("Închide", true, closePyLab);
+        __t("Laboratorul Python are nevoie de un interpretor care rulează în pagină. ") +
+        __t("Pe acest WebView nu a pornit. Restul aplicației funcționează normal.")));
+      setFootLab(__t("Închide"), true, closePyLab);
     });
     return true;
   }
@@ -5671,7 +6076,7 @@
         fb.hidden = false;
         fb.className = "ls-fb " + (ok ? "good" : "bad");
         fb.innerHTML = "";
-        fb.appendChild(el("b", null, titlu || (ok ? "Toate testele trec." : "Încă nu.")));
+        fb.appendChild(el("b", null, titlu || (ok ? __t("Toate testele trec.") : __t("Încă nu."))));
         fb.appendChild(el("span", null, text));
       },
       onSolved: function () {
@@ -5698,7 +6103,7 @@
   /** Blocul cu datele exercițiului, pliat: lung, dar trebuie să-l poți citi. */
   function pyDateBloc(date) {
     var d = el("details", "pydate");
-    d.appendChild(el("summary", null, "Datele exercițiului"));
+    d.appendChild(el("summary", null, __t("Datele exercițiului")));
     var pre = el("pre", "mono pycod");
     pre.textContent = date;
     d.appendChild(pre);
@@ -5714,7 +6119,7 @@
     b.appendChild(ico("tinta", "diag-ico"));
     var m = el("div", "diag-m");
     m.appendChild(el("div", "diag-t",
-      gasite.length === 1 ? "Am găsit problema" : "Am găsit două probleme"));
+      gasite.length === 1 ? __t("Am găsit problema") : __t("Am găsit două probleme")));
     gasite.forEach(function (g) {
       var p = el("div", "md diag-p");
       p.innerHTML = renderMd(g.mesaj);
@@ -5738,7 +6143,7 @@
    */
   function decizieMount(host, dec, setFoot, onDone) {
     var ales = null, raspuns = false;
-    host.appendChild(el("div", "lab-lbl", "Justifică decizia"));
+    host.appendChild(el("div", "lab-lbl", __t("Justifică decizia")));
     var q = el("div", "dec-q");
     q.innerHTML = renderMd(dec.intrebare);
     host.appendChild(q);
@@ -5754,7 +6159,7 @@
         ales = i;
         var all = lista.querySelectorAll(".dec-o");
         for (var k = 0; k < all.length; k++) all[k].classList.toggle("sel", k === i);
-        setFoot("Verifică", true, verifica);
+        setFoot(__t("Verifică"), true, verifica);
       };
       lista.appendChild(b);
     });
@@ -5776,7 +6181,7 @@
       host.appendChild(exp);
       onDone(corect);
     }
-    setFoot("Verifică", false, verifica);
+    setFoot(__t("Verifică"), false, verifica);
   }
 
   function pyMount(host, ex, api) {
@@ -5795,7 +6200,7 @@
       save(immediate!==false);
     }
 
-    var kicker = el("div", "ls-kicker", "Python · " + ex.cap);
+    var kicker = el("div", "ls-kicker", __t("Python · ") + ex.cap);
     host.appendChild(kicker);
     host.appendChild(el("div", "ls-term", ex.titlu));
     host.appendChild(el("div", "ls-sub", ex.concepte));
@@ -5829,14 +6234,14 @@
     ta.autocomplete = "off";
     ta.value = (state.py.draft && state.py.draft[ex.id]) || ex.starter || "";
     var codeNote=el("p","muted py-code-status143");codeNote.setAttribute("aria-live","polite");
-    function codeStatusText(){codeNote.textContent=codeStatus==="passed"?"Codul actual a trecut testele pentru "+(codePhase==="variatie"?"variație.":"cerința de bază."):codeStatus==="failed"?"Codul actual nu trece verificarea. Rezolvările anterioare rămân în istoric.":"Ciorna curentă trebuie verificată înainte de continuare. Rezolvările anterioare rămân în istoric.";codeNote.setAttribute("data-python-code-status143",codeStatus);codeNote.setAttribute("data-python-code-phase143",codePhase);}
+    function codeStatusText(){codeNote.textContent=codeStatus==="passed"?__t("Codul actual a trecut testele pentru ")+(codePhase==="variatie"?__t("variație."):__t("cerința de bază.")):codeStatus==="failed"?__t("Codul actual nu trece verificarea. Rezolvările anterioare rămân în istoric."):__t("Ciorna curentă trebuie verificată înainte de continuare. Rezolvările anterioare rămân în istoric.");codeNote.setAttribute("data-python-code-status143",codeStatus);codeNote.setAttribute("data-python-code-phase143",codePhase);}
     ta.oninput = function () {
       if(faza==="gata")faza=codePhase;
       codeStatus="unverified";rez.innerHTML="";$("#lab-fb").hidden=true;$("#ls-fb").hidden=true;codeStatusText();
       state.py.draft = state.py.draft || {};
       state.py.draft[ex.id] = ta.value;
       remember(faza,false);
-      api.setFoot("Rulează testele", ta.value.trim().length > 0, ruleaza);
+      api.setFoot(__t("Rulează testele"), ta.value.trim().length > 0, ruleaza);
     };
     // Tab inserează indentare, nu mută focusul: scrii Python, ai nevoie de ea.
     ta.onkeydown = function (e) {
@@ -5851,14 +6256,14 @@
     zona.appendChild(codeNote);codeStatusText();
 
     var bar = el("div", "lab-bar");
-    var reset = el("button", "btn mini ghost", "Resetează");
+    var reset = el("button", "btn mini ghost", __t("Resetează"));
     reset.onclick = function () {
       ta.value = (codePhase==="variatie" && ex.variatie.starter) || ex.starter || "";
       ta.oninput();
     };
     bar.appendChild(reset);
 
-    var hintBtn = el("button", "btn mini ghost hintbtn", "Dă-mi un indiciu");
+    var hintBtn = el("button", "btn mini ghost hintbtn", __t("Dă-mi un indiciu"));
     hintBtn.hidden = true;
     hintBtn.onclick = function () {
       var h = indiciiSursa()[indicii];
@@ -5882,11 +6287,11 @@
           var picate = r.teste.filter(function (x) { return !x.ok; });
           ce = picate.length
             ? picate.map(function (x) { return "- " + x.nume + ": " + x.motiv; }).join("\n")
-            : "Toate testele trec deja.";
+            : __t("Toate testele trec deja.");
         }
         return promptLaborator(
           { titlu: ex.titlu, task: (codePhase === "variatie" ? ex.variatie.enunt : ex.task),
-            date: t.date }, ta.value, ce, "Python");
+            date: t.date }, ta.value, ce, __t("Python"));
       }));
     }
     zona.appendChild(bar);
@@ -5900,10 +6305,10 @@
       faza = "variatie";
       codePhase="variatie";codeStatus="unverified";codeStatusText();
       incercari = 0; indicii = 0;
-      kicker.textContent = "Python · " + ex.cap + " · variație";
+      kicker.textContent = __t("Python · ") + ex.cap + __t(" · variație");
       // antetul ecranului de laborator, când suntem în el (nu și în lecție)
       var cap = document.getElementById("lab-cap");
-      if (cap && !$("#lab").hidden) cap.textContent = "Python · " + ex.cap + " · variație";
+      if (cap && !$("#lab").hidden) cap.textContent = __t("Python · ") + ex.cap + __t(" · variație");
       t.innerHTML = renderMd(ex.variatie.enunt);
       var nou = pyDateBloc(ex.variatie.date);
       host.replaceChild(nou, dateBloc);
@@ -5912,7 +6317,7 @@
       hintBtn.hidden = true;
       $("#lab-fb").hidden = true;
       if (!$("#ls-fb").hidden) $("#ls-fb").hidden = true;
-      api.setFoot("Rulează testele", ta.value.trim().length > 0, ruleaza);
+      api.setFoot(__t("Rulează testele"), ta.value.trim().length > 0, ruleaza);
       remember("variatie");
       adu_in_vedere(host, host.firstChild || host);
     }
@@ -5927,9 +6332,9 @@
         // bara de jos trebuie să vorbească despre răspuns, nu despre testele
         // trecute acum două ecrane
         api.feedback(corect,
-          corect ? "Ai ales motivul potrivit."
-                 : "Argumentul ăsta sună plauzibil, dar nu e cel care decide.",
-          corect ? "Exact." : "Nu asta decide.");
+          corect ? __t("Ai ales motivul potrivit.")
+                 : __t("Argumentul ăsta sună plauzibil, dar nu e cel care decide."),
+          corect ? __t("Exact.") : __t("Nu asta decide."));
         pyMarcheaza();
         incheie();
       });
@@ -5944,7 +6349,7 @@
       var exp = el("div", "md hint");
       exp.innerHTML = renderMd(ex.explain || "");
       rez.appendChild(exp);
-      api.setFoot("Continuă", true, function () { api.onSolved(); });
+      api.setFoot(__t("Continuă"), true, function () { api.onSolved(); });
     }
 
     function pyMarcheaza() {
@@ -5955,19 +6360,19 @@
       hintBtn.hidden = true;
 
       if (faza === "baza") {
-        api.feedback(true, "Soluția ta respectă toate criteriile exercițiului.");
+        api.feedback(true, __t("Soluția ta respectă toate criteriile exercițiului."));
         if (!pyIsDone(ex.id)) pyMarcheaza();
         remember("baza-rezolvata");
         if (ex.variatie) {
           var n = el("div", "md hint");
           n.innerHTML = renderMd(
-            "**Acum schimbăm cerința.** Codul tău rămâne pe ecran: " +
-            "adaptează-l, nu-l rescrie de la zero.");
+            __t("**Acum schimbăm cerința.** Codul tău rămâne pe ecran: ") +
+            __t("adaptează-l, nu-l rescrie de la zero."));
           rez.appendChild(n);
-          api.setFoot("Vezi variația", true, treciLaVariatie);
+          api.setFoot(__t("Vezi variația"), true, treciLaVariatie);
           return;
         }
-        if (ex.decizie && dCorecta===null) { api.setFoot("Justifică decizia", true, treciLaDecizie); return; }
+        if (ex.decizie && dCorecta===null) { api.setFoot(__t("Justifică decizia"), true, treciLaDecizie); return; }
         pyMarcheaza();
         incheie();
         return;
@@ -5975,22 +6380,25 @@
 
       if (faza === "variatie") {
         vFacuta = true;
-        api.feedback(true, "Merge și pe cerința schimbată.");
+        api.feedback(true, __t("Merge și pe cerința schimbată."));
         var ev = el("div", "md hint");
         ev.innerHTML = renderMd(ex.variatie.explain || "");
         rez.appendChild(ev);
         pyMarcheaza();
         remember("variatie-rezolvata");
-        if (ex.decizie && dCorecta===null) { api.setFoot("Justifică decizia", true, treciLaDecizie); return; }
+        if (ex.decizie && dCorecta===null) { api.setFoot(__t("Justifică decizia"), true, treciLaDecizie); return; }
         incheie();
       }
     }
 
-    function ruleaza() {
+    async function ruleaza() {
       if(faza==="gata")faza=codePhase;
       incercari++;
       remember(faza);
-      var r = window.PYLAB.verifica(tinta(), ta.value);
+      rez.setAttribute("aria-busy", "true");
+      // 1.62 (A6): în shell-ul servit prin http(s) codul rulează într-un Worker, oprit după 8 s.
+      var r = await window.PYLAB.call("verifica", [tinta(), ta.value]);
+      rez.removeAttribute("aria-busy");
       rez.innerHTML = "";
 
       if (r.err) {
@@ -5999,13 +6407,13 @@
         // să arătăm douăsprezece teste picate pentru o paranteză lipsă.
         var box = el("div", "pyerr");
         box.appendChild(el("div", "lab-lbl", r.faza === "sintaxa"
-          ? "Codul nu se compilează" : "Codul a dat o eroare"));
+          ? __t("Codul nu se compilează") : __t("Codul a dat o eroare")));
         var pre = el("pre", "mono", r.err);
         box.appendChild(pre);
         rez.appendChild(box);
         api.feedback(false, r.faza === "sintaxa"
-          ? "Verifică sintaxa: indentarea, parantezele, două puncte la final de linie."
-          : "Codul s-a oprit cu o eroare înainte să ajungă la teste.");
+          ? __t("Verifică sintaxa: indentarea, parantezele, două puncte la final de linie.")
+          : __t("Codul s-a oprit cu o eroare înainte să ajungă la teste."));
         if (indicii < indiciiSursa().length) hintBtn.hidden = false;
         return;
       }
@@ -6015,11 +6423,11 @@
       // Sondele sunt scrise pentru setul de date al exercițiului de bază, deci
       // nu se rulează pe variație, unde datele sunt altele.
       if (trecute < r.teste.length && codePhase === "baza" && (ex.diagnostic || []).length) {
-        var gasite = window.PYLAB.diagnostic(
-          { date: ex.date, diagnostic: ex.diagnostic }, ta.value);
+        var gasite = await window.PYLAB.call("diagnostic", [
+          { date: ex.date, diagnostic: ex.diagnostic }, ta.value]);
         if (gasite.length) rez.appendChild(cutieDiagnostic(gasite.slice(0, 2)));
       }
-      rez.appendChild(el("div", "lab-lbl", "Teste: " + trecute + "/" + r.teste.length));
+      rez.appendChild(el("div", "lab-lbl", __t("Teste: ") + trecute + "/" + r.teste.length));
       var lista = el("div", "pyteste");
       r.teste.forEach(function (x) {
         var row = el("div", "pytest " + (x.ok ? "ok" : "rau"));
@@ -6033,20 +6441,20 @@
       rez.appendChild(lista);
 
       if (r.log) {
-        rez.appendChild(el("div", "lab-lbl", "Ce ai tipărit"));
+        rez.appendChild(el("div", "lab-lbl", __t("Ce ai tipărit")));
         var lg = el("pre", "mono pycod", r.log);
         rez.appendChild(lg);
       }
 
       if (trecute === r.teste.length) gata();
       else {
-        api.feedback(false, (r.teste.length - trecute) + " din " + r.teste.length +
-                            " teste nu trec încă.");
+        api.feedback(false, (r.teste.length - trecute) + __t(" din ") + r.teste.length +
+                            __t(" teste nu trec încă."));
         if (indicii < indiciiSursa().length) hintBtn.hidden = false;
       }
     }
 
-    api.setFoot("Rulează testele", ta.value.trim().length > 0, ruleaza);
+    api.setFoot(__t("Rulează testele"), ta.value.trim().length > 0, ruleaza);
     var resumePhase=priorWork.phase;
     if(resumePhase && resumePhase!=="gata"){
       vFacuta=!!priorWork.vDone;dCorecta=priorWork.dCorrect===true?true:priorWork.dCorrect===false?false:null;
@@ -6075,7 +6483,7 @@
 
   function renderPyPath(root) {
     var ex = pyAll();
-    if (!ex.length) { root.appendChild(el("p", "muted center", "Laboratorul Python e gol.")); return; }
+    if (!ex.length) { root.appendChild(el("p", "muted center", __t("Laboratorul Python e gol."))); return; }
     var done = ex.filter(function (x) { return pyComplet(x); }).length;
     var teste = ex.reduce(function (s, e) {
       return s + e.teste.length + ((e.variatie && e.variatie.teste) || []).length;
@@ -6084,16 +6492,16 @@
     var hero = el("div", "hero");
     var l = el("div", "hero-l");
     l.appendChild(el("div", "hero-num", done + "/" + ex.length));
-    l.appendChild(el("div", "hero-lbl", "laboratoare duse până la capăt"));
+    l.appendChild(el("div", "hero-lbl", __t("laboratoare duse până la capăt")));
     hero.appendChild(l);
     var r = el("div", "hero-r");
-    r.appendChild(el("div", "hero-sub", teste + " de teste automate"));
+    r.appendChild(el("div", "hero-sub", teste + __t(" de teste automate")));
     hero.appendChild(r);
     root.appendChild(hero);
 
     var urm = pyNext();
     var cta = el("button", "btn big primary",
-                 urm ? "Continuă în laborator" : "Tot laboratorul e rezolvat");
+                 urm ? __t("Continuă în laborator") : __t("Tot laboratorul e rezolvat"));
     cta.id = "btn-py";
     cta.disabled = !urm;
     cta.onclick = function () { if (urm) openPyLab(urm.id); };
@@ -6106,8 +6514,8 @@
       var head = el("div", "deck-h");
       head.appendChild(ico("terminal", "deck-ico"));
       var meta = el("div", "deck-meta");
-      meta.appendChild(el("div", "deck-name", "Python · " + c.cap));
-      meta.appendChild(el("div", "deck-desc", c.done + "/" + c.ex.length + " rezolvate"));
+      meta.appendChild(el("div", "deck-name", __t("Python · ") + c.cap));
+      meta.appendChild(el("div", "deck-desc", c.done + "/" + c.ex.length + __t(" rezolvate")));
       head.appendChild(meta);
       card.appendChild(head);
       var pb = el("div", "pbar");
@@ -6127,8 +6535,8 @@
         var m = el("div", "exrow-m");
         m.appendChild(el("div", "exrow-t", e.titlu));
         m.appendChild(el("div", "exrow-s", gata2 && !complet
-          ? pyRamas(e).join(" · ") + " de făcut"
-          : e.teste.length + " teste · " + e.concepte));
+          ? pyRamas(e).join(" · ") + __t(" de făcut")
+          : e.teste.length + __t(" teste · ") + e.concepte));
         row.appendChild(m);
         row.setAttribute("data-pyex", e.id);
         row.onclick = function () { openPyLab(e.id); };
@@ -6138,15 +6546,15 @@
     });
 
     var nota = el("div", "unit");
-    nota.appendChild(el("div", "deck-name", "Despre PySpark"));
+    nota.appendChild(el("div", "deck-name", __t("Despre PySpark")));
     var p = el("div", "md muted");
     p.innerHTML = renderMd(
-      "În acest laborator rulezi Python local, cu teste și variații. Buclelor Python li se aplică o limită de pași și timp; operațiile interne foarte mari pot necesita repornirea aplicației. " +
-      "Conceptele Spark se exersează și prin date mici, planuri și studii de caz, " +
-      "iar exemplele marcate Spark cer un mediu Spark pentru execuție.\n\n" +
-      "Pentru chei, cardinalitatea join-urilor și intervale temporale poți folosi " +
-      "și exercițiile SQL din capitolul **Integritate**. " +
-      "Laboratoarele **Timp** și **Reluare** verifică politici de întârziere și efecte repetate.");
+      __t("În acest laborator rulezi Python local, cu teste și variații. Buclelor Python li se aplică o limită de pași și timp; operațiile interne foarte mari pot necesita repornirea aplicației. ") +
+      __t("Conceptele Spark se exersează și prin date mici, planuri și studii de caz, ") +
+      __t("iar exemplele marcate Spark cer un mediu Spark pentru execuție.\n\n") +
+      __t("Pentru chei, cardinalitatea join-urilor și intervale temporale poți folosi ") +
+      __t("și exercițiile SQL din capitolul **Integritate**. ") +
+      __t("Laboratoarele **Timp** și **Reluare** verifică politici de întârziere și efecte repetate."));
     nota.appendChild(p);
     root.appendChild(nota);
     addLabSearch(root,"python",ex);
@@ -6156,21 +6564,21 @@
   function renderChallenge141(root, trackIds) {
     var pack=SEED.practice141 || {}, tracks=(pack.tracks || []).filter(function(t){return trackIds.indexOf(t.id)>=0;}), all=pack.questions || [];
     if(!tracks.length || !all.length)return;
-    var box=el("section","unit kata-hub141");box.setAttribute("aria-label","Kata practice");
+    var box=el("section","unit kata-hub141");box.setAttribute("aria-label",__t("Kata practice"));
     var head=el("div","deck-h");head.appendChild(ico("terminal","deck-ico"));var meta=el("div","deck-meta");
-    meta.appendChild(el("div","deck-name","Kata · provocări de interviu"));
+    meta.appendChild(el("div","deck-name",__t("Kata · provocări de interviu")));
     var visible=all.filter(function(q){return trackIds.indexOf(q.track)>=0;}),solved=visible.filter(function(q){return state.assessments[q.id] && state.assessments[q.id].correct;}).length;
-    meta.appendChild(el("div","deck-desc",solved+" / "+visible.length+" rezolvate · exerciții originale cu feedback imediat"));head.appendChild(meta);box.appendChild(head);
-    box.appendChild(el("p","muted","SQL și Python se pot rula în laborator. Pentru pandas, Polars și PySpark, aceste kata verifică raționamentul asupra codului; bibliotecile nu sunt instalate în aplicația offline."));
+    meta.appendChild(el("div","deck-desc",solved+" / "+visible.length+__t(" rezolvate · exerciții originale cu feedback imediat")));head.appendChild(meta);box.appendChild(head);
+    box.appendChild(el("p","muted",__t("SQL și Python se pot rula în laborator. Pentru pandas, Polars și PySpark, aceste kata verifică raționamentul asupra codului; bibliotecile nu sunt instalate în aplicația offline.")));
     tracks.forEach(function(track){
       var items=all.filter(function(q){return q.track===track.id;}),done=items.filter(function(q){return state.assessments[q.id] && state.assessments[q.id].correct;}).length;
       var group=el("div","kata-track141");var row=el("div","kata-track-head141");var title=el("div");title.appendChild(el("strong",null,track.name));title.appendChild(el("small","muted",track.level+" · "+track.engine));row.appendChild(title);
-      var start=el("button","btn mini primary",done===items.length?"Reia · "+items.length:"Începe · "+items.length);start.setAttribute("data-kata-start141",track.id);start.onclick=function(){var pending=items.filter(function(q){return !(state.assessments[q.id] && state.assessments[q.id].correct);});var chosen=pending.length?pending:items;startRun(chosen.map(function(q){return {type:"exam",q:q,exam:"kata141"};}),{titlu:"Kata · "+track.name});};row.appendChild(start);group.appendChild(row);
+      var start=el("button","btn mini primary",done===items.length?__t("Reia · ")+items.length:__t("Începe · ")+items.length);start.setAttribute("data-kata-start141",track.id);start.onclick=function(){var pending=items.filter(function(q){return !(state.assessments[q.id] && state.assessments[q.id].correct);});var chosen=pending.length?pending:items;startRun(chosen.map(function(q){return {type:"exam",q:q,exam:"kata141"};}),{titlu:__t("Kata · ")+track.name});};row.appendChild(start);group.appendChild(row);
       var progress=el("div","pbar");var fill=el("div","pbar-f");fill.style.width=(items.length?done/items.length*100:0)+"%";progress.appendChild(fill);group.appendChild(progress);
-      var details=el("details","kata-list141");details.appendChild(el("summary",null,"Vezi provocările · "+done+"/"+items.length+" rezolvate"));
-      items.forEach(function(q){var solved=state.assessments[q.id] && state.assessments[q.id].correct;var open=el("button","exrow"+(solved?" done":""));open.setAttribute("data-kata-item141",q.id);open.appendChild(ico(solved?"bifa":"joaca","exrow-ico"));var desc=el("div","exrow-m");desc.appendChild(el("div","exrow-t",q.title));desc.appendChild(el("div","exrow-s",q.level));open.appendChild(desc);open.onclick=function(){startRun([{type:"exam",q:q,exam:"kata141"}],{titlu:"Kata · "+track.name});};details.appendChild(open);});group.appendChild(details);box.appendChild(group);
+      var details=el("details","kata-list141");details.appendChild(el("summary",null,__t("Vezi provocările · ")+done+"/"+items.length+__t(" rezolvate")));
+      items.forEach(function(q){var solved=state.assessments[q.id] && state.assessments[q.id].correct;var open=el("button","exrow"+(solved?" done":""));open.setAttribute("data-kata-item141",q.id);open.appendChild(ico(solved?"bifa":"joaca","exrow-ico"));var desc=el("div","exrow-m");desc.appendChild(el("div","exrow-t",q.title));desc.appendChild(el("div","exrow-s",q.level));open.appendChild(desc);open.onclick=function(){startRun([{type:"exam",q:q,exam:"kata141"}],{titlu:__t("Kata · ")+track.name});};details.appendChild(open);});group.appendChild(details);box.appendChild(group);
     });
-    var refs=el("p","kata-source141");refs.innerHTML='Format de antrenament inspirat de planurile de studiu și kata publice. Enunțurile din aplicație sunt originale. <a href="https://leetcode.com/studyplan/top-sql-50/" target="_blank" rel="noopener noreferrer">LeetCode SQL 50</a> · <a href="https://www.codewars.com/kata/sql" target="_blank" rel="noopener noreferrer">Codewars SQL kata</a> · <a href="https://www.codechef.com/practice" target="_blank" rel="noopener noreferrer">CodeChef Practice</a>.';box.appendChild(refs);root.appendChild(box);
+    var refs=el("p","kata-source141");refs.innerHTML=__t('Format de antrenament inspirat de planurile de studiu și kata publice. Enunțurile din aplicație sunt originale. <a href="https://leetcode.com/studyplan/top-sql-50/" target="_blank" rel="noopener noreferrer">LeetCode SQL 50</a> · <a href="https://www.codewars.com/kata/sql" target="_blank" rel="noopener noreferrer">Codewars SQL kata</a> · <a href="https://www.codechef.com/practice" target="_blank" rel="noopener noreferrer">CodeChef Practice</a>.');box.appendChild(refs);root.appendChild(box);
   }
 
   // ---------------------------------------------------------------- Scenarii
@@ -6226,15 +6634,15 @@
     var m = null;
     scenData().modules.forEach(function (x) { if (x.id === mid) m = x; });
     return startRun(lista.map(function (s) { return { type: "scen", sc: s, pas: 0 }; }),
-                    { titlu: m ? m.nume : "Scenarii" });
+                    { titlu: m ? m.nume : __t("Scenarii") });
   }
 
   // ---------------------------------------------------------------- UI: traseul de scenarii
   function renderScenPath(root) {
     var mods = scenModules();
     var matchesFilter = contentFilters(root, "scenarios-filter", function () { renderLearn(); }, true);
-    var search = el("input"); search.type = "search"; search.placeholder = "Caută în scenarii…";
-    search.id = "scenarios-search"; search.setAttribute("aria-label", "Caută în scenarii");
+    var search = el("input"); search.type = "search"; search.placeholder = __t("Caută în scenarii…");
+    search.id = "scenarios-search"; search.setAttribute("aria-label", __t("Caută în scenarii"));
     var searchText = (contentFilterState["scenarios-filter"] || {}).query || "";
     search.value = searchText;
     search.oninput = function () { var pos=search.selectionStart;contentFilterState["scenarios-filter"].query = search.value;renderLearn();var fresh=$("#scenarios-search");fresh.focus();if(pos!==null)fresh.setSelectionRange(pos,pos); };
@@ -6243,25 +6651,25 @@
       var filtered = m.sc.filter(function (s) { return matchesFilter(s) && (!searchText || searchKey(JSON.stringify(s)).indexOf(searchKey(searchText)) >= 0); });
       return { mod: m.mod, sc: filtered, done: filtered.filter(function (s) { return scenIsDone(s.id); }).length };
     }).filter(function (m) { return m.sc.length > 0; });
-    var visible=mods.reduce(function(n,m){return n+m.sc.length;},0);root.appendChild(el("p","muted",visible+" / "+scenAll().length+" scenarii pentru selecția curentă"));
-    if (!mods.length) { root.appendChild(el("p", "muted center", "Niciun scenariu pentru selecția aceasta."));var clear=el("button","btn secondary","Șterge filtrele");clear.id="scenarios-clear";clear.onclick=function(){contentFilterState["scenarios-filter"]={};renderLearn();};root.appendChild(clear);return; }
+    var visible=mods.reduce(function(n,m){return n+m.sc.length;},0);root.appendChild(el("p","muted",visible+" / "+scenAll().length+__t(" scenarii pentru selecția curentă")));
+    if (!mods.length) { root.appendChild(el("p", "muted center", __t("Niciun scenariu pentru selecția aceasta.")));var clear=el("button","btn secondary",__t("Șterge filtrele"));clear.id="scenarios-clear";clear.onclick=function(){contentFilterState["scenarios-filter"]={};renderLearn();};root.appendChild(clear);return; }
     var tot = scenAll().length;
     var gata = scenAll().filter(function (s) { return scenIsDone(s.id); }).length;
 
     var hero = el("div", "hero");
     var l = el("div", "hero-l");
     l.appendChild(el("div", "hero-num", gata + "/" + tot));
-    l.appendChild(el("div", "hero-lbl", "scenarii rezolvate"));
+    l.appendChild(el("div", "hero-lbl", __t("scenarii rezolvate")));
     hero.appendChild(l);
     var r = el("div", "hero-r");
-    r.appendChild(el("div", "hero-sub", "concepte, nu unelte"));
+    r.appendChild(el("div", "hero-sub", __t("concepte, nu unelte")));
     hero.appendChild(r);
     root.appendChild(hero);
 
     var urm = null;
     mods.some(function (m) { return m.sc.some(function (s) { if (!scenIsDone(s.id)) { urm = s; return true; } return false; }); });
     var cta = el("button", "btn big primary",
-                 urm ? "Continuă cu scenariile" : "Toate scenariile sunt rezolvate");
+                 urm ? __t("Continuă cu scenariile") : __t("Toate scenariile sunt rezolvate"));
     cta.id = "btn-scen";
     cta.disabled = !urm;
     cta.onclick = function () { if (urm) startRun([{ type: "scen", sc: urm, pas: 0 }], {titlu: urm.titlu}); };
@@ -6283,10 +6691,10 @@
       pb.appendChild(pf);
       card.appendChild(pb);
 
-      card.appendChild(el("div", "mod-final", "La final: " + m.mod.final));
+      card.appendChild(el("div", "mod-final", __t("La final: ") + m.mod.final));
       card.appendChild(el("div", "mod-sursa", m.mod.sursa));
 
-      var go = el("button", "btn mini", m.done ? (m.done === m.sc.length ? "Reia" : "Continuă") : "Începe");
+      var go = el("button", "btn mini", m.done ? (m.done === m.sc.length ? __t("Reia") : __t("Continuă")) : __t("Începe"));
       go.setAttribute("data-mod", m.mod.id);
       go.onclick = function () { startRun(m.sc.map(function (s) { return {type:"scen",sc:s,pas:0}; }), {titlu:m.mod.nume}); };
       var bar = el("div", "mod-bar");
@@ -6295,12 +6703,12 @@
       card.appendChild(bar);
       var choose = el("details");
       choose.style.marginTop = "12px";
-      var summary = el("summary", "muted", "Alege sau reia un scenariu");
+      var summary = el("summary", "muted", __t("Alege sau reia un scenariu"));
       summary.style.cursor = "pointer";
       choose.appendChild(summary);
       m.sc.forEach(function (scenario) {
         var pick = el("button", "btn mini ghost", scenario.titlu +
-          (scenIsDone(scenario.id) ? " · rezolvat" : ""));
+          (scenIsDone(scenario.id) ? __t(" · rezolvat") : ""));
         pick.type = "button";
         pick.style.cssText = "width:100%;text-align:left;margin-top:7px";
         pick.setAttribute("data-scenario", scenario.id);
@@ -6315,7 +6723,7 @@
   }
 
   // ---------------------------------------------------------------- UI: traseu
-  var learnTab = "paths";
+  var learnTab = "map";
 
   // ------------------------------------------------- certificări
   function examene() { return (window.SEED.certificari || []); }
@@ -6357,14 +6765,15 @@
     var t = testExamen(id).filter(function (q) {
       return (!domain || q.dom === domain || (q.domains || []).indexOf(domain) >= 0) && (!provenance || (q.provenance || {}).kind===provenance);
     });
-    if (mode === "mistakes") t = t.filter(function (q) {
-      return state.assessments[q.id] && !state.assessments[q.id].correct;
-    });
+    if (mode === "mistakes") { var seen164 = {}; t = t.filter(function (q) {
+      var r = examResult162(q), k = canonQ164(q.id); if (!r || r.correct || seen164[k]) return false; seen164[k] = true; return true;
+    }); }
     if (mode === "short") t = shuffle(t.slice()).slice(0, 10);
-    if (!t.length) { toast(mode === "mistakes" ? "Nu ai greșeli de recapitulat pentru selecția aceasta." : "Nicio întrebare pentru selecția aceasta."); return false; }
+    else if (mode === "all" && !domain) t = shuffle(t.slice()); // „toate” amestecă domeniile
+    if (!t.length) { toast(mode === "mistakes" ? __t("Nu ai greșeli de recapitulat pentru selecția aceasta.") : __t("Nicio întrebare pentru selecția aceasta.")); return false; }
     prepareRelatedRun129();
     return startRun(t.map(function (q) { return { type: "exam", q: q, exam: id }; }),
-             { titlu: "Test de probă · " + (examenById(id) || {}).cod });
+             { titlu: __t("Test de probă · ") + (examenById(id) || {}).cod });
   }
 
   function startCertificateStudy143(id){
@@ -6375,18 +6784,18 @@
     var reads=state.settings.courseRead143 || {},careerReads=state.settings.careerRead142 || {};
     if(lessons.length){deschideLectie(lessons.filter(function(l){return !reads[l.id] && !careerReads[l.id];})[0] || lessons[0]);return true;}
     if(testExamen(id).length)return startExamPractice(id,"short","");
-    toast("Certificarea nu are încă materiale locale disponibile. Consultă resursa oficială din catalog.");return false;
+    toast(__t("Certificarea nu are încă materiale locale disponibile. Consultă resursa oficială din catalog."));return false;
   }
 
   function renderCertPath(root) {
     var ex = examene();
     if (!ex.length) {
-      root.appendChild(gol("insigna", "Nicio certificare",
-        "Unitățile de examen nu au fost încărcate."));
+      root.appendChild(gol("insigna", __t("Nicio certificare"),
+        __t("Unitățile de examen nu au fost încărcate.")));
       return;
     }
     root.appendChild(el("p", "muted cert-start-note141",
-      "Alege certificarea și pornește direct. Progresul tău rămâne salvat între sesiuni."));
+      __t("Alege certificarea și pornește direct. Progresul tău rămâne salvat între sesiuni.")));
 
     ex.forEach(function (e) {
       var p = progresExamen(e.id);
@@ -6402,13 +6811,13 @@
       titlu.appendChild(el("span", null, e.scurt));
       txt.appendChild(titlu);
       txt.appendChild(el("div", "muted exam-sub",
-        (e.furnizor ? e.furnizor + " · " : "") + (reading145 ? reading145.read+"/"+reading145.total+" lecții parcurse" : p.total+" carduri"+(p.stiute?" · "+p.stiute+" știute":""))));
+        (e.furnizor ? e.furnizor + " · " : "") + (reading145 ? reading145.read+"/"+reading145.total+__t(" lecții parcurse") : p.total+__t(" carduri")+(p.stiute?" · "+p.stiute+__t(" știute"):""))));
       top.appendChild(txt);
       row.appendChild(top);
 
       if (e.deCe) row.appendChild(el("div", "muted exam-dece", e.deCe));
       var currentResource=((SEED.career142 || {}).resources || []).filter(function(r){return r.id===e.id;})[0];
-      if(currentResource){row.appendChild(el("p","career-resource-status142",careerResourceStatus142(currentResource)));row.appendChild(el("p","muted",currentResource.note));appendLearningSources(row,[["Verifică sursa oficială curentă",currentResource.guideUrl || currentResource.url]]);}
+      if(currentResource){row.appendChild(el("p","career-resource-status142",careerResourceStatus142(currentResource)));row.appendChild(el("p","muted",currentResource.note));appendLearningSources(row,[[__t("Verifică sursa oficială curentă"),currentResource.guideUrl || currentResource.url]]);}
 
       var bara = el("div", "progress");
       var umplut = el("div");
@@ -6417,25 +6826,25 @@
       row.appendChild(bara);
 
       var actions=el("div","cert-actions141");
-      var begin=el("button","btn primary cert-begin141",(reading145 ? reading145.read : p.stiute) ? "Continuă învățarea" : "Începe învățarea");
+      var begin=el("button","btn primary cert-begin141",(reading145 ? reading145.read : p.stiute) ? __t("Continuă învățarea") : __t("Începe învățarea"));
       begin.setAttribute("data-cert-start141",e.id);begin.disabled=!p.total && !materiale(e.id).lectii.length && !testExamen(e.id).length;begin.onclick=function(){startCertificateStudy143(e.id);};actions.appendChild(begin);
-      if(begin.disabled)row.appendChild(el("p","muted","Materialele locale sunt în curs de pregătire; resursa oficială rămâne disponibilă."));
-      var details=el("button","btn mini ghost cert-details141","Programa și detalii");details.setAttribute("data-cert-details141",e.id);details.onclick=function(){deschideExamen(e.id);};actions.appendChild(details);
+      if(begin.disabled)row.appendChild(el("p","muted",__t("Materialele locale sunt în curs de pregătire; resursa oficială rămâne disponibilă.")));
+      var details=el("button","btn mini ghost cert-details141",__t("Programa și detalii"));details.setAttribute("data-cert-details141",e.id);details.onclick=function(){deschideExamen(e.id);};actions.appendChild(details);
       var questions=testExamen(e.id);
-      if(questions.length){var quiz=el("button","btn mini secondary","Test scurt · "+Math.min(10,questions.length));quiz.setAttribute("data-cert-test141",e.id);quiz.onclick=function(){startExamPractice(e.id,"short","");};actions.appendChild(quiz);}
+      if(questions.length){var quiz=el("button","btn mini secondary",__t("Test scurt · ")+Math.min(10,questions.length));quiz.setAttribute("data-cert-test141",e.id);quiz.onclick=function(){startExamPractice(e.id,"short","");};actions.appendChild(quiz);}
       row.appendChild(actions);
       root.appendChild(row);
     });
   }
 
   function openDomainMastery(examId) {
-    var body=$("#lab-body");body.innerHTML="";$("#lab-cap").textContent="Domenii și progres";
+    var body=$("#lab-body");body.innerHTML="";$("#lab-cap").textContent=__t("Domenii și progres");
     labCur=null;pyCur=null;$("#nav").hidden=true;$("#lab").hidden=false;$("#lab-fb").hidden=true;
-    var label=el("label",null,"Certificare");var select=el("select");select.id="mastery-exam";select.setAttribute("aria-label","Certificare pentru progresul pe domenii");
+    var label=el("label",null,__t("Certificare"));var select=el("select");select.id="mastery-exam";select.setAttribute("aria-label",__t("Certificare pentru progresul pe domenii"));
     examene().filter(function(e){return e.furnizor;}).forEach(function(e){var option=el("option",null,e.cod);option.value=e.id;select.appendChild(option);});
     select.value=examId || "dp750";label.appendChild(select);body.appendChild(label);var host=el("div");body.appendChild(host);
     function render(){host.innerHTML="";renderDomainMastery(host,select.value);$("#lab-scroll").scrollTop=0;}select.onchange=render;render();
-    setFootLab("Închide",true,inchideLaborator);
+    setFootLab(__t("Închide"),true,inchideLaborator);
   }
 
   // ------------------------------------------- materiale de studiu
@@ -6456,7 +6865,7 @@
   function studyOutline132(host){
     var old=host.querySelector(":scope > .study-outline132");if(old)old.remove();
     var sections=Array.from(host.children).filter(function(x){return x.classList.contains("study-section132");});if(sections.length<2)return;
-    var nav=el("nav","study-outline132");nav.setAttribute("aria-label","Cuprinsul materialului");var details=el("details"),summary=el("summary",null,"Cuprins · "+sections.length+" secțiuni");details.appendChild(summary);var links=el("div","study-outline-links132");
+    var nav=el("nav","study-outline132");nav.setAttribute("aria-label",__t("Cuprinsul materialului"));var details=el("details"),summary=el("summary",null,__t("Cuprins · ")+sections.length+__t(" secțiuni"));details.appendChild(summary);var links=el("div","study-outline-links132");
     sections.forEach(function(section,i){var id=section.id || (host.id || "study")+"-section132-"+i;section.id=id;section.setAttribute("aria-labelledby",id+"-heading");var heading=section.querySelector(".pas-h");heading.id=id+"-heading";heading.tabIndex=-1;
       var previousNumber=heading.querySelector(".study-number132");if(previousNumber)previousNumber.remove();var number=el("span","study-number132",String(i+1).padStart(2,"0"));number.setAttribute("aria-hidden","true");heading.insertBefore(number,heading.firstChild);
       var button=el("button","study-jump132",String(i+1).padStart(2,"0")+" · "+section.getAttribute("data-study-title"));button.type="button";button.setAttribute("aria-controls",id);button.onclick=function(){details.open=false;heading.focus({preventScroll:true});section.scrollIntoView({block:"start",behavior:"auto"});if(host.id==="lab-body")save(true);};links.appendChild(button);
@@ -6470,51 +6879,51 @@
     if(courses145Api()){var course145=courses145Api(),owner145=course145.legacy[l.id],newUnit145=course145.unitFor(l.id);if(owner145)return course145.open(owner145.courseId,l.id);if(l.course145 && newUnit145)return course145.open(newUnit145.courseId,l.id);}
     preserveParent129(sessionSnapshot());labCur=null;pyCur=null;L=null;ui.activeFlow="reading";ui.activeReadingId=l.id;
     $("#study").hidden=true;$("#lesson").hidden=true;$("#lab").hidden=false;$("#nav").hidden=true;
-    var body=$("#lab-body");body.innerHTML="";body.classList.remove("study-page132");$("#lab-cap").textContent="Lecție";
+    var body=$("#lab-body");body.innerHTML="";body.classList.remove("study-page132");$("#lab-cap").textContent=__t("Lecție");
     var module=(SEED.module || []).concat(SEED.domainModules || []).filter(function(m){return m.id===l.modul;})[0];
     if(module)body.appendChild(el("p","study-breadcrumb132",module.nume));body.appendChild(el("h2","exam-h",l.titlu));
-    var goal=studySection132(body,"Ce vei învăța","goal");goal.appendChild(el("p","rezumat",l.obiectiv || "Consultă explicația și verificările acestei lecții."));
-    sectiuneMd(body,"Explicație",l.explicatie);
-    if(l.supplement140){var sup=l.supplement140,host=body.lastElementChild,extra=el("div","objective-supplement140");extra.setAttribute("data-objective-supplement",sup.id);extra.appendChild(el("h3",null,"Completare verificată · programa offline"));var text=el("div","md");text.innerHTML=renderMd(sup.text+"\n\n```"+sup.language+"\n"+sup.code+"\n```\n\n**Rezultat așteptat și limite:** "+sup.expected);extra.appendChild(text);extra.appendChild(el("p","muted",sup.execution==="executed"?"Rulat: "+sup.executionEvidence:"Exemplu documentar; serviciul indicat nu a fost executat. Datele și calculele pot avea probe locale distincte."));var sourceLink=el("a","muted","Documentație de aprofundare · "+sup.reviewedOn);sourceLink.href=sup.source;sourceLink.target="_blank";sourceLink.rel="noopener noreferrer";extra.appendChild(sourceLink);host.appendChild(extra);}
+    var goal=studySection132(body,__t("Ce vei învăța"),"goal");goal.appendChild(el("p","rezumat",l.obiectiv || __t("Consultă explicația și verificările acestei lecții.")));
+    sectiuneMd(body,__t("Explicație"),l.explicatie);
+    if(l.supplement140){var sup=l.supplement140,host=body.lastElementChild,extra=el("div","objective-supplement140");extra.setAttribute("data-objective-supplement",sup.id);extra.appendChild(el("h3",null,__t("Completare verificată · programa offline")));var text=el("div","md");text.innerHTML=renderMd(sup.text+"\n\n```"+sup.language+"\n"+sup.code+__t("\n```\n\n**Rezultat așteptat și limite:** ")+sup.expected);extra.appendChild(text);extra.appendChild(el("p","muted",sup.execution==="executed"?__t("Rulat: ")+sup.executionEvidence:__t("Exemplu documentar; serviciul indicat nu a fost executat. Datele și calculele pot avea probe locale distincte.")));var sourceLink=el("a","muted",__t("Documentație de aprofundare · ")+sup.reviewedOn);sourceLink.href=sup.source;sourceLink.target="_blank";sourceLink.rel="noopener noreferrer";extra.appendChild(sourceLink);host.appendChild(extra);}
 
-    if(l.examples135){var examples=studySection132(body,"Exemplu rezolvat","examples");examples.appendChild(el("p","muted","Etichetele descriu verificarea consemnată în mediul de testare. Codul Spark și serviciile cloud nu se execută în aplicație."));l.examples135.forEach(function(x){var state=x.execution || {},label=state.status==="executed"?"Rulat în mediul de testare · "+state.engine+" "+state.version:"Nerulat · "+x.engine;examples.appendChild(el("p","execution-proof135",label));if(state.status==="executed")examples.appendChild(el("p","muted","Python "+state.python+" · Java "+state.java+" · dovadă "+state.evidenceId+" · "+(String(state.filesystem || "").indexOf("Java NIO")>=0?"Fișiere reale Windows · adaptor Java NIO · permisiuni POSIX neverificate":state.filesystem || "")));else examples.appendChild(el("p","muted",state.reason));var code=el("div","md");code.innerHTML=renderMd("```"+x.language+"\n"+x.code+"\n```");examples.appendChild(code);examples.appendChild(el("h4",null,"Rezultat așteptat și limite"));examples.appendChild(el("p",null,x.expected));});}
-    else if(l.exemplu)sectiuneMd(body,"Exemplu rezolvat","**"+l.exemplu.enunt+"**\n\n"+l.exemplu.rezolvare);
-    if(l.greseli && l.greseli.length){var mistakes=studySection132(body,"Greșeli frecvente","mistakes"),ul=el("ul","domeniu-lista");l.greseli.forEach(function(x){ul.appendChild(el("li",null,x));});mistakes.appendChild(ul);}
-    if(l.autoevaluare && l.autoevaluare.length){var review=studySection132(body,"Autoevaluare","check");review.appendChild(el("p","muted","Formulează răspunsul înainte să deschizi explicația."));l.autoevaluare.forEach(function(x,i){var box=el("div","domeniu");box.appendChild(el("div","domeniu-nume",(i+1)+". "+x.q));var button=el("button","btn mini ghost","Arată răspunsul");button.onclick=function(){button.remove();var answer=el("div","md");answer.innerHTML=renderMd(x.a);box.appendChild(answer);};box.appendChild(button);review.appendChild(box);});}
-    if(l.legacyProduction){var history=studySection132(body,"Judecata de producție","production-history"),original=l.legacyProduction,details=el("details","unit");details.appendChild(el("summary",null,"Lecția originală integrală · versiunea "+(l.legacyRevision || "1.34.0")));details.appendChild(el("p","muted","Text istoric păstrat. Comenzile și explicațiile revizuite sunt în secțiunile de mai sus."));sectiuneMd(details,"Obiectivul original",original.obiectiv);sectiuneMd(details,"Explicația originală",original.explicatie);if(original.exemplu)sectiuneMd(details,"Exemplul original",original.exemplu.enunt+"\n\n"+original.exemplu.rezolvare);if(original.greseli)sectiuneMd(details,"Greșelile originale",original.greseli.map(function(x){return "- "+x;}).join("\n"));(original.autoevaluare || []).forEach(function(x){sectiuneMd(details,x.q,x.a);});history.appendChild(details);}
-    var practice=studySection132(body,"Continuă cu practica","practice");appendRelated(practice,l.id,"Exerciții și explicații asociate");
-    if(!practice.querySelector("button"))practice.appendChild(el("p","muted","Poți reveni la curs pentru celelalte lecții și exerciții ale modulului."));
+    if(l.examples135){var examples=studySection132(body,__t("Exemplu rezolvat"),"examples");examples.appendChild(el("p","muted",__t("Etichetele descriu verificarea consemnată în mediul de testare. Codul Spark și serviciile cloud nu se execută în aplicație.")));l.examples135.forEach(function(x){var state=x.execution || {},label=state.status==="executed"?__t("Rulat în mediul de testare · ")+state.engine+" "+state.version:__t("Nerulat · ")+x.engine;examples.appendChild(el("p","execution-proof135",label));if(state.status==="executed")examples.appendChild(el("p","muted",__t("Python ")+state.python+__t(" · Java ")+state.java+__t(" · dovadă ")+state.evidenceId+" · "+(String(state.filesystem || "").indexOf("Java NIO")>=0?__t("Fișiere reale Windows · adaptor Java NIO · permisiuni POSIX neverificate"):state.filesystem || "")));else examples.appendChild(el("p","muted",state.reason));var code=el("div","md");code.innerHTML=renderMd("```"+x.language+"\n"+x.code+"\n```");examples.appendChild(code);examples.appendChild(el("h4",null,__t("Rezultat așteptat și limite")));examples.appendChild(el("p",null,x.expected));});}
+    else if(l.exemplu)sectiuneMd(body,__t("Exemplu rezolvat"),"**"+l.exemplu.enunt+"**\n\n"+l.exemplu.rezolvare);
+    if(l.greseli && l.greseli.length){var mistakes=studySection132(body,__t("Greșeli frecvente"),"mistakes"),ul=el("ul","domeniu-lista");l.greseli.forEach(function(x){ul.appendChild(el("li",null,x));});mistakes.appendChild(ul);}
+    if(l.autoevaluare && l.autoevaluare.length){var review=studySection132(body,__t("Autoevaluare"),"check");review.appendChild(el("p","muted",__t("Formulează răspunsul înainte să deschizi explicația.")));l.autoevaluare.forEach(function(x,i){var box=el("div","domeniu");box.appendChild(el("div","domeniu-nume",(i+1)+". "+x.q));var button=el("button","btn mini ghost",__t("Arată răspunsul"));button.onclick=function(){button.remove();var answer=el("div","md");answer.innerHTML=renderMd(x.a);box.appendChild(answer);};box.appendChild(button);review.appendChild(box);});}
+    if(l.legacyProduction){var history=studySection132(body,__t("Judecata de producție"),"production-history"),original=l.legacyProduction,details=el("details","unit");details.appendChild(el("summary",null,__t("Lecția originală integrală · versiunea ")+(l.legacyRevision || "1.34.0")));details.appendChild(el("p","muted",__t("Text istoric păstrat. Comenzile și explicațiile revizuite sunt în secțiunile de mai sus.")));sectiuneMd(details,__t("Obiectivul original"),original.obiectiv);sectiuneMd(details,__t("Explicația originală"),original.explicatie);if(original.exemplu)sectiuneMd(details,__t("Exemplul original"),original.exemplu.enunt+"\n\n"+original.exemplu.rezolvare);if(original.greseli)sectiuneMd(details,__t("Greșelile originale"),original.greseli.map(function(x){return "- "+x;}).join("\n"));(original.autoevaluare || []).forEach(function(x){sectiuneMd(details,x.q,x.a);});history.appendChild(details);}
+    var practice=studySection132(body,__t("Continuă cu practica"),"practice");appendRelated(practice,l.id,__t("Exerciții și explicații asociate"));
+    if(!practice.querySelector("button"))practice.appendChild(el("p","muted",__t("Poți reveni la curs pentru celelalte lecții și exerciții ale modulului.")));
     appendLearningSources(body,l.sources);
-    var personal=studySection132(body,"Notițe și favorite","personal");libraryControls(personal,"lesson",l.id);studyOutline132(body);
+    var personal=studySection132(body,__t("Notițe și favorite"),"personal");libraryControls(personal,"lesson",l.id);studyOutline132(body);
     if(/^career142-/.test(l.id) || (l.examen && examenById(l.examen))){
-      body.appendChild(el("p","muted career-reading-note142","Marcarea lecturii păstrează locul în curs. Competențele se verifică separat prin răspunsuri, cod și proiecte."));
+      body.appendChild(el("p","muted career-reading-note142",__t("Marcarea lecturii păstrează locul în curs. Competențele se verifică separat prin răspunsuri, cod și proiecte.")));
       var isRead=!!((state.settings.careerRead142 || {})[l.id] || (state.settings.courseRead143 || {})[l.id]);
-      setFootLab(isRead?"Parcursă · continuă":"Am parcurs · continuă",true,function(){
+      setFootLab(isRead?__t("Parcursă · continuă"):__t("Am parcurs · continuă"),true,function(){
         state.settings.courseRead143=state.settings.courseRead143 || {};state.settings.courseRead143[l.id]=Date.now();
         if(/^career142-/.test(l.id)){state.settings.careerRead142=state.settings.careerRead142 || {};state.settings.careerRead142[l.id]=Date.now();}save(true);
         var certificate=l.examen && examenById(l.examen),sameCourse=(SEED.lectii || []).filter(function(x){return certificate?x.examen===l.examen:x.modul===l.modul && careerOwner142("lessons",x)===careerOwner142("lessons",l) && /^career142-/.test(x.id);}),pos=sameCourse.findIndex(function(x){return x.id===l.id;});
         var next=sameCourse.slice(pos+1).concat(sameCourse.slice(0,pos)).filter(function(x){return !state.settings.courseRead143[x.id] && !((state.settings.careerRead142 || {})[x.id]);})[0];
         ui.activeFlow=null;if(next)deschideLectie(next);else if(certificate){
           if(testExamen(l.examen).length)startExamPractice(l.examen,"short","");
-          else{state.resume=null;save(true);$("#lab").hidden=true;learnTab="cert";show("learn");toast("Lectura cursului este parcursă. Alege materialele de aprofundare sau resursa oficială a certificării.");}
+          else{state.resume=null;save(true);$("#lab").hidden=true;learnTab="cert";show("learn");toast(__t("Lectura cursului este parcursă. Alege materialele de aprofundare sau resursa oficială a certificării."));}
         }else careerStart142(careerOwner142("lessons",l),true);
       });
       $("#lab-go").setAttribute("data-career-read142",l.id);
       $("#lab-go").setAttribute("data-course-read143",l.id);
-    }else{$("#lab-go").removeAttribute("data-career-read142");setFootLab("Închide",true,inchideLaborator);}
+    }else{$("#lab-go").removeAttribute("data-career-read142");setFootLab(__t("Închide"),true,inchideLaborator);}
     $("#lab-scroll").scrollTop=0;save(true);
   }
 
   function deschideExercitiu(x) {
     var body = $("#lab-body");
-    $("#lab-cap").textContent = "Exercițiu";
+    $("#lab-cap").textContent = __t("Exercițiu");
     body.innerHTML = "";
     body.appendChild(el("h2", "exam-h", x.titlu));
     libraryControls(body,(SEED.caseStudies || []).some(function(c){return c.id===x.id;})?"case":"exercise",x.id);
-    sectiuneMd(body, "Context", x.context);
+    sectiuneMd(body, __t("Context"), x.context);
     if (x.mediu) {
       var m = el("div", "nesigur");
-      m.appendChild(el("div", "cheie-et", "MEDIU ȘI PRESUPUNERI"));
+      m.appendChild(el("div", "cheie-et", __t("MEDIU ȘI PRESUPUNERI")));
       var md = el("div", "md");
       md.innerHTML = renderMd(x.mediu);
       m.appendChild(md);
@@ -6525,17 +6934,17 @@
       }
       body.appendChild(m);
     }
-    sectiuneMd(body, "Date", x.date);
+    sectiuneMd(body, __t("Date"), x.date);
     if (x.sarcini && x.sarcini.length) {
-      body.appendChild(el("div", "pas-h", "Ce ai de făcut"));
+      body.appendChild(el("div", "pas-h", __t("Ce ai de făcut")));
       var ol = el("ol", "domeniu-lista");
       x.sarcini.forEach(function (t) { ol.appendChild(el("li", null, t)); });
       body.appendChild(ol);
     }
-    sectiuneMd(body, "Rezultat așteptat", x.rezultat);
+    sectiuneMd(body, __t("Rezultat așteptat"), x.rezultat);
     if (x.criterii && x.criterii.length) {
       var c = el("div", "cheie");
-      c.appendChild(el("div", "cheie-et", "CRITERII DE REUȘITĂ"));
+      c.appendChild(el("div", "cheie-et", __t("CRITERII DE REUȘITĂ")));
       var ulc = el("ul", "domeniu-lista");
       x.criterii.forEach(function (t) { ulc.appendChild(el("li", null, t)); });
       c.appendChild(ulc);
@@ -6543,8 +6952,8 @@
     }
     // Indiciile și soluția stau ascunse: un exercițiu cu soluția la vedere nu e exercițiu.
     (x.indicii || []).forEach(function (t, i) {
-      var b = el("button", "btn mini ghost", "Indiciu " + (i + 1));
-      b.style.cssText = "margin:6px 6px 0 0";
+      var b = el("button", "btn mini ghost", __t("Indiciu ") + (i + 1));
+      b.style.cssText = __t("margin:6px 6px 0 0");
       b.onclick = function () {
         b.remove();
         var d = el("div", "md");
@@ -6554,16 +6963,16 @@
       };
       body.appendChild(b);
     });
-    var bs = el("button", "btn big primary", "Arată soluția");
+    var bs = el("button", "btn big primary", __t("Arată soluția"));
     bs.style.cssText = "width:100%;margin-top:16px";
     bs.onclick = function () {
       bs.remove();
-      sectiuneMd(body, "Soluție", x.solutie);studyOutline132(body);
+      sectiuneMd(body, __t("Soluție"), x.solutie);studyOutline132(body);
       if (x.verificat) body.appendChild(el("div", "slab", x.verificat));
     };
     body.appendChild(bs);
-    appendRelated(body,x.id,"Rulează practica locală asociată");studyOutline132(body);
-    setFootLab("Închide", true, function () { inchideLaborator(); });
+    appendRelated(body,x.id,__t("Rulează practica locală asociată"));studyOutline132(body);
+    setFootLab(__t("Închide"), true, function () { inchideLaborator(); });
     $("#lab-scroll").scrollTop = 0;
   }
 
@@ -6592,41 +7001,56 @@
     $("#lab-cap").textContent = e.cod;
     $("#lab").hidden = false;
     $("#nav").hidden = true;
-    body.innerHTML = "";
+    body.innerHTML = ""; body.classList.remove("has-dock166");
     appendKnowledgeLink129(body,id,"certification");
 
     body.appendChild(el("h2", "exam-h", e.scurt));
+    // 1.58: acțiunile principale ale examenului, fixate jos.
+    if (testExamen(e.id).length) {
+      var dock = el("div", "exam-dock166"); dock.id = "exam-dock166";
+      var diag = el("button", "btn secondary", __t("Test de diagnostic (15)")); diag.id = "exam-diag166"; diag.onclick = function () { startDiagnostic166(e.id); }; dock.appendChild(diag);
+      if ((SEED.examFormBlueprints || []).some(function (b) { return b.examen === e.id; })) {
+        var full = el("button", "btn primary", __t("Simulare completă")); full.id = "exam-sim166"; full.onclick = function () { generateWeightedExam(e.id); }; dock.appendChild(full);
+      }
+      body.appendChild(dock); body.classList.add("has-dock166");
+      var tg = state.settings.target166;
+      if (!tg || tg.exam !== e.id) {
+        var setT = el("button", "btn ghost", __t("Setează ca examen țintă")); setT.id = "exam-target166";
+        setT.onclick = function () { state.settings.target166 = { exam: e.id, date: (tg && tg.date) || "", minutes: planMinutes166() }; save(true); this.remove(); toast(__t("Examen țintă: ") + e.cod + __t(". Alege data în Setări.")); };
+        body.appendChild(setT);
+      }
+    }
     var currentResource=((SEED.career142 || {}).resources || []).filter(function(r){return r.id===e.id;})[0];
-    if(currentResource){body.appendChild(el("p","career-resource-status142",careerResourceStatus142(currentResource)));body.appendChild(el("p","muted",currentResource.note));appendLearningSources(body,[["Sursa oficială și versiunea programei",currentResource.guideUrl || currentResource.url]]);}
+    if(currentResource){body.appendChild(el("p","career-resource-status142",careerResourceStatus142(currentResource)));body.appendChild(el("p","muted",currentResource.note));appendLearningSources(body,[[__t("Sursa oficială și versiunea programei"),currentResource.guideUrl || currentResource.url]]);}
     if (e.insigna) body.appendChild(el("div", "muted exam-oficial", e.insigna));
     if (e.deCe) body.appendChild(el("p", null, e.deCe));
 
     // ---- fișa examenului
     var f = e.format || {};
     var fisa = el("div", "fisa");
-    fisa.appendChild(el("div", "cheie-et", "FIȘA EXAMENULUI"));
-    if (e.furnizor) fisa.appendChild(randDate("Furnizor", e.furnizor));
-    if (f.intrebari) fisa.appendChild(randDate("Întrebări", String(f.intrebari)));
-    if (f.minute) fisa.appendChild(randDate("Durată", f.minute + " minute"));
-    if (f.cost) fisa.appendChild(randDate("Cost", f.cost));
-    if (f.prag) fisa.appendChild(randDate("Prag", f.prag));
-    if (e.versiune) fisa.appendChild(randDate("Versiune", e.versiune));
-    if (fisa.children.length > 1) studySection132(body,"Fișa examenului","exam-info").appendChild(fisa);
+    fisa.appendChild(el("div", "cheie-et", __t("FIȘA EXAMENULUI")));
+    if (e.furnizor) fisa.appendChild(randDate(__t("Furnizor"), e.furnizor));
+    if (f.intrebari) fisa.appendChild(randDate(__t("Întrebări"), String(f.intrebari)));
+    if (f.minute) fisa.appendChild(randDate(__t("Durată"), f.minute + __t(" minute")));
+    if (f.cost) fisa.appendChild(randDate(__t("Cost"), f.cost));
+    if (f.prag) fisa.appendChild(randDate(__t("Prag"), f.prag));
+    if (e.versiune) fisa.appendChild(randDate(__t("Versiune"), e.versiune));
+    if (fisa.children.length > 1) studySection132(body,__t("Fișa examenului"),"exam-info").appendChild(fisa);
 
     if (e.materialNou && e.materialNou.length) {
-      body.appendChild(el("div", "pas-h", "Materiale de aprofundare"));
+      body.appendChild(el("div", "pas-h", __t("Materiale de aprofundare")));
       var coverage = el("ul", "domeniu-lista");
       e.materialNou.forEach(function (d) {
-        coverage.appendChild(el("li", null, d.nume + " · " + d.carduri + " carduri noi"));
+        coverage.appendChild(el("li", null, d.nume + " · " + d.carduri + __t(" carduri noi")));
       });
       body.appendChild(coverage);
-      body.appendChild(el("p", "muted", "Fiecare card nou include explicație, exemplu, greșeală frecventă și surse. " +
-        "Completează practica din aplicație cu laboratoare și verifică programa oficială înainte de examen."));
+      body.appendChild(el("p", "muted", __t("Fiecare card nou include explicație, exemplu, greșeală frecventă și surse. ") +
+        __t("Completează practica din aplicație cu laboratoare și verifică programa oficială înainte de examen.")));
     }
 
     // ---- domeniile cu pondere
     if (e.domenii && e.domenii.length) {
-      var domainOverview=studySection132(body,"Domeniile măsurate","domains"),domainDetails=el("details","study-domain-overview132");domainDetails.appendChild(el("summary",null,"Vezi domeniile și ponderile"));domainOverview.appendChild(domainDetails);
+      var domainOverview=studySection132(body,__t("Domeniile măsurate"),"domains"),domainDetails=el("details","study-domain-overview132");domainDetails.appendChild(el("summary",null,__t("Vezi domeniile și ponderile")));domainOverview.appendChild(domainDetails);
       e.domenii.forEach(function (d) {
         var box = el("div", "domeniu");
         var cap = el("div", "domeniu-cap");
@@ -6642,7 +7066,7 @@
 
     if (e.nou) {
       var n = el("div", "cheie");
-      n.appendChild(el("div", "cheie-et", "CE E NOU"));
+      n.appendChild(el("div", "cheie-et", __t("CE E NOU")));
       var nd = el("div", "md");
       nd.innerHTML = renderMd(e.nou);
       n.appendChild(nd);
@@ -6653,7 +7077,7 @@
     // trimite candidatul să învețe fix unde nu trebuie.
     if (e.nesigur) {
       var av = el("div", "nesigur");
-      av.appendChild(el("div", "cheie-et", "CE N-AM PUTUT VERIFICA"));
+      av.appendChild(el("div", "cheie-et", __t("CE N-AM PUTUT VERIFICA")));
       av.appendChild(el("div", null, e.nesigur));
       body.appendChild(av);
     }
@@ -6662,19 +7086,19 @@
     renderExamTemplate(body,e.id);
     var mat = materiale(e.id);
     if(mat.lectii.length || mat.exercitii.length || mat.minitest.length){
-      var library=studySection132(body,"Biblioteca pe module","library"),groups={},order=[];
+      var library=studySection132(body,__t("Biblioteca pe module"),"library"),groups={},order=[];
       function addMaterial(kind,item){var key=item.modul || "other";if(!groups[key]){groups[key]=[];order.push(key);}groups[key].push({kind:kind,item:item});}
       mat.lectii.forEach(function(x){addMaterial("lesson",x);});mat.exercitii.forEach(function(x){addMaterial("exercise",x);});mat.minitest.forEach(function(x){addMaterial("mini",x);});
       order.forEach(function(key,i){var module=mat.module.concat(SEED.domainModules || []).filter(function(m){return m.id===key;})[0],entries=groups[key],details=el("details","study-module132");details.setAttribute("data-study-module",key);details.open=i===0;
-        var counts={lesson:0,exercise:0,mini:0};entries.forEach(function(x){counts[x.kind]++;});details.appendChild(el("summary",null,(module?module.nume:"Materiale complementare")+" · "+entries.length+" materiale"));details.appendChild(el("p","muted",counts.lesson+" lecții · "+counts.exercise+" exerciții · "+counts.mini+" mini-teste"));
-        entries.forEach(function(row){var button=el("button","mat-row");button.setAttribute("data-course-material",row.kind+":"+row.item.id);button.appendChild(el("span","mat-tip",{lesson:"lecție",exercise:"exercițiu",mini:"mini-test"}[row.kind]));button.appendChild(el("span",null,row.item.titlu));button.onclick=function(){if(row.kind==="lesson")deschideLectie(row.item);else if(row.kind==="exercise")openCaseStudy(row.item.id);else porneateMiniTest(row.item);};details.appendChild(button);});library.appendChild(details);
+        var counts={lesson:0,exercise:0,mini:0};entries.forEach(function(x){counts[x.kind]++;});details.appendChild(el("summary",null,(module?module.nume:__t("Materiale complementare"))+" · "+entries.length+" materiale"));details.appendChild(el("p","muted",counts.lesson+__t(" lecții · ")+counts.exercise+__t(" exerciții · ")+counts.mini+" mini-teste"));
+        entries.forEach(function(row){var button=el("button","mat-row");button.setAttribute("data-course-material",row.kind+":"+row.item.id);button.appendChild(el("span","mat-tip",{lesson:__t("lecție"),exercise:__t("exercițiu"),mini:"mini-test"}[row.kind]));button.appendChild(el("span",null,row.item.titlu));button.onclick=function(){if(row.kind==="lesson")deschideLectie(row.item);else if(row.kind==="exercise")openCaseStudy(row.item.id);else porneateMiniTest(row.item);};details.appendChild(button);});library.appendChild(details);
       });
     }
 
     // ---- acțiuni
     var p = progresExamen(e.id);
     var act = el("div", "exam-act");
-    var bC = el("button", "btn big primary", "Învață cardurile (" + p.total + ")");
+    var bC = el("button", "btn big primary", __t("Învață cardurile (") + p.total + ")");
     bC.style.width = "100%";
     bC.onclick = function () {
       inchideLaborator();
@@ -6684,41 +7108,41 @@
 
     var t = testExamen(e.id);
     var bT = el("button", "btn big", t.length
-      ? "Test de probă (" + t.length + " întrebări)"
-      : "Test de probă — în lucru");
+      ? __t("Test de probă (") + t.length + __t(" întrebări)")
+      : __t("Test de probă — în lucru"));
     bT.style.cssText = "width:100%;margin-top:9px";
     bT.disabled = !t.length;
     bT.onclick = function () { porneateTest(e.id); };
     act.appendChild(bT);
     if (t.length) {
-      var selector = el("select"); selector.id = "exam-domain"; selector.setAttribute("aria-label", "Domeniul testului");
-      var first = el("option", null, "Toate domeniile"); first.value = ""; selector.appendChild(first);
+      var selector = el("select"); selector.id = "exam-domain"; selector.setAttribute("aria-label", __t("Domeniul testului"));
+      var first = el("option", null, __t("Toate domeniile")); first.value = ""; selector.appendChild(first);
       var domains = [];
       t.forEach(function (q) { (q.domains || [q.dom]).forEach(function (d) { if (d && domains.indexOf(d)<0) domains.push(d); }); });
       domains.sort().forEach(function (d) { var o = el("option", null, d); o.value = d; selector.appendChild(o); });
       act.appendChild(selector);
-      [["short", "Sesiune de 10 întrebări"], ["domain", "Exersează domeniul ales"], ["mistakes", "Recapitulează greșelile"]].forEach(function (pair) {
+      [["short", __t("Sesiune de 10 întrebări")], ["domain", __t("Exersează domeniul ales")], ["mistakes", __t("Recapitulează greșelile")]].forEach(function (pair) {
         var b = el("button", "btn secondary", pair[1]); b.setAttribute("data-exam-mode", pair[0]);
         b.onclick = function () { startExamPractice(e.id, pair[0], selector.value); }; act.appendChild(b);
       });
       var practiced = t.filter(function (q) { return !!state.assessments[q.id]; });
       var solved = practiced.filter(function (q) { return state.assessments[q.id].correct; });
-      act.appendChild(el("p", "muted", practiced.length + " întrebări încercate · " + solved.length +
-        " cu ultimul răspuns corect. Aceste rezultate descriu exercițiile locale, nu scorul oficial al examenului."));
-      var consolidation = el("details", "unit"); consolidation.appendChild(el("summary", null, "Rezultate pe domenii"));
+      act.appendChild(el("p", "muted", practiced.length + __t(" întrebări încercate · ") + solved.length +
+        __t(" cu ultimul răspuns corect. Aceste rezultate descriu exercițiile locale, nu scorul oficial al examenului.")));
+      var consolidation = el("details", "unit"); consolidation.appendChild(el("summary", null, __t("Rezultate pe domenii")));
       domains.forEach(function (domain) {
         var questions = t.filter(function (q) { return q.dom === domain || (q.domains || []).indexOf(domain)>=0; });
         var tried = questions.filter(function (q) { return !!state.assessments[q.id]; });
         var errors = tried.filter(function (q) { return !state.assessments[q.id].correct; });
-        consolidation.appendChild(el("p", null, domain + ": " + tried.length + "/" + questions.length + " încercate · " + errors.length + " de recapitulat"));
+        consolidation.appendChild(el("p", null, domain + ": " + tried.length + "/" + questions.length + __t(" încercate · ") + errors.length + __t(" de recapitulat")));
       });
       act.appendChild(consolidation);
       renderDomainMastery(act,e.id);
       var objectives = (SEED.objectives || []).filter(function (o) { return o.exam === e.id; });
-      var coverage = el("details", "unit"); coverage.appendChild(el("summary", null, "Programa și materialele asociate · " + objectives.length + " obiective"));
-      coverage.appendChild(el("p", "muted", "Asocieri tematice către materialele din aplicație. Pentru subobiective și schimbări recente, verifică sursa oficială. Documentația externă necesită internet; lecțiile și exercițiile sunt offline."));
+      var coverage = el("details", "unit"); coverage.appendChild(el("summary", null, __t("Programa și materialele asociate · ") + objectives.length + " obiective"));
+      coverage.appendChild(el("p", "muted", __t("Asocieri tematice către materialele din aplicație. Pentru subobiective și schimbări recente, verifică sursa oficială. Documentația externă necesită internet; lecțiile și exercițiile sunt offline.")));
       objectives.forEach(function (objective) {
-        var section = el("details"); section.appendChild(el("summary", null, objective.text)); objectiveOfficial163(section, objective);
+        var section = el("details"); section.appendChild(el("summary", null, objective.text));
         objective.competencies.forEach(function (id) {
           var skill = (SEED.competencies || []).filter(function (c) { return c.id === id; })[0];
           if (!skill) return;
@@ -6729,12 +7153,13 @@
         coverage.appendChild(section);
       });
       act.appendChild(coverage);
+      renderOfficialObjectives168(act, e.id);
     }
-    studySection132(body,"Antrenament și recapitulare","training").appendChild(act);
+    studySection132(body,__t("Antrenament și recapitulare"),"training").appendChild(act);
 
     if (e.surse && e.surse.length) {
       var sv = el("div", "surse");
-      sv.appendChild(el("div", "surse-et", "SURSA OFICIALĂ"));
+      sv.appendChild(el("div", "surse-et", __t("SURSA OFICIALĂ")));
       var linie = el("div");
       e.surse.forEach(function (x) {
         var a = el("a", null, x.nume);
@@ -6748,11 +7173,45 @@
     }
 
     studyOutline132(body);
-    setFootLab("Închide", true, function () { inchideLaborator(); });
+    setFootLab(__t("Închide"), true, function () { inchideLaborator(); });
     $("#lab-scroll").scrollTop = 0;
   }
 
-  function objectiveOfficial163(host,o){if(!o || !o.official)return;var p=el("p","muted","Textul din ghid: "+o.official);p.setAttribute("data-objective-official163",o.id);host.appendChild(p);if(o.docs && o.docs.length){var line=el("div","surse");line.appendChild(el("div","surse-et","DOCUMENTAȚIE"));var row=el("div");o.docs.forEach(function(d){var a=el("a",null,d[0]);a.href=d[1];a.target="_blank";a.rel="noopener noreferrer";row.appendChild(a);});line.appendChild(row);host.appendChild(line);}}
+  /** 2.9.0: obiectivele oficiale din ghidul examenului (SEED.officialObjectives168), cu textul exact din ghid,
+   *  întrebările legate, conceptele din Hartă și sursele din documentație. */
+  function renderOfficialObjectives168(host, examId) {
+    var list = (SEED.officialObjectives168 || []).filter(function (o) { return o.exam === examId; });
+    if (!list.length) return;
+    var en = __t.lang === "en", box = el("details", "unit");
+    box.setAttribute("data-official168", examId);
+    box.appendChild(el("summary", null, __t("Obiectivele oficiale din ghid · ") + list.length));
+    box.appendChild(el("p", "muted", __t("Textul exact din ghidul de examen, cu întrebările legate, conceptele din Hartă și sursele din documentație.")));
+    list.forEach(function (o) {
+      var item = el("details"); item.setAttribute("data-official-objective168", o.id);
+      item.appendChild(el("summary", null, o.num + " · " + (en ? o.official : o.text)));
+      if (!en) item.appendChild(el("p", "muted", __t("Textul din ghid: ") + o.official));
+      var qs = o.questionIds.map(function (id) { return questionById(id); }).filter(Boolean);
+      var run = el("button", "btn mini", __t("Exersează obiectivul · ") + Math.min(qs.length, 15));
+      run.disabled = !qs.length;
+      run.onclick = function () { startRun(qs.slice(0, 15).map(function (q) { return { type: "exam", q: q, exam: examId }; }), { titlu: o.num + " · " + (en ? o.official : o.text) }); };
+      item.appendChild(run);
+      o.from.forEach(function (cid) {
+        var c = atlasConcept163(cid); if (!c) return;
+        var b = el("button", "btn mini ghost", __t("Hartă · ") + tc163(c.t));
+        b.onclick = function () { atlasOpenConcept163(cid); };
+        item.appendChild(b);
+      });
+      if (o.docs.length) {
+        var sv = el("div", "surse"), row = el("div");
+        sv.appendChild(el("div", "surse-et", __t("DOCUMENTAȚIE")));
+        o.docs.forEach(function (d) { var a = el("a", null, d[0]); a.href = d[1]; a.target = "_blank"; a.rel = "noopener noreferrer"; row.appendChild(a); });
+        sv.appendChild(row); item.appendChild(sv);
+      }
+      box.appendChild(item);
+    });
+    host.appendChild(box);
+  }
+
   function startCurriculum(deck, level, skillId) {
     var skills = (SEED.competencies || []).filter(function (s) { return s.deck === deck && (!skillId || s.id === skillId); });
     if (!skillId) {
@@ -6780,30 +7239,30 @@
   }
   function appendHandbookReference(host,ref){
     if(!ref)return;
-    host.appendChild(el("p","muted",(ref.bookId==="sql-handbook"?"SQL Handbook":"Python Handbook")+" · cap. "+ref.chapter.join(", ")+" · p. "+ref.pages.map(function(r){return r[0]+(r[1]!==r[0]?"–"+r[1]:"");}).join(", ")+". Trimitere la materialul tău personal; textul manualului nu este inclus."));
+    host.appendChild(el("p","muted",(ref.bookId==="sql-handbook"?__t("SQL Handbook"):__t("Python Handbook"))+__t(" · cap. ")+ref.chapter.join(", ")+" · p. "+ref.pages.map(function(r){return r[0]+(r[1]!==r[0]?"–"+r[1]:"");}).join(", ")+". Trimitere la materialul tău personal; textul manualului nu este inclus."));
   }
   function openCompetency134(skill){
     function md(host,text){var content=el("div","md");content.innerHTML=renderMd(text);host.appendChild(content);}
     var body=$("#modal-body");body.innerHTML="";$("#modal-title").textContent=skill.name;
     if(courses145Api())courses145Api().reference(body,skill);
-    var term=termById(skill.term),intro=studySection132(body,"Conceptul și scopul","skill-intro");
+    var term=termById(skill.term),intro=studySection132(body,__t("Conceptul și scopul"),"skill-intro");
     intro.appendChild(el("p","muted",deckById(skill.deck).name));if(term){intro.appendChild(el("p",null,term.d));appendTermOrigin(intro,term);}
-    LEARNING_LEVELS.forEach(function(pair){var card=skillCard129(skill,pair[0]);if(!card)return;var section=studySection132(body,pair[1],"skill-"+pair[0]);section.appendChild(el("h4",null,card.q));md(section,card.a);var authored=card.aut || {};if(authored.p && card.a.indexOf(authored.p)<0)sectiuneMd(section,"Exemplu",authored.p);var question=skillQuestion129(skill,pair[0]);if(question){var details=el("details","unit");details.appendChild(el("summary",null,"Verifică raționamentul · "+question.q));md(details,question.e);section.appendChild(details);}var practice=el("button","btn secondary","Exersează · "+pair[1]);practice.setAttribute("data-skill-practice134",pair[0]);practice.onclick=function(){closeModal();startCurriculum(skill.deck,pair[0],skill.id);};section.appendChild(practice);});
-    var related=studySection132(body,"Continuă cu practica","skill-related");appendRelated(related,skill.id,"Materialele competenței");studyOutline132(body);$("#modal").hidden=false;
+    LEARNING_LEVELS.forEach(function(pair){var card=skillCard129(skill,pair[0]);if(!card)return;var section=studySection132(body,pair[1],"skill-"+pair[0]);section.appendChild(el("h4",null,card.q));md(section,card.a);var authored=card.aut || {};if(authored.p && card.a.indexOf(authored.p)<0)sectiuneMd(section,__t("Exemplu"),authored.p);var question=skillQuestion129(skill,pair[0]);if(question){var details=el("details","unit");details.appendChild(el("summary",null,__t("Verifică raționamentul · ")+question.q));md(details,question.e);section.appendChild(details);}var practice=el("button","btn secondary",__t("Exersează · ")+pair[1]);practice.setAttribute("data-skill-practice134",pair[0]);practice.onclick=function(){closeModal();startCurriculum(skill.deck,pair[0],skill.id);};section.appendChild(practice);});
+    var related=studySection132(body,__t("Continuă cu practica"),"skill-related");appendRelated(related,skill.id,__t("Materialele competenței"));studyOutline132(body);$("#modal").hidden=false;
   }
   function openContentAudit134(){
-    var audit=SEED.contentAudit134;if(!audit)return;var body=$("#modal-body");body.innerHTML="";$("#modal-title").textContent="Acoperire și calitatea fișelor";
-    body.appendChild(el("p",null,audit.terms+" termeni inventariați individual · "+audit.extended+" fișe dezvoltate · "+audit.reference+" fișe de referință."));
-    body.appendChild(el("p","muted","Fișă dezvoltată = explicație, exemplu și verificare proprie prezente. Nu este o notă automată de corectitudine. "+(audit.authoredCases140?audit.authoredCases140+" fișe au primit cazuri și verificări proprii în 1.40. Revizia nu este o certificare independentă a tuturor afirmațiilor.":audit.reviewedTermsThisRelease+" termeni au fost reverificați semantic în lotul 1.34.")));
+    var audit=SEED.contentAudit134;if(!audit)return;var body=$("#modal-body");body.innerHTML="";$("#modal-title").textContent=__t("Acoperire și calitatea fișelor");
+    body.appendChild(el("p",null,audit.terms+__t(" termeni inventariați individual · ")+audit.extended+__t(" fișe dezvoltate · ")+audit.reference+__t(" fișe de referință.")));
+    body.appendChild(el("p","muted",__t("Fișă dezvoltată = explicație, exemplu și verificare proprie prezente. Nu este o notă automată de corectitudine. ")+(audit.authoredCases140?audit.authoredCases140+__t(" fișe au primit cazuri și verificări proprii în 1.40. Revizia nu este o certificare independentă a tuturor afirmațiilor."):audit.reviewedTermsThisRelease+__t(" termeni au fost reverificați semantic în lotul 1.34."))));
     audit.limits.forEach(function(text){body.appendChild(el("p","muted",text));});
-    audit.domains.forEach(function(d){var row=el("section","unit");row.appendChild(el("h3",null,d.name));row.appendChild(el("p",null,d.terms+" termeni · "+d.extended+" fișe dezvoltate · "+d.competencies+" competențe · "+d.scenarios+" scenarii"));var open=el("button","btn secondary","Verifică termenii domeniului");open.setAttribute("data-audit-domain134",d.id);open.onclick=function(){state.settings.glossary={query:"",deck:d.id};save();openGlossary();};row.appendChild(open);body.appendChild(row);});$("#modal").hidden=false;
+    audit.domains.forEach(function(d){var row=el("section","unit");row.appendChild(el("h3",null,d.name));row.appendChild(el("p",null,d.terms+__t(" termeni · ")+d.extended+__t(" fișe dezvoltate · ")+d.competencies+__t(" competențe · ")+d.scenarios+__t(" scenarii")));var open=el("button","btn secondary",__t("Verifică termenii domeniului"));open.setAttribute("data-audit-domain134",d.id);open.onclick=function(){state.settings.glossary={query:"",deck:d.id};save();openGlossary();};row.appendChild(open);body.appendChild(row);});$("#modal").hidden=false;
   }
   function renderCurriculum(root) {
-    root.appendChild(el("h2", "sec-title", "Concepte și moduri de exersare"));
-    root.appendChild(el("p", "muted", "Aici alegi activitatea pentru un concept: înțelegere, aplicare, depanare sau proiectare. Cursurile complete au separat nivelurile Junior, Intermediar și Avansat. Sesiunile de recapitulare includ cel mult șase concepte."));
+    root.appendChild(el("h2", "sec-title", __t("Concepte și moduri de exersare")));
+    root.appendChild(el("p", "muted", __t("Aici alegi activitatea pentru un concept: înțelegere, aplicare, depanare sau proiectare. Cursurile complete au separat nivelurile Junior, Intermediar și Avansat. Sesiunile de recapitulare includ cel mult șase concepte.")));
     var search = el("input"); search.type = "search"; search.id = "curriculum-search";
-    search.placeholder = "Caută un concept sau un traseu…"; search.setAttribute("aria-label", "Caută în trasee"); root.appendChild(search);
-    var levelLabel=el("label","path-level-filter135","Nivelul de studiu"),levelFilter=el("select");levelFilter.id="path-level-filter135";levelFilter.setAttribute("aria-label","Nivelul traseelor");[["","Toate nivelurile"]].concat(LEARNING_LEVELS).forEach(function(pair){levelFilter.appendChild(new Option(pair[1],pair[0]));});levelFilter.value=LEARNING_LEVELS.some(function(pair){return pair[0]===state.settings.pathLevel135;})?state.settings.pathLevel135:"";levelLabel.appendChild(levelFilter);root.appendChild(levelLabel);
+    search.placeholder = __t("Caută un concept sau un traseu…"); search.setAttribute("aria-label", __t("Caută în trasee")); root.appendChild(search);
+    var levelLabel=el("label","path-level-filter135",__t("Nivelul de studiu")),levelFilter=el("select");levelFilter.id="path-level-filter135";levelFilter.setAttribute("aria-label",__t("Nivelul traseelor"));[["",__t("Toate nivelurile")]].concat(LEARNING_LEVELS).forEach(function(pair){levelFilter.appendChild(new Option(pair[1],pair[0]));});levelFilter.value=LEARNING_LEVELS.some(function(pair){return pair[0]===state.settings.pathLevel135;})?state.settings.pathLevel135:"";levelLabel.appendChild(levelFilter);root.appendChild(levelLabel);
     var host = el("div"); root.appendChild(host);
     function render() {
       host.innerHTML = ""; var key = searchKey(search.value);
@@ -6811,16 +7270,16 @@
         var skills = (SEED.competencies || []).filter(function (s) { return s.deck === path.deck; });
         if (key && searchKey(path.name + " " + skills.map(function (s) { var t=termById(s.term);return s.name+" "+(t?t.t+" "+(t.aliases || []).join(" "):""); }).join(" ")).indexOf(key)<0) return;
         var card = el("details", "unit curriculum-unit"); card.setAttribute("data-path", path.deck);
-        card.appendChild(el("summary", null, path.name + " · " + skills.length + " competențe"));
-        var guide=path.guide;if(guide){var overview=el("section","path-guide134");overview.appendChild(el("h3",null,"Ce vei putea explica și decide"));overview.appendChild(el("p",null,guide.purpose));overview.appendChild(el("h4",null,"Ordinea recomandată"));var steps=el("ol");guide.sequence.forEach(function(step){steps.appendChild(el("li",null,step));});overview.appendChild(steps);overview.appendChild(el("p",null,"Rezultat de urmărit: "+guide.deliverable));overview.appendChild(el("p","muted",guide.limit));card.appendChild(overview);}
-        card.appendChild(el("p", "muted", "Prerechizite recomandate: " + (path.prerequisites.length?path.prerequisites.map(function (id) { return deckById(id).name; }).join(", "):"Poți începe aici; verifică explicația înainte de practică.")));
-        var select = el("select"); select.setAttribute("aria-label", "Concept pentru " + path.name);
-        var all = el("option", null, "Sesiune: următoarele șase concepte"); all.value=""; select.appendChild(all);
+        card.appendChild(el("summary", null, path.name + " · " + skills.length + __t(" competențe")));
+        var guide=path.guide;if(guide){var overview=el("section","path-guide134");overview.appendChild(el("h3",null,__t("Ce vei putea explica și decide")));overview.appendChild(el("p",null,guide.purpose));overview.appendChild(el("h4",null,__t("Ordinea recomandată")));var steps=el("ol");guide.sequence.forEach(function(step){steps.appendChild(el("li",null,step));});overview.appendChild(steps);overview.appendChild(el("p",null,__t("Rezultat de urmărit: ")+guide.deliverable));overview.appendChild(el("p","muted",guide.limit));card.appendChild(overview);}
+        card.appendChild(el("p", "muted", __t("Prerechizite recomandate: ") + (path.prerequisites.length?path.prerequisites.map(function (id) { return deckById(id).name; }).join(", "):__t("Poți începe aici; verifică explicația înainte de practică."))));
+        var select = el("select"); select.setAttribute("aria-label", __t("Concept pentru ") + path.name);
+        var all = el("option", null, __t("Sesiune: următoarele șase concepte")); all.value=""; select.appendChild(all);
         skills.forEach(function (s) { var o = el("option", null, s.name); o.value=s.id; select.appendChild(o); });
         card.appendChild(select);
-        var read=el("button","btn secondary","Studiază conceptul selectat");read.disabled=true;read.setAttribute("data-path-study134",path.deck);read.onclick=function(){var selected=skills.filter(function(s){return s.id===select.value;})[0];if(selected)openCompetency134(selected);};card.appendChild(read);
+        var read=el("button","btn secondary",__t("Studiază conceptul selectat"));read.disabled=true;read.setAttribute("data-path-study134",path.deck);read.onclick=function(){var selected=skills.filter(function(s){return s.id===select.value;})[0];if(selected)openCompetency134(selected);};card.appendChild(read);
         var reference=el("div","path-reference");card.appendChild(reference);
-        select.onchange=function(){reference.innerHTML="";var selected=skills.filter(function(s){return s.id===select.value;})[0];read.disabled=!selected;if(!selected)return;var term=termById(selected.term);if(term)reference.appendChild(el("p",null,term.d));appendHandbookReference(reference,selected.handbook);if(selected.handbookException)reference.appendChild(el("p","muted","Subiect neacoperit de handbook; sursele primare sunt în materialele legate."));appendRelated(reference,selected.id,"Practică și materiale pentru competență");};
+        select.onchange=function(){reference.innerHTML="";var selected=skills.filter(function(s){return s.id===select.value;})[0];read.disabled=!selected;if(!selected)return;var term=termById(selected.term);if(term)reference.appendChild(el("p",null,term.d));appendHandbookReference(reference,selected.handbook);if(selected.handbookException)reference.appendChild(el("p","muted",__t("Subiect neacoperit de handbook; sursele primare sunt în materialele legate.")));appendRelated(reference,selected.id,__t("Practică și materiale pentru competență"));};
         var row = el("div", "level-actions");
         LEARNING_LEVELS.forEach(function (pair) {
           if(levelFilter.value && pair[0]!==levelFilter.value)return;
@@ -6829,29 +7288,29 @@
           b.disabled=!skills.length;b.setAttribute("data-path-level", pair[0]); b.onclick=function () { startCurriculum(path.deck,pair[0],select.value); }; row.appendChild(b);
         });
         card.appendChild(row);
-        card.appendChild(el("p", "muted", "Contoarele arată verificările locale cu ultimul răspuns corect; nu reprezintă experiență executată în cloud."));
-        if(guide && (guide.newTerms.length || guide.newScenarios.length)){var more=el("details","unit");more.appendChild(el("summary",null,"Fundamente completate · "+guide.newTerms.length+" termeni · "+guide.newScenarios.length+" scenarii"));guide.newTerms.forEach(function(id){var t=termById(id);if(!t)return;var b=el("button","btn mini secondary",t.t);b.setAttribute("data-path-term134",id);b.onclick=function(){openSaved({kind:"term",id:t.id,material:t});};more.appendChild(b);});guide.newScenarios.forEach(function(id){var s=SEED.scen.scenarios.filter(function(s){return s.id===id;})[0];if(!s)return;var b=el("button","btn mini secondary",s.titlu);b.setAttribute("data-path-scenario134",id);b.onclick=function(){openSaved({kind:"scenario",id:s.id,material:s});};more.appendChild(b);});card.appendChild(more);}
+        card.appendChild(el("p", "muted", __t("Contoarele arată verificările locale cu ultimul răspuns corect; nu reprezintă experiență executată în cloud.")));
+        if(guide && (guide.newTerms.length || guide.newScenarios.length)){var more=el("details","unit");more.appendChild(el("summary",null,__t("Fundamente completate · ")+guide.newTerms.length+__t(" termeni · ")+guide.newScenarios.length+__t(" scenarii")));guide.newTerms.forEach(function(id){var t=termById(id);if(!t)return;var b=el("button","btn mini secondary",t.t);b.setAttribute("data-path-term134",id);b.onclick=function(){openSaved({kind:"term",id:t.id,material:t});};more.appendChild(b);});guide.newScenarios.forEach(function(id){var s=SEED.scen.scenarios.filter(function(s){return s.id===id;})[0];if(!s)return;var b=el("button","btn mini secondary",s.titlu);b.setAttribute("data-path-scenario134",id);b.onclick=function(){openSaved({kind:"scenario",id:s.id,material:s});};more.appendChild(b);});card.appendChild(more);}
         var exams={azure:["dp750","dbra","dbrp"],fabric:["dp700"],spark:["sparkcert"],aws:["awsdea"],gcp:["gcppde"],snow:["snowcore"]}[path.deck] || [];
-        exams.forEach(function(id){if(!(SEED.module || []).some(function(m){return m.examen===id;}))return;var e=examenById(id);if(!e)return;var course=el("button","btn secondary","Curs și practică · "+e.cod);course.setAttribute("data-path-course",id);course.onclick=function(){deschideExamen(id);};card.appendChild(course);});
+        exams.forEach(function(id){if(!(SEED.module || []).some(function(m){return m.examen===id;}))return;var e=examenById(id);if(!e)return;var course=el("button","btn secondary",__t("Curs și practică · ")+e.cod);course.setAttribute("data-path-course",id);course.onclick=function(){deschideExamen(id);};card.appendChild(course);});
         host.appendChild(card);
       });
-      if (!host.children.length) host.appendChild(el("p", "muted", "Niciun traseu pentru căutarea aceasta."));
+      if (!host.children.length) host.appendChild(el("p", "muted", __t("Niciun traseu pentru căutarea aceasta.")));
     }
     levelFilter.onchange=function(){state.settings.pathLevel135=levelFilter.value;save(true);render();};search.oninput=render; render();
   }
   function openProject(project) {
     L=null;labCur=null;pyCur=null;ui.activeFlow="project";ui.activeProjectId=project.id;
-    $("#lab-cap").textContent="Proiect offline"; $("#lab").hidden=false; $("#nav").hidden=true;
+    $("#lab-cap").textContent=__t("Proiect offline"); $("#lab").hidden=false; $("#nav").hidden=true;
     $("#lab-fb").hidden=true;
     var body=$("#lab-body"); body.innerHTML="";
-    body.appendChild(el("h2",null,project.titlu));sectiuneMd(body,"Contextul proiectului",project.context);
-    sectiuneMd(body,"Datele proiectului",project.date);
-    sectiuneMd(body,"Ce construiești",project.sarcini.map(function (t,i) { return (i+1)+". "+t; }).join("\n"));
-    var plan=studySection132(body,"Planul și criteriile tale","project-plan");
+    body.appendChild(el("h2",null,project.titlu));sectiuneMd(body,__t("Contextul proiectului"),project.context);
+    sectiuneMd(body,__t("Datele proiectului"),project.date);
+    sectiuneMd(body,__t("Ce construiești"),project.sarcini.map(function (t,i) { return (i+1)+". "+t; }).join("\n"));
+    var plan=studySection132(body,__t("Planul și criteriile tale"),"project-plan");
     var saved=state.projects[project.id] || {criteria:[]};
-    var label=el("label",null,"Planul și dovezile tale · salvate local"),note=el("textarea");note.id="project-note";note.rows=7;note.maxLength=20000;note.value=saved.note || "";
+    var label=el("label",null,__t("Planul și dovezile tale · salvate local")),note=el("textarea");note.id="project-note";note.rows=7;note.maxLength=20000;note.value=saved.note || "";
     note.oninput=function(){var current=state.projects[project.id] || {criteria:[]};current.note=note.value.slice(0,20000);current.last=Date.now();state.projects[project.id]=current;save(true);};label.appendChild(note);plan.appendChild(label);
-    plan.appendChild(el("p","muted","Bifează numai criteriile pentru care ai păstrat dovezi în planul tău."));
+    plan.appendChild(el("p","muted",__t("Bifează numai criteriile pentru care ai păstrat dovezi în planul tău.")));
     project.criterii.forEach(function (criterion,i) {
       var label=el("label","project-criterion"); var check=el("input"); check.type="checkbox";
       check.checked=(saved.criteria || []).indexOf(i)>=0;
@@ -6863,50 +7322,50 @@
       };
       label.appendChild(check); label.appendChild(el("span",null,criterion)); plan.appendChild(label);
     });
-    var explanation=el("details","unit"); explanation.appendChild(el("summary",null,"Compară cu rezolvarea argumentată"));
-    sectiuneMd(explanation,"Rezolvare",project.rezolvare); body.appendChild(explanation);
-    body.appendChild(el("p","muted","Bifarea criteriilor înregistrează autoevaluarea proiectului. Nu execută un serviciu cloud și nu acordă automat competențe demonstrate."));
-    var linkedPractice=studySection132(body,"Exerciții asociate","project-practice");
+    var explanation=el("details","unit"); explanation.appendChild(el("summary",null,__t("Compară cu rezolvarea argumentată")));
+    sectiuneMd(explanation,__t("Rezolvare"),project.rezolvare); body.appendChild(explanation);
+    body.appendChild(el("p","muted",__t("Bifarea criteriilor înregistrează autoevaluarea proiectului. Nu execută un serviciu cloud și nu acordă automat competențe demonstrate.")));
+    var linkedPractice=studySection132(body,__t("Exerciții asociate"),"project-practice");
     (project.links || []).forEach(function (id) {
       var sql=labById(id), py=pyById(id); if (!sql && !py) return;
-      var b=el("button","btn secondary","Exersează: "+(sql || py).titlu);
+      var b=el("button","btn secondary",__t("Exersează: ")+(sql || py).titlu);
       b.setAttribute("data-project-lab",id);b.onclick=function () { launchRelatedPractice(sql?"sql":"python",id); }; linkedPractice.appendChild(b);
     });
     if(project.workbench)mountProjectWorkbench130(body,project);
-    libraryControls(studySection132(body,"Notițe și favorite","project-personal"),"project",project.id);studyOutline132(body);setFootLab("Închide",true,inchideLaborator); $("#lab-scroll").scrollTop=0;save(true);
+    libraryControls(studySection132(body,__t("Notițe și favorite"),"project-personal"),"project",project.id);studyOutline132(body);setFootLab(__t("Închide"),true,inchideLaborator); $("#lab-scroll").scrollTop=0;save(true);
   }
   function mountProjectWorkbench130(body,project){
-    var ex=project.workbench,box=studySection132(body,"Atelierul executabil","artifact");box.id="project-workbench";
-    sectiuneMd(box,"Contract executabil",ex.contract);box.appendChild(el("p","muted",ex.scope));
-    var saved=state.projects[project.id] || {},editor=el("textarea","sqled");editor.id="project-code";editor.rows=14;editor.spellcheck=false;editor.setAttribute("aria-label","Codul artefactului proiectului");editor.value=typeof saved.code==="string"?saved.code:ex.starter;box.appendChild(editor);
+    var ex=project.workbench,box=studySection132(body,__t("Atelierul executabil"),"artifact");box.id="project-workbench";
+    sectiuneMd(box,__t("Contract executabil"),ex.contract);box.appendChild(el("p","muted",ex.scope));
+    var saved=state.projects[project.id] || {},editor=el("textarea","sqled");editor.id="project-code";editor.rows=14;editor.spellcheck=false;editor.setAttribute("aria-label",__t("Codul artefactului proiectului"));editor.value=typeof saved.code==="string"?saved.code:ex.starter;box.appendChild(editor);
     var status=el("p","muted");status.id="project-artifact-status";status.setAttribute("aria-live","polite");box.appendChild(status);var output=el("div");output.id="project-artifact-tests";box.appendChild(output);
-    function store(){var value=state.projects[project.id] || {criteria:[]};value.code=editor.value.slice(0,20000);if(value.artifactProof){value.artifactHistory=(value.artifactHistory || []).concat([value.artifactProof]).slice(-10);}delete value.artifactProof;state.projects[project.id]=value;save(true);status.textContent="Ciornă salvată. Rezultatele trebuie verificate pentru codul curent.";output.innerHTML="";}
+    function store(){var value=state.projects[project.id] || {criteria:[]};value.code=editor.value.slice(0,20000);if(value.artifactProof){value.artifactHistory=(value.artifactHistory || []).concat([value.artifactProof]).slice(-10);}delete value.artifactProof;state.projects[project.id]=value;save(true);status.textContent=__t("Ciornă salvată. Rezultatele trebuie verificate pentru codul curent.");output.innerHTML="";}
     editor.oninput=store;
-    var run=el("button","btn primary","Verifică artefactul pe toate datele");run.id="project-run";run.onclick=async function(){var owner=state;run.disabled=true;status.textContent="Pregătim motorul Python local…";try{await PYLAB.load();if(owner!==state || !editor.isConnected)return;var source=editor.value,result=PYLAB.verifica(ex,source);output.innerHTML="";
+    var run=el("button","btn primary",__t("Verifică artefactul pe toate datele"));run.id="project-run";run.onclick=async function(){var owner=state;run.disabled=true;status.textContent=__t("Pregătim motorul Python local…");try{await PYLAB.load();if(owner!==state || !editor.isConnected)return;var source=editor.value,result=await PYLAB.call("verifica",[ex,source]);output.innerHTML="";
       (result.teste || []).forEach(function(t,i){output.appendChild(el("p",t.ok?"bun":"rau",(t.ok?"✓ ":"× ")+(t.nume || ex.teste[i].nume)));if(!t.ok && t.motiv)output.appendChild(el("p","muted",t.motiv));});
       if(result.err || result.error)output.appendChild(el("p","rau",String(result.err || result.error)));
-      if(source!==editor.value){status.textContent="Codul s-a schimbat. Rulează verificarea din nou.";return;}
-      var value=state.projects[project.id] || {criteria:[]};value.code=source;value.artifactProof={passed:!!result.ok,tests:ex.teste.length,at:Date.now(),source:source,fixture:JSON.stringify({date:ex.date,tests:ex.teste,cases:ex.cases}),revision:APP_VERSION,engine:"Brython local"};state.projects[project.id]=value;save(true);
-      status.textContent=result.ok?"Artefact verificat pe "+ex.teste.length+" seturi de date. Justificarea arhitecturii rămâne o evaluare separată.":"Artefactul nu respectă încă toate cazurile contractului.";
-    }catch(e){status.textContent="Verificarea nu a putut fi terminată: "+String(e.message || e);}finally{run.disabled=false;}};box.appendChild(run);
-    var fixtures=el("details","unit");fixtures.appendChild(el("summary",null,"Inspectează datele și rezultatele de acceptanță"));ex.cases.forEach(function(c,i){sectiuneMd(fixtures,ex.teste[i].nume,"Intrare:\n```json\n"+JSON.stringify(c[0],null,2)+"\n```\nRezultat așteptat:\n```json\n"+JSON.stringify(c[1],null,2)+"\n```");});box.appendChild(fixtures);
-    var model=el("details","unit");model.appendChild(el("summary",null,"Compară cu implementarea de referință"));sectiuneMd(model,"Soluție locală","```python\n"+ex.solution+"\n```");box.appendChild(model);
-    if(saved.artifactProof)status.textContent="Există o verificare anterioară. Rulează din nou pentru a confirma codul și datele curente.";
+      if(source!==editor.value){status.textContent=__t("Codul s-a schimbat. Rulează verificarea din nou.");return;}
+      var value=state.projects[project.id] || {criteria:[]};value.code=source;value.artifactProof={passed:!!result.ok,tests:ex.teste.length,at:Date.now(),source:source,fixture:JSON.stringify({date:ex.date,tests:ex.teste,cases:ex.cases}),revision:APP_VERSION,engine:__t("Brython local")};state.projects[project.id]=value;save(true);
+      status.textContent=result.ok?__t("Artefact verificat pe ")+ex.teste.length+__t(" seturi de date. Justificarea arhitecturii rămâne o evaluare separată."):__t("Artefactul nu respectă încă toate cazurile contractului.");
+    }catch(e){status.textContent=__t("Verificarea nu a putut fi terminată: ")+String(e.message || e);}finally{run.disabled=false;}};box.appendChild(run);
+    var fixtures=el("details","unit");fixtures.appendChild(el("summary",null,__t("Inspectează datele și rezultatele de acceptanță")));ex.cases.forEach(function(c,i){sectiuneMd(fixtures,ex.teste[i].nume,__t("Intrare:\n```json\n")+JSON.stringify(c[0],null,2)+__t("\n```\nRezultat așteptat:\n```json\n")+JSON.stringify(c[1],null,2)+"\n```");});box.appendChild(fixtures);
+    var model=el("details","unit");model.appendChild(el("summary",null,__t("Compară cu implementarea de referință")));sectiuneMd(model,__t("Soluție locală"),"```python\n"+ex.solution+"\n```");box.appendChild(model);
+    if(saved.artifactProof)status.textContent=__t("Există o verificare anterioară. Rulează din nou pentru a confirma codul și datele curente.");
     body.appendChild(box);
   }
   function renderProjects(root) {
     if(courses145Api())courses145Api().projectCatalog(root);
-    root.appendChild(el("h2","sec-title","Proiecte finale offline"));
-    if(!(SEED.projects || []).length){root.appendChild(gol("carte","Niciun proiect disponibil","Proiectele incluse în biblioteca acestei versiuni apar aici. Planurile și notițele deja salvate se păstrează."));return;}
+    root.appendChild(el("h2","sec-title",__t("Proiecte finale offline")));
+    if(!(SEED.projects || []).length){root.appendChild(gol("carte",__t("Niciun proiect disponibil"),__t("Proiectele incluse în biblioteca acestei versiuni apar aici. Planurile și notițele deja salvate se păstrează.")));return;}
     (SEED.projects || []).forEach(function (p) {
       var card=el("div","unit"); card.appendChild(el("h3",null,p.titlu)); card.appendChild(el("p","muted",p.context));
-      var done=state.projects[p.id]; var b=el("button","btn secondary",done && done.reviewed ? "Reia autoevaluarea" : "Deschide proiectul");
+      var done=state.projects[p.id]; var b=el("button","btn secondary",done && done.reviewed ? __t("Reia autoevaluarea") : __t("Deschide proiectul"));
       b.setAttribute("data-project",p.id); b.onclick=function () { openProject(p); }; card.appendChild(b); root.appendChild(card);
     });
   }
   function careerResourceStatus142(r) {
-    var labels={introductory:"Curs introductiv · aprofundare și practică rămase", "local-course-alignment-review-required":"Curs local disponibil · concordanța integrală cu examenul curent nu este încă verificată", "resource-only":"Resursă externă · fără curs local dedicat complet"};
-    return (labels[r.status] || "Acoperire de verificat")+(r.guideEffective?" · ghid efectiv "+r.guideEffective:"");
+    var labels={introductory:__t("Curs introductiv · aprofundare și practică rămase"), "local-course-alignment-review-required":__t("Curs local disponibil · concordanța integrală cu examenul curent nu este încă verificată"), "resource-only":__t("Resursă externă · fără curs local dedicat complet")};
+    return (labels[r.status] || __t("Acoperire de verificat"))+(r.guideEffective?__t(" · ghid efectiv ")+r.guideEffective:"");
   }
   function careerStageFor142(key) {
     key=String(key || "");
@@ -6938,11 +7397,11 @@
     if(intro && !skipReading)return deschideLectie(intro);
     var chosen=null,level=null;LEARNING_LEVELS.some(function(pair){return material.competencies.some(function(s){var q=skillQuestion129(s,pair[0]);if(q && !(state.assessments[q.id] && state.assessments[q.id].correct)){chosen=s;level=pair[0];return true;}return false;});});
     if(chosen)return startCurriculum(chosen.deck,level,chosen.id);if(material.sql.length)return openLab(material.sql[0].id);if(material.python.length)return openPyLab(material.python[0].id);if(material.projects.length)return openProject(material.projects[0]);
-    ui.activeFlow=null;learnTab="career";show("learn");toast("Alege un material din etapă pentru aprofundare.");
+    ui.activeFlow=null;learnTab="career";show("learn");toast(__t("Alege un material din etapă pentru aprofundare."));
   }
   function careerAudit142() {
     var collections=careerCollections142(),counts={},unassigned={};Object.keys(collections).forEach(function(type){counts[type]=collections[type].length;unassigned[type]=collections[type].filter(function(m){return !careerOwner142(type,m);}).map(function(m){return m.id;});});
-    return {counts:counts,unassigned:unassigned,unassignedDecks:allDecks().filter(function(d){return d.id!=="custom" && !careerStageFor142(d.id);}).map(function(d){return d.id;}),note:"Inventarul verifică distribuirea materialelor locale. Nu certifică acoperirea integrală a programelor externe."};
+    return {counts:counts,unassigned:unassigned,unassignedDecks:allDecks().filter(function(d){return d.id!=="custom" && !careerStageFor142(d.id);}).map(function(d){return d.id;}),note:__t("Inventarul verifică distribuirea materialelor locale. Nu certifică acoperirea integrală a programelor externe.")};
   }
   function careerOpen142(type,m) {
     if(type==="lessons")return deschideLectie(m);
@@ -6950,57 +7409,400 @@
     if(type==="courseExercises" || type==="caseStudies")return openCaseStudy(m.id);
     if(type==="sql")return openLab(m.id);if(type==="python")return openPyLab(m.id);if(type==="spark")return openSparkLab(m.id);
     if(type==="scenarios")return startRun([{type:"scen",sc:m,pas:0}],{titlu:m.titlu});
-    if(type==="questions" || type==="kata")return startRun([{type:"exam",q:m}],{titlu:m.title || "Verificare de raționament"});
+    if(type==="questions" || type==="kata")return startRun([{type:"exam",q:m}],{titlu:m.title || __t("Verificare de raționament")});
     if(type==="projects")return openProject(m);if(type==="examForms")return startSimulation(m.id);if(type==="miniTests")return porneateMiniTest(m);if(type==="recaps")return openRecap(m.id);
     return openSaved({kind:type==="cards"?"card":"term",id:m.id,material:m});
   }
   function careerList142(host,type,items,label) {
     if(!items.length)return;
     var group=el("details","career-material142");group.setAttribute("data-career-type142",type);group.appendChild(el("summary",null,label+" · "+items.length));var list=el("div","career-material-list142"),limit=0;group.appendChild(list);
-    function more(){var next=Math.min(items.length,limit+40);items.slice(limit,next).forEach(function(m){var b=el("button","mat-row");b.setAttribute("data-career-material142",type+":"+m.id);var name=m.titlu || m.title || m.name || m.t || m.q || m.id;b.appendChild(el("span",null,name));b.onclick=function(){careerOpen142(type,m);};list.appendChild(b);});limit=next;if(limit<items.length){var load=el("button","btn mini secondary","Mai încarcă · "+limit+" / "+items.length);load.onclick=function(){load.remove();more();};list.appendChild(load);}}
+    function more(){var next=Math.min(items.length,limit+40);items.slice(limit,next).forEach(function(m){var b=el("button","mat-row");b.setAttribute("data-career-material142",type+":"+m.id);var name=m.titlu || m.title || m.name || m.t || m.q || m.id;b.appendChild(el("span",null,name));b.onclick=function(){careerOpen142(type,m);};list.appendChild(b);});limit=next;if(limit<items.length){var load=el("button","btn mini secondary",__t("Mai încarcă · ")+limit+" / "+items.length);load.onclick=function(){load.remove();more();};list.appendChild(load);}}
     group.ontoggle=function(){if(group.open && !limit)more();};host.appendChild(group);
   }
   function renderCareer142(root) {
-    var data=SEED.career142;if(!data){root.appendChild(el("p","muted","Parcursul nu a fost încărcat."));return;}
-    var hub=el("section","career-hub142");hub.id="career-hub142";hub.appendChild(el("h2",null,"De la junior la senior"));hub.appendChild(el("p",null,"Înveți conceptul, îl aplici în cod și aduni dovezi din proiecte. Parcurge etapele în ordine; poți reveni oricând la orice material."));hub.appendChild(el("p","muted","Etapele descriu pregătirea. Un rang profesional cere experiență reală, judecată și evaluarea proiectelor; XP și lectura nu dovedesc singure senioritatea."));
+    var data=SEED.career142;if(!data){root.appendChild(el("p","muted",__t("Parcursul nu a fost încărcat.")));return;}
+    var hub=el("section","career-hub142");hub.id="career-hub142";hub.appendChild(el("h2",null,__t("De la junior la senior")));hub.appendChild(el("p",null,__t("Înveți conceptul, îl aplici în cod și aduni dovezi din proiecte. Parcurge etapele în ordine; poți reveni oricând la orice material.")));hub.appendChild(el("p","muted",__t("Etapele descriu pregătirea. Un rang profesional cere experiență reală, judecată și evaluarea proiectelor; XP și lectura nu dovedesc singure senioritatea.")));
     data.stages.forEach(function(stage,index){
       var material=careerStage142(stage.id),checks=[],seen={};material.competencies.forEach(function(s){LEARNING_LEVELS.forEach(function(pair){var q=skillQuestion129(s,pair[0]);if(q && !seen[q.id]){seen[q.id]=true;checks.push(q);}});});var done=checks.filter(function(q){return state.assessments[q.id] && state.assessments[q.id].correct;}).length;
-      var card=el("details","unit career-stage142");card.setAttribute("data-career-stage142",stage.id);card.open=index===0;card.appendChild(el("summary",null,stage.name));card.appendChild(el("p",null,stage.goal));card.appendChild(el("p","muted","Prerechizit recomandat: "+(index?data.stages[index-1].name:"fără prerechizite tehnice")));card.appendChild(el("p","career-evidence142","Dovada urmărită: "+stage.deliverable));
+      var card=el("details","unit career-stage142");card.setAttribute("data-career-stage142",stage.id);card.open=index===0;card.appendChild(el("summary",null,stage.name));card.appendChild(el("p",null,stage.goal));card.appendChild(el("p","muted",__t("Prerechizit recomandat: ")+(index?data.stages[index-1].name:__t("fără prerechizite tehnice"))));card.appendChild(el("p","career-evidence142",__t("Dovada urmărită: ")+stage.deliverable));
       (stage.evidenceCriteria || []).forEach(function(text){card.appendChild(el("p","muted","• "+text));});
-      card.appendChild(el("p","career-counts142",material.cards.length+" carduri · "+material.terms.length+" concepte · "+material.lessons.length+" lecții · "+(material.sql.length+material.python.length+material.spark.length+material.courseExercises.length+material.kata.length)+" exerciții"));card.appendChild(el("p","muted",done+" / "+checks.length+" verificări locale cu ultimul răspuns corect. Proiectele sunt autoevaluate separat."));
-      var executableDone=material.sql.filter(function(m){return labIsDone(m.id);}).length+material.python.filter(pyComplet).length,analysisDone=material.spark.filter(function(m){return state.sparkPractice.done[m.id] && state.sparkPractice.done[m.id].lastCorrect;}).length+material.kata.filter(function(m){return state.assessments[m.id] && state.assessments[m.id].correct;}).length;card.appendChild(el("p","muted","Practica executabilă SQL/Python: "+executableDone+" / "+(material.sql.length+material.python.length)+" finalizate. Analiza Spark/kata: "+analysisDone+" / "+(material.spark.length+material.kata.length)+" răspunsuri corecte."));
-      var begin=el("button","btn primary","Începe etapa");begin.setAttribute("data-career-start142",stage.id);begin.onclick=function(){careerStart142(stage.id);};card.appendChild(begin);
-      var labels={competencies:"Concepte structurate",cards:"Cartonașe",terms:"Termeni",lessons:"Cursuri și lecții",sql:"SQL executabil",python:"Python executabil",spark:"Cazuri PySpark",kata:"Kata de raționament",courseExercises:"Exerciții de curs",caseStudies:"Studii de caz",scenarios:"Scenarii",projects:"Proiecte și portofoliu",questions:"Întrebări de verificare",examForms:"Simulări",miniTests:"Mini-teste",recaps:"Recapitulări"};Object.keys(labels).forEach(function(type){careerList142(card,type,material[type],labels[type]);});
-      var proof=el("details","career-portfolio142");proof.appendChild(el("summary",null,"Cum îți verifici portofoliul"));proof.appendChild(el("p",null,"Adună codul, datele de probă, rezultatele testelor, deciziile și limitele. Cere unui coleg să reproducă rezultatul și să încerce cazurile de eșec. Bifarea unui proiect în aplicație este autoevaluare, nu evaluare independentă."));card.appendChild(proof);hub.appendChild(card);
+      card.appendChild(el("p","career-counts142",material.cards.length+__t(" carduri · ")+material.terms.length+__t(" concepte · ")+material.lessons.length+__t(" lecții · ")+(material.sql.length+material.python.length+material.spark.length+material.courseExercises.length+material.kata.length)+__t(" exerciții")));card.appendChild(el("p","muted",done+" / "+checks.length+__t(" verificări locale cu ultimul răspuns corect. Proiectele sunt autoevaluate separat.")));
+      var executableDone=material.sql.filter(function(m){return labIsDone(m.id);}).length+material.python.filter(pyComplet).length,analysisDone=material.spark.filter(function(m){return state.sparkPractice.done[m.id] && state.sparkPractice.done[m.id].lastCorrect;}).length+material.kata.filter(function(m){return state.assessments[m.id] && state.assessments[m.id].correct;}).length;card.appendChild(el("p","muted",__t("Practica executabilă SQL/Python: ")+executableDone+" / "+(material.sql.length+material.python.length)+__t(" finalizate. Analiza Spark/kata: ")+analysisDone+" / "+(material.spark.length+material.kata.length)+__t(" răspunsuri corecte.")));
+      var begin=el("button","btn primary",__t("Începe etapa"));begin.setAttribute("data-career-start142",stage.id);begin.onclick=function(){careerStart142(stage.id);};card.appendChild(begin);
+      var labels={competencies:__t("Concepte structurate"),cards:__t("Cartonașe"),terms:__t("Termeni"),lessons:__t("Cursuri și lecții"),sql:__t("SQL executabil"),python:__t("Python executabil"),spark:__t("Cazuri PySpark"),kata:__t("Kata de raționament"),courseExercises:__t("Exerciții de curs"),caseStudies:__t("Studii de caz"),scenarios:__t("Scenarii"),projects:__t("Proiecte și portofoliu"),questions:__t("Întrebări de verificare"),examForms:__t("Simulări"),miniTests:"Mini-teste",recaps:__t("Recapitulări")};Object.keys(labels).forEach(function(type){careerList142(card,type,material[type],labels[type]);});
+      var proof=el("details","career-portfolio142");proof.appendChild(el("summary",null,__t("Cum îți verifici portofoliul")));proof.appendChild(el("p",null,__t("Adună codul, datele de probă, rezultatele testelor, deciziile și limitele. Cere unui coleg să reproducă rezultatul și să încerce cazurile de eșec. Bifarea unui proiect în aplicație este autoevaluare, nu evaluare independentă.")));card.appendChild(proof);hub.appendChild(card);
     });
-    var resources=el("details","unit career-resources142");resources.id="career-resources142";resources.appendChild(el("summary",null,"Certificări și resurse oficiale · "+data.resources.length));resources.appendChild(el("p","muted",data.scope));data.resources.forEach(function(r){var row=el("article","career-resource142");var a=el("a",null,r.name);a.href=r.url;a.target="_blank";a.rel="noopener noreferrer";row.appendChild(a);row.appendChild(el("p","career-resource-status142",careerResourceStatus142(r)));row.appendChild(el("p","muted",r.note));if(r.coverageNote)row.appendChild(el("p","muted",r.coverageNote));if(r.access)row.appendChild(el("p","muted",r.access.indexOf("account")>=0?"Acces online; poate necesita cont sau înscriere.":"Documentație online; conținutul extern necesită conexiune la internet."));var lessons=(SEED.lectii || []).filter(function(l){return l.examen===r.id;});if(lessons.length){var start=el("button","btn mini secondary","Deschide cursul local · "+lessons.length+" lecții");start.setAttribute("data-career-cert142",r.id);start.onclick=function(){if(courses145Api() && courses145Api().start(r.id))return;deschideLectie(lessons[0]);};row.appendChild(start);}resources.appendChild(row);});hub.appendChild(resources);
-    if(data.coverageLedger){var ledger=el("details","unit career-coverage142");ledger.id="career-coverage142";ledger.appendChild(el("summary",null,"DP-203: arii introduse și aprofundări rămase"));ledger.appendChild(el("p","muted",data.dp203Status));data.coverageLedger.forEach(function(row){var entry=el("section","career-resource142");entry.appendChild(el("h3",null,row.title));(row.topics || []).forEach(function(t){entry.appendChild(el("p",null,t.name+" · "+t.status));if(t.remaining)entry.appendChild(el("p","muted",t.remaining));});var lesson=(SEED.lectii || []).filter(function(l){return l.id===row.lessonId;})[0];if(lesson){var b=el("button","btn mini secondary","Studiază aria");b.onclick=function(){deschideLectie(lesson);};entry.appendChild(b);}ledger.appendChild(entry);});hub.appendChild(ledger);}
-    if(data.coverageAudit){var mapped=data.coverageAudit,coverage=el("details","unit career-official-coverage142");coverage.id="career-official-coverage142";coverage.appendChild(el("summary",null,"Obiective de certificare: materialele legate și golurile"));coverage.appendChild(el("p","muted","Registrul local leagă 150 de obiective de materiale existente. O asociere locală nu dovedește concordanța integrală cu versiunea curentă a examenului. Revizia integrală a ghidurilor curente rămâne deschisă."));(mapped.examSummary || []).forEach(function(ex){var section=el("details","career-material142");section.setAttribute("data-career-exam-coverage142",ex.exam);var cert=examenById(ex.exam);section.appendChild(el("summary",null,(cert?cert.cod:ex.exam)+" · "+ex.mappedLocal+" asociate local · "+ex.partialLocal+" parțiale"));(mapped.objectives || []).filter(function(o){return o.exam===ex.exam;}).forEach(function(o){var item=el("details","career-material142");item.setAttribute("data-career-objective142",o.id);item.appendChild(el("summary",null,o.title));item.appendChild(el("p","muted",o.status==="mapped-local"?"Materiale locale asociate; acoperirea examenului curent este de verificat.":"Acoperire locală parțială."));(o.missing || []).forEach(function(text){item.appendChild(el("p","muted","De completat: "+text));});[["lessonIds","lessons",SEED.lectii],["exerciseIds","courseExercises",SEED.exercitii],["questionIds","questions",careerCollections142().questions],["cardIds","cards",allCards()]].forEach(function(pair){(o[pair[0]] || []).forEach(function(id){var m=pair[2].filter(function(x){return x.id===id;})[0];if(!m)return;var open=el("button","mat-row");open.appendChild(el("span",null,m.titlu || m.q || id));open.onclick=function(){careerOpen142(pair[1],m);};item.appendChild(open);});});section.appendChild(item);});coverage.appendChild(section);});hub.appendChild(coverage);}
-    var audit=careerAudit142(),missing=Object.keys(audit.unassigned).reduce(function(n,k){return n+audit.unassigned[k].length;},0)+audit.unassignedDecks.length;var inventory=el("details","unit career-inventory142");inventory.id="career-inventory142";inventory.appendChild(el("summary",null,"Inventarul bibliotecii locale"));Object.keys(audit.counts).forEach(function(k){var labels={cards:"Cartonașe",terms:"Termeni",lessons:"Lecții",courseExercises:"Exerciții de curs",caseStudies:"Studii de caz",scenarios:"Scenarii",competencies:"Competențe",projects:"Proiecte",sql:"Exerciții SQL",python:"Exerciții Python",spark:"Cazuri PySpark",kata:"Kata",questions:"Întrebări unice",examForms:"Simulări",miniTests:"Mini-teste",recaps:"Recapitulări"};inventory.appendChild(el("p",null,(labels[k] || k)+": "+audit.counts[k]+" · fără etapă: "+audit.unassigned[k].length));});inventory.appendChild(el("p","muted",audit.note));if(missing)inventory.appendChild(el("p","rau",missing+" materiale sau categorii necesită asociere explicită."));hub.appendChild(inventory);root.appendChild(hub);
+    var resources=el("details","unit career-resources142");resources.id="career-resources142";resources.appendChild(el("summary",null,__t("Certificări și resurse oficiale · ")+data.resources.length));resources.appendChild(el("p","muted",data.scope));data.resources.forEach(function(r){var row=el("article","career-resource142");var a=el("a",null,r.name);a.href=r.url;a.target="_blank";a.rel="noopener noreferrer";row.appendChild(a);row.appendChild(el("p","career-resource-status142",careerResourceStatus142(r)));row.appendChild(el("p","muted",r.note));if(r.coverageNote)row.appendChild(el("p","muted",r.coverageNote));if(r.access)row.appendChild(el("p","muted",r.access.indexOf("account")>=0?__t("Acces online; poate necesita cont sau înscriere."):__t("Documentație online; conținutul extern necesită conexiune la internet.")));var lessons=(SEED.lectii || []).filter(function(l){return l.examen===r.id;});if(lessons.length){var start=el("button","btn mini secondary",__t("Deschide cursul local · ")+lessons.length+__t(" lecții"));start.setAttribute("data-career-cert142",r.id);start.onclick=function(){if(courses145Api() && courses145Api().start(r.id))return;deschideLectie(lessons[0]);};row.appendChild(start);}resources.appendChild(row);});hub.appendChild(resources);
+    if(data.coverageLedger){var ledger=el("details","unit career-coverage142");ledger.id="career-coverage142";ledger.appendChild(el("summary",null,__t("DP-203: arii introduse și aprofundări rămase")));ledger.appendChild(el("p","muted",data.dp203Status));data.coverageLedger.forEach(function(row){var entry=el("section","career-resource142");entry.appendChild(el("h3",null,row.title));(row.topics || []).forEach(function(t){entry.appendChild(el("p",null,t.name+" · "+t.status));if(t.remaining)entry.appendChild(el("p","muted",t.remaining));});var lesson=(SEED.lectii || []).filter(function(l){return l.id===row.lessonId;})[0];if(lesson){var b=el("button","btn mini secondary",__t("Studiază aria"));b.onclick=function(){deschideLectie(lesson);};entry.appendChild(b);}ledger.appendChild(entry);});hub.appendChild(ledger);}
+    if(data.coverageAudit){var mapped=data.coverageAudit,coverage=el("details","unit career-official-coverage142");coverage.id="career-official-coverage142";coverage.appendChild(el("summary",null,__t("Obiective de certificare: materialele legate și golurile")));coverage.appendChild(el("p","muted",__t("Registrul local leagă 150 de obiective de materiale existente. O asociere locală nu dovedește concordanța integrală cu versiunea curentă a examenului. Revizia integrală a ghidurilor curente rămâne deschisă.")));(mapped.examSummary || []).forEach(function(ex){var section=el("details","career-material142");section.setAttribute("data-career-exam-coverage142",ex.exam);var cert=examenById(ex.exam);section.appendChild(el("summary",null,(cert?cert.cod:ex.exam)+" · "+ex.mappedLocal+__t(" asociate local · ")+ex.partialLocal+__t(" parțiale")));(mapped.objectives || []).filter(function(o){return o.exam===ex.exam;}).forEach(function(o){var item=el("details","career-material142");item.setAttribute("data-career-objective142",o.id);item.appendChild(el("summary",null,o.title));item.appendChild(el("p","muted",o.status==="mapped-local"?__t("Materiale locale asociate; acoperirea examenului curent este de verificat."):__t("Acoperire locală parțială.")));(o.missing || []).forEach(function(text){item.appendChild(el("p","muted",__t("De completat: ")+text));});[["lessonIds","lessons",SEED.lectii],["exerciseIds","courseExercises",SEED.exercitii],["questionIds","questions",careerCollections142().questions],["cardIds","cards",allCards()]].forEach(function(pair){(o[pair[0]] || []).forEach(function(id){var m=pair[2].filter(function(x){return x.id===id;})[0];if(!m)return;var open=el("button","mat-row");open.appendChild(el("span",null,m.titlu || m.q || id));open.onclick=function(){careerOpen142(pair[1],m);};item.appendChild(open);});});section.appendChild(item);});coverage.appendChild(section);});hub.appendChild(coverage);}
+    var audit=careerAudit142(),missing=Object.keys(audit.unassigned).reduce(function(n,k){return n+audit.unassigned[k].length;},0)+audit.unassignedDecks.length;var inventory=el("details","unit career-inventory142");inventory.id="career-inventory142";inventory.appendChild(el("summary",null,__t("Inventarul bibliotecii locale")));Object.keys(audit.counts).forEach(function(k){var labels={cards:__t("Cartonașe"),terms:__t("Termeni"),lessons:__t("Lecții"),courseExercises:__t("Exerciții de curs"),caseStudies:__t("Studii de caz"),scenarios:__t("Scenarii"),competencies:__t("Competențe"),projects:__t("Proiecte"),sql:__t("Exerciții SQL"),python:__t("Exerciții Python"),spark:__t("Cazuri PySpark"),kata:__t("Kata"),questions:__t("Întrebări unice"),examForms:__t("Simulări"),miniTests:"Mini-teste",recaps:__t("Recapitulări")};inventory.appendChild(el("p",null,(labels[k] || k)+": "+audit.counts[k]+__t(" · fără etapă: ")+audit.unassigned[k].length));});inventory.appendChild(el("p","muted",audit.note));if(missing)inventory.appendChild(el("p","rau",missing+__t(" materiale sau categorii necesită asociere explicită.")));hub.appendChild(inventory);root.appendChild(hub);
   }
+  // ---------------------------------------------------------------- Hartă (1.57.0): Atlas pe capitole și concepte
+  // Certificare → capitol (domeniul oficial) → concept (obiectivul) → fișă. Arie → capitol (deck) → concept (competența) → fișă.
+  var atlasNav163 = { mode: "certs", cert: null, area: null, ch: null, concept: null, from: null };
+  var ATLAS_STALE_DAYS163 = 90;
+  function atlas163() { return window.ATLAS163 || null; }
+  /** Titlurile din Atlas în limba aplicației (traducerile de conținut sunt în atlas163.js, câmpul en). */
+  function tc163(s) { var A = atlas163(); return __t.lang === "en" && A && A.en && A.en[s] || s; }
+  function atlasConcept163(id) { var A = atlas163(); return A && A.c[id] || null; }
+  function atlasQuestions163(c) { return (c.q || []).concat(c.qa || []); }
+  /** Progresul unui concept: carduri învățate, termeni știuți, întrebări corecte la ultimul răspuns. */
+  function atlasProgress163(c) {
+    var done = 0, total = 0;
+    (c.cd || []).forEach(function (id) { if (!cardById(id)) return; total++; if (sched(id).st === "review") done++; });
+    (c.tm || []).forEach(function (id) { if (!termById(id)) return; total++; if (termStrength(id) >= 3) done++; });
+    atlasQuestions163(c).forEach(function (id) { var q = questionById(id); if (!q) return; total++; var r = examResult162(q); if (r && r.correct) done++; });
+    return { done: done, total: total, pct: total ? Math.round(done / total * 100) : 0 };
+  }
+  function atlasSum163(ids) {
+    var done = 0, total = 0;
+    ids.forEach(function (id) { var c = atlasConcept163(id); if (!c) return; var p = atlasProgress163(c); done += p.done; total += p.total; });
+    return { done: done, total: total, pct: total ? Math.round(done / total * 100) : 0 };
+  }
+  function atlasRow163(title, sub, pct, onclick, attr) {
+    var b = el("button", "unit atlas-row163");
+    if (attr) b.setAttribute(attr[0], attr[1]);
+    b.appendChild(el("span", "atlas-title163", title));
+    if (sub) b.appendChild(el("span", "deck-desc", sub));
+    if (pct !== null && pct !== undefined) {
+      var bar = el("progress"); bar.max = 100; bar.value = pct; bar.setAttribute("aria-label", title + ": " + pct + "%"); b.appendChild(bar);
+    }
+    b.onclick = onclick; return b;
+  }
+  function atlasStale163(dateStr) {
+    if (!dateStr) return false;
+    var t = Date.parse(dateStr); return !isNaN(t) && (Date.now() - t) / DAY > ATLAS_STALE_DAYS163;
+  }
+  function atlasDate163(dateStr) {
+    var t = Date.parse(dateStr); if (isNaN(t)) return dateStr;
+    return new Date(t).toLocaleDateString(__t.locale, { day: "numeric", month: "long", year: "numeric" });
+  }
+  function atlasFresh163(host, dateStr) {
+    if (!dateStr) return;
+    var p = el("p", "muted atlas-fresh163" + (atlasStale163(dateStr) ? " stale" : ""),
+      atlasStale163(dateStr) ? __t("Verificat ultima dată la {d}. Au trecut peste 90 de zile: confirmă detaliile în sursa oficială.", { d: atlasDate163(dateStr) })
+                             : __t("Verificat la {d}.", { d: atlasDate163(dateStr) }));
+    host.appendChild(p);
+  }
+  function atlasCrumbs163(host) {
+    var A = atlas163(), parts = [], nav = atlasNav163;
+    parts.push([__t("Hartă"), function () { nav.cert = nav.area = nav.ch = nav.concept = null; }]);
+    var cert = nav.cert && A.certs.filter(function (c) { return c.id === nav.cert; })[0];
+    var area = nav.area && A.areas.filter(function (a) { return a.id === nav.area; })[0];
+    if (cert) parts.push([cert.cod, function () { nav.ch = nav.concept = null; }]);
+    if (area) parts.push([tc163(area.n), function () { nav.ch = nav.concept = null; }]);
+    if (nav.ch !== null && (cert || area)) {
+      var chName = tc163(cert ? cert.ch[nav.ch].n : area.ch[nav.ch].n);
+      parts.push([chName, function () { nav.concept = null; }]);
+    }
+    if (parts.length < 2) return;
+    var bar = el("nav", "atlas-crumbs163"); bar.setAttribute("aria-label", __t("Drumul în hartă"));
+    parts.forEach(function (p, i) {
+      if (i) bar.appendChild(el("span", "muted", " › "));
+      var b = el("button", "atlas-link163", p[0]); b.onclick = function () { p[1](); renderLearn(); }; bar.appendChild(b);
+    });
+    host.appendChild(bar);
+  }
+  /** Înapoi în hartă: fișă → capitol → certificare/arie → listă. Întoarce true dacă a făcut un pas. */
+  function atlasBack163() {
+    var nav = atlasNav163;
+    if (nav.concept) { nav.concept = null; }
+    else if (nav.ch !== null) { nav.ch = null; }
+    else if (nav.cert || nav.area) { nav.cert = nav.area = null; }
+    else return false;
+    renderLearn(); return true;
+  }
+  function renderAtlas163(root) {
+    var A = atlas163();
+    if (!A) { root.appendChild(el("p", "muted", __t("Harta nu e disponibilă în această versiune."))); return; }
+    var host = el("div", "atlas163"); host.id = "atlas163"; root.appendChild(host);
+    atlasCrumbs163(host);
+    var nav = atlasNav163;
+    if (nav.concept && atlasConcept163(nav.concept)) return renderAtlasConcept163(host, nav.concept);
+    if (nav.cert) return renderAtlasCert163(host);
+    if (nav.area) return renderAtlasArea163(host);
+    var seg = el("div", "seg atlas-mode163");
+    [["certs", __t("Certificări")], ["areas", __t("Domenii")], ["workspace", __t("Mediul de lucru")]].forEach(function (m) {
+      var b = el("button", "seg-b" + (nav.mode === m[0] ? " on" : ""), m[1]); b.id = "atlas-mode-" + m[0];
+      b.setAttribute("aria-pressed", String(nav.mode === m[0]));
+      b.onclick = function () { nav.mode = m[0]; if (m[0] === "workspace") nav.area = "workspace"; renderLearn(); }; seg.appendChild(b);
+    });
+    host.appendChild(seg);
+    if (nav.mode === "certs") {
+      host.appendChild(el("p", "muted", __t("Fiecare certificare e împărțită în capitolele oficiale, cu ponderea lor. În fiecare capitol găsești conceptele cerute, cu definiții, explicații, carduri, întrebări și laboratoare.")));
+      A.certs.forEach(function (cert) {
+        var ids = [].concat.apply([], cert.ch.map(function (ch) { return ch.c; })), p = atlasSum163(ids);
+        var row = atlasRow163(cert.cod + " · " + tc163(cert.n), __t("{n} capitole · {c} concepte · {p}% stăpânit", { n: cert.ch.length, c: ids.length, p: p.pct }), p.pct,
+          function () { nav.cert = cert.id; nav.area = null; nav.ch = null; renderLearn(); }, ["data-atlas-cert", cert.id]);
+        if (atlasStale163(cert.v)) row.appendChild(el("span", "atlas-stale163", __t("de reverificat")));
+        host.appendChild(row);
+      });
+    } else {
+      host.appendChild(el("p", "muted", __t("Domeniile tehnice, grupate pe arii. Capitolele sunt domeniile de studiu, iar conceptele sunt competențele, cu termenii lor.")));
+      A.areas.filter(function (a) { return a.id !== "workspace"; }).forEach(function (area) {
+        var ids = [].concat.apply([], area.ch.map(function (ch) { return ch.c; })), p = atlasSum163(ids);
+        var terms = area.ch.reduce(function (a, ch) { return a + ch.tm.length; }, 0);
+        host.appendChild(atlasRow163(tc163(area.n), __t("{n} capitole · {c} concepte · {t} alți termeni", { n: area.ch.length, c: ids.length, t: terms }), p.pct,
+          function () { nav.area = area.id; nav.cert = null; nav.ch = null; renderLearn(); }, ["data-atlas-area", area.id]));
+      });
+    }
+  }
+  function renderAtlasCert163(host) {
+    var nav = atlasNav163, A = atlas163(), cert = A.certs.filter(function (c) { return c.id === nav.cert; })[0];
+    if (!cert) { nav.cert = null; return renderAtlas163(host); }
+    if (nav.ch === null) {
+      host.appendChild(el("h2", "atlas-h163", cert.cod + " · " + tc163(cert.n)));
+      atlasFresh163(host, cert.v);
+      cert.ch.forEach(function (ch, i) {
+        var p = atlasSum163(ch.c);
+        host.appendChild(atlasRow163(__t("Capitolul {i} · ", { i: i + 1 }) + tc163(ch.n),
+          (ch.w ? __t("Pondere oficială: ") + ch.w + " · " : "") + __t("{c} concepte · {p}% stăpânit", { c: ch.c.length, p: p.pct }), p.pct,
+          function () { nav.ch = i; renderLearn(); }, ["data-atlas-chapter", String(i)]));
+      });
+      return;
+    }
+    var ch = cert.ch[nav.ch];
+    host.appendChild(el("h2", "atlas-h163", __t("Capitolul {i} · ", { i: nav.ch + 1 }) + ch.n));
+    if (ch.w) host.appendChild(el("p", "muted", __t("Pondere oficială: ") + ch.w));
+    atlasChapterLearn167(host, ch.c, cert.cod + " · " + tc163(ch.n));
+    atlasChapterPractice163(host, ch.c, cert.cod + " · " + tc163(ch.n));
+    ch.c.forEach(function (id) {
+      var c = atlasConcept163(id), p = atlasProgress163(c);
+      host.appendChild(atlasRow163(tc163(c.t), __t("{q} întrebări · {k} carduri · {p}% stăpânit", { q: atlasQuestions163(c).length, k: (c.cd || []).length, p: p.pct }), p.pct,
+        function () { nav.concept = id; renderLearn(); }, ["data-atlas-concept", id]));
+    });
+  }
+  function renderAtlasArea163(host) {
+    var nav = atlasNav163, A = atlas163(), area = A.areas.filter(function (a) { return a.id === nav.area; })[0];
+    if (!area) { nav.area = null; return renderAtlas163(host); }
+    if (nav.ch === null) {
+      host.appendChild(el("h2", "atlas-h163", tc163(area.n)));
+      area.ch.forEach(function (ch, i) {
+        var p = atlasSum163(ch.c);
+        host.appendChild(atlasRow163(tc163(ch.n), __t("{c} concepte · {t} alți termeni · {p}% stăpânit", { c: ch.c.length, t: ch.tm.length, p: p.pct }), p.pct,
+          function () { nav.ch = i; renderLearn(); }, ["data-atlas-chapter", String(i)]));
+      });
+      return;
+    }
+    var ch = area.ch[nav.ch];
+    host.appendChild(el("h2", "atlas-h163", tc163(ch.n)));
+    if (area.id !== "workspace") atlasChapterLearn167(host, ch.c, tc163(ch.n));
+    if (area.id !== "workspace") atlasChapterPractice163(host, ch.c, tc163(ch.n));
+    ch.c.forEach(function (id) {
+      var c = atlasConcept163(id), p = atlasProgress163(c);
+      host.appendChild(atlasRow163(tc163(c.t), __t("{m} termeni · {q} întrebări · {p}% stăpânit", { m: (c.tm || []).length, q: atlasQuestions163(c).length, p: p.pct }), p.pct,
+        function () { nav.concept = id; renderLearn(); }, ["data-atlas-concept", id]));
+    });
+    if (ch.tm.length) {
+      var d = el("details", "unit atlas-terms163"); d.appendChild(el("summary", null, __t("Alți termeni din capitol · ") + ch.tm.length));
+      ch.tm.forEach(function (tid) { var t = termById(tid); if (!t) return; var b = el("button", "btn ghost atlas-term163", t.t); b.onclick = function () { openRelatedExplanation("term", tid); }; d.appendChild(b); });
+      host.appendChild(d);
+    }
+  }
+  /** C5 · Învață capitolul: termenii încă neștiuți ai conceptelor, în ordinea capitolului (prezentare + grilă),
+   *  plus lecțiile capitolului în ordine, cu bifă la cele citite. */
+  function atlasLearnItems167(ids, maxTerms) {
+    var items = [], seen = {}, n = 0;
+    ids.forEach(function (id) {
+      var c = atlasConcept163(id); if (!c) return;
+      (c.tm || []).forEach(function (tid) {
+        if (n >= maxTerms || seen[tid]) return; seen[tid] = true;
+        var t = termById(tid); if (!t || termStrength(tid) >= 3) return;
+        items.push({ type: "intro", term: t }); items.push(mcqItem(t)); n++;
+      });
+    });
+    return items;
+  }
+  function atlasChapterLearn167(host, ids, title) {
+    var items = atlasLearnItems167(ids, 10);
+    var b = el("button", "btn secondary atlas-learn167", items.length ? __t("Învață capitolul · {n} termeni noi", { n: items.length / 2 }) : __t("Toți termenii capitolului sunt știuți"));
+    b.id = "atlas-learn167"; b.disabled = !items.length;
+    b.onclick = function () { startRun(atlasLearnItems167(ids, 10), { titlu: title }); };
+    host.appendChild(b);
+    var reads = state.settings.courseRead143 || {}, seen = {}, lessons = [];
+    ids.forEach(function (id) { var c = atlasConcept163(id); (c && c.ls || []).forEach(function (lid) { if (seen[lid]) return; seen[lid] = true; var l = relatedResource("lesson", lid); if (l) lessons.push(l); }); });
+    if (!lessons.length) return;
+    var d = el("details", "unit atlas-lessons167"); d.id = "atlas-lessons167";
+    var done = lessons.filter(function (l) { return reads[l.id]; }).length;
+    d.appendChild(el("summary", null, __t("Lecțiile capitolului · {d} din {n} citite", { d: done, n: lessons.length })));
+    lessons.forEach(function (l) {
+      var r = el("button", "btn ghost atlas-lesson167", (reads[l.id] ? "✓ " : "") + l.titlu); r.setAttribute("data-lesson", l.id);
+      r.onclick = function () { openRelatedExplanation("lesson", l.id); }; d.appendChild(r);
+    });
+    host.appendChild(d);
+  }
+  /** Exersează capitolul: greșelile și întrebările neîncercate întâi, apoi cardurile scadente (cel mult 15). */
+  function atlasChapterPractice163(host, ids, title) {
+    var items = atlasPracticeItems163(ids, 15);
+    var b = el("button", "btn primary atlas-practice163", items.length ? __t("Exersează capitolul · ") + items.length : __t("Nimic de exersat în capitol"));
+    b.id = "atlas-practice163"; b.disabled = !items.length;
+    b.onclick = function () { startRun(atlasPracticeItems163(ids, 15), { titlu: title }); };
+    host.appendChild(b);
+  }
+  function atlasPracticeItems163(ids, max) {
+    var wrong = [], fresh = [], cards = [], seen = {};
+    ids.forEach(function (id) {
+      var c = atlasConcept163(id); if (!c) return;
+      atlasQuestions163(c).forEach(function (qid) {
+        var q = questionById(qid); if (!q || seen[canonQ164(qid)]) return; seen[canonQ164(qid)] = true;
+        var r = examResult162(q), item = { type: "exam", q: q, exam: c.ex || null };
+        if (!r) fresh.push(item); else if (!r.correct) wrong.push(item);
+      });
+      (c.cd || []).forEach(function (cid) { var card = cardById(cid); if (!card || seen[cid]) return; seen[cid] = true; var s = sched(cid); if (s.st === "new" || s.due <= Date.now()) cards.push({ type: "card", card: card }); });
+    });
+    var seed = dayKey(); fresh.sort(function (a, b) { return hash162(a.q.id + seed) - hash162(b.q.id + seed); });
+    return wrong.concat(fresh, cards).slice(0, max);
+  }
+  function atlasSection163(host, id, title, chips) {
+    var s = el("section", "unit atlas-sec163"); s.id = "atlas-sec-" + id; s.setAttribute("data-atlas-section", id);
+    s.appendChild(el("h3", null, title)); host.appendChild(s); chips.push([id, title]); return s;
+  }
+  function atlasText163(x, key) { if (!x) return ""; var v = x[key]; if (!v) return ""; if (typeof v === "string") return v; return v[__t.lang] || v.ro || ""; }
+  function renderAtlasConcept163(host, id) {
+    var c = atlasConcept163(id), x = c.x || null, chips = [];
+    var terms = (c.tm || []).map(termById).filter(Boolean), main = terms[0] || null;
+    var A = atlas163(), cert = c.ex && A.certs.filter(function (k) { return k.id === c.ex; })[0];
+    host.appendChild(el("p", "muted atlas-eyebrow163", c.k === "o" ? __t("Concept de examen") + (cert ? " · " + cert.cod : "") : c.k === "w" ? __t("Mediul de lucru") : __t("Concept · competență")));
+    host.appendChild(el("h2", "atlas-h163", tc163(c.t)));
+    var p = atlasProgress163(c);
+    var bar = el("progress"); bar.max = 100; bar.value = p.pct; bar.setAttribute("aria-label", __t("Stăpânire: ") + p.pct + "%"); host.appendChild(bar);
+    host.appendChild(el("p", "muted", __t("{d} din {t} materiale stăpânite · {p}%", { d: p.done, t: p.total, p: p.pct })));
+    var chipBar = el("nav", "atlas-chips163"); chipBar.setAttribute("aria-label", __t("Secțiunile fișei")); host.appendChild(chipBar);
+    var body = el("div", "atlas-body163"); host.appendChild(body);
+
+    // Definiție
+    var def = atlasText163(x, "def") || (c.k === "s" && main ? main.d : "");
+    if (def || (c.k === "o" && terms.length)) {
+      var sDef = atlasSection163(body, "def", __t("Definiție"), chips);
+      if (def) { var dd = el("div", "md"); dd.innerHTML = renderMd(def); sDef.appendChild(dd); }
+      if (c.k === "o") {
+        sDef.appendChild(el("p", "muted", __t("Ce cere examenul: ") + tc163(c.t)));
+        terms.slice(0, 6).forEach(function (t) {
+          var row = el("p", "atlas-termdef163"); var b = el("button", "atlas-link163", t.t); b.onclick = function () { openRelatedExplanation("term", t.id); };
+          row.appendChild(b); row.appendChild(document.createTextNode(" — " + t.d)); sDef.appendChild(row);
+        });
+      }
+    }
+    // Explicație
+    var lessons = (c.ls || []).map(function (lid) { return relatedResource("lesson", lid); }).filter(Boolean);
+    var expl = atlasText163(x, "expl") || (c.k === "s" && main ? main.detail : "") || (lessons[0] && lessons[0].explicatie ? String(lessons[0].explicatie).slice(0, 1400) : "");
+    if (expl || lessons.length) {
+      var sEx = atlasSection163(body, "expl", __t("Explicație"), chips);
+      if (expl) { var de = el("div", "md"); de.innerHTML = renderMd(expl); sEx.appendChild(de); }
+      lessons.forEach(function (l) { var b = el("button", "btn secondary", __t("Lecția: ") + l.titlu); b.onclick = function () { openRelatedExplanation("lesson", l.id); }; sEx.appendChild(b); });
+    }
+    // Exemplu
+    var ex = atlasText163(x, "ex") || (main ? main.example : "");
+    if (ex) { var sX = atlasSection163(body, "ex", __t("Exemplu"), chips); var dx = el("div", "md"); dx.innerHTML = renderMd(ex); sX.appendChild(dx); }
+    // Greșeli frecvente
+    var pit = atlasText163(x, "pit");
+    if (pit) { var sP = atlasSection163(body, "pit", __t("Greșeli frecvente"), chips); var dp = el("div", "md"); dp.innerHTML = renderMd(pit); sP.appendChild(dp); }
+    // În mediul de lucru
+    var env = atlasText163(x, "env");
+    if (env) { var sE = atlasSection163(body, "env", __t("În mediul de lucru"), chips); var dv = el("div", "md"); dv.innerHTML = renderMd(env); sE.appendChild(dv); }
+    // Verifică-te (din fișa termenului)
+    if (main && main.check && main.check.q) {
+      var sC = atlasSection163(body, "check", __t("Verifică-te"), chips);
+      sC.appendChild(el("p", null, main.check.q));
+      var det = el("details"); det.appendChild(el("summary", null, __t("Vezi răspunsul"))); det.appendChild(el("p", null, main.check.a || "")); sC.appendChild(det);
+    }
+    // Carduri
+    var cards = (c.cd || []).map(cardById).filter(Boolean);
+    if (cards.length) {
+      var sK = atlasSection163(body, "cards", __t("Carduri"), chips);
+      var learned = cards.filter(function (k) { return sched(k.id).st === "review"; }).length;
+      sK.appendChild(el("p", "muted", __t("{n} carduri · {l} învățate", { n: cards.length, l: learned })));
+      var bk = el("button", "btn secondary", __t("Repetă cardurile")); bk.setAttribute("data-atlas-cards", id);
+      bk.onclick = function () { startRun(cards.map(function (k) { return { type: "card", card: k }; }), { titlu: tc163(c.t) }); }; sK.appendChild(bk);
+    }
+    // Întrebări
+    var qs = (c.q || []).map(questionById).filter(Boolean), qa = (c.qa || []).map(questionById).filter(Boolean);
+    if (qs.length || qa.length) {
+      var sQ = atlasSection163(body, "questions", __t("Întrebări"), chips), all = qs.concat(qa), right = 0, tried = 0;
+      all.forEach(function (q) { var r = examResult162(q); if (r) { tried++; if (r.correct) right++; } });
+      sQ.appendChild(el("p", "muted", __t("{n} întrebări · {t} încercate · {r} corecte la ultimul răspuns", { n: all.length, t: tried, r: right })));
+      if (qa.length) sQ.appendChild(el("p", "muted", __t("{a} dintre ele sunt legate automat de concept, după cuvintele comune; pot ține de un concept vecin din același capitol.", { a: qa.length })));
+      var bq = el("button", "btn primary", __t("Exersează întrebările")); bq.setAttribute("data-atlas-questions", id);
+      bq.onclick = function () {
+        var first = atlasPracticeItems163([id], 15).filter(function (it) { return it.type === "exam"; }), got = {};
+        first.forEach(function (it) { got[it.q.id] = true; });
+        var rest = all.filter(function (q) { return !got[q.id]; }).map(function (q) { return { type: "exam", q: q, exam: c.ex || null }; });
+        startRun(first.concat(rest).slice(0, 15), { titlu: tc163(c.t) });
+      };
+      sQ.appendChild(bq);
+    }
+    // Laborator și exerciții
+    var xs = (c.xs || []).map(function (xid) { return relatedResource("exercise", xid); }).filter(Boolean);
+    var sc = c.sc && relatedResource("scenario", c.sc);
+    if (xs.length || sc) {
+      var sL = atlasSection163(body, "lab", __t("Laborator și exerciții"), chips);
+      xs.forEach(function (e) { var b = el("button", "btn secondary", __t("Exercițiu: ") + materialTitle("exercise", e)); b.onclick = function () { openRelatedExplanation("exercise", e.id); }; sL.appendChild(b); });
+      if (sc) { var bs = el("button", "btn secondary", __t("Scenariu: ") + (sc.titlu || "")); bs.onclick = function () { launchRelatedPractice("scenario", c.sc); }; sL.appendChild(bs); }
+    }
+    // Surse
+    var src = (x && x.src) || c.src || [];
+    terms.slice(0, 3).forEach(function (t) { (t.s || []).forEach(function (s) { src = src.concat([s]); }); });
+    var seenSrc = {}; src = src.filter(function (s) { if (!s || !s[1] || seenSrc[s[1]]) return false; seenSrc[s[1]] = true; return true; }).slice(0, 6);
+    if (src.length || c.v) {
+      var sS = atlasSection163(body, "src", __t("Surse"), chips);
+      src.forEach(function (s) { var a = el("a", "atlas-src163", s[0]); a.href = s[1]; a.target = "_blank"; a.rel = "noopener"; sS.appendChild(a); });
+      atlasFresh163(sS, c.v);
+    }
+    // Concepte legate
+    var rel = (c.k === "o" ? c.sk : c.u || []).filter(atlasConcept163);
+    if (rel.length || (c.k === "s" && terms.length > 1)) {
+      var sR = atlasSection163(body, "rel", c.k === "o" ? __t("Subconcepte") : __t("Concepte legate"), chips);
+      rel.forEach(function (rid) {
+        var rc = atlasConcept163(rid), b = el("button", "btn ghost atlas-rel163", tc163(rc.t) + (rc.ex ? " · " + rc.ex : ""));
+        b.onclick = function () { atlasOpenConcept163(rid); }; sR.appendChild(b);
+      });
+      if (c.k === "s") terms.slice(1).forEach(function (t) { var b = el("button", "btn ghost atlas-term163", t.t); b.onclick = function () { openRelatedExplanation("term", t.id); }; sR.appendChild(b); });
+    }
+    chips.forEach(function (ch) {
+      var b = el("button", "chip atlas-chip163", ch[1]); b.setAttribute("aria-controls", "atlas-sec-" + ch[0]);
+      b.onclick = function () { var t = document.getElementById("atlas-sec-" + ch[0]); if (t) t.scrollIntoView({ behavior: "smooth", block: "start" }); }; chipBar.appendChild(b);
+    });
+    if (!chips.length) body.appendChild(el("p", "muted", __t("Conceptul nu are încă materiale proprii.")));
+  }
+  /** Deschide fișa unui concept din orice loc: fixează certificarea/aria și capitolul ca drumul să fie corect. */
+  function atlasOpenConcept163(id) {
+    var A = atlas163(), c = atlasConcept163(id); if (!c) return false;
+    var nav = atlasNav163; nav.concept = id; nav.cert = nav.area = null; nav.ch = null;
+    if (c.k === "o") { nav.cert = c.ex; nav.ch = c.ch; nav.mode = "certs"; }
+    else A.areas.forEach(function (a) { a.ch.forEach(function (ch, i) { if (ch.c.indexOf(id) >= 0) { nav.area = a.id; nav.ch = i; nav.mode = "areas"; } }); });
+    learnTab = "map"; show("learn"); return true;
+  }
+
   function renderLearn() {
     var root = $("#learn-body");
     root.innerHTML = "";
     discoveryEntry129(root,"learn-search-all");
 
-    var seg = el("div", "seg learning-tabs");
-    [["paths", "Cursuri"], ["career", "Parcurs"], ["concepts", "Concepte"], ["terms", "Termeni"], ["scen", "Scenarii"], ["sql", "SQL"], ["py", "Python"],
-     ["cert", "Certificări"], ["projects", "Proiecte"], ["workshop", "Atelier"], ["saved", "Salvate"]]
-      .forEach(function (pair) {
-        var b = el("button", "seg-b" + (learnTab === pair[0] ? " on" : ""), pair[1]);
-        b.id = "seg-" + pair[0];
-        b.setAttribute("aria-pressed",String(learnTab===pair[0]));
-        var tabIcons={concepts:"graf",career:"tinta",paths:"carte",terms:"carte",scen:"balon",sql:"baza",py:"terminal",cert:"insigna",projects:"cub",workshop:"cheie",saved:"carduri"};
-        b.textContent="";b.appendChild(ico(tabIcons[pair[0]],"cozy-tab-icon"));b.appendChild(el("span",null,pair[1]));
-        b.onclick = function () { learnTab = pair[0]; renderLearn(); };
+    // 1.60 (A5): subtaburile sunt grupate în trei rânduri de chipuri derulabile: Cursuri · Practică · Referință.
+    var LABELS168 = { map: __t("Hartă"), paths: __t("Cursuri"), career: __t("Parcurs"), concepts: __t("Concepte"), terms: __t("Termeni"), scen: __t("Scenarii"), sql: "SQL", py: __t("Python"),
+      cert: __t("Certificări"), projects: __t("Proiecte"), workshop: __t("Atelier"), saved: __t("Salvate") };
+    var tabIcons={map:"graf",concepts:"graf",career:"tinta",paths:"carte",terms:"carte",scen:"balon",sql:"baza",py:"terminal",cert:"insigna",projects:"cub",workshop:"cheie",saved:"carduri"};
+    var groups168 = el("div", "learn-groups168");
+    [[__t("Cursuri"), ["map", "paths", "career", "concepts", "workshop"]], [__t("Practică"), ["sql", "py", "scen", "projects"]], [__t("Referință"), ["terms", "cert", "saved"]]].forEach(function (g) {
+      var row = el("div", "learn-group168"); row.appendChild(el("span", "learn-group-l168", g[0]));
+      var seg = el("div", "seg learning-tabs chips168"); seg.setAttribute("role", "group"); seg.setAttribute("aria-label", g[0]);
+      g[1].forEach(function (id) {
+        var b = el("button", "seg-b" + (learnTab === id ? " on" : ""), LABELS168[id]);
+        b.id = "seg-" + id;
+        b.setAttribute("aria-pressed",String(learnTab===id));
+        b.textContent="";b.appendChild(ico(tabIcons[id],"cozy-tab-icon"));b.appendChild(el("span",null,LABELS168[id]));
+        b.onclick = function () { saveScroll168(); learnTab = id; renderLearn(); restoreScroll168(); };
         seg.appendChild(b);
       });
-    root.appendChild(seg);
+      row.appendChild(seg); groups168.appendChild(row);
+    });
+    root.appendChild(groups168);
+    if (learnTab === "map") { renderAtlas163(root); return; }
 
     var mode156 = tabMode156(learnTab);
     var modeSeg = el("div", "seg term-mode156");
-    modeSeg.setAttribute("role", "group"); modeSeg.setAttribute("aria-label", "Mod de lucru");
-    [["learn", "Învață"], ["practice", "Practică"]].forEach(function (m) {
+    modeSeg.setAttribute("role", "group"); modeSeg.setAttribute("aria-label", __t("Mod de lucru"));
+    [["learn", __t("Citește")], ["practice", __t("Exersează")]].forEach(function (m) {
       var b = el("button", "seg-b" + (mode156 === m[0] ? " on" : ""), m[1]);
       b.id = "tab-mode-" + m[0];
       b.setAttribute("data-tab-mode", m[0]);
@@ -7015,49 +7817,49 @@
     if (learnTab === "workshop") { if (practice156) renderAtelierPath159(root); else renderAtelierLearn159(root); return; }
     if (learnTab === "career") { if (practice156) renderTabPractice156(root, "career"); else renderCareer142(root); return; }
     if (learnTab === "paths") { if (practice156) renderTabPractice156(root, "paths"); else if(courses145Api())courses145Api().render(root);else renderCurriculum(root); return; }
-    if (learnTab === "concepts") { if (practice156) renderTabPractice156(root, "concepts"); else { resButton156(root, null, "Bibliotecă de resurse externe"); renderCurriculum(root); } return; }
+    if (learnTab === "concepts") { if (practice156) renderTabPractice156(root, "concepts"); else { resButton156(root, null, __t("Bibliotecă de resurse externe")); renderCurriculum(root); } return; }
     if (learnTab === "projects") { if (practice156) renderProjectPractice156(root); else renderProjects(root); return; }
-    if (learnTab === "saved") { if (practice156) renderSavedPractice156(root); else { renderSaved(root); root.querySelectorAll("button").forEach(function (b) { if (b.textContent === "Repetă favoritele") b.remove(); }); } return; }
+    if (learnTab === "saved") { if (practice156) renderSavedPractice156(root); else { renderSaved(root); root.querySelectorAll("button").forEach(function (b) { if (b.textContent === __t("Repetă favoritele")) b.remove(); }); } return; }
 
     if (learnTab === "cert") { if (practice156) renderCertPractice156(root); else { renderCertPath(root); root.querySelectorAll("[data-cert-test141]").forEach(function (b) { b.remove(); });
-      root.querySelectorAll("[data-exam]").forEach(function (row) { var id = row.getAttribute("data-exam"), actions = row.querySelector(".cert-actions141") || row; resButton156(actions, [id], "Resurse oficiale"); }); } return; }
+      root.querySelectorAll("[data-exam]").forEach(function (row) { var id = row.getAttribute("data-exam"), actions = row.querySelector(".cert-actions141") || row; resButton156(actions, [id], __t("Resurse oficiale")); }); } return; }
     if (learnTab === "py") { if(courses145Api())courses145Api().returnBanner(root); if (practice156) { renderPyPath(root); renderSparkPath(root); renderTabPractice156(root, "py"); } else renderCourseLearn156(root, ["python", "spark"]); return; }
     if (learnTab === "sql") { if(courses145Api())courses145Api().returnBanner(root); if (practice156) { renderLabPath(root); renderTabPractice156(root, "sql"); } else renderCourseLearn156(root, ["sql", "relational"]); return; }
     if (learnTab === "scen") { if (practice156) renderScenPath(root); else renderScenLearn156(root); return; }
     if (practice156) { renderTermPractice156(root); return; }
-    var glossary = el("button", "btn big secondary", "Caută în glosar · " + allTerms().length + " concepte");
+    var glossary = el("button", "btn big secondary", __t("Caută în glosar · ") + allTerms().length + __t(" termeni"));
     glossary.id = "open-glossary";
-    glossary.style.cssText = "width:100%;margin:10px 0 16px";
+    glossary.style.cssText = __t("width:100%;margin:10px 0 16px");
     glossary.onclick = openGlossary; root.appendChild(glossary);
-    var dict156 = el("button", "btn big secondary", "Dicționar A–Z · toți termenii");
+    var dict156 = el("button", "btn big secondary", __t("Dicționar A–Z · toți termenii"));
     dict156.id = "open-dictionary156";
-    dict156.style.cssText = "width:100%;margin:-6px 0 16px";
+    dict156.style.cssText = __t("width:100%;margin:-6px 0 16px");
     dict156.onclick = function () { openDictionary156(); }; root.appendChild(dict156);
-    var res156 = resButton156(root, null, "Bibliotecă de resurse externe"); if (res156) res156.style.cssText = "width:100%;margin:-6px 0 16px";
-    if(SEED.contentAudit134){var audit=el("button","btn secondary","Acoperire și calitatea fișelor");audit.id="open-content-audit134";audit.onclick=openContentAudit134;root.appendChild(audit);}
+    var res156 = resButton156(root, null, __t("Bibliotecă de resurse externe")); if (res156) res156.style.cssText = __t("width:100%;margin:-6px 0 16px");
+    if(SEED.contentAudit134){var audit=el("button","btn secondary",__t("Acoperire și calitatea fișelor"));audit.id="open-content-audit134";audit.onclick=openContentAudit134;root.appendChild(audit);}
     var p = learnProgress();
 
     var hero = el("div", "hero");
     var left = el("div", "hero-l");
     left.appendChild(el("div", "hero-num", String(state.learn.xpDay.date === dayKey() ? state.learn.xpDay.n : 0)));
-    left.appendChild(el("div", "hero-lbl", "XP azi"));
+    left.appendChild(el("div", "hero-lbl", __t("XP azi")));
     hero.appendChild(left);
     var right = el("div", "hero-r");
     right.appendChild(el("div", "streak-n", String(p.stiute)));
-    right.appendChild(el("div", "hero-sub", "termeni știuți din " + p.total));
+    right.appendChild(el("div", "hero-sub", __t("termeni știuți din ") + p.total));
     hero.appendChild(right);
     root.appendChild(hero);
     var scad = dueTerms();
     var repBtn = el("button", "btn big " + (scad.length ? "primary" : "secondary"),
-      scad.length ? "Repetă termenii scadenți · " + scad.length : "Niciun termen scadent azi");
+      scad.length ? __t("Repetă termenii scadenți · ") + scad.length : __t("Niciun termen scadent azi"));
     repBtn.id = "review-due-terms";
-    repBtn.style.cssText = "width:100%;margin:0 0 6px";
+    repBtn.style.cssText = __t("width:100%;margin:0 0 6px");
     repBtn.disabled = !scad.length;
     repBtn.onclick = startTermReview;
     root.appendChild(repBtn);
     root.appendChild(el("p", "muted center", scad.length
-      ? "Termenii revin la 1, 3, 7, 16 și 35 de zile. Cu cât îi știi mai bine, cu atât îi scrii din memorie."
-      : (p.incepute ? "Următorii termeni învățați revin când le vine rândul." : "Începe o lecție; termenii învățați revin apoi automat la repetare.")));
+      ? __t("Termenii revin la 1, 3, 7, 16 și 35 de zile. Cu cât îi știi mai bine, cu atât îi scrii din memorie.")
+      : (p.incepute ? __t("Următorii termeni învățați revin când le vine rândul.") : __t("Începe o lecție; termenii învățați revin apoi automat la repetare."))));
 
     var units = learnUnits();
     var gasitUrmatoarea = false;
@@ -7067,8 +7869,8 @@
       head.appendChild(ico(icoDeck(u.deck.id), "deck-ico"));
       var meta = el("div", "deck-meta");
       meta.appendChild(el("div", "deck-name", u.deck.name));
-      meta.appendChild(el("div", "deck-desc", u.terms.length + " termeni · " +
-        u.done + "/" + u.total + " lecții"));
+      meta.appendChild(el("div", "deck-desc", u.terms.length + __t(" termeni · ") +
+        u.done + "/" + u.total + __t(" lecții")));
       head.appendChild(meta);
       card.appendChild(head);
 
@@ -7085,9 +7887,9 @@
         var b = el("button", "node" + (l.done ? " done" : (urmatoarea ? " next" : "")));
         if (l.done) b.appendChild(ico("bifa"));
         else b.appendChild(el("span", null, String(l.idx + 1)));
-        b.title = "Lecția " + (l.idx + 1);
-        b.setAttribute("aria-label", "Lecția " + (l.idx + 1) +
-          (l.done ? ", terminată" : (urmatoarea ? ", urmează" : "")));
+        b.title = __t("Lecția ") + (l.idx + 1);
+        b.setAttribute("aria-label", __t("Lecția ") + (l.idx + 1) +
+          (l.done ? __t(", terminată") : (urmatoarea ? __t(", urmează") : "")));
         b.setAttribute("data-lesson", l.id);
         b.onclick = function () { startLesson(l.deck, l.idx); };
         nodes.appendChild(b);
@@ -7096,7 +7898,7 @@
       root.appendChild(card);
     });
 
-    if (!units.length) root.appendChild(el("p", "muted center", "Niciun termen disponibil."));
+    if (!units.length) root.appendChild(el("p", "muted center", __t("Niciun termen disponibil.")));
   }
 
   // ---------------------------------------------------------------- UI: stats
@@ -7104,6 +7906,8 @@
     var root = $("#stats-body");
     root.innerHTML = "";
     if(courses145Api())courses145Api().stats(root);
+    appendStatsSummary168(root);
+    appendCalibration170(root);
     renderAutonomy159(root);
     var now = Date.now();
 
@@ -7118,22 +7922,22 @@
       else buckets.tanar++;
     });
     var grid = el("div", "grid");
-    grid.appendChild(stat(String(cards.length), "carduri active"));
-    grid.appendChild(stat(String(buckets.matur), "mature (>21 z)"));
-    grid.appendChild(stat(String(state.streak.count), "zile la rând"));
-    grid.appendChild(stat(String(state.streak.best), "record zile"));
+    grid.appendChild(stat(String(cards.length), __t("carduri active")));
+    grid.appendChild(stat(String(buckets.matur), __t("mature (>21 z)")));
+    grid.appendChild(stat(String(state.streak.count), __t("zile la rând")));
+    grid.appendChild(stat(String(state.streak.best), __t("record zile")));
     root.appendChild(grid);
 
     var kataPack=SEED.practice141, kataQuestions=kataPack ? (kataPack.questions || []) : [];
     if(kataQuestions.length){
       var kataDone=kataQuestions.filter(function(q){return state.assessments[q.id] && state.assessments[q.id].correct;}).length;
-      var kataSummary=el("section","unit kata-stats141");kataSummary.appendChild(el("h2","sec-title","Kata de programare"));
-      kataSummary.appendChild(el("p",null,kataDone+" din "+kataQuestions.length+" provocări rezolvate corect · SQL, Python, pandas, Polars și PySpark."));
-      var kataOpen=el("button","btn secondary","Vezi exercițiile și continuă");kataOpen.onclick=function(){learnTab="py";show("learn");};kataSummary.appendChild(kataOpen);root.appendChild(kataSummary);
+      var kataSummary=el("section","unit kata-stats141");kataSummary.appendChild(el("h2","sec-title",__t("Kata de programare")));
+      kataSummary.appendChild(el("p",null,kataDone+__t(" din ")+kataQuestions.length+__t(" provocări rezolvate corect · SQL, Python, pandas, Polars și PySpark.")));
+      var kataOpen=el("button","btn secondary",__t("Vezi exercițiile și continuă"));kataOpen.onclick=function(){learnTab="py";show("learn");};kataSummary.appendChild(kataOpen);root.appendChild(kataSummary);
     }
 
     // 2. compozitie
-    root.appendChild(el("h2", "sec-title", "Compoziția colecției"));
+    root.appendChild(el("h2", "sec-title", __t("Compoziția cardurilor")));
     var tot = Math.max(1, cards.length);
     var bar = el("div", "stackbar");
     [["nou", buckets.nou], ["invat", buckets.invat], ["tanar", buckets.tanar], ["matur", buckets.matur]]
@@ -7146,7 +7950,7 @@
       });
     root.appendChild(bar);
     var leg = el("div", "legend");
-    [["nou", "noi", buckets.nou], ["invat", "în învățare", buckets.invat],
+    [["nou", "noi", buckets.nou], ["invat", __t("în învățare"), buckets.invat],
      ["tanar", "tinere", buckets.tanar], ["matur", "mature", buckets.matur]].forEach(function (p) {
       var it = el("span", "leg");
       it.appendChild(el("i", "dot s-" + p[0]));
@@ -7156,7 +7960,7 @@
     root.appendChild(leg);
 
     // 3. activitate 14 zile
-    root.appendChild(el("h2", "sec-title", "Repetări, ultimele 14 zile"));
+    root.appendChild(el("h2", "sec-title", __t("Repetări, ultimele 14 zile")));
     var days = [], map = {};
     for (var i = 13; i >= 0; i--) {
       var k = dayKey(now - i * DAY);
@@ -7170,8 +7974,8 @@
     });
     var totalIstoric = days.reduce(function (a, k) { return a + map[k]; }, 0);
     if (totalIstoric === 0) {
-      root.appendChild(gol("statistici", "Încă nicio repetare",
-        "După prima sesiune apare aici cât ai lucrat, zi de zi."));
+      root.appendChild(gol("statistici", __t("Încă nicio repetare"),
+        __t("După prima sesiune apare aici cât ai lucrat, zi de zi.")));
     } else {
     var max = Math.max(1, Math.max.apply(null, days.map(function (k) { return map[k]; })));
     var chart = el("div", "chart");
@@ -7187,15 +7991,15 @@
       chart.appendChild(col);
     });
     root.appendChild(chart);
-    root.appendChild(el("p", "muted center", "Maxim " + max + " / zi · total " +
-      totalIstoric + " în 14 zile"));
+    root.appendChild(el("p", "muted center", __t("Maxim ") + max + __t(" / zi · total ") +
+      totalIstoric + __t(" în 14 zile")));
     }
 
     // 4. acuratete
-    root.appendChild(el("h2", "sec-title", "Acuratețe (30 de zile)"));
+    root.appendChild(el("h2", "sec-title", __t("Acuratețe (30 de zile)")));
     if (total30 === 0) {
-      root.appendChild(gol("tinta", "Nimic de măsurat încă",
-        "Acuratețea se calculează din răspunsurile tale la carduri."));
+      root.appendChild(gol("tinta", __t("Nimic de măsurat încă"),
+        __t("Acuratețea se calculează din răspunsurile tale la carduri.")));
     } else {
       var pct = Math.round(correct / total30 * 100);
       var acc = el("div", "acc");
@@ -7203,11 +8007,11 @@
       fill.style.width = pct + "%";
       acc.appendChild(fill);
       root.appendChild(acc);
-      root.appendChild(el("p", "muted center", pct + "% răspunsuri „Bine” sau „Ușor” din " + total30 + " repetări"));
+      root.appendChild(el("p", "muted center", pct + __t("% răspunsuri „Bine” sau „Ușor” din ") + total30 + __t(" repetări")));
     }
 
     // 5. prognoza
-    root.appendChild(el("h2", "sec-title", "Următoarele 7 zile"));
+    root.appendChild(el("h2", "sec-title", __t("Următoarele 7 zile")));
     var fc = [];
     for (var d = 0; d < 7; d++) fc.push(0);
     cards.forEach(function (c) {
@@ -7219,8 +8023,8 @@
     });
     var totalPrognoza = fc.reduce(function (a, v) { return a + v; }, 0);
     if (totalPrognoza === 0) {
-      root.appendChild(gol("carduri", "Niciun card programat",
-        "Cardurile intră în repetiție spațiată pe măsură ce le vezi prima oară."));
+      root.appendChild(gol("carduri", __t("Niciun card programat"),
+        __t("Cardurile intră în repetiție spațiată pe măsură ce le vezi prima oară.")));
     } else {
     var fmax = Math.max(1, Math.max.apply(null, fc));
     var fchart = el("div", "chart prognoza");
@@ -7230,7 +8034,7 @@
       var b = el("div", "bar alt");
       b.style.height = Math.round(v / fmax * 100) + "%";
       if (v === 0) b.classList.add("zero");
-      b.title = v + " carduri";
+      b.title = v + __t(" carduri");
       col.appendChild(b);
       col.appendChild(el("span", "xlab", names[idx]));
       fchart.appendChild(col);
@@ -7242,14 +8046,14 @@
     //    Lista brută are ~38 de rânduri, aproape toate „Neînceput”: un perete pe
     //    care nu-l citește nimeni. Arătăm întâi bilanțul, apoi doar ce ai început,
     //    iar restul rămâne pliat.
-    root.appendChild(el("h2", "sec-title", "Competență demonstrată"));
+    root.appendChild(el("h2", "sec-title", __t("Competență demonstrată")));
     var toate = competente();
     var grupe = { solid: [], indicii: [], recap: [], nou: [] };
     toate.forEach(function (c) { (grupe[c.stare] || grupe.nou).push(c); });
 
     var bilant = el("div", "comp-bilant");
-    [["solid", "rezolvi independent"], ["indicii", "cu indicii"],
-     ["recap", "de recapitulat"], ["nou", "neîncepute"]].forEach(function (g) {
+    [["solid", "rezolvi independent"], ["indicii", __t("cu indicii")],
+     ["recap", __t("de recapitulat")], ["nou", __t("neîncepute")]].forEach(function (g) {
       var b = el("div", "cb cb-" + g[0]);
       b.appendChild(el("b", null, String(grupe[g[0]].length)));
       b.appendChild(el("span", null, g[1]));
@@ -7271,18 +8075,18 @@
     if (incepute.length) {
       root.appendChild(listaComp(incepute));
     } else {
-      root.appendChild(gol("tinta", "Nicio competență măsurată încă",
-        "Rezolvă un scenariu sau un laborator și apare aici ce poți face fără ajutor."));
+      root.appendChild(gol("tinta", __t("Nicio competență măsurată încă"),
+        __t("Rezolvă un scenariu sau un laborator și apare aici ce poți face fără ajutor.")));
     }
     if (grupe.nou.length) {
       var d = el("details", "comp-rest");
-      var sm = el("summary", null, "Încă " + grupe.nou.length + " neîncepute");
+      var sm = el("summary", null, __t("Încă ") + grupe.nou.length + __t(" neîncepute"));
       d.appendChild(sm);
       d.appendChild(listaComp(grupe.nou));
       root.appendChild(d);
     }
     root.appendChild(el("p", "muted center",
-      "Activitatea de mai sus arată cât ai lucrat. Asta arată ce poți rezolva."));
+      __t("Activitatea de mai sus arată cât ai lucrat. Asta arată ce poți rezolva.")));
 
     // 7. detaliile fiecărui deck rămân accesibile, dar nu împing rezumatul
     // și statisticile utile sub zeci de rânduri cu progres zero.
@@ -7308,14 +8112,14 @@
       deckRows.push(row);
     });
     var deckDetails=el("details","deck-progress141");
-    deckDetails.appendChild(el("summary","sec-title","Progres pe deck · "+deckCount+" colecții"));
+    deckDetails.appendChild(el("summary","sec-title",__t("Progres pe domeniu · ")+deckCount+__t(" colecții")));
     deckRows.forEach(function(row){deckDetails.appendChild(row);});root.appendChild(deckDetails);
   }
   var STARI = {
-    solid:    { eticheta: "Rezolvi independent", stare: "solid" },
-    indicii:  { eticheta: "Mai ai nevoie de indicii", stare: "indicii" },
-    recap:    { eticheta: "De recapitulat", stare: "recap" },
-    nou:      { eticheta: "Neînceput", stare: "nou" }
+    solid:    { eticheta: __t("Rezolvi independent"), stare: "solid" },
+    indicii:  { eticheta: __t("Mai ai nevoie de indicii"), stare: "indicii" },
+    recap:    { eticheta: __t("De recapitulat"), stare: "recap" },
+    nou:      { eticheta: __t("Neînceput"), stare: "nou" }
   };
 
   /** Competența se citește din cum ai rezolvat, nu din cât ai lucrat. */
@@ -7336,7 +8140,7 @@
         });
         k = curat ? "solid" : "indicii";
       }
-      out.push({ nume: "SQL · " + c.cap, eticheta: STARI[k].eticheta, stare: k });
+      out.push({ nume: __t("SQL · ") + c.cap, eticheta: STARI[k].eticheta, stare: k });
     });
 
     pyChapters().forEach(function (c) {
@@ -7356,7 +8160,7 @@
         });
         k = curat ? "solid" : "indicii";
       }
-      out.push({ nume: "Python · " + c.cap, eticheta: STARI[k].eticheta, stare: k });
+      out.push({ nume: __t("Python · ") + c.cap, eticheta: STARI[k].eticheta, stare: k });
     });
 
     scenModules().forEach(function (m) {
@@ -7415,7 +8219,7 @@
     var gl = document.getElementById("set-goal");
     if (gl) gl.value = String(state.settings.goal || 60);
     var box = $("#set-decks");
-    if(!document.getElementById("set-deck-scope143")){var scopeNote=el("p","muted","Domeniile active filtrează sesiunea zilnică. Poți deschide manual și materialele altor domenii sau certificări.");scopeNote.id="set-deck-scope143";box.parentNode.insertBefore(scopeNote,box);}
+    if(!document.getElementById("set-deck-scope143")){var scopeNote=el("p","muted",__t("Domeniile active filtrează sesiunea zilnică. Poți deschide manual și materialele altor domenii sau certificări."));scopeNote.id="set-deck-scope143";box.parentNode.insertBefore(scopeNote,box);}
     box.innerHTML = "";
     allDecks().forEach(function (d) {
       var n = allCards().filter(function (c) { return c.deck === d.id; }).length;
@@ -7436,15 +8240,15 @@
       row.appendChild(el("span", "muted", String(n)));
       box.appendChild(row);
     });
-    $("#set-info").textContent = allCards().length + " carduri · " +
-      Object.keys(state.sched).length + " cu progres · " + state.log.length + " repetări în jurnal";
-    var note=document.getElementById("runtime-note141");if(!note){note=el("p","muted runtime-note141");note.id="runtime-note141";note.textContent="SQL rulează local în motorul SQLite, iar exercițiile Python rulează local în runtime-ul inclus. pandas, Polars și PySpark sunt folosite în kata de raționament, fără execuția bibliotecilor în aplicație.";document.getElementById("sc-settings").appendChild(note);}
+    $("#set-info").textContent = allCards().length + __t(" carduri · ") +
+      Object.keys(state.sched).length + __t(" cu progres · ") + state.log.length + __t(" repetări în jurnal");
+    var note=document.getElementById("runtime-note141");if(!note){note=el("p","muted runtime-note141");note.id="runtime-note141";note.textContent=__t("SQL rulează local în motorul SQLite, iar exercițiile Python rulează local în runtime-ul inclus. pandas, Polars și PySpark sunt folosite în kata de raționament, fără execuția bibliotecilor în aplicație.");document.getElementById("sc-settings").appendChild(note);}
   }
   function isDarkNow() {
     var t = state.settings.theme;
     if (t === "dark") return true;
     if (t === "light") return false;
-    try { return window.matchMedia("(prefers-color-scheme: dark)").matches; }
+    try { return window.matchMedia(__t("(prefers-color-scheme: dark)")).matches; }
     catch (e) { return true; }
   }
   function applyTheme() {
@@ -7453,6 +8257,7 @@
     if (t === "auto") document.documentElement.removeAttribute("data-theme");
     else document.documentElement.setAttribute("data-theme", t);
     document.documentElement.style.setProperty("--fs", state.settings.fontScale);
+    applyWrap170();
     if (Bridge && Bridge.setDark) { try { Bridge.setDark(isDarkNow()); } catch (e) {} }
   }
 
@@ -7471,16 +8276,16 @@
   // ---------------------------------------------------------------- backup
   var MAX_BACKUP_BYTES146 = 20 * 1024 * 1024;
   function backupBytes146(text) { return new Blob([text]).size; }
-  var BACKUP_TOO_LARGE146 = "Fișier prea mare. Limita copiei este de 20 MiB (UTF-8).";
+  var BACKUP_TOO_LARGE146 = __t("Fișier prea mare. Limita copiei este de 20 MiB (UTF-8).");
   function exportBackup() {
     var payload = JSON.stringify({ app: "decards", v: 1, exported: new Date().toISOString(), state: state });
     if (backupBytes146(payload) > MAX_BACKUP_BYTES146) { toast(BACKUP_TOO_LARGE146); return; }
     if (Bridge && Bridge.exportBackup) {
       try {
         var res = Bridge.exportBackup(payload);
-        toast(res || "Backup salvat.");
+        toast(res || __t("Backup salvat."));
         return;
-      } catch (e) { toast("Export eșuat: " + e); return; }
+      } catch (e) { toast(__t("Export eșuat: ") + e); return; }
     }
     try {
       var blob = new Blob([payload], { type: "application/json" });
@@ -7488,8 +8293,8 @@
       a.href = URL.createObjectURL(blob);
       a.download = "decards-backup.json";
       a.click();
-      toast("Backup descărcat.");
-    } catch (e) { toast("Export indisponibil aici."); }
+      toast(__t("Backup descărcat."));
+    } catch (e) { toast(__t("Export indisponibil aici.")); }
   }
   function importBackup() {
     if (Bridge && Bridge.importBackup) { Bridge.importBackup(); return; }
@@ -7508,39 +8313,107 @@
   }
   var pendingImport130=null;
   function inspectBackup130(raw){
-    if(typeof raw!=="string")throw new Error("fișier gol sau neacceptat");
+    if(typeof raw!=="string")throw new Error(__t("fișier gol sau neacceptat"));
     if(backupBytes146(raw)>MAX_BACKUP_BYTES146)throw new Error(BACKUP_TOO_LARGE146);
     var obj=JSON.parse(raw),plain=function(x){return x && typeof x==="object" && !Array.isArray(x);};
-    if(!plain(obj))throw new Error("rădăcina trebuie să fie un obiect");
-    if(obj.app && ["decards","dataeng-learn","ro.dataeng.learn"].indexOf(obj.app)<0)throw new Error("copie creată de altă aplicație");
-    if(obj.v!==undefined && obj.v!==1)throw new Error("versiune de copie nesuportată");
-    var s=obj.state || obj;if(!plain(s) || !plain(s.sched))throw new Error("progresul de repetiție lipsește sau este invalid");
-    if(s.custom!==undefined && !Array.isArray(s.custom))throw new Error("colecția de carduri personale este invalidă");
+    if(!plain(obj))throw new Error(__t("rădăcina trebuie să fie un obiect"));
+    if(obj.app && ["decards","dataeng-learn","ro.dataeng.learn"].indexOf(obj.app)<0)throw new Error(__t("copie creată de altă aplicație"));
+    if(obj.v!==undefined && obj.v!==1)throw new Error(__t("versiune de copie nesuportată"));
+    var s=obj.state || obj;if(!plain(s) || !plain(s.sched))throw new Error(__t("progresul de repetiție lipsește sau este invalid"));
+    if(s.custom!==undefined && !Array.isArray(s.custom))throw new Error(__t("colecția de carduri personale este invalidă"));
     if(s.log!==undefined && !Array.isArray(s.log))throw new Error("jurnalul este invalid");
-    ["settings","learn","lab","py","scen","library","projects","exams","courses145"].forEach(function(k){if(s[k]!==undefined && !plain(s[k]))throw new Error("secțiune invalidă: "+k);});
-    if(s.courses145)["courses","units","practice","projects","history"].forEach(function(k){objects(s.courses145[k],"Cursuri: "+k);});
-    function objects(map,label){if(map!==undefined){if(!plain(map))throw new Error(label+": structură invalidă");Object.keys(map).forEach(function(k){if(!plain(map[k]))throw new Error(label+": înregistrare invalidă");});}}
-    objects(s.sched,"Programări");objects(s.projects,"Proiecte");
-    if(s.library){["notes","favorites"].forEach(function(k){if(s.library[k]!==undefined && !plain(s.library[k]))throw new Error("Bibliotecă: "+k+" invalid");});if(s.library.notes)Object.keys(s.library.notes).forEach(function(k){var n=s.library.notes[k];if(typeof n!=="string" && !(plain(n) && typeof n.text==="string" && (n.at===undefined || (typeof n.at==="number" && isFinite(n.at)))))throw new Error("Notiță invalidă");});}
-    if(s.custom)s.custom.forEach(function(c){if(!plain(c) || typeof c.id!=="string" || typeof c.q!=="string" || typeof c.a!=="string")throw new Error("Card personal invalid");});
-    if(s.projects)Object.keys(s.projects).forEach(function(k){var x=s.projects[k];if(x.code!==undefined && (typeof x.code!=="string" || x.code.length>20000))throw new Error("Ciornă de proiect invalidă sau prea mare");if(x.criteria!==undefined && !Array.isArray(x.criteria))throw new Error("Criterii de proiect invalide");});
-    var count=0;function safe(x,depth){if(depth>60)throw new Error("structură prea adâncă");if(!x || typeof x!=="object")return;Object.keys(x).forEach(function(k){if(++count>300000)throw new Error("prea multe înregistrări");if(k==="__proto__" || k==="constructor" || k==="prototype")throw new Error("cheie de structură neacceptată");safe(x[k],depth+1);});}safe(s,0);
+    ["settings","learn","lab","py","scen","library","projects","exams","courses145"].forEach(function(k){if(s[k]!==undefined && !plain(s[k]))throw new Error(__t("secțiune invalidă: ")+k);});
+    if(s.courses145)["courses","units","practice","projects","history"].forEach(function(k){objects(s.courses145[k],__t("Cursuri: ")+k);});
+    function objects(map,label){if(map!==undefined){if(!plain(map))throw new Error(label+__t(": structură invalidă"));Object.keys(map).forEach(function(k){if(!plain(map[k]))throw new Error(label+__t(": înregistrare invalidă"));});}}
+    objects(s.sched,__t("Programări"));objects(s.projects,__t("Proiecte"));
+    if(s.library){["notes","favorites"].forEach(function(k){if(s.library[k]!==undefined && !plain(s.library[k]))throw new Error(__t("Bibliotecă: ")+k+" invalid");});if(s.library.notes)Object.keys(s.library.notes).forEach(function(k){var n=s.library.notes[k];if(typeof n!=="string" && !(plain(n) && typeof n.text==="string" && (n.at===undefined || (typeof n.at==="number" && isFinite(n.at)))))throw new Error(__t("Notiță invalidă"));});}
+    if(s.custom)s.custom.forEach(function(c){if(!plain(c) || typeof c.id!=="string" || typeof c.q!=="string" || typeof c.a!=="string")throw new Error(__t("Card personal invalid"));});
+    if(s.projects)Object.keys(s.projects).forEach(function(k){var x=s.projects[k];if(x.code!==undefined && (typeof x.code!=="string" || x.code.length>20000))throw new Error(__t("Ciornă de proiect invalidă sau prea mare"));if(x.criteria!==undefined && !Array.isArray(x.criteria))throw new Error(__t("Criterii de proiect invalide"));});
+    var count=0;function safe(x,depth){if(depth>60)throw new Error(__t("structură prea adâncă"));if(!x || typeof x!=="object")return;Object.keys(x).forEach(function(k){if(++count>300000)throw new Error(__t("prea multe înregistrări"));if(k==="__proto__" || k==="constructor" || k==="prototype")throw new Error(__t("cheie de structură neacceptată"));safe(x[k],depth+1);});}safe(s,0);
     var candidate=migrate(JSON.parse(JSON.stringify(s)));
     return {state:candidate,summary:{custom:candidate.custom.length,repetitions:Object.keys(candidate.sched).length,notes:Object.keys(candidate.library.notes).length,favorites:Object.keys(candidate.library.favorites).length,projects:Object.keys(candidate.projects).length}};
   }
   window.onImport = function(raw){
     pendingImport130=null;
-    try{var inspected=inspectBackup130(raw);pendingImport130=inspected.state;var body=$("#modal-body");body.innerHTML="";$("#modal-title").textContent="Verifică copia înainte de restaurare";
-      body.appendChild(el("p",null,"Restaurarea înlocuiește progresul local cu cel din fișier. Poți exporta copia curentă înainte de a continua."));
-      var names={custom:"Carduri personale",repetitions:"Carduri cu programare",notes:"Notițe",favorites:"Favorite",projects:"Proiecte cu lucru salvat"};Object.keys(names).forEach(function(k){body.appendChild(el("p",null,names[k]+": "+inspected.summary[k]));});
-      var exportCurrent=el("button","btn secondary","Exportă datele curente");exportCurrent.onclick=exportBackup;body.appendChild(exportCurrent);
-      var apply=el("button","btn primary","Restaurează această copie");apply.id="import-confirm";apply.onclick=function(){
+    try{var inspected=inspectBackup130(raw);pendingImport130=inspected.state;var body=$("#modal-body");body.innerHTML="";$("#modal-title").textContent=__t("Verifică copia înainte de restaurare");
+      body.appendChild(el("p",null,__t("Restaurarea înlocuiește progresul local cu cel din fișier. Poți exporta copia curentă înainte de a continua.")));
+      var names={custom:__t("Carduri personale"),repetitions:__t("Carduri cu programare"),notes:__t("Notițe"),favorites:__t("Favorite"),projects:__t("Proiecte cu lucru salvat")};Object.keys(names).forEach(function(k){body.appendChild(el("p",null,names[k]+": "+inspected.summary[k]));});
+      var exportCurrent=el("button","btn secondary",__t("Exportă datele curente"));exportCurrent.onclick=exportBackup;body.appendChild(exportCurrent);
+      var apply=el("button","btn primary",__t("Restaurează această copie"));apply.id="import-confirm";apply.onclick=function(){
         if(!pendingImport130)return;var candidate=pendingImport130;
-        if(!rawSave(JSON.stringify(candidate))){toast("Salvarea nu a reușit. Datele curente au rămas active; poți încerca din nou.");return;}
-        L=null;ui.activeFlow=null;state=candidate;pendingImport130=null;rollDay();applyTheme();closeModal();save(true);show("home");toast("Backup restaurat.");
-      };body.appendChild(apply);var cancel=el("button","btn secondary","Păstrează datele curente");cancel.id="import-cancel";cancel.onclick=function(){pendingImport130=null;closeModal();};body.appendChild(cancel);$("#modal").hidden=false;return true;
-    }catch(e){toast("Fișier invalid: "+e.message);return false;}
+        if(!rawSave(JSON.stringify(candidate))){toast(__t("Salvarea nu a reușit. Datele curente au rămas active; poți încerca din nou."));return;}
+        L=null;ui.activeFlow=null;state=candidate;pendingImport130=null;rollDay();applyTheme();closeModal();save(true);show("home");toast(__t("Backup restaurat."));
+      };body.appendChild(apply);var cancel=el("button","btn secondary",__t("Păstrează datele curente"));cancel.id="import-cancel";cancel.onclick=function(){pendingImport130=null;closeModal();};body.appendChild(cancel);$("#modal").hidden=false;return true;
+    }catch(e){toast(__t("Fișier invalid: ")+e.message);return false;}
   };
+
+  // ---------------------------------------------------------------- încredere la răspuns (A6, 1.62)
+  // Opțional (Setări): „Sigur / Nesigur” înainte de verificare. Greșit-dar-sigur revine a doua zi, cu explicația capcanei;
+  // corect-dar-nesigur nu contează ca stăpânit (rămâne în recapitulare). Statistici arată calibrarea.
+  function appendConfidence170(body) {
+    L.conf170 = null;
+    var row = el("div", "conf170"); row.setAttribute("role", "group"); row.setAttribute("aria-label", __t("Cât de sigur ești?"));
+    row.appendChild(el("span", "muted", __t("Cât de sigur ești?")));
+    [["sure", __t("Sigur")], ["unsure", __t("Nesigur")]].forEach(function (c) {
+      var b = el("button", "btn mini ghost conf-b170", c[1]); b.setAttribute("data-conf", c[0]); b.setAttribute("aria-pressed", "false");
+      b.onclick = function () {
+        if (L.verificat) return;
+        L.conf170 = L.conf170 === c[0] ? null : c[0];
+        row.querySelectorAll(".conf-b170").forEach(function (x) { var on = x.getAttribute("data-conf") === L.conf170; x.classList.toggle("on", on); x.setAttribute("aria-pressed", String(on)); });
+      };
+      row.appendChild(b);
+    });
+    body.appendChild(row);
+  }
+  function recordConfidence170(q, corect, exam) {
+    var c = L && L.conf170; if (!c) return;
+    var cal = state.calib170 || (state.calib170 = { sure: { n: 0, ok: 0 }, unsure: { n: 0, ok: 0 } });
+    cal[c].n++; if (corect) cal[c].ok++;
+    var a = state.assessments[q.id];
+    if (corect && c === "unsure") {
+      // corect dar nesigur: nu e stăpânit; revine în recapitulare a doua zi
+      if (a) { a.unsure170 = true; if (a.sc) a.sc.c = 0; }
+      var rv = qReviewState162(), k = canonQ164(q.id);
+      rv[k] = { box: 1, due: startOfDay162(Date.now()) + DAY, last: Date.now(), exam: exam, qid: q.id };
+      var fb = $("#ls-fb"); if (fb) fb.appendChild(el("span", "conf-note170", " " + __t("Ai nimerit, dar erai nesigur: întrebarea revine mâine, ca să devină sigură.")));
+    } else if (!corect && c === "sure") {
+      var fb2 = $("#ls-fb"); if (fb2) fb2.appendChild(el("span", "conf-note170", " " + __t("Erai sigur: aici e o capcană. Citește explicația de mai jos; întrebarea revine mâine.")));
+      var ex = $("#ls-body .ex-model"); if (ex) ex.classList.add("trap170");
+    }
+  }
+  function appendCalibration170(root) {
+    var cal = state.calib170; if (!cal || cal.sure.n + cal.unsure.n < 5) return;
+    var box = el("section", "unit calib170"); box.id = "calib170";
+    box.appendChild(el("h2", "sec-title", __t("Calibrare: cât de bine îți estimezi răspunsurile")));
+    [["sure", __t("Când erai sigur")], ["unsure", __t("Când erai nesigur")]].forEach(function (r) {
+      var x = cal[r[0]], pct = x.n ? Math.round(x.ok / x.n * 100) : 0;
+      box.appendChild(el("p", null, r[1] + ": " + pct + "% " + __t("corecte") + " (" + x.ok + "/" + x.n + ")"));
+      var bar = el("progress"); bar.max = 100; bar.value = pct; bar.setAttribute("aria-label", r[1] + ": " + pct + "%"); box.appendChild(bar);
+    });
+    var s = cal.sure.n ? cal.sure.ok / cal.sure.n : 0;
+    box.appendChild(el("p", "muted", s >= 0.85 ? __t("Bine calibrat: când spui „sigur”, chiar știi.") : __t("Ești prea sigur uneori: verifică întrebările la care ai greșit deși erai sigur.")));
+    root.appendChild(box);
+  }
+
+  // ---------------------------------------------------------------- memento inteligent (2.4.0, E6)
+  // La fiecare afișare a ecranului Azi, shell-ul Android primește câte lucruri sunt scadente azi.
+  // ReminderWorker sare peste notificare dacă azi n-a rămas nimic și spune câte mai sunt dacă a rămas ceva.
+  var lastDue171 = -1;
+  function reportDue171() {
+    if (!Bridge || !Bridge.setDue) return;
+    var now = Date.now();
+    var n = qReviewDue162().length + dueTerms().length + fxRepairQueue159().length +
+      buildQueue(null).filter(function (c) { var s = sched(c.id); return s.st !== "new" && s.due <= now; }).length;
+    if (n === lastDue171) return;
+    lastDue171 = n;
+    try { Bridge.setDue(n); } catch (e) { /* shell vechi */ }
+  }
+
+  // ---------------------------------------------------------------- accesibilitate (A4, 1.61)
+  if (window.visualViewport) window.visualViewport.addEventListener("resize", function () {
+    document.body.classList.toggle("kb-open170", window.visualViewport.height < window.innerHeight * 0.75);
+  });
+  function applyWrap170() { document.documentElement.classList.toggle("wrap-code170", !!(state && state.settings.wrapCode170)); }
 
   // ---------------------------------------------------------------- back
   window.onBackPressed = function () {
@@ -7553,6 +8426,7 @@
     if (!$("#lab").hidden) { inchideLaborator(); return true; }
     if (!$("#lesson").hidden) { endLesson(); return true; }
     if (!$("#study").hidden) { endSession(); return true; }
+    if (ui.screen === "learn" && learnTab === "map" && atlasBack163()) return true;
     if (ui.screen !== "home") { show("home"); return true; }
     return false;
   };
@@ -7605,6 +8479,41 @@
     $("#set-theme").onchange = function () {
       state.settings.theme = this.value; applyTheme(); save(true);
     };
+    var tSel = document.getElementById("set-target166"), tDate = document.getElementById("set-target-date166"), tMin = document.getElementById("set-minutes166");
+    if (tSel && tSel.options.length < 2) (SEED.certificari || []).filter(function (e) { return e.id !== "examen"; }).forEach(function (e) { tSel.appendChild(new Option(e.cod + " · " + e.scurt, e.id)); });
+    if (tSel) {
+      var tg = state.settings.target166 || {};
+      tSel.value = tg.exam || ""; tDate.value = tg.date || ""; tMin.value = String(planMinutes166()); tDate.disabled = !tg.exam;
+      var saveTarget = function () {
+        var m = Number(tMin.value) || 20; state.settings.minutes166 = m;
+        if (tSel.value) state.settings.target166 = { exam: tSel.value, date: tDate.value || "", minutes: m }; else delete state.settings.target166;
+        tDate.disabled = !tSel.value; save(true);
+      };
+      tSel.onchange = saveTarget; tDate.onchange = saveTarget; tMin.onchange = saveTarget;
+    }
+    // A7: memento zilnic, doar în shell-ul Android nou (Android.setReminder); în rest rândul rămâne ascuns.
+    var remRow = document.getElementById("set-reminder-row171"), remOn = document.getElementById("set-reminder171"), remAt = document.getElementById("set-reminder-time171");
+    if (remRow && Bridge && Bridge.setReminder) {
+      remRow.hidden = false;
+      var cur = -1; try { cur = parseInt(Bridge.reminderInfo(), 10); } catch (e) { cur = -1; }
+      remOn.checked = cur >= 0; remAt.value = cur >= 0 ? String(Math.floor(cur / 60)).padStart(2, "0") + ":" + String(cur % 60).padStart(2, "0") : "19:00"; remAt.disabled = cur < 0;
+      var applyRem = function () {
+        var parts = (remAt.value || "19:00").split(":"), m = Number(parts[0]) * 60 + Number(parts[1] || 0);
+        remAt.disabled = !remOn.checked;
+        try { Bridge.setReminder(remOn.checked ? m : -1); toast(remOn.checked ? __t("Memento zilnic la ") + remAt.value + "." : __t("Memento oprit.")); } catch (e) { toast(__t("Memento-ul nu a putut fi setat.")); }
+      };
+      remOn.onchange = applyRem; remAt.onchange = applyRem;
+    }
+    var confSel = document.getElementById("set-conf170");
+    if (confSel) { confSel.checked = !!state.settings.confidence170; confSel.onchange = function () { state.settings.confidence170 = this.checked; save(true); }; }
+    var wrapSel = document.getElementById("set-wrap170");
+    if (wrapSel) { wrapSel.checked = !!state.settings.wrapCode170; wrapSel.onchange = function () { state.settings.wrapCode170 = this.checked; applyWrap170(); save(true); }; }
+    var langSel = document.getElementById("set-lang");
+    if (langSel) {
+      langSel.value = window.__t.lang;
+      // Limba se aplică la repornirea interfeței: toate textele se construiesc din nou.
+      langSel.onchange = function () { state.settings.uiLang = this.value; save(true); location.reload(); };
+    }
     $("#set-font").onchange = function () {
       state.settings.fontScale = parseFloat(this.value); applyTheme(); save(true);
     };
@@ -7636,7 +8545,7 @@
     $("#set-export").onclick = exportBackup;
     $("#set-import").onclick = importBackup;
     $("#set-reset").onclick = function () {
-      if (!confirm("Resetezi progresul: cursuri, XP, repetiții, jurnal și serie, încercări, ciorne SQL/Python și dovezi/notițe din proiecte? Cardurile proprii și notele personale din bibliotecă rămân. Exportă un backup înainte dacă vrei să poți reveni.")) return;
+      if (!confirm(__t("Resetezi progresul: cursuri, XP, repetiții, jurnal și serie, încercări, ciorne SQL/Python și dovezi/notițe din proiecte? Cardurile proprii și notele personale din bibliotecă rămân. Exportă un backup înainte dacă vrei să poți reveni."))) return;
       state.sched = {}; state.log = []; state.streak = { last: null, count: 0, best: 0 };
       state.daily = { date: dayKey(), newDone: 0, revDone: 0, questClaimed: {} };
       state.learn = { terms: {}, lessons: {}, xp: 0, xpDay: { date: dayKey(), n: 0 } };
@@ -7645,7 +8554,7 @@
       state.scen = { done: {} };
       state.courses145 = { courses: {}, units: {}, practice: {}, projects: {}, history: {}, migrated: true };
       state.assessments={};state.projects={};state.sparkPractice={done:{},draft:{}};state.exams={sessions:{},generatedForms:{},activeId:null};state.resume=null;state.returnSession=null;state.returnStack=[];state.discovery.returnKey=null;ui.activeFlow=null;L=null;clearInterval(simulationTimer);simulationId=null;
-      save(true); show("home"); toast("Progres resetat.");
+      save(true); show("home"); toast(__t("Progres resetat."));
     };
     document.addEventListener("keydown", function (e) {
       if ($("#study").hidden) return;
@@ -7654,7 +8563,7 @@
       else if (ui.revealed && e.key >= "1" && e.key <= "4") rate(Number(e.key));
       else if (e.key === "Escape") endSession();
     });
-    ["study","lesson"].forEach(function(id){document.getElementById(id).addEventListener("click",function(){Promise.resolve().then(function(){if(ui.activeFlow)save(true);});});});
+    ["study","lesson"].forEach(function(id){document.getElementById(id).addEventListener("click",function(){Promise.resolve().then(function(){if(ui.activeFlow)save();});});});
     window.addEventListener("pagehide", function(){save(true);});
     document.addEventListener("visibilitychange", function () {
       if (document.visibilityState === "hidden") save(true);else refreshToday139();
@@ -7669,27 +8578,42 @@
   function validGeneratedForm(f){
     var bp=f && (SEED.examFormBlueprints || []).concat(SEED.examBlueprintArchive || []).filter(function(x){return x.examen===f.examen && Array.isArray(f.questionIds) && f.questionIds.every(function(id){return x.pools.some(function(pool){return pool.indexOf(id)>=0;});});})[0];
     if(!bp || typeof f.id!=="string" || !f.id.startsWith("generated128-") || !Array.isArray(f.questionIds) || f.questionIds.length!==bp.questionCount || new Set(f.questionIds).size!==bp.questionCount || !f.domainByQuestion || f.durationMinutes!==bp.durationMinutes)return false;
+    if(!f.questionIds.every(function(id){return !!questionById(id);}))return false;
     return (!bp.minimumTechnicalPercent || 100*f.questionIds.filter(function(id){var q=questionById(id);return q.technicalReference138 || q.technicalReference137 || q.technicalReference136;}).length>=bp.minimumTechnicalPercent*f.questionIds.length) && (!bp.maximumLongestPercent || 100*f.questionIds.filter(function(id){return longestAnswer135(questionById(id));}).length<=bp.maximumLongestPercent*f.questionIds.length) && f.questionIds.filter(function(id){var q=questionById(id);return q && q.mode==="multiple";}).length>=(bp.minimumMultiple || 0) && bp.allocation.every(function(n,d){return f.questionIds.filter(function(id){return f.domainByQuestion[id]===d && bp.pools[d].indexOf(id)>=0;}).length===n;});
+  }
+  // Curățenie (1.54.0): cel mult 10 simulări încheiate pe examen (cele mai noi) și doar formularele generate
+  // folosite de o simulare sau create în ultimele 7 zile.
+  function pruneExams164(s){
+    var byExam={},used={};
+    Object.keys(s.exams.sessions).forEach(function(id){var a=s.exams.sessions[id];used[a.formId]=true;if(a.status!=="completed")return;var f=examForm(a.formId,s.exams.generatedForms),ex=(f && f.examen) || "?";(byExam[ex]=byExam[ex] || []).push(a);});
+    Object.keys(byExam).forEach(function(ex){byExam[ex].sort(function(a,b){return (b.finished || 0)-(a.finished || 0);}).slice(10).forEach(function(a){if(a.id!==s.exams.activeId)delete s.exams.sessions[a.id];});});
+    var week=Date.now()-7*24*3600*1000;
+    Object.keys(s.exams.generatedForms).forEach(function(id){var m=/-(\d{12,})-/.exec(id);if(!used[id] && (!m || +m[1]<week))delete s.exams.generatedForms[id];});
   }
   function generateWeightedExam(id,trial){
     var bp=(SEED.examFormBlueprints || []).filter(function(x){return x.examen===id;})[0];if(!bp)return false;
     var ids=[],domains={},pools=bp.pools.map(function(pool){return shuffle(pool.slice());}),selected=pools.map(function(){return [];}),multi=pools.map(function(pool){return pool.filter(function(qid){return questionById(qid).mode==="multiple";});});
-    for(var i=0;i<(bp.minimumMultiple || 0);i++){var candidates=multi.map(function(pool,d){return {d:d,n:pool.length};}).filter(function(x){return x.n && selected[x.d].length<bp.allocation[x.d];}).sort(function(a,b){return b.n-a.n;});if(!candidates.length){toast("Nu sunt suficiente întrebări cu selecție multiplă pentru acest test.");return false;}var d=candidates[0].d;selected[d].push(multi[d].shift());}
+    for(var i=0;i<(bp.minimumMultiple || 0);i++){var candidates=multi.map(function(pool,d){return {d:d,n:pool.length};}).filter(function(x){return x.n && selected[x.d].length<bp.allocation[x.d];}).sort(function(a,b){return b.n-a.n;});if(!candidates.length){toast(__t("Nu sunt suficiente întrebări cu selecție multiplă pentru acest test."));return false;}var d=candidates[0].d;selected[d].push(multi[d].shift());}
     pools.forEach(function(pool,d){pool.forEach(function(qid){if(selected[d].length<bp.allocation[d] && selected[d].indexOf(qid)<0)selected[d].push(qid);});selected[d].forEach(function(qid){ids.push(qid);domains[qid]=d;});});
     var fid="generated128-"+id+"-"+Date.now()+"-"+Math.random().toString(36).slice(2,8),e=examenById(id);
-    var f={id:fid,examen:id,titlu:e.cod+" · test nou echilibrat",questionCount:bp.questionCount,questionIds:shuffle(ids),domainByQuestion:domains,allocation:bp.allocation.slice(),durationMinutes:bp.durationMinutes,domainNames:e.domenii.map(function(d){return d.nume;}),note:"Test local generat după ponderile indicate. Numai întrebări scrise/adaptate individual; nu este scor oficial.",generation:"weighted-authored"};
+    var f={id:fid,examen:id,titlu:e.cod+__t(" · test nou echilibrat"),questionCount:bp.questionCount,questionIds:shuffle(ids),domainByQuestion:domains,allocation:bp.allocation.slice(),durationMinutes:bp.durationMinutes,domainNames:e.domenii.map(function(d){return d.nume;}),note:__t("Test local generat după ponderile indicate. Numai întrebări scrise/adaptate individual; nu este scor oficial."),generation:"weighted-authored"};
     f.contentRevision=bp.contentRevision || APP_VERSION;
     if(!validGeneratedForm(f)){
       if(bp.maximumLongestPercent && (trial || 0)<79)return generateWeightedExam(id,(trial || 0)+1);
       var fallback=(SEED.examForms || []).filter(function(x){return x.examen===id;})[0];
-      if(!fallback){toast("Nu este disponibil un set complet pentru distribuția cerută.");return false;}
-      f=JSON.parse(JSON.stringify(fallback));f.id=fid;f.titlu=e.cod+" · formă verificată";
-      f.note+=" Se folosește o formă editorială verificată deoarece selecția aleatorie nu a trecut toate limitele.";
+      if(!fallback){toast(__t("Nu este disponibil un set complet pentru distribuția cerută."));return false;}
+      f=JSON.parse(JSON.stringify(fallback));f.id=fid;f.titlu=e.cod+__t(" · formă verificată");
+      f.note+=__t(" Se folosește o formă editorială verificată deoarece selecția aleatorie nu a trecut toate limitele.");
       if(!validGeneratedForm(f))return false;
     }
     state.exams.generatedForms[fid]=f;save(true);return startSimulation(fid);
   }
-  function examForm(id,generatedForms){var generated=generatedForms || (state && state.exams && state.exams.generatedForms) || {};return (SEED.examForms || []).concat(SEED.legacyExamForms || [],Object.values(generated)).filter(function(f){return f.id===id;})[0] || null;}
+  var formIndex164=null;
+  function examForm(id,generatedForms){
+    var generated=generatedForms || (state && state.exams && state.exams.generatedForms) || {};
+    if(!formIndex164){formIndex164=Object.create(null);(SEED.examForms || []).concat(SEED.legacyExamForms || []).forEach(function(f){if(!(f.id in formIndex164))formIndex164[f.id]=f;});}
+    return formIndex164[id] || generated[id] || null;
+  }
   function simulationAttempt(){return state.exams.sessions[simulationId] || null;}
   function validAttempt(a,generatedForms){
     var f=a && examForm(a.formId,generatedForms);
@@ -7710,7 +8634,7 @@
       a={id:id,formId:formId,questionIds:form.questionIds.slice(),status:"active",index:0,answers:{},flags:{},orders:orders,started:Date.now(),deadline:Date.now()+form.durationMinutes*60000};
       state.exams.sessions[id]=a;
     }
-    if(!validAttempt(a)){toast("Această încercare nu mai corespunde testului disponibil.");return false;}
+    if(!validAttempt(a)){toast(__t("Această încercare nu mai corespunde testului disponibil."));return false;}
     simulationId=a.id;state.exams.activeId=a.id;L=null;labCur=null;pyCur=null;ui.activeFlow="simulation";
     $("#lesson").hidden=true;$("#study").hidden=true;$("#nav").hidden=true;$("#lab").hidden=false;$("#lab-fb").hidden=true;
     renderSimulation();save(true);return true;
@@ -7721,10 +8645,12 @@
   }
   function recordSimulation(a){
     if(a.recorded)return;
-    a.questionIds.forEach(function(id){var q=questionById(id),answer=a.answers[id];if(!Array.isArray(answer) || !answer.length)return;
-      var ok=simulationCorrect(q,answer),prior=state.assessments[id] || {};
-      state.assessments[id]={correct:ok,attempts:(prior.attempts || 0)+1,errors:(prior.errors || 0)+(ok?0:1),last:a.finished,exam:examForm(a.formId).examen,dom:q.dom || "",competency:q.competency || null};qReview162(id,ok,examForm(a.formId).examen);
-    });a.recorded=true;
+    // 1.55.0: o întrebare lăsată fără răspuns contează greșită; rezultatul simulării are pondere mai mare la pregătire.
+    a.questionIds.forEach(function(id){var q=questionById(id),answer=a.answers[id];if(!q)return;
+      var ok=Array.isArray(answer) && answer.length>0 && simulationCorrect(q,answer),prior=state.assessments[id] || {},ex=examForm(a.formId).examen;
+      state.assessments[id]={correct:ok,attempts:(prior.attempts || 0)+1,errors:(prior.errors || 0)+(ok?0:1),last:a.finished,exam:ex,dom:q.dom || "",competency:q.competency || null,sc:scoredResult164(null,ok,a.finished,true)};qReview162(id,ok,ex);
+      if(q.competency && q.level){var cid=q.competency+"-q-"+q.level,sh=state.assessments[cid] || {};if(cid!==id)state.assessments[cid]={correct:ok,attempts:(sh.attempts || 0)+1,errors:(sh.errors || 0)+(ok?0:1),last:a.finished,exam:null,dom:q.dom || "",competency:q.competency,sc:scoredResult164(null,ok,a.finished,true)};}
+    });a.recorded=true;bumpStreak(Date.now());
   }
   function finishSimulation(expired){
     var a=simulationAttempt();if(!a || a.status!=="active")return false;
@@ -7736,7 +8662,7 @@
     var a=simulationAttempt();if(!a || a.status!=="active" || ui.activeFlow!=="simulation")return;
     if(Date.now()>=a.deadline){finishSimulation(true);return;}
     var label=$("#simulation-clock"),seconds=Math.max(0,Math.ceil((a.deadline-Date.now())/1000));
-    if(label)label.textContent=Math.floor(seconds/60)+":"+String(seconds%60).padStart(2,"0")+" rămase";
+    if(label)label.textContent=Math.floor(seconds/60)+":"+String(seconds%60).padStart(2,"0")+__t(" rămase");
   }
   function renderSimulation(){
     if(simulationTimer)clearInterval(simulationTimer);simulationTimer=null;
@@ -7747,153 +8673,153 @@
     var clock=el("p","rezumat");clock.id="simulation-clock";clock.setAttribute("role","timer");body.appendChild(clock);
     body.appendChild(el("p","muted",form.note));
     var answered=a.questionIds.filter(function(id){return (a.answers[id] || []).length>0;}).length;
-    body.appendChild(el("p",null,(a.index+1)+" / "+a.questionIds.length+" · "+answered+" răspunsuri salvate"));
-    var nav=el("div","simulation-grid");nav.setAttribute("aria-label","Navigarea întrebărilor");
+    body.appendChild(el("p",null,(a.index+1)+" / "+a.questionIds.length+" · "+answered+__t(" răspunsuri salvate")));
+    var nav=el("div","simulation-grid");nav.setAttribute("aria-label",__t("Navigarea întrebărilor"));
     a.questionIds.forEach(function(id,i){var b=el("button","btn mini ghost",String(i+1)+(a.flags[id]?" ★":"")+((a.answers[id] || []).length?" ✓":""));b.type="button";b.setAttribute("aria-current",i===a.index?"step":"false");b.onclick=function(){a.index=i;save(true);renderSimulation();};nav.appendChild(b);});body.appendChild(nav);
     var q=questionById(a.questionIds[a.index]),id=q.id,required=q.o.filter(function(o){return o.ok;}).length;
-    body.appendChild(el("h3",null,q.q));body.appendChild(el("p","rezumat",required>1?"Selecție multiplă · alege "+required+" răspunsuri":"Alege un singur răspuns"));
-    var group=el("fieldset");group.className="simulation-options";group.appendChild(el("legend","sr-only","Răspunsurile întrebării "+(a.index+1)));
+    body.appendChild(el("h3",null,q.q));body.appendChild(el("p","rezumat",required>1?__t("Selecție multiplă · alege ")+required+__t(" răspunsuri"):__t("Alege un singur răspuns")));
+    var group=el("fieldset");group.className="simulation-options";group.appendChild(el("legend","sr-only",__t("Răspunsurile întrebării ")+(a.index+1)));
     var order=a.orders && a.orders[id];if(!Array.isArray(order) || order.length!==q.o.length || new Set(order).size!==q.o.length || order.some(function(n){return !Number.isInteger(n) || n<0 || n>=q.o.length;}))order=q.o.map(function(_,i){return i;});
     order.forEach(function(index){var label=el("label","simulation-option"),input=el("input");input.type=required>1?"checkbox":"radio";input.name="simulation-answer";input.value=String(index);input.checked=(a.answers[id] || []).indexOf(index)>=0;
       input.onchange=function(){if(a.status!=="active")return;if(Date.now()>=a.deadline){finishSimulation(true);return;}
         var values=required>1?(a.answers[id] || []).filter(function(i){return i!==index;}):[];if(input.checked)values.push(index);a.answers[id]=values.sort(function(x,y){return x-y;});save(true);
       };label.appendChild(input);var text=el("span","md");text.innerHTML=renderMd(q.o[index].t);label.appendChild(text);group.appendChild(label);});body.appendChild(group);
-    var flag=el("button","btn ghost",a.flags[id]?"Scoate marcajul de revizuire":"Marchează pentru revizuire");flag.id="simulation-flag";flag.onclick=function(){a.flags[id]=!a.flags[id];save(true);renderSimulation();};body.appendChild(flag);
-    var previous=el("button","btn secondary","Înapoi");previous.id="simulation-previous";previous.disabled=a.index===0;previous.onclick=function(){a.index--;save(true);renderSimulation();};body.appendChild(previous);
-    var submit=el("button","btn secondary","Predă testul");submit.id="simulation-submit";submit.onclick=function(){
+    var flag=el("button","btn ghost",a.flags[id]?__t("Scoate marcajul de revizuire"):__t("Marchează pentru revizuire"));flag.id="simulation-flag";flag.onclick=function(){a.flags[id]=!a.flags[id];save(true);renderSimulation();};body.appendChild(flag);
+    var previous=el("button","btn secondary",__t("Înapoi"));previous.id="simulation-previous";previous.disabled=a.index===0;previous.onclick=function(){a.index--;save(true);renderSimulation();};body.appendChild(previous);
+    var submit=el("button","btn secondary",__t("Predă testul"));submit.id="simulation-submit";submit.onclick=function(){
       var missing=a.questionIds.filter(function(qid){return !(a.answers[qid] || []).length;}).length;
-      if(confirm("Predai răspunsurile salvate? "+missing+" întrebări sunt fără răspuns. După predare nu mai poți schimba această încercare."))finishSimulation(false);
+      if(confirm(__t("Predai răspunsurile salvate? ")+missing+__t(" întrebări sunt fără răspuns. După predare nu mai poți schimba această încercare.")))finishSimulation(false);
     };body.appendChild(submit);
-    setFootLab(a.index<a.questionIds.length-1?"Următoarea întrebare":"Verifică și predă",true,function(){if(a.index<a.questionIds.length-1){a.index++;save(true);renderSimulation();}else submit.click();});
+    setFootLab(a.index<a.questionIds.length-1?__t("Următoarea întrebare"):__t("Verifică și predă"),true,function(){if(a.index<a.questionIds.length-1){a.index++;save(true);renderSimulation();}else submit.click();});
     $("#lab-scroll").scrollTop=0;tickSimulation();simulationTimer=setInterval(tickSimulation,1000);
   }
   function renderSimulationResult(body,a,form){
-    body.appendChild(el("h2",null,a.correct+" / "+a.questionIds.length+" răspunsuri corecte"));
-    body.appendChild(el("p","muted",(a.expired?"Timpul de practică a expirat. ":"")+"Rezultatul este local. Întrebările fără răspuns au zero puncte în acest test; nu sunt înregistrate ca încercate în progresul pe domenii. Nu se acordă XP pentru predarea repetată."));
+    body.appendChild(el("h2",null,a.correct+" / "+a.questionIds.length+__t(" răspunsuri corecte")));
+    body.appendChild(el("p","muted",(a.expired?__t("Timpul de practică a expirat. "):"")+__t("Rezultatul este local. Întrebările fără răspuns au zero puncte în acest test; nu sunt înregistrate ca încercate în progresul pe domenii. Nu se acordă XP pentru predarea repetată.")));
     var rows={};a.questionIds.forEach(function(id){var domain=form.domainByQuestion[id],row=rows[domain] || {n:0,ok:0};row.n++;if(simulationCorrect(questionById(id),a.answers[id]))row.ok++;rows[domain]=row;});
-    Object.keys(rows).forEach(function(index){var domain=form.domainNames?{nume:form.domainNames[index]}:(examenById(form.examen).domenii || [])[index];body.appendChild(el("p",null,(domain?domain.nume:"Practică transversală")+": "+rows[index].ok+" / "+rows[index].n));});
-    a.questionIds.forEach(function(id,i){var q=questionById(id),ok=simulationCorrect(q,a.answers[id]),details=el("details","unit");details.setAttribute("data-simulation-review",id);details.appendChild(el("summary",null,(i+1)+". "+(ok?"Corect":"De consolidat")+" · "+q.q));
-      q.o.forEach(function(o,index){var marked=(a.answers[id] || []).indexOf(index)>=0;var row=el("div","md");row.innerHTML=renderMd((marked?"**Ai ales** · ":"")+(o.ok?"**Corect** · ":"")+o.t+(!o.ok && o.w?"\n\n"+o.w:""));details.appendChild(row);});
-      sectiuneMd(details,"Explicație",q.e);appendRelated(details,id,"Explicație și practică");body.appendChild(details);
+    Object.keys(rows).forEach(function(index){var domain=form.domainNames?{nume:form.domainNames[index]}:(examenById(form.examen).domenii || [])[index];body.appendChild(el("p",null,(domain?domain.nume:__t("Practică transversală"))+": "+rows[index].ok+" / "+rows[index].n));});
+    a.questionIds.forEach(function(id,i){var q=questionById(id),ok=simulationCorrect(q,a.answers[id]),details=el("details","unit");details.setAttribute("data-simulation-review",id);details.appendChild(el("summary",null,(i+1)+". "+(ok?__t("Corect"):__t("De consolidat"))+" · "+q.q));
+      q.o.forEach(function(o,index){var marked=(a.answers[id] || []).indexOf(index)>=0;var row=el("div","md");row.innerHTML=renderMd((marked?__t("**Ai ales** · "):"")+(o.ok?__t("**Corect** · "):"")+o.t+(!o.ok && o.w?"\n\n"+o.w:""));details.appendChild(row);});
+      sectiuneMd(details,__t("Explicație"),q.e);appendRelated(details,id,__t("Explicație și practică"));body.appendChild(details);
     });
-    var wrong=el("button","btn secondary","Exersează întrebările de consolidat");wrong.id="simulation-wrong";wrong.onclick=function(){var items=a.questionIds.filter(function(id){return !simulationCorrect(questionById(id),a.answers[id]);}).map(function(id){return {type:"exam",q:questionById(id),exam:form.examen};});if(!items.length){toast("Toate răspunsurile sunt corecte.");return;}inchideLaborator();startRun(items,{titlu:"Consolidare · "+form.titlu});};body.appendChild(wrong);
-    setFootLab("Închide rezultatul",true,inchideLaborator);$("#lab-scroll").scrollTop=0;
+    var wrong=el("button","btn secondary",__t("Exersează întrebările de consolidat"));wrong.id="simulation-wrong";wrong.onclick=function(){var items=a.questionIds.filter(function(id){return !simulationCorrect(questionById(id),a.answers[id]);}).map(function(id){return {type:"exam",q:questionById(id),exam:form.examen};});if(!items.length){toast(__t("Toate răspunsurile sunt corecte."));return;}inchideLaborator();startRun(items,{titlu:__t("Consolidare · ")+form.titlu});};body.appendChild(wrong);
+    setFootLab(__t("Închide rezultatul"),true,inchideLaborator);$("#lab-scroll").scrollTop=0;
   }
   function renderDomainModules(host,id){
     var modules=(SEED.domainModules || []).filter(function(m){return m.examen===id;});if(!modules.length)return;
-    host.appendChild(el("h3",null,"Module pe domeniile examenului"));
-    modules.forEach(function(m){var details=el("details","unit");details.setAttribute("data-domain-module",m.id);details.appendChild(el("summary",null,m.nume+" · "+(m.pondere || "pondere neconfirmată")));
+    host.appendChild(el("h3",null,__t("Module pe domeniile examenului")));
+    modules.forEach(function(m){var details=el("details","unit");details.setAttribute("data-domain-module",m.id);details.appendChild(el("summary",null,m.nume+" · "+(m.pondere || __t("pondere neconfirmată"))));
       details.addEventListener("toggle",function(){if(!details.open || details.getAttribute("data-loaded"))return;details.setAttribute("data-loaded","true");details.appendChild(el("p","muted",m.source));
-        (SEED.objectives || []).filter(function(o){return o.exam===id && o.domainIndex===m.domainIndex;}).forEach(function(o){var box=el("details","unit");box.setAttribute("data-objective",o.id);box.appendChild(el("summary",null,({direct:"Direct",partial:"Parțial",missing:"Lipsă"}[o.coverage] || o.coverage)+" · "+o.text));objectiveOfficial163(box,o);
-          if(o.missing && o.missing.length)box.appendChild(el("p","muted","De completat: "+o.missing.join("; ")));
-          [["lessonIds","lesson","Lecție"],["exerciseIds","exercise","Atelier"],["questionIds","question","Întrebare scrisă"]].forEach(function(group){(o[group[0]] || []).forEach(function(resource){var material=materialById(group[1],resource);var b=el("button","btn secondary",group[2]+" · "+(material?materialTitle(group[1],material):"Material indisponibil"));b.onclick=function(){openRelatedExplanation(group[1],resource);};box.appendChild(b);});});details.appendChild(box);
+        (SEED.objectives || []).filter(function(o){return o.exam===id && o.domainIndex===m.domainIndex;}).forEach(function(o){var box=el("details","unit");box.setAttribute("data-objective",o.id);box.appendChild(el("summary",null,({direct:__t("Direct"),partial:__t("Parțial"),missing:__t("Lipsă")}[o.coverage] || o.coverage)+" · "+o.text));
+          if(o.missing && o.missing.length)box.appendChild(el("p","muted",__t("De completat: ")+o.missing.join("; ")));
+          [["lessonIds","lesson",__t("Lecție")],["exerciseIds","exercise",__t("Atelier")],["questionIds","question",__t("Întrebare scrisă")]].forEach(function(group){(o[group[0]] || []).forEach(function(resource){var material=materialById(group[1],resource);var b=el("button","btn secondary",group[2]+" · "+(material?materialTitle(group[1],material):__t("Material indisponibil")));b.onclick=function(){openRelatedExplanation(group[1],resource);};box.appendChild(b);});});details.appendChild(box);
         });
-        (m.caseIds || []).forEach(function(cid){var c=(SEED.caseStudies || []).filter(function(x){return x.id===cid;})[0];if(!c)return;var b=el("button","btn secondary","Studiu de caz · "+c.titlu);b.onclick=function(){openCaseStudy(cid);};details.appendChild(b);});
+        (m.caseIds || []).forEach(function(cid){var c=(SEED.caseStudies || []).filter(function(x){return x.id===cid;})[0];if(!c)return;var b=el("button","btn secondary",__t("Studiu de caz · ")+c.titlu);b.onclick=function(){openCaseStudy(cid);};details.appendChild(b);});
       });host.appendChild(details);
     });
   }
   function renderExamTemplate(host,id){
-    var plan=studySection132(host,"Programa și modulele","plan"),testSection=studySection132(host,"Teste și sesiuni","tests"),application=null;
-    if((SEED.caseStudies || []).concat(SEED.recaps || []).some(function(x){return x.examen===id;}))application=studySection132(host,"Cazuri și fișe de recapitulare","cases");
+    var plan=studySection132(host,__t("Programa și modulele"),"plan"),testSection=studySection132(host,__t("Teste și sesiuni"),"tests"),application=null;
+    if((SEED.caseStudies || []).concat(SEED.recaps || []).some(function(x){return x.examen===id;}))application=studySection132(host,__t("Cazuri și fișe de recapitulare"),"cases");
     host=testSection;
     if((SEED.examFormBlueprints || []).some(function(x){return x.examen===id;})){
-      var generate=el("button","btn secondary","Generează un test nou după ponderi");generate.setAttribute("data-generate-exam",id);generate.onclick=function(){generateWeightedExam(id);};host.appendChild(generate);
+      var generate=el("button","btn secondary",__t("Generează un test nou după ponderi"));generate.setAttribute("data-generate-exam",id);generate.onclick=function(){generateWeightedExam(id);};host.appendChild(generate);
     }
-    var provenance=el("select");provenance.setAttribute("aria-label","Proveniența întrebărilor");provenance.setAttribute("data-question-provenance",id);
-    [["","Toate întrebările"],["written","Scrise / adaptate individual"],["template","Din șablon de competență"]].forEach(function(row){provenance.appendChild(new Option(row[1],row[0]));});host.appendChild(provenance);
-    var practice=el("button","btn secondary","Exersează întrebările selectate"),count=el("p","muted");host.appendChild(count);host.appendChild(practice);
-    function filtered(){var n=testExamen(id).filter(function(q){return !provenance.value || (q.provenance || {}).kind===provenance.value;}).length;count.textContent=n+" întrebări pentru proveniența aleasă";practice.disabled=!n;}
+    var provenance=el("select");provenance.setAttribute("aria-label",__t("Proveniența întrebărilor"));provenance.setAttribute("data-question-provenance",id);
+    [["",__t("Toate întrebările")],["written",__t("Scrise / adaptate individual")],["template",__t("Din șablon de competență")]].forEach(function(row){provenance.appendChild(new Option(row[1],row[0]));});host.appendChild(provenance);
+    var practice=el("button","btn secondary",__t("Exersează întrebările selectate")),count=el("p","muted");host.appendChild(count);host.appendChild(practice);
+    function filtered(){var n=testExamen(id).filter(function(q){return !provenance.value || (q.provenance || {}).kind===provenance.value;}).length;count.textContent=n+__t(" întrebări pentru proveniența aleasă");practice.disabled=!n;}
     provenance.onchange=filtered;practice.onclick=function(){startExamPractice(id,"all","",provenance.value);};filtered();
     renderDomainModules(plan,id);
     (SEED.examForms || []).concat(Object.values(state.exams.generatedForms || {}),(SEED.legacyExamForms || []).filter(function(f){return Object.values(state.exams.sessions).some(function(a){return a.formId===f.id;});})).filter(function(f){return f.examen===id;}).forEach(function(form){
       var active=Object.keys(state.exams.sessions).map(function(k){return state.exams.sessions[k];}).filter(function(a){return a.formId===form.id && a.status==="active" && validAttempt(a);})[0];
       var currentBp=(SEED.examFormBlueprints || []).filter(function(b){return b.examen===form.examen;})[0];
       var historical=form.legacy || (currentBp && form.questionIds.every(function(qid){return !currentBp.pools.some(function(pool){return pool.indexOf(qid)>=0;});}));
-      var button=el("button","mat-row",(historical?"Istoric · ":"")+(active?"Reia · ":"")+form.titlu+" · "+form.questionIds.length+" întrebări / "+form.durationMinutes+" min");button.setAttribute("data-exam-form",form.id);button.onclick=function(){startSimulation(form.id);};host.appendChild(button);
-      if(historical)host.appendChild(el("p","muted","Banca anterioară este păstrată pentru încercările tale. Răspunsurile ei nu acordă stăpânire întrebărilor revizuite."));
+      var button=el("button","mat-row",(historical?__t("Istoric · "):"")+(active?__t("Reia · "):"")+form.titlu+" · "+form.questionIds.length+__t(" întrebări / ")+form.durationMinutes+" min");button.setAttribute("data-exam-form",form.id);button.onclick=function(){startSimulation(form.id);};host.appendChild(button);
+      if(historical)host.appendChild(el("p","muted",__t("Banca anterioară este păstrată pentru încercările tale. Răspunsurile ei nu acordă stăpânire întrebărilor revizuite.")));
       var history=Object.keys(state.exams.sessions).map(function(k){return state.exams.sessions[k];}).filter(function(a){return a.formId===form.id && a.status==="completed" && validAttempt(a);}).sort(function(a,b){return b.finished-a.finished;});
-      if(history.length){var results=el("details","unit");results.appendChild(el("summary",null,"Încercări încheiate · "+history.length));history.forEach(function(a){var b=el("button","btn mini ghost",a.correct+"/"+a.questionIds.length+" · "+new Date(a.finished).toLocaleString("ro-RO"));b.onclick=function(){startSimulation(form.id,a.id);};results.appendChild(b);});host.appendChild(results);}
+      if(history.length){var results=el("details","unit");results.appendChild(el("summary",null,__t("Încercări încheiate · ")+history.length));history.forEach(function(a){var b=el("button","btn mini ghost",a.correct+"/"+a.questionIds.length+" · "+new Date(a.finished).toLocaleString(__t.locale));b.onclick=function(){startSimulation(form.id,a.id);};results.appendChild(b);});host.appendChild(results);}
     });
     var coverage=(SEED.courseCoverage || []).filter(function(row){return row.examen===id;});
-    if(coverage.length){var map=el("details","unit");map.appendChild(el("summary",null,"Programa și explicațiile cursului · "+coverage.length+" repere"));
-      map.appendChild(el("p","muted","Corespondență pedagogică revizuită pe programa publicată. Practica este cea explicită a cardurilor și studiilor de caz; nu demonstrează execuție în cloud."));
+    if(coverage.length){var map=el("details","unit");map.appendChild(el("summary",null,__t("Programa și explicațiile cursului · ")+coverage.length+" repere"));
+      map.appendChild(el("p","muted",__t("Corespondență pedagogică revizuită pe programa publicată. Practica este cea explicită a cardurilor și studiilor de caz; nu demonstrează execuție în cloud.")));
       coverage.forEach(function(row){var detail=el("details");detail.appendChild(el("summary",null,row.topic));detail.appendChild(el("p","muted",row.verification));row.cardIds.forEach(function(cid){var c=cardById(cid);if(!c)return;var b=el("button","btn mini ghost",c.q);b.onclick=function(){openRelatedExplanation("card",cid);};detail.appendChild(b);});map.appendChild(detail);});plan.appendChild(map);
     }
-    (SEED.caseStudies || []).filter(function(c){return c.examen===id;}).forEach(function(c){var b=el("button","mat-row","Studiu de caz · "+c.titlu);b.setAttribute("data-case",c.id);b.onclick=function(){openCaseStudy(c.id);};application.appendChild(b);});
-    (SEED.recaps || []).filter(function(c){return c.examen===id;}).forEach(function(c){var b=el("button","mat-row","Recapitulare · "+c.titlu);b.setAttribute("data-recap",c.id);b.onclick=function(){openRecap(c.id);};application.appendChild(b);});
-    if(plan.children.length===1)plan.appendChild(el("p","muted","Lecțiile și exercițiile cursului sunt grupate în biblioteca pe module."));
+    (SEED.caseStudies || []).filter(function(c){return c.examen===id;}).forEach(function(c){var b=el("button","mat-row",__t("Studiu de caz · ")+c.titlu);b.setAttribute("data-case",c.id);b.onclick=function(){openCaseStudy(c.id);};application.appendChild(b);});
+    (SEED.recaps || []).filter(function(c){return c.examen===id;}).forEach(function(c){var b=el("button","mat-row",__t("Recapitulare · ")+c.titlu);b.setAttribute("data-recap",c.id);b.onclick=function(){openRecap(c.id);};application.appendChild(b);});
+    if(plan.children.length===1)plan.appendChild(el("p","muted",__t("Lecțiile și exercițiile cursului sunt grupate în biblioteca pe module.")));
   }
   function openCaseStudy(id){
     var c=(SEED.caseStudies || []).concat(SEED.exercitii || []).filter(function(x){return x.id===id;})[0];if(!c)return false;
     preserveParent129(sessionSnapshot());L=null;labCur=null;pyCur=null;ui.activeFlow="case";ui.activeCaseId=id;$("#nav").hidden=true;$("#lab").hidden=false;$("#lab-fb").hidden=true;
     deschideExercitiu(c);var body=$("#lab-body"),key="case:"+id;
-    var label=el("label",null,"Planul tău de rezolvare · salvat local"),note=el("textarea");note.id="case-note";note.rows=7;note.value=(state.projects[key] || {}).note || "";
+    var label=el("label",null,__t("Planul tău de rezolvare · salvat local")),note=el("textarea");note.id="case-note";note.rows=7;note.value=(state.projects[key] || {}).note || "";
     note.oninput=function(){var old=state.projects[key] || {};state.projects[key]=Object.assign({},old,{note:note.value.slice(0,20000),at:Date.now()});save(true);};label.appendChild(note);body.insertBefore(label,body.children[2] || null);
-    var reviewed=el("button","btn secondary","Am comparat planul cu criteriile");reviewed.onclick=function(){state.projects[key]=Object.assign({},state.projects[key] || {},{reviewed:true,reviewedAt:Date.now()});save(true);toast("Autoevaluare salvată; nu marchează automat competențele ca stăpânite.");};body.appendChild(reviewed);appendLearningSources(body,c.sources);save(true);return true;
+    var reviewed=el("button","btn secondary",__t("Am comparat planul cu criteriile"));reviewed.onclick=function(){state.projects[key]=Object.assign({},state.projects[key] || {},{reviewed:true,reviewedAt:Date.now()});save(true);toast(__t("Autoevaluare salvată; nu marchează automat competențele ca stăpânite."));};body.appendChild(reviewed);appendLearningSources(body,c.sources);save(true);return true;
   }
   function openRecap(id){
     var c=(SEED.recaps || []).filter(function(x){return x.id===id;})[0];if(!c)return false;
     preserveParent129(sessionSnapshot());L=null;labCur=null;pyCur=null;ui.activeFlow="recap";ui.activeRecapId=id;$("#nav").hidden=true;$("#lab").hidden=false;$("#lab-fb").hidden=true;
-    var body=$("#lab-body");body.innerHTML="";$("#lab-cap").textContent="Recapitulare";body.appendChild(el("h2",null,c.titlu));
+    var body=$("#lab-body");body.innerHTML="";$("#lab-cap").textContent=__t("Recapitulare");body.appendChild(el("h2",null,c.titlu));
     libraryControls(body,"recap",id);
     c.sections.forEach(function(section){var part=sectiuneMd(body,section.title,section.text) || body;part.appendChild(el("p","rezumat",section.check));(section.cards || []).forEach(function(id){var card=cardById(id);if(!card)return;var b=el("button","btn mini ghost",card.q);b.onclick=function(){openRelatedExplanation("card",id);};part.appendChild(b);});});
-    appendRelated(body,id,"Materiale din recapitulare");appendLearningSources(body,c.sources);studyOutline132(body);setFootLab("Închide",true,inchideLaborator);$("#lab-scroll").scrollTop=0;save(true);return true;
+    appendRelated(body,id,__t("Materiale din recapitulare"));appendLearningSources(body,c.sources);studyOutline132(body);setFootLab(__t("Închide"),true,inchideLaborator);$("#lab-scroll").scrollTop=0;save(true);return true;
   }
 
   function appendLibraryAudit128(body){
     var audit=SEED.libraryAudit;if(!audit)return;
-    var section=el("details","unit");section.id="library-audit128";section.appendChild(el("summary",null,"Auditul competențelor, manualelor și examenelor"));
+    var section=el("details","unit");section.id="library-audit128";section.appendChild(el("summary",null,__t("Auditul competențelor, manualelor și examenelor")));
     section.addEventListener("toggle",function(){if(!section.open || section.getAttribute("data-loaded"))return;section.setAttribute("data-loaded","true");
-      section.appendChild(el("p","muted","Orfan înseamnă material care nu aparține unui lanț de competență, nu conținut inutil. Clasificarea este structurală; evaluarea semantică are limitele de mai jos."));
-      section.appendChild(el("p",null,"Trasee absente: "+audit.missingPaths.length+" · prerechizite fără traseu: "+audit.prerequisitesWithoutPaths.length+" · carduri în afara lanțurilor: "+audit.orphans.cards.length));
-      audit.domains.forEach(function(d){var box=el("p",null,d.name+": "+d.cards+" carduri · diagnostic "+d.levelPercent.debug.toFixed(1)+"% · proiectare "+d.levelPercent.design.toFixed(1)+"% · "+d.scenarios+" scenarii" );box.setAttribute("data-audit-domain128",d.id);section.appendChild(box);});
-      audit.certifications.forEach(function(e){section.appendChild(el("p",null,e.code+": "+e.written+" scrise/adaptate individual · "+e.template+" din șablon ("+e.templatePercent.toFixed(1)+"%)"));});
-      var coverage=SEED.objectiveCoverageAudit;if(coverage){section.appendChild(el("h3",null,"Acoperirea obiectivelor"));section.appendChild(el("p",null,coverage.total+" obiective: "+(coverage.states.direct || 0)+" directe · "+(coverage.states.partial || 0)+" parțiale · "+(coverage.states.missing || 0)+" lipsă. Direct cere lecție, aplicație și minimum trei întrebări scrise legate explicit."));
+      section.appendChild(el("p","muted",__t("Orfan înseamnă material care nu aparține unui lanț de competență, nu conținut inutil. Clasificarea este structurală; evaluarea semantică are limitele de mai jos.")));
+      section.appendChild(el("p",null,__t("Trasee absente: ")+audit.missingPaths.length+__t(" · prerechizite fără traseu: ")+audit.prerequisitesWithoutPaths.length+__t(" · carduri în afara lanțurilor: ")+audit.orphans.cards.length));
+      audit.domains.forEach(function(d){var box=el("p",null,d.name+": "+d.cards+__t(" carduri · diagnostic ")+d.levelPercent.debug.toFixed(1)+__t("% · proiectare ")+d.levelPercent.design.toFixed(1)+"% · "+d.scenarios+__t(" scenarii") );box.setAttribute("data-audit-domain128",d.id);section.appendChild(box);});
+      audit.certifications.forEach(function(e){section.appendChild(el("p",null,e.code+": "+e.written+__t(" scrise/adaptate individual · ")+e.template+__t(" din șablon (")+e.templatePercent.toFixed(1)+"%)"));});
+      var coverage=SEED.objectiveCoverageAudit;if(coverage){section.appendChild(el("h3",null,__t("Acoperirea obiectivelor")));section.appendChild(el("p",null,coverage.total+" obiective: "+(coverage.states.direct || 0)+__t(" directe · ")+(coverage.states.partial || 0)+__t(" parțiale · ")+(coverage.states.missing || 0)+__t(" lipsă. Direct cere lecție, aplicație și minimum trei întrebări scrise legate explicit.")));
         (coverage.partial || []).forEach(function(o){var b=el("details","unit");b.appendChild(el("summary",null,o.id+" · "+o.text));b.appendChild(el("p",null,o.missing.join("; ")));section.appendChild(b);});}
-      var inventory=SEED.handbookInventory;if(inventory){section.appendChild(el("h3",null,"Inventarul manualelor personale"));section.appendChild(el("p","muted","Trimiteri la capitole și pagini. Textul, codul și fișierele PDF nu sunt incluse în aplicație. Exercițiile aplicației sunt originale."));
-        inventory.books.forEach(function(book){var box=el("details","unit");box.setAttribute("data-handbook-inventory",book.id);box.appendChild(el("summary",null,book.title+" · "+book.pdfPages+" pagini · "+book.chapters+" capitole"));
-          inventory.materials.filter(function(m){return m.bookId===book.id;}).forEach(function(m){box.appendChild(el("p",null,m.subject+" · pagini "+m.pages.map(function(r){return r.join("–");}).join(", ")+" · "+m.status+". "+m.reason));});section.appendChild(box);});
+      var inventory=SEED.handbookInventory;if(inventory){section.appendChild(el("h3",null,__t("Inventarul manualelor personale")));section.appendChild(el("p","muted",__t("Trimiteri la capitole și pagini. Textul, codul și fișierele PDF nu sunt incluse în aplicație. Exercițiile aplicației sunt originale.")));
+        inventory.books.forEach(function(book){var box=el("details","unit");box.setAttribute("data-handbook-inventory",book.id);box.appendChild(el("summary",null,book.title+" · "+book.pdfPages+__t(" pagini · ")+book.chapters+" capitole"));
+          inventory.materials.filter(function(m){return m.bookId===book.id;}).forEach(function(m){box.appendChild(el("p",null,m.subject+__t(" · pagini ")+m.pages.map(function(r){return r.join("–");}).join(", ")+" · "+m.status+". "+m.reason));});section.appendChild(box);});
         inventory.dialectNotes.forEach(function(note){section.appendChild(el("p","muted",note));});}
     });body.appendChild(section);
   }
   function openLibraryAudit(){
-    var audit=SEED.auditOverview;if(!audit){toast("Raportul bibliotecii nu este disponibil.");return false;}
+    var audit=SEED.auditOverview;if(!audit){toast(__t("Raportul bibliotecii nu este disponibil."));return false;}
     labCur=null;pyCur=null;ui.activeFlow=null;
-    var body=$("#lab-body");body.innerHTML="";$("#lab-cap").textContent="Bibliotecă și audit";
+    var body=$("#lab-body");body.innerHTML="";$("#lab-cap").textContent=__t("Bibliotecă și audit");
     $("#nav").hidden=true;$("#lab").hidden=false;$("#lab-fb").hidden=true;
-    body.appendChild(el("h2",null,"Ce avem în aplicație"));ensureCareerSearch142();body.appendChild(el("p","muted",(SEED.lectii || []).length+" lecții în biblioteca actuală · "+((SEED.career142 || {}).lessons || []).length+" lecții noi în parcursul Junior–Senior. Inventarul pe etape arată distribuția tuturor materialelor locale."));
-    if(SEED.connectionsAudit129){var links129=SEED.connectionsAudit129;body.appendChild(el("h3",null,"Căutare și legături între materiale"));body.appendChild(el("p",null,links129.pathsAfter+" trasee · "+links129.competenciesAfter+" competențe · "+(SEED.knowledgeGraph?SEED.knowledgeGraph.nodes.filter(function(n){return n.active!==false && n.searchable!==false;}).length:"…")+" materiale în căutarea comună."));body.appendChild(el("p","muted",links129.reviewedTermLinks.termsWithReviewedLinks+" termeni au legături de competență revizuite. Fiecare termen are verificarea definiției; "+links129.contextOnlyTermCount+" au deocamdată numai context de domeniu în graf, fără competență aplicată dedicată confirmată."));var search129=el("button","btn secondary","Caută și urmărește un concept");search129.onclick=function(){openSearch129();};body.appendChild(search129);}
+    body.appendChild(el("h2",null,__t("Ce avem în aplicație")));ensureCareerSearch142();body.appendChild(el("p","muted",(SEED.lectii || []).length+__t(" lecții în biblioteca actuală · ")+((SEED.career142 || {}).lessons || []).length+__t(" lecții noi în parcursul Junior–Senior. Inventarul pe etape arată distribuția tuturor materialelor locale.")));
+    if(SEED.connectionsAudit129){var links129=SEED.connectionsAudit129;body.appendChild(el("h3",null,__t("Căutare și legături între materiale")));body.appendChild(el("p",null,links129.pathsAfter+__t(" trasee · ")+links129.competenciesAfter+__t(" competențe · ")+(SEED.knowledgeGraph?SEED.knowledgeGraph.nodes.filter(function(n){return n.active!==false && n.searchable!==false;}).length:"…")+__t(" materiale în căutarea comună.")));body.appendChild(el("p","muted",links129.reviewedTermLinks.termsWithReviewedLinks+__t(" termeni au legături de competență revizuite. Fiecare termen are verificarea definiției; ")+links129.contextOnlyTermCount+__t(" au deocamdată numai context de domeniu în graf, fără competență aplicată dedicată confirmată.")));var search129=el("button","btn secondary",__t("Caută și urmărește un concept"));search129.onclick=function(){openSearch129();};body.appendChild(search129);}
     appendLibraryAudit128(body);
-    body.appendChild(el("p","muted","Inventarul inclus în versiunea "+APP_VERSION+" · verificat la "+audit.date+". Cardurile personale se păstrează separat."));
+    body.appendChild(el("p","muted",__t("Inventarul inclus în versiunea ")+APP_VERSION+__t(" · verificat la ")+audit.date+". Cardurile personale se păstrează separat."));
     var grid=el("div","audit-grid");grid.id="audit-overview";
-    [["cards","Carduri"],["terms","Termeni"],["scenarios","Scenarii"],["sql","Exerciții SQL"],["python","Exerciții Python"],["caseStudies","Studii de caz"]].forEach(function(pair){var box=el("div","audit-stat");box.setAttribute("data-audit-stat",pair[0]);box.appendChild(el("strong",null,audit.counts[pair[0]].toLocaleString("ro-RO")));box.appendChild(el("span",null,pair[1]));grid.appendChild(box);});body.appendChild(grid);
-    body.appendChild(el("h3",null,"Volum și diversitate"));
-    body.appendChild(el("p",null,audit.questionAudit.bankEntries+" intrări în bănci · "+audit.questionAudit.uniqueNormalizedPrompts+" enunțuri distincte după normalizarea textului. Materia comună este reutilizată între certificări; aceste numere nu sunt o măsură a pregătirii pentru examen."));
-    body.appendChild(el("h3",null,"Structura certificărilor"));
+    [["cards",__t("Carduri")],["terms",__t("Termeni")],["scenarios",__t("Scenarii")],["sql",__t("Exerciții SQL")],["python",__t("Exerciții Python")],["caseStudies",__t("Studii de caz")]].forEach(function(pair){var box=el("div","audit-stat");box.setAttribute("data-audit-stat",pair[0]);box.appendChild(el("strong",null,audit.counts[pair[0]].toLocaleString(__t.locale)));box.appendChild(el("span",null,pair[1]));grid.appendChild(box);});body.appendChild(grid);
+    body.appendChild(el("h3",null,__t("Volum și diversitate")));
+    body.appendChild(el("p",null,audit.questionAudit.bankEntries+__t(" intrări în bănci · ")+audit.questionAudit.uniqueNormalizedPrompts+__t(" enunțuri distincte după normalizarea textului. Materia comună este reutilizată între certificări; aceste numere nu sunt o măsură a pregătirii pentru examen.")));
+    body.appendChild(el("h3",null,__t("Structura certificărilor")));
     audit.certifications.forEach(function(row){var box=el("div","audit-entry");box.setAttribute("data-audit-exam",row.id);box.appendChild(el("h4",null,row.code));
-      box.appendChild(el("p",null,row.dedicated+" carduri dedicate · "+row.associated+" asociate în total, inclusiv materia comună."));
-      box.appendChild(el("p","muted",row.lessons+" lecții · "+row.exercises+" exerciții de curs · "+row.cases+" cazuri · "+row.forms+" teste complete locale"));
-      box.appendChild(el("p","muted",row.questions+" întrebări în bancă, dintre care "+row.multiple+" cu răspuns multiplu."));
-      var button=el("button","btn secondary","Deschide materia");button.onclick=function(){deschideExamen(row.id);};box.appendChild(button);body.appendChild(box);
+      box.appendChild(el("p",null,row.dedicated+__t(" carduri dedicate · ")+row.associated+__t(" asociate în total, inclusiv materia comună.")));
+      box.appendChild(el("p","muted",row.lessons+__t(" lecții · ")+row.exercises+__t(" exerciții de curs · ")+row.cases+__t(" cazuri · ")+row.forms+" teste complete locale"));
+      box.appendChild(el("p","muted",row.questions+__t(" întrebări în bancă, dintre care ")+row.multiple+__t(" cu răspuns multiplu.")));
+      var button=el("button","btn secondary",__t("Deschide materia"));button.onclick=function(){deschideExamen(row.id);};box.appendChild(button);body.appendChild(box);
     });
     if (audit.rubrics) {
-      body.appendChild(el("h3",null,"Cele opt rubrici · înainte și după"));
-      body.appendChild(el("p","muted","Note editoriale despre material și funcționalitate, fără echivalare cu pregătirea ta pentru examen."));
+      body.appendChild(el("h3",null,__t("Cele opt rubrici · înainte și după")));
+      body.appendChild(el("p","muted",__t("Note editoriale despre material și funcționalitate, fără echivalare cu pregătirea ta pentru examen.")));
       audit.rubrics.forEach(function(row){var box=el("div","audit-entry");box.setAttribute("data-rubric-audit",row.id);
         box.appendChild(el("h4",null,row.name+" · "+row.rating+"/10"));
-        box.appendChild(el("p","muted","Înainte: "+row.before));box.appendChild(el("p",null,"Acum: "+row.after));
-        box.appendChild(el("p",null,row.why));box.appendChild(el("p","muted","Plan: "+row.planned));
-        box.appendChild(el("p","muted","Limită: "+row.open));body.appendChild(box);
+        box.appendChild(el("p","muted",__t("Înainte: ")+row.before));box.appendChild(el("p",null,__t("Acum: ")+row.after));
+        box.appendChild(el("p",null,row.why));box.appendChild(el("p","muted",__t("Plan: ")+row.planned));
+        box.appendChild(el("p","muted",__t("Limită: ")+row.open));body.appendChild(box);
       });
     }
-    body.appendChild(el("h3",null,"Limitele verificării"));
-    audit.findings.forEach(function(row){var box=el("div","audit-entry");box.appendChild(el("span","audit-priority",row.priority));box.appendChild(el("h4",null,row.title));box.appendChild(el("p",null,row.action));box.appendChild(el("p","muted","Criteriu: "+row.accept));body.appendChild(box);});
+    body.appendChild(el("h3",null,__t("Limitele verificării")));
+    audit.findings.forEach(function(row){var box=el("div","audit-entry");box.appendChild(el("span","audit-priority",row.priority));box.appendChild(el("h4",null,row.title));box.appendChild(el("p",null,row.action));box.appendChild(el("p","muted",__t("Criteriu: ")+row.accept));body.appendChild(box);});
     var fields=audit.fields;
-    body.appendChild(el("h3",null,"Pași expliciți și verificare"));
-    body.appendChild(el("p",null,fields.explicitPractice+" / "+audit.counts.cards+" carduri au o provocare explicită autorată; "+fields.linkedCards+" au legături directe de învățare. "+(audit.legacyReferencePractice || "Lipsa câmpului nu demonstrează singură că explicația este greșită.")));
+    body.appendChild(el("h3",null,__t("Pași expliciți și verificare")));
+    body.appendChild(el("p",null,fields.explicitPractice+" / "+audit.counts.cards+__t(" carduri au o provocare explicită autorată; ")+fields.linkedCards+__t(" au legături directe de învățare. ")+(audit.legacyReferencePractice || __t("Lipsa câmpului nu demonstrează singură că explicația este greșită."))));
     body.appendChild(el("p","muted",audit.reviewScope));
-    body.appendChild(el("p","muted","Testele browser și verificarea structurii APK sunt separate de instalarea pe un dispozitiv. Nu s-a efectuat încă un test pe telefon sau emulator și nu s-au executat workspace-uri cloud."));
-    setFootLab("Închide raportul",true,inchideLaborator);$("#lab-scroll").scrollTop=0;return true;
+    body.appendChild(el("p","muted",__t("Testele browser și verificarea structurii APK sunt separate de instalarea pe un dispozitiv. Nu s-a efectuat încă un test pe telefon sau emulator și nu s-au executat workspace-uri cloud.")));
+    setFootLab(__t("Închide raportul"),true,inchideLaborator);$("#lab-scroll").scrollTop=0;return true;
   }
 
   var discovery129=null,knowledgePool129=null;
@@ -7927,7 +8853,7 @@
     ensureCareerSearch142();
     if(!discovery129 && window.Discovery129 && SEED.knowledgeGraph)discovery129=window.Discovery129.create({seed:SEED,getState:function(){return state;},resolve:knowledgeMaterial129,levels:LEARNING_LEVELS,save:function(){save(true);},
       courseReference:function(host,m){if(courses145Api())courses145Api().reference(host,m);},
-      startTerm:function(id){var term=termById(id);if(!term)return false;prepareRelatedRun129();state.discovery.returnKey="term:"+id;return startRun([{type:"intro",term:term},mcqItem(term)],{titlu:"Definiție și verificare · "+term.t});},
+      startTerm:function(id){var term=termById(id);if(!term)return false;prepareRelatedRun129();state.discovery.returnKey="term:"+id;return startRun([{type:"intro",term:term},mcqItem(term)],{titlu:__t("Definiție și verificare · ")+term.t});},
       startSkill:function(kind,id,level){var s=knowledgeMaterial129(kind,id);if(!s)return false;prepareRelatedRun129();state.discovery.returnKey=kind+":"+id;return startCurriculum(s.deck,level,kind==="competency"?id:"");},
       openNative:function(kind,id){var m=knowledgeMaterial129(kind,id);if(!m)return false;state.discovery.returnKey=kind+":"+id;
         if(["sql","python","spark","scenario","question"].indexOf(kind)>=0)return launchRelatedPractice(kind,id);
@@ -7948,15 +8874,20 @@
   // Pornire mai rapidă: graful căutării și arhiva de întrebări vin din seed-lazy162.js, după primul ecran.
   var lazy162={state:SEED.knowledgeGraph?2:0,cbs:[]};
   function lazyReady162(){return lazy162.state===2 || !!SEED.knowledgeGraph;}
+  var lazyTries164=0;
   function loadLazy162(){
-    if(lazy162.state)return;lazy162.state=1;
+    if(lazy162.state)return;lazy162.state=1;lazyTries164++;
     var s=document.createElement("script");s.src="seed-lazy162.js";
-    s.onerror=function(){lazy162.state=0;};
+    s.onerror=function(){
+      lazy162.state=0;s.remove();console.error(__t("seed-lazy162.js nu s-a încărcat (încercarea ")+lazyTries164+")");
+      if(lazyTries164<2){setTimeout(loadLazy162,1500);return;}
+      lazy162.cbs=[];toast(__t("Căutarea comună nu s-a putut încărca. Repornește aplicația."));
+    };
     document.body.appendChild(s);
   }
   window.__seedLazy162=function(){
     lazy162.state=2;questionIndex=null;knowledgePool129=null;
-    var cbs=lazy162.cbs;lazy162.cbs=[];cbs.forEach(function(f){try{f();}catch(e){}});
+    var cbs=lazy162.cbs;lazy162.cbs=[];cbs.forEach(function(f){try{f();}catch(e){console.error(e);}});
   };
   function whenLazy162(cb){if(lazyReady162()){cb();return;}lazy162.cbs.push(cb);loadLazy162();}
   function scheduleLazy162(){
@@ -7964,9 +8895,9 @@
     var go=function(){loadLazy162();};
     if(window.requestIdleCallback)requestIdleCallback(go,{timeout:1500});else setTimeout(go,600);
   }
-  function discoveryEntry129(root,id){var b=el("button","btn secondary","Caută în toată aplicația");b.id=id;b.onclick=function(){openSearch129();};root.appendChild(b);}
+  function discoveryEntry129(root,id){var b=el("button","btn secondary",__t("Caută în toată aplicația"));b.id=id;b.onclick=function(){openSearch129();};root.appendChild(b);}
   function appendKnowledgeLink129(host,id,kind){if(!lazyReady162()){var ph=el("div");ph.style.display="contents";host.appendChild(ph);whenLazy162(function(){if(ph.isConnected){var d=discovery129Api();if(d)d.appendLink(ph,id,kind);}});return;}var d=discovery129Api();if(d)d.appendLink(host,id,kind);}
-  function openSearch129(query){if(!lazyReady162()){toast("Se pregătește căutarea…");whenLazy162(function(){openSearch129(query);});return true;}var d=discovery129Api();return d?d.openSearch(query):false;}
+  function openSearch129(query){if(!lazyReady162()){toast(__t("Se pregătește căutarea…"));whenLazy162(function(){openSearch129(query);});return true;}var d=discovery129Api();return d?d.openSearch(query):false;}
   function openKnowledge129(key){if(!lazyReady162()){whenLazy162(function(){openKnowledge129(key);});return true;}var d=discovery129Api();return d?d.openNode(key):false;}
   function returnToDiscovery129(){var key=state.discovery.returnKey;state.discovery.returnKey=null;save(true);return key?openKnowledge129(key):false;}
 
@@ -7974,8 +8905,10 @@
     loadState();
     applyTheme();
     bind();
+    if (loadProblem164) setTimeout(showRecovery164, 0);
     show("home");
-    if (needsSetup()) openSetup();
+    // Ecranul de recuperare are prioritate: configurarea l-ar acoperi și i-ar bloca butoanele.
+    if (needsSetup() && !loadProblem164) openSetup();
     installOverlayAccessibility146();
     installFocusedEditable146();
     document.body.classList.remove("loading");
@@ -7990,14 +8923,15 @@
       state:function(){return state;},renderMd:renderMd,save:function(now){save(now!==false);},closeModal:closeModal,
       enter:function(){if(ui.activeFlow!=="course145")preserveParent129(sessionSnapshot());L=null;labCur=null;pyCur=null;ui.activeFlow="course145";closeModal();$("#study").hidden=true;$("#lesson").hidden=true;$("#lab").hidden=false;$("#nav").hidden=true;$("#lab-fb").hidden=true;$("#lab-scroll").onscroll=null;$("#lab-scroll").scrollTop=0;},
       footer:setFootLab,leave:courses145Leave,personal:function(host,id){libraryControls(host,"lesson",id);},
-      gradedPractice:function(id){ui.activeFlow=null;$("#lab-scroll").onscroll=null;$("#lab").hidden=true;$("#nav").hidden=false;learnTab=id==="sql"?"sql":"py";show("learn");if(id==="spark"){var spark=$("#spark-practice-list");if(spark){var back=$(".course-return147"),summary=spark.querySelector("summary");if(back&&summary)summary.insertAdjacentElement("afterend",back);spark.open=true;spark.tabIndex=-1;spark.style.scrollMarginTop="calc(var(--sat, 0px) + 12px)";requestAnimationFrame(function(){spark.scrollIntoView({block:"start"});spark.focus({preventScroll:true});});}}},
+      gradedPractice:function(id){ui.activeFlow=null;$("#lab-scroll").onscroll=null;$("#lab").hidden=true;$("#nav").hidden=false;learnTab=id==="sql"?"sql":"py";show("learn");if(id==="spark"){var spark=$("#spark-practice-list");if(spark){var back=$(".course-return147"),summary=spark.querySelector("summary");if(back&&summary)summary.insertAdjacentElement("afterend",back);spark.open=true;spark.tabIndex=-1;spark.style.scrollMarginTop=__t("calc(var(--sat, 0px) + 12px)");requestAnimationFrame(function(){spark.scrollIntoView({block:"start"});spark.focus({preventScroll:true});});}}},
       examPractice:function(id){ui.activeFlow=null;$("#lab").hidden=true;return startExamPractice(id,"short","");},
-      run:async function(kind,code){if(kind==="python"){await PYLAB.load();var r=PYLAB.run("",code,"None");return {output:r.err?String(r.err):(r.log || "Cod executat fără afișare. Folosește print pentru rezultate. Nu este o probă automată de corectitudine."),error:!!r.err};}await loadSql();var db=new SQLjs.Database();try{return {output:JSON.stringify(db.exec(code),null,2),error:false};}finally{db.close();}}
+      run:async function(kind,code){if(kind==="python"){var r=await PYLAB.call("run",["",code,"None"]);return {output:r.err?String(r.err):(r.log || __t("Cod executat fără afișare. Folosește print pentru rezultate. Nu este o probă automată de corectitudine.")),error:!!r.err};}await loadSql();var db=new SQLjs.Database();try{return {output:JSON.stringify(db.exec(code),null,2),error:false};}finally{db.close();}}
     });return courses145Instance;
   }
   // expus pentru teste
   window.DECARDS = {
-    qReviewDue162: qReviewDue162, qReviewState162: qReviewState162, startReview162: startReview162, readiness162: readiness162, startReadiness162: startReadiness162,
+    atlasOpenConcept163: atlasOpenConcept163, atlasBack163: atlasBack163, atlasProgress163: atlasProgress163, get atlasNav163() { return atlasNav163; },
+    qReviewDue162: qReviewDue162, qReviewState162: qReviewState162, qReview162: qReview162, canonQ164: canonQ164, examResult162: examResult162, startReview162: startReview162, readiness162: readiness162, startReadiness162: startReadiness162,
     get courses145(){return courses145Api();},
     get state() { return state; },
     set state(s) { state = migrate(s); },

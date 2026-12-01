@@ -1,0 +1,1686 @@
+{
+ "card:mm-card-1": {
+  "title": "The contract",
+  "body": "**In short.** A contract states what a system receives, what it promises to return and what it does when the input does not follow the rules.\n\n**Golden rule.** Check the input at the boundary and reject it clearly if it does not meet the contract.\n\n**When it helps.** Any boundary between parties: people, teams, systems.\n\n**When it does not help.** When the contract is not written down: then each party assumes something different.\n\n**Ask yourself.** What happens with an input that is missing, empty or in a different format?"
+ },
+ "card:mm-card-2": {
+  "title": "Identity, state and time",
+  "body": "**In short.** Identity says what is the same thing over time. State is what you know about it now. Time has three moments: production, arrival, processing.\n\n**Golden rule.** Decide the state by the production time or by a sequence, not by the order of arrival.\n\n**When it helps.** Events that come from different places or with delays.\n\n**When it does not help.** When the identity is not stable (for example, by name).\n\n**Ask yourself.** What makes this thing unique? What happens if the messages arrive in a different order?"
+ },
+ "card:mm-card-3": {
+  "title": "Idempotence",
+  "body": "**In short.** An idempotent operation gives the same final result however many times you repeat it.\n\n**Golden rule.** Every step with an external effect has a key that recognises a repeat.\n\n**When it helps.** Automatic retries, unreliable networks, users who press twice.\n\n**When it does not help.** On its own, it does not fix a wrong operation; it only makes it safe to repeat.\n\n**Ask yourself.** What happens if this step runs twice?"
+ },
+ "card:mm-card-4": {
+  "title": "Granularity",
+  "body": "**In short.** Granularity says what exactly one unit represents (a row, a message, a line).\n\n**Golden rule.** Bring the parts to the same granularity before you combine them.\n\n**When it helps.** Any combination of lists, tables or reports.\n\n**When it does not help.** When the granularity is not written down: everyone assumes it differently.\n\n**Ask yourself.** What exactly does one row represent here? Can a row on the left match several on the right?"
+ },
+ "card:mm-card-5": {
+  "title": "Invariants",
+  "body": "**In short.** An invariant is a rule that must stay true after any operation.\n\n**Golden rule.** Check the rule and apply the change in a single protected step.\n\n**When it helps.** Balances, stock, final states, uniqueness.\n\n**When it does not help.** When the rule is checked separately from the change and simultaneous requests arrive.\n\n**Ask yourself.** Which rule must never be broken? Which simultaneous request would break it?"
+ },
+ "card:mm-card-6": {
+  "title": "Trade-offs",
+  "body": "**In short.** Almost every technical choice gains something and loses something else.\n\n**Golden rule.** The requirement decides: first say what matters most, then choose.\n\n**When it helps.** Speed vs. correctness, simple vs. flexible, decoupled vs. visible.\n\n**When it does not help.** When the “best” is decided without context.\n\n**Ask yourself.** What do I lose with this choice, and is that acceptable here?"
+ },
+ "card:mm-card-7": {
+  "title": "Observability",
+  "body": "**In short.** An observable system tells you what happened, where and when, without guessing.\n\n**Golden rule.** Measure what is missing too (volume, freshness), not only the errors.\n\n**When it helps.** Diagnosis, alerting, trust in the results.\n\n**When it does not help.** When you have data but no clear question.\n\n**Ask yourself.** How would I find out, without asking anyone, that this step went wrong?"
+ },
+ "card:mm-card-8": {
+  "title": "Compatibility",
+  "body": "**In short.** A compatible change does not force anyone to change at the same time.\n\n**Golden rule.** Expand, migrate, verify, then contract.\n\n**When it helps.** Formats, fields, interfaces used by others.\n\n**When it does not help.** When you do not know who depends on you.\n\n**Ask yourself.** Who reads this, and what would break if it changed today?"
+ },
+ "card:mm-mat-1": {
+  "title": "Speed vs. correctness",
+  "body": "| You choose | When | You pay |\n|---|---|---|\n| Speed | a small delay is acceptable | temporarily inconsistent data |\n| Correctness | a mistake is irreversible | a slower response |\n| Provisional + final | both matter | two versions to explain |"
+ },
+ "card:mm-mat-2": {
+  "title": "Simple vs. flexible",
+  "body": "| You choose | When | You pay |\n|---|---|---|\n| Simple | the need is clear today | rework if the need changes a lot |\n| Flexible | changes are certain and frequent | complexity from the start |\n| Simple + extensible | moderate uncertainty | discipline in design |"
+ },
+ "card:mm-mat-3": {
+  "title": "Decoupled vs. visible",
+  "body": "| You choose | When | You pay |\n|---|---|---|\n| Decoupled | parts that evolve separately | the flow is hard to trace |\n| Centrally coordinated | audit and visibility | a shared point of dependency |\n| Decoupled + shared log | both matter | tracing effort |"
+ },
+ "card:mm-pit-1": {
+  "title": "Assuming order is guaranteed",
+  "body": "Messages, requests and events can arrive in a different order from the one in which they were produced.\n\n**Sign:** a state “goes back” to an earlier one.\n\n**Defence:** production time or a sequence number."
+ },
+ "card:mm-pit-2": {
+  "title": "Forgetting missing values and empty cases",
+  "body": "Missing is not zero, and an empty list is not an error.\n\n**Sign:** divisions by zero, strange totals, vanished rows.\n\n**Defence:** decide explicitly what happens with “empty” and “missing”."
+ },
+ "card:mm-pit-3": {
+  "title": "Hidden side effects",
+  "body": "A step that seems to “only read” also sends a message or changes something.\n\n**Sign:** re-running a calculation produces notifications or new records.\n\n**Defence:** separate the steps that read from those that change the world."
+ },
+ "card:mm-pit-4": {
+  "title": "Double execution",
+  "body": "Anything can run twice: retries, double clicks, restarts.\n\n**Sign:** duplicates that appear “every now and then”.\n\n**Defence:** idempotency keys and operations that can be repeated."
+ },
+ "card:mm-pit-5": {
+  "title": "Tight coupling",
+  "body": "When one part cannot be changed without touching five others.\n\n**Sign:** a small change requires coordination with many teams.\n\n**Defence:** clear inputs and outputs, separate responsibilities."
+ },
+ "card:mm-pit-6": {
+  "title": "Premature optimisation",
+  "body": "Complexity paid for performance you do not need.\n\n**Sign:** code that is hard to understand for a gain nobody notices.\n\n**Defence:** measure first and optimise only where the requirement demands it."
+ },
+ "card:mm-pit-7": {
+  "title": "Ignoring time and delays",
+  "body": "Nothing is instant: networks, queues and people introduce delays.\n\n**Sign:** reports that change after publication.\n\n**Defence:** lateness windows and results marked provisional or final."
+ },
+ "card:mm-pit-8": {
+  "title": "Diagnosing by guessing",
+  "body": "You change things until the symptom goes away.\n\n**Sign:** the problem comes back or appears elsewhere.\n\n**Defence:** symptom, the point where it appears, hypothesis, test, fix."
+ },
+ "card:mm-scn-1": {
+  "title": "The queue at the counter",
+  "body": "A machine hands out ticket numbers. Two people press at the same time.\n\n**Think:** how do you guarantee unique numbers? What happens if the machine restarts? What does a person who lost their ticket do?\n\n**Concepts:** identity, invariants, concurrency."
+ },
+ "card:mm-scn-2": {
+  "title": "The inventory sheet",
+  "body": "A shop keeps a sheet: product, quantity, last update. Several employees fill it in.\n\n**Think:** what does an empty field mean? Who has the latest version? What happens with two simultaneous corrections?\n\n**Concepts:** contracts, missing values, state and time."
+ },
+ "card:mm-scn-3": {
+  "title": "The booking system",
+  "body": "A customer books a table. The confirmation is delayed, and they press again.\n\n**Think:** how many bookings exist now? How do you recognise the second press? What happens if the restaurant cancels?\n\n**Concepts:** idempotence, compensation, identity."
+ },
+ "card:mm-scn-4": {
+  "title": "The approval flow",
+  "body": "A request goes through three approvals: manager, finance, director.\n\n**Think:** what happens if an approver is on leave? Who can see where the request is? Can it be approved in parallel?\n\n**Concepts:** trade-offs, observability, dependencies."
+ },
+ "card:mm-scn-5": {
+  "title": "The form that changes",
+  "body": "A form used by three departments gets a new field and a renamed one.\n\n**Think:** who must be told? What happens to the old forms, already filled in? When can you delete the old field?\n\n**Concepts:** compatibility, evolution, contracts."
+ },
+ "card:mm-scn-6": {
+  "title": "The delivery that never arrived",
+  "body": "A parcel “delivered” in the system did not reach the customer.\n\n**Think:** what records do you have at each step? Which is the first step where the data does not match reality? How do you check without guessing?\n\n**Concepts:** observability, diagnosis, state."
+ },
+ "card:rc-dm-1": {
+  "title": "MERGE, RESTORE, VACUUM",
+  "body": "- `MERGE INTO t USING s ON cheie WHEN MATCHED ... WHEN NOT MATCHED ...`\n- The source must have a single row per key (deduplicate with `row_number()` and a complete ordering).\n- `DESCRIBE HISTORY t` → versions; `SELECT ... VERSION AS OF n` → read.\n- `RESTORE TABLE t TO VERSION AS OF n` → roll back, as a new version.\n- `VACUUM` deletes files older than the retention period (7 days by default)."
+ },
+ "card:rc-dm-2": {
+  "title": "Incident: VACUUM with retention 0",
+  "body": "**What happened:** to free up space, someone disabled the retention check and ran `VACUUM RETAIN 0 HOURS`. The next day, a job wrongly overwrote the table.\n\n**Effect:** `RESTORE` failed; the files of the old versions no longer existed.\n\n**The lesson:** retention is chosen from recovery and audit requirements; the retention safeguard is not disabled in production."
+ },
+ "card:rc-po-1": {
+  "title": "Retry and idempotence",
+  "body": "- **Retry:** 429, 5xx, timeout, with exponential backoff and jitter.\n- **Do not retry:** 400, 401, 403, 404, schema or syntax errors.\n- **Idempotent write:** MERGE on a key or overwriting the partition (`replaceWhere`).\n- **Append + retry** = risk of duplicates.\n- **Alert on freshness and volume**, not only on errors."
+ },
+ "card:rc-po-2": {
+  "title": "Incident: partial load",
+  "body": "**What happened:** the source API returned only the first page because of a token that expired halfway through the extraction; the job reported success.\n\n**Effect:** the day's report showed 40% of sales; nobody noticed until the reconciliation.\n\n**The lesson:** check the volume against previous days and the completeness of pagination before publishing."
+ },
+ "card:rc-sn-1": {
+  "title": "NULL in 6 rules",
+  "body": "- `x = NULL` → UNKNOWN; use `IS NULL` / `IS NOT NULL`.\n- `IS DISTINCT FROM` compares, treating NULL as a value.\n- `COUNT(*)` counts rows; `COUNT(col)`, `SUM`, `AVG` ignore NULL.\n- `NOT IN (list with NULL)` → no rows; use `NOT EXISTS`.\n- `COALESCE(col, valoare)` replaces NULL for display or calculation.\n- In a join, NULL keys do not match each other."
+ },
+ "card:rc-sn-2": {
+  "title": "Join that multiplies rows",
+  "body": "**Symptom:** totals too large after a join.\n\n**Cause:** the right-hand table has several rows per key (1:N).\n\n**Check:** `SELECT cheie, COUNT(*) FROM dreapta GROUP BY cheie HAVING COUNT(*) > 1`.\n\n**Remedy:** aggregate or filter each side to the target granularity before the join."
+ },
+ "card:rc-sp-1": {
+  "title": "Shuffle and joins",
+  "body": "- **Narrow (no shuffle):** `select`, `filter`, `withColumn`, `union`.\n- **Wide (with shuffle):** `groupBy`, `join` (without broadcast), `distinct`, `orderBy`, `repartition`.\n- **Broadcast:** for small tables (tens of MB); `broadcast(df)`.\n- **Skew:** small median, huge maximum in task duration → AQE skew join, salting.\n- **Small files:** do not partition on high-cardinality columns; compact."
+ },
+ "card:rc-sp-2": {
+  "title": "Partitioning on an ID",
+  "body": "**Symptom:** millions of directories and small files, slow reads.\n\n**Cause:** `partitionBy('client_id')` or another high-cardinality column.\n\n**Remedy:** partition on date (or not at all for small tables) and use clustering for filters on the ID."
+ },
+ "card:rc-ss-1": {
+  "title": "Stateful streams",
+  "body": "- Watermark = the maximum event_time seen − the allowed lateness.\n- Events older than the watermark may be dropped.\n- Append-mode aggregations and deduplications need a watermark.\n- Each stream: its own stable checkpoint.\n- `foreachBatch` = at least once; idempotence gives “exactly once”.\n- `trigger(availableNow=True)` = incremental processing, then stop."
+ },
+ "card:rc-ss-2": {
+  "title": "Incident: shared checkpoint",
+  "body": "**What happened:** two streams copied from the same template kept the same checkpoint path.\n\n**Effect:** skipped and duplicated batches, noticed after two weeks at the monthly reconciliation.\n\n**The lesson:** the checkpoint path is part of the stream's identity; generate it from the target table name and check it in code review."
+ },
+ "card:rc-uc-1": {
+  "title": "Unity Catalog privileges",
+  "body": "- Read: `USE CATALOG` + `USE SCHEMA` + `SELECT`.\n- Write: plus `MODIFY`.\n- Privileges are inherited down the hierarchy.\n- Raw files: `READ FILES` on an external location or volume.\n- Owner: a group or service principal.\n- Rows and columns: row filters and column masks on the table."
+ },
+ "card:rc-uc-2": {
+  "title": "ALL PRIVILEGES on a schema",
+  "body": "**Symptom:** a reporting group can delete or modify tables.\n\n**Cause:** `GRANT ALL PRIVILEGES ON SCHEMA` given “to make it work”.\n\n**Remedy:** grant exactly the privileges needed and check periodically with `SHOW GRANTS`."
+ },
+ "ex:dm-1": {
+  "prompt": "Complete the MERGE that updates existing customers and inserts the new ones.",
+  "hint": "What happens when the key exists in the target and when it does not?",
+  "explanation": "`WHEN MATCHED` handles the rows that exist in the target, `WHEN NOT MATCHED` the new ones. `NOT MATCHED BY SOURCE` is for target rows that are missing from the source.",
+  "impact": "A correct MERGE makes the upsert atomic: either the whole batch is applied or nothing, with no visible intermediate states."
+ },
+ "ex:dm-2": {
+  "prompt": "A daily job loads the day's orders file. Sometimes it runs twice. Which write avoids duplicates?",
+  "hint": "Which operation gives the same result if you run it twice?",
+  "explanation": "MERGE on the natural key is idempotent: the second run finds the rows and updates them with the same values.",
+  "impact": "Automatic retries become safe only if the write is idempotent; otherwise every retry is a risk of doubling the figures.",
+  "options": [
+   {
+    "t": "MERGE on `comanda_id`."
+   },
+   {
+    "t": "`INSERT INTO` on every run.",
+    "why": "The second run inserts the same rows again."
+   },
+   {
+    "t": "`INSERT INTO`, then `SELECT DISTINCT` in reports.",
+    "why": "You move the problem onto every consumer."
+   },
+   {
+    "t": "`OPTIMIZE` after every load.",
+    "why": "Compaction does not remove duplicates."
+   }
+  ]
+ },
+ "ex:dm-3": {
+  "prompt": "The source of a MERGE has several versions for the same `id`. Which filter keeps only the latest version per id, so the MERGE does not fail?",
+  "hint": "What happens when two versions have the same `updated_at`?",
+  "explanation": "The ordering must be total: without the tie-breaker column, two rows with the same `updated_at` give an arbitrary result or two rows for the same id, and the MERGE fails.",
+  "impact": "A MERGE that works in tests can fail in production on exactly the day when two updates have the same timestamp."
+ },
+ "ex:dm-4": {
+  "prompt": "After an incident, the team can no longer time travel to yesterday's version. Which line caused the problem?",
+  "hint": "Which command deletes the files needed by old versions?",
+  "explanation": "VACUUM with retention 0 deletes all files not referenced by the current version; earlier versions remain in the history but can no longer be read. Line 2 only disables the safeguard.",
+  "impact": "Without time travel, a wrong overwrite can no longer be undone with RESTORE; recovery requires reloading from the sources."
+ },
+ "ex:dm-5": {
+  "prompt": "Storage is growing, and the team wants to run VACUUM. The audit requires the ability to go back to any version from the last 30 days. What do you configure?",
+  "hint": "What links the audit requirement to the table settings?",
+  "explanation": "The full answer: Retention of at least 30 days for deleted files and the log. The retention of deleted files (deletedFileRetentionDuration) and of the log (logRetentionDuration) must cover the audit window; VACUUM then respects the threshold.",
+  "impact": "Storage cost and the ability to recover are an explicit trade-off: retention is chosen from requirements, not from habit.",
+  "options": [
+   {
+    "t": "Retention of at least 30 days."
+   },
+   {
+    "t": "VACUUM with the default 7-day retention.",
+    "why": "It does not cover the 30-day requirement."
+   },
+   {
+    "t": "Never run VACUUM.",
+    "why": "You meet the audit, but storage grows without limit."
+   },
+   {
+    "t": "Daily VACUUM with retention 0.",
+    "why": "It eliminates time travel completely."
+   }
+  ]
+ },
+ "ex:dm-6": {
+  "prompt": "A job wrongly overwrote the table `clienti`. Put the recovery steps in order.",
+  "hint": "First you stop the source of the problem.",
+  "explanation": "If the job keeps running, it can overwrite again after the restore. You check the version before RESTORE, so you do not restore another wrong one.",
+  "impact": "A recovery done in the wrong order can produce yet another bad version and waste precious time during the incident.",
+  "steps": [
+   "You stop the job that writes to the table",
+   "You find the good version in DESCRIBE HISTORY",
+   "You check the content with VERSION AS OF",
+   "You run RESTORE to the good version",
+   "You restart the job after fixing it"
+  ]
+ },
+ "ex:mc-1": {
+  "prompt": "A counter accepts requests only if they have the name and the date of birth filled in. Which request violates this contract?",
+  "hint": "The contract says exactly which fields are mandatory.",
+  "explanation": "An input contract says what a request must contain to be accepted. Anything else (handwriting, time, length) is not part of the promise.",
+  "impact": "When the contract is clear, you can reject invalid inputs early, instead of discovering the problem three steps later.",
+  "options": [
+   {
+    "t": "A request with a name but no date of birth."
+   },
+   {
+    "t": "A request with a name and a date, written by hand.",
+    "why": "The form of the handwriting is not part of the contract."
+   },
+   {
+    "t": "A request submitted in the last hour of opening.",
+    "why": "The submission time is not a condition of the contract."
+   },
+   {
+    "t": "A request with a very long name and a complete date.",
+    "why": "The length of the name is not restricted in the statement."
+   }
+  ]
+ },
+ "ex:mc-2": {
+  "prompt": "A system receives a request that violates the contract. Which reaction is usually the healthiest?",
+  "hint": "Where is it cheapest to stop a problem?",
+  "explanation": "Rejecting early and explicitly keeps the data clean and tells the sender what to fix.",
+  "impact": "Data invented to “pass things along” is among the hardest to clean up later.",
+  "options": [
+   {
+    "t": "It rejects it clearly, with the reason, before any change."
+   },
+   {
+    "t": "It accepts it and fills the missing fields with invented values.",
+    "why": "Invented values end up in the data as if they were real."
+   },
+   {
+    "t": "It accepts it and hopes the next steps cope.",
+    "why": "The problem moves elsewhere, where it is harder to understand."
+   },
+   {
+    "t": "It ignores it without telling anyone.",
+    "why": "The sender does not find out that the request was lost."
+   }
+  ]
+ },
+ "ex:mc-3": {
+  "prompt": "Tap the sentence that hides a false assumption.",
+  "hint": "What happens to the case that “we do not handle”?",
+  "explanation": "“Impossible” without an explicit check is an assumption. An order with no city will show up, and its calculation will give something uncontrolled.",
+  "impact": "The cases declared impossible are exactly the ones that fail at night, because nobody wrote what should happen then."
+ },
+ "ex:mc-4": {
+  "prompt": "An inventory sheet promises: “the quantity is always a number ≥ 0”. Which input breaks the promise even though it looks harmless?",
+  "hint": "Is “empty” a number?",
+  "explanation": "A missing value is not zero. If the system treats the empty value as zero or lets it through, the promise “always a number” is already broken.",
+  "impact": "Confusing “missing” with “zero” changes totals and decisions (for example restocking orders).",
+  "options": [
+   {
+    "t": "A quantity field left empty."
+   },
+   {
+    "t": "The quantity 0.",
+    "why": "0 respects the rule ≥ 0."
+   },
+   {
+    "t": "The quantity 12,000.",
+    "why": "A large number respects the rule."
+   },
+   {
+    "t": "A new product with the quantity 3.",
+    "why": "It respects the rule."
+   }
+  ]
+ },
+ "ex:mc-5": {
+  "prompt": "A partner sometimes sends requests with a new, unknown optional field. Which input policy do you choose?",
+  "hint": "What is mandatory must be checked strictly; what is unknown must not be guessed.",
+  "explanation": "Strict on what is mandatory, tolerant of unknown extensions, but without interpreting them. Logging them shows you when the contract needs updating.",
+  "impact": "The trade-off between rigidity and tolerance decides whether a minor change at the partner becomes an incident at your end.",
+  "options": [
+   {
+    "t": "You accept the unknown fields, but explicitly ignore them and log them."
+   },
+   {
+    "t": "You reject any request that contains anything unknown.",
+    "why": "Strict, but any extension by the partner stops your flow."
+   },
+   {
+    "t": "You accept and interpret the field as it seems.",
+    "why": "You guess the meaning of a field you do not know."
+   },
+   {
+    "t": "You copy everything without any check.",
+    "why": "You also give up checking the mandatory fields."
+   }
+  ]
+ },
+ "ex:mc-6": {
+  "prompt": "Symptom: since Monday, 3% of requests reach accounting with the amount 0, even though the customers paid.",
+  "explanation": "The full answer: The source changed the amount format, and unreadable values become 0. A clear start date (Monday) and a suspicious value (0) suggest a contract change at the input. The test compares exactly the affected cases with the original.",
+  "impact": "Silently turning invalid values into 0 is more dangerous than a visible error: the reports look normal.",
+  "hypotheses": [
+   {
+    "t": "The source changed the amount format."
+   },
+   {
+    "t": "Customers started paying less.",
+    "why": "It does not explain an amount of exactly 0 on existing payments."
+   },
+   {
+    "t": "Accounting receives too many requests and loses some of them.",
+    "why": "Volume does not turn amounts into 0."
+   }
+  ],
+  "tests": [
+   {
+    "t": "You compare the requests with amount 0 against the originals."
+   },
+   {
+    "t": "You restart the whole system and watch whether it disappears.",
+    "why": "It does not test the hypothesis and may hide the evidence."
+   },
+   {
+    "t": "You manually correct the amounts in accounting.",
+    "why": "You fix the symptom, not find the cause."
+   }
+  ]
+ },
+ "ex:me-1": {
+  "prompt": "A form sends data to three applications. You want to add a new field. Which change is safest for the existing applications?",
+  "hint": "Which change does not force anyone to change?",
+  "explanation": "Full answer: You add an optional field; the old consumers can ignore it. An optional addition is backward compatible: old readers keep working.",
+  "impact": "Compatible changes can be delivered independently; incompatible ones need coordination with all consumers.",
+  "options": [
+   {
+    "t": "A new, optional field."
+   },
+   {
+    "t": "You rename an existing field.",
+    "why": "The old applications no longer find the field."
+   },
+   {
+    "t": "You change the type of an existing field.",
+    "why": "The old applications may misread the value."
+   },
+   {
+    "t": "You delete a rarely used field.",
+    "why": "“Rarely” does not mean “never”."
+   }
+  ]
+ },
+ "ex:me-2": {
+  "prompt": "You want to rename a field used by other teams. Which approach is safer?",
+  "hint": "The transition period.",
+  "explanation": "Expand–contract: you expand (new + old), migrate the consumers, then contract (remove the old one).",
+  "impact": "The expand–contract pattern makes big changes possible without outages or incidents.",
+  "options": [
+   {
+    "t": "You add the new field, keep the old one for a while, announce it and then retire it."
+   },
+   {
+    "t": "You rename it overnight and announce it in the morning.",
+    "why": "The affected teams find out after they have broken."
+   },
+   {
+    "t": "You never rename anything.",
+    "why": "Too rigid; the system can no longer evolve."
+   },
+   {
+    "t": "You let each team guess the new name.",
+    "why": "Guaranteed to be incomplete."
+   }
+  ]
+ },
+ "ex:me-3": {
+  "prompt": "Tap the sentence that hides a false assumption.",
+  "hint": "Do you control all the readers?",
+  "explanation": "Consumers have their own schedules. The assumption that they update simultaneously is almost always false.",
+  "impact": "Changes that require everyone to update simultaneously are the ones that cause cascading incidents."
+ },
+ "ex:me-4": {
+  "prompt": "The old data has the old format, the new data the new format. A reader must read both. Which rule helps it?",
+  "hint": "Is “03/04” March or April?",
+  "explanation": "Full answer: Each record states which format version it has. An explicit version removes the guessing; the reader applies the right rule to each record.",
+  "impact": "Guessing the format produces silent errors, for example swapped days and months.",
+  "options": [
+   {
+    "t": "The format version, on every record."
+   },
+   {
+    "t": "The reader guesses the format from the look of each value.",
+    "why": "Some values look the same in both formats (for example 03/04)."
+   },
+   {
+    "t": "All the old data is converted overnight.",
+    "why": "It may be useful, but it does not help the consumers during the transition."
+   },
+   {
+    "t": "Only the new format is read.",
+    "why": "You lose the old data."
+   }
+  ]
+ },
+ "ex:me-5": {
+  "prompt": "Put in order the steps for safely replacing a field used by other teams.",
+  "hint": "Expand, migrate, verify, contract.",
+  "explanation": "The expand–contract order keeps the system working at every step.",
+  "impact": "Removing the old field before verifying is the step that usually breaks a forgotten consumer.",
+  "steps": [
+   "You add the new field alongside the old one",
+   "You write the values to both fields",
+   "You move the consumers to the new field",
+   "You verify that nobody reads the old field any more",
+   "You remove the old field"
+  ]
+ },
+ "ex:me-6": {
+  "prompt": "Symptom: after an update, a single report shows dates from the future (for example 2026-12-05 for an order from 12 May).",
+  "explanation": "“A single report” after a format change points to a consumer that has not been updated. Comparing with the original values shows the swap.",
+  "impact": "Forgotten consumers are discovered through strange symptoms; a list of consumers prevents this.",
+  "hypotheses": [
+   {
+    "t": "The report reads the new date format as the old one, swapping day and month."
+   },
+   {
+    "t": "The server clock is wrong.",
+    "why": "It would affect all the reports."
+   },
+   {
+    "t": "Customers ordered in advance.",
+    "why": "It does not explain the link to the update."
+   }
+  ],
+  "tests": [
+   {
+    "t": "You compare the original values with the displayed ones."
+   },
+   {
+    "t": "You reinstall the report.",
+    "why": "It does not check how the format is interpreted."
+   },
+   {
+    "t": "You delete the future orders.",
+    "why": "You destroy correct data."
+   }
+  ]
+ },
+ "ex:mg-1": {
+  "prompt": "A table has one row per product sold in an order. What does a row mean?",
+  "hint": "Granularity = what exactly one row represents.",
+  "explanation": "Granularity says what a row represents. Totals per order require aggregating the lines.",
+  "impact": "Granularity confusion is the classic cause of doubled totals or wrong counts.",
+  "options": [
+   {
+    "t": "A product line from an order."
+   },
+   {
+    "t": "A whole order, with all its products.",
+    "why": "An order has several lines, so several rows."
+   },
+   {
+    "t": "A customer.",
+    "why": "A customer has many orders."
+   },
+   {
+    "t": "A day of sales.",
+    "why": "A day has many orders."
+   }
+  ]
+ },
+ "ex:mg-2": {
+  "prompt": "A single program does the validation, the price calculation, sending the e-mail and archiving. Which split reduces risk the most?",
+  "hint": "What can change independently?",
+  "explanation": "The full answer: Separate parts, each with a single responsibility and clear inputs/outputs. Separating responsibilities means a change to the e-mail does not touch the price calculation.",
+  "impact": "Parts with few dependencies can be tested, re-run and replaced separately.",
+  "options": [
+   {
+    "t": "Parts with one responsibility each."
+   },
+   {
+    "t": "An even bigger program, with all the rules in one place.",
+    "why": "It increases coupling and the risk with every change."
+   },
+   {
+    "t": "Copies of the program, one for each day of the week.",
+    "why": "You multiply the same logic."
+   },
+   {
+    "t": "Moving the e-mail to the start of the program.",
+    "why": "You change the order, not the responsibilities."
+   }
+  ]
+ },
+ "ex:mg-3": {
+  "prompt": "Tap the sentence that hides a false assumption.",
+  "hint": "What happens to a customer who has moved?",
+  "explanation": "A customer can have several addresses. Joining on all of them multiplies every order and inflates the totals.",
+  "impact": "The unwritten “one-to-one” assumption ends up in reports as figures larger than reality."
+ },
+ "ex:mg-4": {
+  "prompt": "Rule: “The sum of an order's lines = the order total.” Which operation can break it without looking wrong?",
+  "hint": "Which operation can increase the number of lines?",
+  "explanation": "Full answer: Joining the lines to a table that has several rows per order. A join with a “one-to-many” relationship multiplies the lines and breaks the equality between the sum and the total.",
+  "impact": "A written and checked invariant (sum = total) catches the multiplication immediately.",
+  "options": [
+   {
+    "t": "A join with a one-to-many relationship."
+   },
+   {
+    "t": "Sorting the lines by price.",
+    "why": "Order does not change the sum."
+   },
+   {
+    "t": "Renaming a column.",
+    "why": "Names do not change the values."
+   },
+   {
+    "t": "Filtering the orders from a single day, before the calculation.",
+    "why": "The remaining orders keep their lines."
+   }
+  ]
+ },
+ "ex:mg-5": {
+  "prompt": "A team wants to model every possible case from the start, for “future flexibility”. Delivery is slipping. What trade-off do you recommend?",
+  "hint": "Flexibility costs now; the benefit is uncertain.",
+  "explanation": "Simplicity for what you know today, with reasonable extensibility, usually beats models built for hypothetical scenarios.",
+  "impact": "Premature optimisation for flexibility delays delivery and makes the system hard to understand.",
+  "options": [
+   {
+    "t": "You model today's needs clearly and leave extension points, without guessing the future."
+   },
+   {
+    "t": "You carry on until you cover every imaginable case.",
+    "why": "Complexity paid for needs that may never appear."
+   },
+   {
+    "t": "You give up modelling altogether and save everything as text.",
+    "why": "False simplicity: the complexity moves to every consumer."
+   },
+   {
+    "t": "You copy another company's model as it is.",
+    "why": "Your needs may be different."
+   }
+  ]
+ },
+ "ex:mg-6": {
+  "prompt": "Symptom: after the “delivery address” information was added to the report, sales by city rose by 18%, but the company's total sales did not change.",
+  "explanation": "Full answer: Joining to the addresses multiplies some orders in the by-city report. An unchanged total and a rise by city after a new join point to multiplication. Counting rows per order confirms it.",
+  "impact": "A control total at a higher level (the company) is the cheapest detector of multiplication.",
+  "hypotheses": [
+   {
+    "t": "Joining to the addresses multiplies orders."
+   },
+   {
+    "t": "Real sales rose in the big cities.",
+    "why": "The company total would have risen too."
+   },
+   {
+    "t": "The old report was wrong.",
+    "why": "The change coincides exactly with the new join."
+   }
+  ],
+  "tests": [
+   {
+    "t": "You count the rows per order, before and after."
+   },
+   {
+    "t": "You compare the report with last year's, month by month.",
+    "why": "It does not isolate the recent change."
+   },
+   {
+    "t": "You remove the small cities from the report.",
+    "why": "It hides the problem."
+   }
+  ]
+ },
+ "ex:mi-1": {
+  "prompt": "In a booking system, what uniquely identifies a booking?",
+  "hint": "What can never repeat?",
+  "explanation": "The full answer: A booking code generated only once. Identity must be stable and unique. Descriptive attributes (name, time, room) can repeat.",
+  "impact": "A wrong identity leads to merged or duplicated bookings, hard to separate later.",
+  "options": [
+   {
+    "t": "A unique booking code."
+   },
+   {
+    "t": "The customer's surname together with their first name.",
+    "why": "Two customers can have the same name."
+   },
+   {
+    "t": "The date and time of the booking.",
+    "why": "Several bookings can be made at the same moment."
+   },
+   {
+    "t": "The room number.",
+    "why": "The same room has many bookings over time."
+   }
+  ]
+ },
+ "ex:mi-2": {
+  "prompt": "A parcel is scanned at 10:00, the message reaches the system at 10:20 and is processed at 10:25. Which moment do you use to know when the parcel left?",
+  "hint": "The question is about the parcel, not about the system.",
+  "explanation": "The full answer: 10:00, the moment the event was produced. The production time describes the real world. The arrival and processing times describe the path through the system.",
+  "impact": "Reports built on processing time change when the system is slow, even though reality has not changed.",
+  "options": [
+   {
+    "t": "10:00, the production."
+   },
+   {
+    "t": "10:20, the moment the message arrived.",
+    "why": "It includes the message transport delay."
+   },
+   {
+    "t": "10:25, the processing time.",
+    "why": "It also includes the processing queue."
+   },
+   {
+    "t": "The current time, when you read the report.",
+    "why": "It has no connection to the event."
+   }
+  ]
+ },
+ "ex:mi-3": {
+  "prompt": "Tap the sentence that hides a false assumption.",
+  "hint": "Do messages always arrive in the order in which they were produced?",
+  "explanation": "Messages can arrive in a different order. The current state is decided by the production time (or a sequence), not by the order of arrival.",
+  "impact": "A “paid” that arrives after “delivered” can roll a completed order back in the customer's eyes."
+ },
+ "ex:mi-4": {
+  "prompt": "The rule: “Every order has exactly one final state.” Which situation violates it?",
+  "hint": "Watch for the same identity with two endings.",
+  "explanation": "The full answer: The same order appears twice, once “delivered” and once “cancelled”. Two contradictory final states for the same identity mean a duplicate or a forbidden transition.",
+  "impact": "Invariants on final states catch early the duplicates that would otherwise show up as money differences at month-end close.",
+  "options": [
+   {
+    "t": "The same order: “delivered” and “cancelled”."
+   },
+   {
+    "t": "An order goes from “created” to “paid”.",
+    "why": "It is a normal transition, not a double final state."
+   },
+   {
+    "t": "An order stays “created” for two days.",
+    "why": "It does not have a final state yet, but not two either."
+   },
+   {
+    "t": "Two different orders are “delivered” on the same day.",
+    "why": "They are different identities."
+   }
+  ]
+ },
+ "ex:mi-5": {
+  "prompt": "Events can be up to an hour late. The hourly report must be published as soon as possible, but also correct. What do you choose?",
+  "hint": "You can have two versions of the same report.",
+  "explanation": "The speed-completeness trade-off is often resolved with clearly marked provisional results and a final version after the lateness window.",
+  "impact": "Whoever reads the report must know whether the figures are provisional; otherwise corrections look like errors.",
+  "options": [
+   {
+    "t": "You quickly publish a provisional version, then correct it when the lateness window has passed."
+   },
+   {
+    "t": "You publish once, immediately, and ignore the late events.",
+    "why": "Fast, but the report stays permanently incomplete."
+   },
+   {
+    "t": "You wait a whole day before any publication.",
+    "why": "Correct, but useless for quick decisions."
+   },
+   {
+    "t": "You assign late events to the hour in which they arrived.",
+    "why": "You move events into the wrong hour."
+   }
+  ]
+ },
+ "ex:mi-6": {
+  "prompt": "Symptom: some customers see the order as “paid” even though it has already been delivered.",
+  "explanation": "The full answer: The state is decided by the order of arrival, and messages arrive out of order. If the production time of “paid” is before “delivered”, but it arrived after, you have confirmed the ordering hypothesis.",
+  "impact": "Diagnosis with evidence (compared timestamps) avoids “fixing” by deletions that damage the history.",
+  "hypotheses": [
+   {
+    "t": "The state follows the order of arrival."
+   },
+   {
+    "t": "Customers paid twice.",
+    "why": "It does not explain the return to an earlier state."
+   },
+   {
+    "t": "The delivery was cancelled, and the system went back to the previous state.",
+    "why": "“Cancelled” would appear, not “paid”."
+   }
+  ],
+  "tests": [
+   {
+    "t": "You compare the production and arrival times of the states for the affected orders."
+   },
+   {
+    "t": "You delete the old states of all orders.",
+    "why": "You destroy the evidence and the history."
+   },
+   {
+    "t": "You ask customers to reload the page.",
+    "why": "It checks nothing."
+   }
+  ]
+ },
+ "ex:mo-1": {
+  "prompt": "A nightly process did not start. It raised no error. Which signal would have warned you?",
+  "hint": "How do you notice something that is missing?",
+  "explanation": "Full answer: An alert when the expected result does not appear by a deadline. The absence of an event is noticed only if you explicitly wait for its presence, with a deadline.",
+  "impact": "Many incidents are the “absence” of something; alerts only on errors do not see them.",
+  "options": [
+   {
+    "t": "An alert if the result does not appear on time."
+   },
+   {
+    "t": "An alert on errors.",
+    "why": "A process that does not start produces no errors."
+   },
+   {
+    "t": "A monthly activity report.",
+    "why": "Too late."
+   },
+   {
+    "t": "Manual checking, when someone remembers.",
+    "why": "That is not a signal."
+   }
+  ]
+ },
+ "ex:mo-2": {
+  "prompt": "A user says: “Yesterday it was slow.” Which piece of information helps you most to find out what happened?",
+  "hint": "You need where, when and for which request.",
+  "explanation": "Duration per step, with timestamp and identity, lets you follow a request from one end to the other.",
+  "impact": "Without per-step traces, diagnosis becomes guesswork.",
+  "options": [
+   {
+    "t": "Records with the duration of each step, with the time and the identity of the request."
+   },
+   {
+    "t": "The total number of users yesterday.",
+    "why": "It does not say where it was slow."
+   },
+   {
+    "t": "The opinion of other users.",
+    "why": "Subjective and incomplete."
+   },
+   {
+    "t": "The application version.",
+    "why": "Useful, but insufficient on its own."
+   }
+  ]
+ },
+ "ex:mo-3": {
+  "prompt": "Tap the sentence that hides a false assumption.",
+  "hint": "What does “success” say about volume?",
+  "explanation": "A process can finish successfully while processing only part of the data (incomplete source). Completeness is checked separately.",
+  "impact": "Technical success is not correctness; a report with 40% of the data can go to management without any error."
+ },
+ "ex:mo-4": {
+  "prompt": "About 10,000 orders are loaded daily. Today 4,000 were loaded, with no errors. Which alerting rule would have caught the problem?",
+  "hint": "Compare with what is normal.",
+  "explanation": "Rules relative to normal (for example the median of recent days) also catch partial gaps.",
+  "impact": "Partial loads are more dangerous than missing ones, because they look plausible.",
+  "options": [
+   {
+    "t": "The day's volume below half the usual value."
+   },
+   {
+    "t": "The day's volume equal to zero.",
+    "why": "It misses partial loads."
+   },
+   {
+    "t": "Any error reported by the process during loading.",
+    "why": "There were no errors."
+   },
+   {
+    "t": "Process duration over one hour.",
+    "why": "A small volume takes less time, not more."
+   }
+  ]
+ },
+ "ex:mo-5": {
+  "prompt": "A final result is wrong. Put the diagnostic steps in order, without guessing.",
+  "hint": "Go from the symptom towards the source, then test.",
+  "explanation": "Locating the first wrong point narrows the search; testing on affected and unaffected cases separates the cause from coincidence.",
+  "impact": "Ordered diagnosis shortens incidents and avoids fixes that just move the problem.",
+  "steps": [
+   "You confirm the symptom with concrete data",
+   "You find the first point in the flow where the data becomes wrong",
+   "You formulate a hypothesis for that point",
+   "You test the hypothesis on affected and unaffected cases",
+   "You fix it and check that the symptom has gone"
+  ]
+ },
+ "ex:mo-6": {
+  "prompt": "Symptom: a report shows zero sales for a single region, from the day the region was renamed in the source system.",
+  "explanation": "Full answer: The report filters on the region's old name. A name change in the source and a filter that uses it give exactly “zero from a certain date”. Searching by the new name confirms it.",
+  "impact": "Filters on names (instead of stable identifiers) break at the first rename.",
+  "hypotheses": [
+   {
+    "t": "The filter uses the old name."
+   },
+   {
+    "t": "The region really sold nothing from that day.",
+    "why": "The exact coincidence with the rename makes it unlikely."
+   },
+   {
+    "t": "The report is slow.",
+    "why": "Slowness does not produce zero."
+   }
+  ],
+  "tests": [
+   {
+    "t": "You search for sales by the new name."
+   },
+   {
+    "t": "You restart the report.",
+    "why": "It does not check the filter."
+   },
+   {
+    "t": "You compare the region with all the other regions, day by day.",
+    "why": "It does not test the name hypothesis."
+   }
+  ]
+ },
+ "ex:mr-1": {
+  "prompt": "What does it mean for an operation to be idempotent?",
+  "hint": "Think of the lift button pressed three times.",
+  "explanation": "The full answer: If you repeat it, the final result is the same as after the first execution. Pressing the lift button repeatedly does not call three lifts: the effect stays the same. That is idempotency.",
+  "impact": "Any system that retries automatically needs idempotent operations; otherwise every retry can double the effect.",
+  "options": [
+   {
+    "t": "Repeated, it gives the same final result."
+   },
+   {
+    "t": "It runs very fast.",
+    "why": "Speed has nothing to do with idempotency."
+   },
+   {
+    "t": "It can never fail.",
+    "why": "It can fail; what matters is what happens on repetition."
+   },
+   {
+    "t": "It runs only once a day, at the scheduled time.",
+    "why": "Frequency does not define idempotency."
+   }
+  ]
+ },
+ "ex:mr-2": {
+  "prompt": "The flow has three steps. Step 2 failed after step 1 had already sent an e-mail to the customer. What happens if you repeat the whole flow without protection?",
+  "hint": "Which steps had already succeeded before the failure?",
+  "explanation": "Re-running the whole flow repeats the steps that succeeded too. Every step with an external effect needs protection against repetition.",
+  "impact": "Duplicate e-mails are embarrassing; duplicate charges are serious incidents. The same pattern produces both.",
+  "options": [
+   {
+    "t": "The customer receives another e-mail."
+   },
+   {
+    "t": "Nothing, step 1 had already succeeded.",
+    "why": "Without protection, step 1 runs again."
+   },
+   {
+    "t": "The payment is charged twice, because step 2 is retried.",
+    "why": "The payment had not succeeded the first time."
+   },
+   {
+    "t": "The order is cancelled automatically.",
+    "why": "Nothing in the flow cancels the order."
+   }
+  ]
+ },
+ "ex:mr-3": {
+  "prompt": "The step “Charge the payment” sent the request, but the response never came (the connection dropped). What do you know for sure?",
+  "hint": "What does silence mean?",
+  "explanation": "The full answer: You do not know whether the payment was charged or not. A lost response leaves three possibilities: it did not arrive, it arrived and failed, it arrived and succeeded. You need a way to check, or a key that makes repetition safe.",
+  "impact": "Treating silence as failure leads to double charges; treating it as success leads to unpaid orders.",
+  "options": [
+   {
+    "t": "You do not know whether it was charged."
+   },
+   {
+    "t": "The payment failed, so you can safely repeat it.",
+    "why": "No response does not mean failure."
+   },
+   {
+    "t": "The payment succeeded, so you move on.",
+    "why": "No response does not mean success either."
+   },
+   {
+    "t": "The bank will automatically cancel the request.",
+    "why": "You have no guarantee of that."
+   }
+  ]
+ },
+ "ex:mr-4": {
+  "prompt": "Tap the sentence that hides a false assumption.",
+  "hint": "What does an impatient user do?",
+  "explanation": "Users press several times, especially when the response is slow. The system must treat repeated presses as the same intent.",
+  "impact": "Buttons that trigger payments without double-click protection produce double charges exactly when the bank is slow."
+ },
+ "ex:mr-5": {
+  "prompt": "Put the stages of an order process in order so that a retry is safe.",
+  "hint": "The unique key must exist before any effect.",
+  "explanation": "Validation stops wrong inputs early. The unique key makes repetitions recognisable. The marked notification avoids duplication, and compensation cleans up partial effects.",
+  "impact": "The order of the steps decides whether a failure in the middle leaves the system in a state that can be repaired automatically.",
+  "steps": [
+   "You validate the request",
+   "You record the request's unique key",
+   "You persist the order",
+   "You send the notification, marking it as sent",
+   "On failure, you compensate the steps already done"
+  ]
+ },
+ "ex:mr-6": {
+  "prompt": "Symptom: on days with many network errors, some customers receive two confirmations and are charged twice.",
+  "explanation": "The full answer: Automatic retries repeat the charge without a key to recognise them. The correlation with network errors points to retries. Two charges from the same request confirm the lack of idempotency.",
+  "impact": "The right test separates cause from coincidence before risky changes.",
+  "hypotheses": [
+   {
+    "t": "Retries without a unique key."
+   },
+   {
+    "t": "Customers deliberately order twice when the network is slow.",
+    "why": "It does not explain the link with network errors."
+   },
+   {
+    "t": "The bank is too slow on those days.",
+    "why": "Slowness alone does not double charges."
+   }
+  ],
+  "tests": [
+   {
+    "t": "You look for double charges from the same request."
+   },
+   {
+    "t": "You turn off all retries permanently.",
+    "why": "It is a change, not a test, and creates other problems."
+   },
+   {
+    "t": "You measure the speed of the payment page.",
+    "why": "It does not test the hypothesis."
+   }
+  ]
+ },
+ "ex:mt-1": {
+  "prompt": "A news app must respond instantly, and a one-minute delay in updating articles is acceptable. Which principle fits?",
+  "hint": "What was said to be acceptable?",
+  "explanation": "When a small delay is acceptable, you prefer availability and speed, accepting that the data becomes consistent after a short time.",
+  "impact": "Choosing strict consistency where it is not needed costs speed and availability.",
+  "options": [
+   {
+    "t": "Availability and speed, with eventual consistency."
+   },
+   {
+    "t": "Strict consistency: nobody sees the article until it is updated everywhere.",
+    "why": "It slows the response with no real benefit here."
+   },
+   {
+    "t": "Shutting the app down at every update.",
+    "why": "You sacrifice availability completely."
+   },
+   {
+    "t": "Manual updating, once a day.",
+    "why": "The delay exceeds what is acceptable."
+   }
+  ]
+ },
+ "ex:mt-2": {
+  "prompt": "A payment system must not accept two payments with the same funds. Which principle fits?",
+  "hint": "Which costs more: an extra second or doubled money?",
+  "explanation": "Full answer: Consistency takes priority, even with a somewhat slower response. Where a mistake is irreversible and expensive, consistency beats speed.",
+  "impact": "The same system can have parts with different priorities: fast news, consistent payments.",
+  "options": [
+   {
+    "t": "Consistency takes priority."
+   },
+   {
+    "t": "Speed takes priority; corrections are made monthly.",
+    "why": "Double payments are real losses."
+   },
+   {
+    "t": "Each server decides independently.",
+    "why": "Exactly the situation that allows doubling."
+   },
+   {
+    "t": "Accept everything and cancel the duplicates manually.",
+    "why": "Reactive and costly."
+   }
+  ]
+ },
+ "ex:mt-3": {
+  "prompt": "Tap the sentence that hides a false assumption.",
+  "hint": "What do the last two sentences say, taken together?",
+  "explanation": "A report read monthly does not need an instant response. Optimising it is work with no benefit.",
+  "impact": "Premature optimisation consumes time and adds complexity where there is no real need."
+ },
+ "ex:mt-4": {
+  "prompt": "You process orders. You can send them one at a time (each immediately) or in batches of 1000 (every minute). What do you gain and what do you lose with batches?",
+  "hint": "How long does the first order in a batch wait?",
+  "explanation": "Batches spread the fixed cost over more items (higher throughput), but each item waits for the batch to form (higher latency).",
+  "impact": "Batch size is a tuning knob between latency and throughput; you choose it starting from the requirement.",
+  "options": [
+   {
+    "t": "You gain throughput (more per second), you lose latency (each waits for the batch)."
+   },
+   {
+    "t": "You gain both throughput and latency.",
+    "why": "Batches add waiting."
+   },
+   {
+    "t": "You lose throughput, you gain latency.",
+    "why": "It is the other way round."
+   },
+   {
+    "t": "Nothing changes.",
+    "why": "The batch clearly changes the trade-off."
+   }
+  ]
+ },
+ "ex:mt-5": {
+  "prompt": "For an approval flow with 3 teams, you have two options: each team notifies the next one directly (decoupled, hard to trace) or a central coordinator (visible, but a shared point). Which do you choose when auditing is essential?",
+  "hint": "The requirement decides the trade-off.",
+  "explanation": "Full answer: The central coordinator, which gives complete visibility of the flow. Decoupling reduces dependencies but hides the flow; central visibility costs a shared point. Auditing tips the balance towards visibility.",
+  "impact": "No principle is “always good”; the context (here, auditing) decides.",
+  "options": [
+   {
+    "t": "The central coordinator."
+   },
+   {
+    "t": "Direct notifications, because decoupling is always better.",
+    "why": "“Always” ignores the audit requirement."
+   },
+   {
+    "t": "No formal flow; the teams work it out between themselves.",
+    "why": "It removes exactly what the audit requires."
+   },
+   {
+    "t": "Both options in parallel.",
+    "why": "You double the sources of truth."
+   }
+  ]
+ },
+ "ex:mt-6": {
+  "prompt": "Symptom: after switching to batches of 1000, customers complain that confirmations arrive up to a minute late, even though the system processes 5 times more.",
+  "explanation": "Full answer: The delay comes from waiting for the batch to form, not from slowness. Higher throughput and higher latency after batching is exactly the expected trade-off. Measuring the wait separately confirms it.",
+  "impact": "Understanding the trade-off avoids “fixes” that add resources without touching the cause.",
+  "hypotheses": [
+   {
+    "t": "Waiting for the batch to form."
+   },
+   {
+    "t": "The servers are overloaded by the fivefold volume.",
+    "why": "Throughput rose 5 times, so capacity is sufficient."
+   },
+   {
+    "t": "Customers have slow connections.",
+    "why": "It does not explain the link to the switch to batches."
+   }
+  ],
+  "tests": [
+   {
+    "t": "You measure the waiting and the processing separately."
+   },
+   {
+    "t": "You double the number of servers.",
+    "why": "It is an expensive change, not a test."
+   },
+   {
+    "t": "You ask customers to retry.",
+    "why": "It tests nothing."
+   }
+  ]
+ },
+ "ex:mv-1": {
+  "prompt": "Rule: “An account balance cannot become negative.” Which action breaks it?",
+  "hint": "Calculate the balance after the action.",
+  "explanation": "An invariant is a rule that must stay true after any operation. You check it before applying the operation.",
+  "impact": "Invariants checked on entry stop errors before they turn into missing money.",
+  "options": [
+   {
+    "t": "A withdrawal of 150 from an account holding 100."
+   },
+   {
+    "t": "A deposit of 150 into an account holding 0.",
+    "why": "The balance goes up."
+   },
+   {
+    "t": "A withdrawal of 100 from an account holding 100.",
+    "why": "The balance reaches 0, which is allowed."
+   },
+   {
+    "t": "Checking the balance.",
+    "why": "Reading does not change the balance."
+   }
+  ]
+ },
+ "ex:mv-2": {
+  "prompt": "At a service counter, the rule is: “Every person in the queue gets exactly one ticket number.” Which situation breaks it?",
+  "hint": "“Exactly one” and “unique” are two parts of the rule.",
+  "explanation": "Full answer: The machine jams and prints the same number for two people. The rule requires uniqueness: two people with the same number break it, even if each has “a number”.",
+  "impact": "Duplicate identities produce conflicts that are hard to resolve: who is served first?",
+  "options": [
+   {
+    "t": "The same number for two people."
+   },
+   {
+    "t": "A person waits 20 minutes.",
+    "why": "Waiting time is not the rule."
+   },
+   {
+    "t": "The queue has 30 people.",
+    "why": "The length of the queue does not break the rule."
+   },
+   {
+    "t": "Number 15 is called after 14.",
+    "why": "That is the normal order."
+   }
+  ]
+ },
+ "ex:mv-3": {
+  "prompt": "Two withdrawals of 80 from an account holding 100 arrive at the same moment. Each checks the balance (100) separately and passes. What happened to the rule “balance ≥ 0”?",
+  "hint": "What balance did the second check see?",
+  "explanation": "Concurrency breaks invariants that are checked separately: the check and the change must be a single atomic operation.",
+  "impact": "Concurrent cases rarely appear in tests, but they certainly appear in production, at high volume.",
+  "options": [
+   {
+    "t": "It is broken: the final balance is −60, even though each check passed."
+   },
+   {
+    "t": "It holds, because each withdrawal was checked.",
+    "why": "The checks saw the same old state."
+   },
+   {
+    "t": "The second withdrawal is cancelled automatically.",
+    "why": "Nothing in the statement does that."
+   },
+   {
+    "t": "The balance becomes 20.",
+    "why": "That would be true only if just one were applied."
+   }
+  ]
+ },
+ "ex:mv-4": {
+  "prompt": "Tap the sentence that hides a false assumption.",
+  "hint": "What happens with a new student?",
+  "explanation": "A student with no grades causes a division by zero or produces a meaningless average. The empty case must be handled explicitly.",
+  "impact": "Empty cases (zero elements) are the most frequent source of errors in simple calculations."
+ },
+ "ex:mv-5": {
+  "prompt": "Put in order the steps of a safe withdrawal that respects “balance ≥ 0” even when simultaneous requests arrive.",
+  "hint": "The check and the change must be protected together.",
+  "explanation": "Exclusive access around the read, the check and the change makes the operation atomic with respect to other requests.",
+  "impact": "Without shared protection, each “checked” request can break the rule in combination with another.",
+  "steps": [
+   "You obtain exclusive access to the account",
+   "You read the current balance",
+   "You check that the balance stays ≥ 0 after the withdrawal",
+   "You apply the withdrawal",
+   "You release access to the account"
+  ]
+ },
+ "ex:mv-6": {
+  "prompt": "Symptom: a few accounts have a negative balance, even though each withdrawal goes through a “balance ≥ 0” check. It happens only at peak hours.",
+  "explanation": "Full answer: Simultaneous withdrawals read the same balance before the first one changes it. The link to peak hours and the check that “passes” point to a concurrency problem. Withdrawals overlapping in time confirm it.",
+  "impact": "Problems that appear “only at peak” are usually concurrency problems; the test must look for overlaps, not volumes.",
+  "hypotheses": [
+   {
+    "t": "Simultaneous withdrawals see the same balance."
+   },
+   {
+    "t": "The check has a sign error and lets negative amounts through.",
+    "why": "It would cause problems outside peak hours too."
+   },
+   {
+    "t": "Customers withdraw more money at peak.",
+    "why": "Volume alone does not bypass the check."
+   }
+  ],
+  "tests": [
+   {
+    "t": "You look for withdrawals that overlap in time."
+   },
+   {
+    "t": "You disable the check and watch what happens.",
+    "why": "Dangerous, and it does not test the hypothesis."
+   },
+   {
+    "t": "You measure how many requests per minute there are at peak.",
+    "why": "It shows the volume, not the cause."
+   }
+  ]
+ },
+ "ex:po-1": {
+  "prompt": "Which error is worth retrying automatically?",
+  "hint": "Which of them can disappear on its own?",
+  "explanation": "Transient errors (503, timeout, 429) are retried with backoff; configuration or data errors are not.",
+  "impact": "Retries on permanent errors consume compute and delay the real alert.",
+  "options": [
+   {
+    "t": "HTTP 503 from the source API."
+   },
+   {
+    "t": "HTTP 401: invalid token.",
+    "why": "A retry does not fix the credentials."
+   },
+   {
+    "t": "A column missing from the source file.",
+    "why": "It is a contract problem; a retry gives the same error."
+   },
+   {
+    "t": "A syntax error in the SQL.",
+    "why": "The code must be corrected."
+   }
+  ]
+ },
+ "ex:po-2": {
+  "prompt": "Complete the freshness check: alert if the latest load is older than 26 hours.",
+  "hint": "You care about the most recent load.",
+  "explanation": "MAX(_ingested_at) is the moment of the latest load; the 26-hour margin covers a daily job with small delays.",
+  "impact": "A job that does not start gives no error; only a freshness check notices the missing data."
+ },
+ "ex:po-3": {
+  "prompt": "You have the number of rows loaded per day. Which rule flags only the abnormal days (below 50% of the median of recent days)?",
+  "hint": "A day with half the volume is a problem too.",
+  "explanation": "Only `= 0` misses partial loads; comparing with the previous day also flags normal drops; a fixed threshold does not adapt to volume. The median of recent days is a robust reference.",
+  "impact": "Partial loads are more dangerous than missing ones: the report shows plausible but wrong figures."
+ },
+ "ex:po-4": {
+  "prompt": "On the automatic retry, the job doubled the day's data. Which line makes the retry unsafe?",
+  "hint": "What happens if line 4 never gets to run?",
+  "explanation": "The append is not idempotent: if the job fails after the write and is retried, the same day is written again. Solution: overwrite on the day's partition (replaceWhere) or MERGE on the key.",
+  "impact": "The retry turns a transient error into a data problem: the doubled figures reach reports before anyone notices."
+ },
+ "ex:po-5": {
+  "prompt": "A source API responds with 429 at traffic peaks. Which retry policy do you choose?",
+  "hint": "What does the server tell you through 429?",
+  "explanation": "The full answer: Exponential backoff with jitter, respecting `Retry-After`. 429 asks you to slow down; exponential backoff with jitter spreads out the retries, and `Retry-After` gives the interval requested by the server.",
+  "impact": "Aggressive retries can turn a temporary throttle into a block of the API account.",
+  "options": [
+   {
+    "t": "Exponential backoff with jitter."
+   },
+   {
+    "t": "Immediate retry, 50 times, with no pause between them.",
+    "why": "It amplifies the load and prolongs the block."
+   },
+   {
+    "t": "No retries; you mark the job as failed.",
+    "why": "429 is usually transient."
+   },
+   {
+    "t": "More parallel threads.",
+    "why": "You generate even more throttled requests."
+   }
+  ]
+ },
+ "ex:po-6": {
+  "prompt": "The morning report shows figures that are too low. Put the investigation steps in order.",
+  "hint": "From the symptom, towards the source, then the fix.",
+  "explanation": "You confirm the symptom with data, locate the layer where the drop appears, find the cause, then fix and communicate.",
+  "impact": "Communicating with consumers is part of the remedy: a wrong report that has already been distributed must be corrected explicitly.",
+  "steps": [
+   "You check freshness and volume per day in the gold layer",
+   "You trace upstream to where the volume drops",
+   "You check the run and the logs of the job in that layer",
+   "You fix it, reprocess the affected days and notify the consumers"
+  ]
+ },
+ "ex:sn-1": {
+  "prompt": "Complete the query that finds customers with no e-mail filled in.",
+  "hint": "Any comparison with `=` against NULL gives UNKNOWN.",
+  "explanation": "`IS NULL` is the only form that tests for a missing value. `= NULL` gives UNKNOWN for every row, so it returns nothing.",
+  "impact": "A `= NULL` filter in a quality report shows “0 customers without e-mail” even though there are thousands: the problem stays unseen."
+ },
+ "ex:sn-2": {
+  "prompt": "The table `angajati` has 10 rows; 3 have `bonus` NULL, the rest have values. What does `SELECT COUNT(bonus), COUNT(*) FROM angajati` return?",
+  "hint": "One form counts rows, the other counts values.",
+  "explanation": "`COUNT(*)` counts rows; `COUNT(bonus)` counts only non-null values. Similarly, `AVG(bonus)` divides by 7, not by 10.",
+  "impact": "An average computed “per employee” with AVG on a column containing NULL is in fact the average of those who have a value. The report overestimates the average bonus.",
+  "options": [
+   {
+    "t": "7 and 10"
+   },
+   {
+    "t": "10 and 10",
+    "why": "COUNT(column) ignores NULLs."
+   },
+   {
+    "t": "7 and 7",
+    "why": "COUNT(*) counts rows, including those with NULL."
+   },
+   {
+    "t": "Error: COUNT does not accept NULL",
+    "why": "COUNT works; it just ignores NULLs."
+   }
+  ]
+ },
+ "ex:sn-3": {
+  "prompt": "You want the orders that are NOT cancelled. `stare` can be NULL for new orders, which must be included. Which filter gives the correct result?",
+  "hint": "What does `NULL <> 'anulat'` give in SQL?",
+  "explanation": "`stare <> 'anulat'` gives UNKNOWN for NULL and excludes the new order. `IS DISTINCT FROM` treats NULL as a comparable value and keeps it.",
+  "impact": "New orders disappear from the active-orders report: the delivery team does not see them until they get a status."
+ },
+ "ex:sn-4": {
+  "prompt": "The revenue-per-customer report gives values that are too high. Which line causes the problem?",
+  "hint": "How many addresses can a customer have?",
+  "explanation": "A customer with 3 addresses has each order doubled or tripled after the join with `adrese`, so the sum grows. A join with a 1:N table that is not used in the aggregation multiplies rows.",
+  "impact": "The reported revenue is inflated exactly for customers with several addresses; the difference is not visible in a test on small data where each customer has one address."
+ },
+ "ex:sn-5": {
+  "prompt": "You need the revenue per customer and the city of the main address. Customers can have several addresses. Which approach do you choose?",
+  "hint": "What granularity does each part have before the join?",
+  "explanation": "You bring each part to the target's granularity (one row per customer) before the join: aggregate the orders and filter on the main address.",
+  "impact": "The rule “aggregate before the join when the parts have different granularities” prevents a whole class of inflated figures in reports.",
+  "options": [
+   {
+    "t": "You aggregate the orders per customer, then join with the main address."
+   },
+   {
+    "t": "Join with all the addresses and `SUM(DISTINCT o.suma)`.",
+    "why": "DISTINCT on sums also removes legitimate orders with the same value."
+   },
+   {
+    "t": "Join with all the addresses, then divide the sum by the number of addresses.",
+    "why": "Fragile and wrong when the number of addresses differs from the real multiplication factor."
+   },
+   {
+    "t": "You drop the city from the report.",
+    "why": "You remove a requirement instead of solving the modelling."
+   }
+  ]
+ },
+ "ex:sn-6": {
+  "prompt": "Put in order the steps for checking whether a join multiplied rows.",
+  "hint": "You start with the reference, then the possible cause, then the effect.",
+  "explanation": "You know how many rows should remain, check whether the right-hand key is unique, then confirm by counting and with a control total.",
+  "impact": "A control total (for example the sum of sales) compared before and after the join catches multiplication even when the row count looks plausible.",
+  "steps": [
+   "You count the rows of the base table",
+   "You check the uniqueness of the key in the right-hand table",
+   "You count the rows after the join",
+   "You compare the totals of a measure before and after the join"
+  ]
+ },
+ "ex:sp-1": {
+  "prompt": "Which of these operations produces a shuffle?",
+  "hint": "Which operation needs all rows of the same key together?",
+  "explanation": "Aggregating by key requires each customer's rows to land in the same partition, so data is moved between executors.",
+  "impact": "The shuffle is usually the expensive part of a job: network, disk, skew risk. You recognise it so that you can reduce it.",
+  "options": [
+   {
+    "t": "`groupBy('client').sum('suma')`"
+   },
+   {
+    "t": "`filter(col('tara') == 'RO')`",
+    "why": "Filter is a narrow transformation."
+   },
+   {
+    "t": "`withColumn('an', year('data'))`",
+    "why": "It computes on each row, without moving data."
+   },
+   {
+    "t": "`select('id', 'suma')`",
+    "why": "Selecting columns is narrow."
+   }
+  ]
+ },
+ "ex:sp-2": {
+  "prompt": "Complete the join so that the small countries table is sent to all executors.",
+  "hint": "The small table arrives whole at every executor.",
+  "explanation": "`broadcast(tari)` avoids shuffling the large table: each executor has the complete copy of the small table.",
+  "impact": "A suitable broadcast hint can turn a join of tens of minutes into one of a few minutes; on a large table, it can lead to OOM."
+ },
+ "ex:sp-3": {
+  "prompt": "You have the row count per partition after a shuffle. Which rule flags skew (a partition at least 5 times above the median of the others)?",
+  "hint": "The mean is pulled up by the big partition itself; the median is not.",
+  "explanation": "Comparing with the median isolates the abnormal partition. The mean is influenced by the extreme value, and the “maximum” always flags a partition, even without skew.",
+  "impact": "A wrong alerting rule for skew either shouts on every run or misses exactly the case that slows the job down."
+ },
+ "ex:sp-4": {
+  "prompt": "The job below produces tens of thousands of small files per day. Which line is the cause?",
+  "hint": "How many partition combinations does the write produce?",
+  "explanation": "Partitioning by `client_id` (high cardinality) creates a directory for each customer and day; each task writes one file in every directory it touches.",
+  "impact": "Millions of small files slow down listing, reading and maintenance; the problem grows every day."
+ },
+ "ex:sp-5": {
+  "prompt": "A join on `client_id` has one key (the “anonymous” customer) with 40% of the rows. AQE is enabled, but the task still takes a long time. What do you choose?",
+  "hint": "Where do all the rows of a single key end up?",
+  "explanation": "The full answer: You handle the dominant key separately or apply salting to it. A single key cannot be split across several partitions without intervention: salting or processing the dominant key separately.",
+  "impact": "Skew on a dominant key is common in real data (anonymous customer, default value); recognising it saves hours of pointless tuning.",
+  "options": [
+   {
+    "t": "Salting or separate handling of the key."
+   },
+   {
+    "t": "You increase the number of shuffle partitions 10 times.",
+    "why": "All rows of the dominant key still end up in one partition."
+   },
+   {
+    "t": "You switch the join to broadcast for both tables.",
+    "why": "Large tables cannot be broadcast."
+   },
+   {
+    "t": "You remove the anonymous customer from the data.",
+    "why": "You change the business result."
+   }
+  ]
+ },
+ "ex:sp-6": {
+  "prompt": "A job has become 3 times slower. Put the diagnostic steps in order.",
+  "hint": "From localisation to cause.",
+  "explanation": "You locate the stage, then decide the type of problem (skew vs. volume), confirm through shuffle and spill, and the plan shows you why.",
+  "impact": "An ordered diagnosis avoids random configuration changes, which often just move the problem elsewhere.",
+  "steps": [
+   "You find the longest stage in the Spark UI",
+   "You compare the median duration with the maximum of the tasks",
+   "You check the shuffle volume and the spill",
+   "You check the physical plan for joins and filters"
+  ]
+ },
+ "ex:ss-1": {
+  "prompt": "What does a 10-minute watermark on the `event_time` column do?",
+  "hint": "It is about event time, not processing time.",
+  "explanation": "The full answer: It accepts delays of up to 10 minutes, then cleans up old state. The watermark says how late events can arrive; data older than the threshold can be ignored, and its state released.",
+  "impact": "Without a watermark, stream aggregations and deduplications keep state indefinitely, until the job crashes.",
+  "options": [
+   {
+    "t": "It tolerates 10 minutes of lateness, then cleans up state."
+   },
+   {
+    "t": "It processes a micro-batch every 10 minutes.",
+    "why": "That is a trigger, not a watermark."
+   },
+   {
+    "t": "It deletes events older than 10 minutes from the source on every run.",
+    "why": "The watermark does not modify the source."
+   },
+   {
+    "t": "It delays all results by exactly 10 minutes.",
+    "why": "It influences when a window is final; it does not add a fixed delay."
+   }
+  ]
+ },
+ "ex:ss-2": {
+  "prompt": "Complete the stream write so that it can resume after a crash from where it left off.",
+  "hint": "Where does the stream keep its progress and state?",
+  "explanation": "The checkpoint keeps the processed offsets and the state; on restart, the stream continues from the same point.",
+  "impact": "Without its own stable checkpoint, a restart reprocesses or loses data."
+ },
+ "ex:ss-3": {
+  "prompt": "The current watermark is 10:00 (the maximum event_time seen is 10:10, minus 10 minutes). Which events in the new batch can be ignored as late?",
+  "hint": "The threshold is the watermark, and equality is not “older”.",
+  "explanation": "Events with event_time strictly less than the watermark can be dropped; the one at exactly 10:00 is still accepted.",
+  "impact": "Understanding the threshold exactly explains why some events “go missing” from aggregations and how much watermark slow sources need."
+ },
+ "ex:ss-4": {
+  "prompt": "Two streams started skipping and duplicating data after a deploy. Which line is the problem?",
+  "hint": "What must be unique for each stream?",
+  "explanation": "The second stream uses the same checkpoint as the first; the offsets and the state get mixed. Each stream needs its own location.",
+  "impact": "Checkpoint corruption is hard to notice: the figures look almost right, but whole batches are missing or doubled."
+ },
+ "ex:ss-5": {
+  "prompt": "In `foreachBatch` you write both to a Delta table and to an external API. You want an “exactly once” effect on reprocessing. What do you choose?",
+  "hint": "What uniquely identifies a micro-batch?",
+  "explanation": "A micro-batch can run twice; each destination must recognise the second application (batchId, idempotency keys).",
+  "impact": "Payments, e-mails or notifications sent twice are customer-visible incidents; idempotency is the only defence.",
+  "options": [
+   {
+    "t": "Idempotent writes: Delta with `txnVersion` and the API with an idempotency key derived from `batchId`."
+   },
+   {
+    "t": "You disable the checkpoint so nothing gets reprocessed.",
+    "why": "Without a checkpoint you lose your position and reprocess more."
+   },
+   {
+    "t": "You rely on Spark's exactly-once guarantee for the API.",
+    "why": "The guarantee does not extend to external systems without idempotency."
+   },
+   {
+    "t": "You write to the API first, then to Delta.",
+    "why": "The order does not prevent duplication on reprocessing."
+   }
+  ]
+ },
+ "ex:ss-6": {
+  "prompt": "You must change the output schema of a stream in production. Put the safe steps in order.",
+  "hint": "Some query changes are not allowed with the same checkpoint.",
+  "explanation": "Some changes (for example in stateful aggregations) are not compatible with the saved state; you decide beforehand how to start.",
+  "impact": "An unplanned restart on an incompatible checkpoint fails at startup or, worse, starts from the wrong point.",
+  "steps": [
+   "You check whether the change is compatible with the existing checkpoint",
+   "You stop the stream cleanly",
+   "You apply the change and, if it is incompatible, choose a new checkpoint and the starting point",
+   "You restart and check the first batches"
+  ]
+ },
+ "ex:uc-1": {
+  "prompt": "Complete the minimum permissions so the group `analisti` can read `prod.vanzari.comenzi`.",
+  "hint": "Reading requires access at every level of the hierarchy.",
+  "explanation": "Without USE CATALOG and USE SCHEMA, SELECT on the table is not enough; MODIFY or ALL PRIVILEGES would give more than necessary.",
+  "impact": "Minimum permissions reduce the risk of an analyst accidentally modifying production data."
+ },
+ "ex:uc-2": {
+  "prompt": "Who should own the production tables?",
+  "hint": "What happens when a person leaves?",
+  "explanation": "The owner has full control; a group or a service principal survives team changes.",
+  "impact": "Tables owned by former employees block schema changes and permission grants at critical moments.",
+  "options": [
+   {
+    "t": "A group or a service principal."
+   },
+   {
+    "t": "The engineer who created the table.",
+    "why": "When they leave, the table is left without a real administrator."
+   },
+   {
+    "t": "The workspace admin, personally.",
+    "why": "Still a person."
+   },
+   {
+    "t": "Nobody; it is safer.",
+    "why": "Every object has an owner."
+   }
+  ]
+ },
+ "ex:uc-3": {
+  "prompt": "A row filter must let each user see only their group's region, and the group `admin` see everything. The current user is in the group `moldova`. Which rule gives the expected result?",
+  "hint": "For the current user several rules give the same result; choose the one that meets the whole requirement.",
+  "explanation": "For the group `moldova`, the first three rules give the same rows, but only the first also handles admins and is not written for a single region. A test on one user is not enough: you also check the rule with other groups.",
+  "impact": "A filter tested only with your own account looks correct until an admin sees nothing or another region sees Moldova's data."
+ },
+ "ex:uc-4": {
+  "prompt": "After the script runs, the group `bi` can delete production tables. Which line grants too much?",
+  "hint": "What does “all privileges” on a schema include?",
+  "explanation": "ALL PRIVILEGES on a schema includes modifying and managing objects; the privileges are inherited by all tables.",
+  "impact": "A single overly broad GRANT on a schema propagates to future tables; the audit usually discovers it after an incident."
+ },
+ "ex:uc-5": {
+  "prompt": "20 countries, each sees only its own rows; HR sees the CNP, the others do not. Which solution do you choose?",
+  "hint": "Where is the rule applied so that it cannot be bypassed?",
+  "explanation": "The full answer: A row filter on country and a column mask on the CNP. Row filters and column masks are applied at table level, for any query and any tool.",
+  "impact": "Access rules in every report get lost with the first new report; the rule on the table applies automatically.",
+  "options": [
+   {
+    "t": "Row filter and column mask."
+   },
+   {
+    "t": "20 copies of the table, one per country.",
+    "why": "You duplicate the data and the copies drift apart."
+   },
+   {
+    "t": "20 views, plus one view for HR.",
+    "why": "It works, but is hard to maintain and easy to bypass."
+   },
+   {
+    "t": "Filtering in every Power BI report.",
+    "why": "Direct access to the table bypasses the filter."
+   }
+  ]
+ },
+ "ex:uc-6": {
+  "prompt": "An engineer is leaving the company and owns production tables. Put the steps in order.",
+  "hint": "You do not cut access before moving the responsibility.",
+  "explanation": "If you disable them first, their objects and jobs can be left without an administrator or can fail.",
+  "impact": "Unhandled departures leave jobs that fail at night and tables that nobody can administer any more.",
+  "steps": [
+   "You list the objects they own",
+   "You transfer ownership to the team's group",
+   "You check that no jobs run under their identity",
+   "You remove them from groups and revoke their access"
+  ]
+ },
+ "skill:delta-merge": {
+  "title": "Delta: MERGE, idempotency and history",
+  "summary": "Correct upserts, re-runs without duplicates, time travel and VACUUM."
+ },
+ "skill:mm-contract": {
+  "title": "Inputs, outputs and contracts",
+  "summary": "What a system promises, what it assumes about its inputs, and what you do when the promise is broken."
+ },
+ "skill:mm-evolve": {
+  "title": "Evolution and compatibility",
+  "summary": "How to change something without breaking what depends on it."
+ },
+ "skill:mm-identity": {
+  "title": "Identity, state and time",
+  "summary": "What makes something unique, how state changes, the moment of production vs. arrival vs. processing."
+ },
+ "skill:mm-invariant": {
+  "title": "Edge cases and invariants",
+  "summary": "The rules that stay true no matter what enters the system."
+ },
+ "skill:mm-model": {
+  "title": "Granularity, modelling and responsibilities",
+  "summary": "How to split a large problem into clear parts with few dependencies."
+ },
+ "skill:mm-observe": {
+  "title": "Observability and diagnosis",
+  "summary": "How to find out what went wrong and where, without guessing."
+ },
+ "skill:mm-retry": {
+  "title": "Idempotency, repetition and partial failures",
+  "summary": "What happens when the process fails halfway and you retry."
+ },
+ "skill:mm-tradeoff": {
+  "title": "Trade-offs and scaling",
+  "summary": "Consistency vs. availability, latency vs. throughput, simple vs. flexible."
+ },
+ "skill:pipeline-ops": {
+  "title": "Pipelines: retry, idempotency, alerting",
+  "summary": "What to retry, what not to, how to spot missing data."
+ },
+ "skill:spark-perf": {
+  "title": "Spark: shuffle, skew and files",
+  "summary": "Where a shuffle appears, how to recognise skew, small files and broadcast."
+ },
+ "skill:sql-null": {
+  "title": "SQL: NULL, joins and aggregations",
+  "summary": "Three-valued logic, joins that multiply rows, correct aggregations."
+ },
+ "skill:stream-state": {
+  "title": "Streaming: watermark, checkpoint, exactly-once",
+  "summary": "Event time, bounded state, idempotent writes."
+ },
+ "skill:uc-access": {
+  "title": "Unity Catalog: permissions and governance",
+  "summary": "The privilege hierarchy, row filters, column masks, owners."
+ },
+ "tags": {
+  "null-logic": "NULL logic",
+  "join-fanout": "Joins that multiply rows",
+  "merge-dup": "Duplicates on write",
+  "vacuum-retention": "Retention and VACUUM",
+  "shuffle": "Shuffle",
+  "broadcast": "Broadcast",
+  "skew": "Skew",
+  "small-files": "Small files",
+  "watermark": "Watermark",
+  "checkpoint": "Checkpoint",
+  "exactly-once": "Exactly-once effect",
+  "uc-hierarchy": "Privilege hierarchy",
+  "uc-ownership": "Owners",
+  "uc-row-filter": "Row filters",
+  "retry": "Retries",
+  "freshness": "Freshness and volume",
+  "p-order": "Order is not guaranteed",
+  "p-missing": "Missing values and empty cases",
+  "p-side": "Hidden side effects",
+  "p-double": "Double execution",
+  "p-coupling": "Tight coupling",
+  "p-premature": "Premature optimisation",
+  "p-time": "Time and delays",
+  "p-contract": "Broken contract",
+  "p-identity": "Wrong identity",
+  "p-invariant": "Ignored invariant",
+  "p-partial": "Partial failure",
+  "p-compat": "Forgotten compatibility",
+  "p-observe": "Diagnosis by guessing"
+ }
+}

@@ -5,7 +5,7 @@ const path = require("path");
 (async () => {
   const dir = path.resolve(process.argv[2] || "app/assets"), shots = process.argv[3] || ".";
   const fail = m => { console.log("EȘEC:", m); process.exitCode = 1; };
-  const b = await chromium.launch(), p = await b.newPage({ viewport: { width: 400, height: 860 } });
+  const b = await chromium.launch(), p = await b.newPage({ viewport: { width: 400, height: 860 }, locale: "ro-RO" });
   const errs = []; p.on("pageerror", e => errs.push(String(e))); p.on("console", m => { if (m.type() === "error") errs.push(m.text()); });
   await p.goto("file://" + dir + "/index.html");
   await p.waitForFunction(() => window.DECARDS && window.DECARDS.state, null, { timeout: 90000 });
@@ -25,6 +25,7 @@ const path = require("path");
   if (seeded.due.length !== 3) fail("greșelile existente nu au intrat în recapitulare");
   if (!seeded.card || !/De recapitulat azi \(3\)/.test(seeded.title || "")) fail("cardul de recapitulare lipsește de pe Azi");
   // 2. Sesiunea: răspuns corect → cutia 2, revine peste 3 zile; răspuns greșit → cutia 1, revine mâine.
+  await p.evaluate(() => { const m = document.getElementById("today-more166"); if (m) m.open = true; }); // 1.58: sub „Mai mult”
   await p.click("#review-start162");
   await p.waitForSelector("#lesson:not([hidden])");
   async function answer(correct) {
@@ -41,14 +42,14 @@ const path = require("path");
   console.log("după corect:", JSON.stringify(first.r), "zile:", days(first.r), "· după greșit:", JSON.stringify(second.r), "zile:", days(second.r));
   if (!first.r || first.r.box !== 2 || days(first.r) !== 3) fail("răspunsul corect nu mută întrebarea la 3 zile");
   if (!second.r || second.r.box !== 1 || days(second.r) !== 1) fail("răspunsul greșit nu readuce întrebarea mâine");
-  // 3. Al treilea răspuns corect la recapitulare scoate întrebarea din listă.
+  // 3. După a treia recapitulare corectă întrebarea nu iese din listă (1.55.0): urcă la 16 zile.
   await p.evaluate(id => { const D = window.DECARDS, S = D.state; D.L = null; document.getElementById("lesson").hidden = true;
     Object.keys(S.qreview).forEach(k => { S.qreview[k].due = Date.now() + 5 * 864e5; }); S.qreview[id] = { box: 3, due: 0, last: 0, exam: "dp750" }; D.startReview162(); }, first.id);
   await p.waitForSelector("#lesson:not([hidden])");
   const n3 = await p.evaluate(() => window.DECARDS.L.lesson.items.length);
   const third = await answer(true);
-  console.log("după a treia recapitulare:", n3, "întrebare în sesiune ·", JSON.stringify(third.r));
-  if (n3 !== 1 || third.id !== first.id || third.r) fail("întrebarea nu iese din listă după a treia recapitulare corectă");
+  console.log("după a treia recapitulare:", n3, "întrebare în sesiune ·", JSON.stringify(third.r), "zile:", days(third.r));
+  if (n3 !== 1 || third.id !== first.id || !third.r || third.r.box !== 4 || days(third.r) !== 16) fail("după a treia recapitulare corectă întrebarea trebuie să revină peste 16 zile");
   await p.evaluate(() => { window.DECARDS.L = null; document.getElementById("lesson").hidden = true; document.getElementById("nav").hidden = false; });
   // 4. Scorul de pregătire: crește cu răspunsurile corecte și numește domeniul cu cel mai mare câștig.
   const ready = await p.evaluate(() => {
@@ -71,6 +72,7 @@ const path = require("path");
   if (!ready.weak) fail("nu e recomandat niciun domeniu");
   if (!ready.card || !/DP-750 · \d+% · /.test(ready.card)) fail("cardul de pregătire lipsește de pe Azi");
   // 5. Sesiunea recomandată pornește pe domeniul slab, iar pagina examenului arată detaliile.
+  await p.evaluate(() => { const m = document.getElementById("today-more166"); if (m) m.open = true; });
   await p.click("#readiness-card162 [data-readiness-start='dp750']");
   await p.waitForSelector("#lesson:not([hidden])");
   const sess = await p.evaluate(() => { const items = window.DECARDS.L.lesson.items, rows = window.DECARDS.examDomainMastery("dp750").rows, weak = window.DECARDS.readiness162("dp750").weak;

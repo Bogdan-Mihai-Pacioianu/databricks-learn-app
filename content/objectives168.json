@@ -1,6 +1,6 @@
 {
  "reviewedOn": "2026-11-30",
- "note": "Obiectivele oficiale, copiate textual din ghidurile de examen. `text` e rezumatul în română; `official` e textul exact din ghid. `from` leagă obiectivul de lecțiile, exercițiile și cardurile vechilor obiective tematice. `kw` (regex, fără diferență între litere mari și mici) alege întrebările din banca examenului care tratează explicit obiectivul. `docs` conține doar pagini docs.databricks.com verificate la data reviewedOn. `domainMoves` mută în domeniul din ghid întrebările al căror enunț se potrivește cu `kw`.",
+ "note": "Obiectivele oficiale, copiate textual din ghidurile de examen. text e rezumatul în română; official e textul exact din ghid (afișat și ca text în engleză). from leagă obiectivul de conceptele temei vechi din Hartă (lecții, exerciții, carduri). kw (regex, fără diferență între litere mari și mici) alege întrebările din băncile examenului care tratează obiectivul. docs conține doar pagini docs.databricks.com verificate la data reviewedOn.",
  "exams": {
   "dbra": {
    "guide": "https://www.databricks.com/sites/default/files/2026-10/Databricks-Certified-Data-Engineer-Associate-Exam-Guide-August-2026.pdf",
@@ -1065,23 +1065,5 @@
     }
    ]
   }
- },
- "domainMoves": {
-  "dbrp": [
-   {
-    "kw": "\\bauto cdc\\b|apply changes|stored_as_scd_type",
-    "to": [
-     0
-    ],
-    "reason": "Ghidul pune AUTO CDC la secțiunea 1 (obiectivul 1.7)."
-   },
-   {
-    "kw": "change data feed|\\bcdf\\b|table_changes|readChangeFeed",
-    "to": [
-     4
-    ],
-    "reason": "Ghidul pune Change Data Feed la secțiunea 5 (obiectivul 5.4)."
-   }
-  ]
  }
 }

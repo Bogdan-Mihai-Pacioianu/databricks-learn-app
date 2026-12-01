@@ -1,0 +1,562 @@
+{
+ "m1": {
+  "nume": "What do the data represent?",
+  "scurt": "Entities, attributes, events, identifiers",
+  "final": "You can explain exactly what a single record represents."
+ },
+ "m10": {
+  "nume": "How do we preserve correctness in Spark?",
+  "scurt": "Joins, windows, state, versions and table maintenance",
+  "final": "You can separate a model error from a problem of execution or physical organisation."
+ },
+ "m11": {
+  "nume": "How do we operate Azure Databricks?",
+  "scurt": "Identities, network, privileges, bundles and job control",
+  "final": "You can locate the problem at the right boundary and verify delivery with the real identity."
+ },
+ "m12": {
+  "nume": "How do we choose in Microsoft Fabric?",
+  "scurt": "Environment, SQL endpoint, KQL, incremental loading and capacity",
+  "final": "You can tie the choice of an item and an engine to concrete execution and data requirements."
+ },
+ "m125-aws": {
+  "nume": "AWS · changed situations",
+  "scurt": "Application and diagnosis based on evidence.",
+  "final": "You re-evaluate the decision after the new condition."
+ },
+ "m125-dbra": {
+  "nume": "Associate · data and delivery",
+  "scurt": "Population, confirmed effects and real configurations.",
+  "final": "You change the decision when new evidence or constraints appear."
+ },
+ "m125-dbrp": {
+  "nume": "DBRP · changed situations",
+  "scurt": "Application and diagnosis based on evidence.",
+  "final": "You re-evaluate the decision after the new condition."
+ },
+ "m125-gcp": {
+  "nume": "GCP · changed situations",
+  "scurt": "Application and diagnosis based on evidence.",
+  "final": "You re-evaluate the decision after the new condition."
+ },
+ "m125-snow": {
+  "nume": "SNOW · changed situations",
+  "scurt": "Application and diagnosis based on evidence.",
+  "final": "You re-evaluate the decision after the new condition."
+ },
+ "m125-spark": {
+  "nume": "SPARK · changed situations",
+  "scurt": "Application and diagnosis based on evidence.",
+  "final": "You re-evaluate the decision after the new condition."
+ },
+ "m125-tech": {
+  "nume": "TECH · changed situations",
+  "scurt": "Application and diagnosis based on evidence.",
+  "final": "You re-evaluate the decision after the new condition."
+ },
+ "m126-ai": {
+  "nume": "AI & unstructured data · decision and counterexample",
+  "scurt": "Document withdrawn from search",
+  "final": "You justify the decision and change it when the premise changes."
+ },
+ "m126-algo": {
+  "nume": "Algorithms & structures · decision and counterexample",
+  "scurt": "Membership versus frequency",
+  "final": "You justify the decision and change it when the premise changes."
+ },
+ "m126-api": {
+  "nume": "Integration & external sources · decision and counterexample",
+  "scurt": "Page changed during reading",
+  "final": "You justify the decision and change it when the premise changes."
+ },
+ "m126-aws": {
+  "nume": "AWS: ingestion, storage, operations and security · decision and counterexample",
+  "scurt": "Log available for recovery",
+  "final": "You justify the decision and change it when the premise changes."
+ },
+ "m126-azure": {
+  "nume": "Azure & Databricks · decision and counterexample",
+  "scurt": "Eligible compute and deadline",
+  "final": "You justify the decision and change it when the premise changes."
+ },
+ "m126-bi": {
+  "nume": "Power BI & semantic layer · decision and counterexample",
+  "scurt": "Percentage computed from averages",
+  "final": "You justify the decision and change it when the premise changes."
+ },
+ "m126-capcane": {
+  "nume": "Practical pitfalls · decision and counterexample",
+  "scurt": "Equal total and different rows",
+  "final": "You justify the decision and change it when the premise changes."
+ },
+ "m126-dbt": {
+  "nume": "dbt & transformation · decision and counterexample",
+  "scurt": "Incremental load and an old correction",
+  "final": "You justify the decision and change it when the premise changes."
+ },
+ "m126-delta": {
+  "nume": "Delta Lake · decision and counterexample",
+  "scurt": "A missing key in a batch",
+  "final": "You justify the decision and change it when the premise changes."
+ },
+ "m126-distributed": {
+  "nume": "Distributed systems · decision and counterexample",
+  "scurt": "Timeout with unknown outcome",
+  "final": "You justify the decision and change it when the premise changes."
+ },
+ "m126-docker": {
+  "nume": "Docker & containers · decision and counterexample",
+  "scurt": "Stopped process and persistent data",
+  "final": "You justify the decision and change it when the premise changes."
+ },
+ "m126-engineering": {
+  "nume": "Testing and code design · decision and counterexample",
+  "scurt": "Green test on data that is too simple",
+  "final": "You justify the decision and change it when the premise changes."
+ },
+ "m126-fabric": {
+  "nume": "Microsoft Fabric · decision and counterexample",
+  "scurt": "Test and production identity",
+  "final": "You justify the decision and change it when the premise changes."
+ },
+ "m126-finante": {
+  "nume": "Financial data · decision and counterexample",
+  "scurt": "Exchange rate and reporting period",
+  "final": "You justify the decision and change it when the premise changes."
+ },
+ "m126-flink": {
+  "nume": "Flink and Beam: state and time · decision and counterexample",
+  "scurt": "Unbounded state and contract",
+  "final": "You justify the decision and change it when the premise changes."
+ },
+ "m126-formats": {
+  "nume": "Formats, serialisation and compatibility · decision and counterexample",
+  "scurt": "Identifier numeric in appearance only",
+  "final": "You justify the decision and change it when the premise changes."
+ },
+ "m126-gcp": {
+  "nume": "Google Cloud: platform design and operations · decision and counterexample",
+  "scurt": "Window with different emissions",
+  "final": "You justify the decision and change it when the premise changes."
+ },
+ "m126-iac": {
+  "nume": "Infrastructure as code · decision and counterexample",
+  "scurt": "Old plan and changed state",
+  "final": "You justify the decision and change it when the premise changes."
+ },
+ "m126-iceberg": {
+  "nume": "Iceberg & formats · decision and counterexample",
+  "scurt": "Physical deletion before retention",
+  "final": "You justify the decision and change it when the premise changes."
+ },
+ "m126-interviu": {
+  "nume": "DE interview · decision and counterexample",
+  "scurt": "Ambiguous requirement in an interview",
+  "final": "You justify the decision and change it when the premise changes."
+ },
+ "m126-kafka": {
+  "nume": "Kafka & Event Hubs · decision and counterexample",
+  "scurt": "Acknowledgement and external effect",
+  "final": "You justify the decision and change it when the premise changes."
+ },
+ "m126-kql": {
+  "nume": "KQL & event analysis · decision and counterexample",
+  "scurt": "Logs and error rate",
+  "final": "You justify the decision and change it when the premise changes."
+ },
+ "m126-linux": {
+  "nume": "Linux and shell for pipelines · decision and counterexample",
+  "scurt": "Active process, disk out of space",
+  "final": "You justify the decision and change it when the premise changes."
+ },
+ "m126-model": {
+  "nume": "Modelling & architecture · decision and counterexample",
+  "scurt": "Two positions for the same product",
+  "final": "You justify the decision and change it when the premise changes."
+ },
+ "m126-net": {
+  "nume": "Networks for data · decision and counterexample",
+  "scurt": "DNS versus connection",
+  "final": "You justify the decision and change it when the premise changes."
+ },
+ "m126-nosql": {
+  "nume": "NoSQL and distributed storage · decision and counterexample",
+  "scurt": "Hot key and distribution",
+  "final": "You justify the decision and change it when the premise changes."
+ },
+ "m126-obs": {
+  "nume": "Observability & incidents · decision and counterexample",
+  "scurt": "Green job, stale data",
+  "final": "You justify the decision and change it when the premise changes."
+ },
+ "m126-openlake": {
+  "nume": "Open formats and maintenance · decision and counterexample",
+  "scurt": "Migration with identical sums",
+  "final": "You justify the decision and change it when the premise changes."
+ },
+ "m126-orchestrare": {
+  "nume": "Orchestration & Airflow · decision and counterexample",
+  "scurt": "Retry after a partial effect",
+  "final": "You justify the decision and change it when the premise changes."
+ },
+ "m126-perf": {
+  "nume": "Performance & costs · decision and counterexample",
+  "scurt": "Benchmark and truncated result",
+  "final": "You justify the decision and change it when the premise changes."
+ },
+ "m126-products": {
+  "nume": "Data products and architecture · decision and counterexample",
+  "scurt": "New consumer and incompatible change",
+  "final": "You justify the decision and change it when the premise changes."
+ },
+ "m126-python": {
+  "nume": "Python & practices · decision and counterexample",
+  "scurt": "Memory versus reuse",
+  "final": "You justify the decision and change it when the premise changes."
+ },
+ "m126-quality": {
+  "nume": "Quality & governance · decision and counterexample",
+  "scurt": "Critical rule and quarantine",
+  "final": "You justify the decision and change it when the premise changes."
+ },
+ "m126-relational": {
+  "nume": "Relational databases · decision and counterexample",
+  "scurt": "Two bookings for the last seat",
+  "final": "You justify the decision and change it when the premise changes."
+ },
+ "m126-secur": {
+  "nume": "Security & access · decision and counterexample",
+  "scurt": "The mask and the second access path",
+  "final": "You justify the decision and change it when the premise changes."
+ },
+ "m126-snow": {
+  "nume": "Snowflake: architecture, data, protection and performance · decision and counterexample",
+  "scurt": "Fast result from another boundary",
+  "final": "You justify the decision and change it when the premise changes."
+ },
+ "m126-spark": {
+  "nume": "Spark & PySpark · decision and counterexample",
+  "scurt": "Join with a changed population",
+  "final": "You justify the decision and change it when the premise changes."
+ },
+ "m126-sql": {
+  "nume": "SQL and relational databases · decision and counterexample",
+  "scurt": "Running total and equalities",
+  "final": "You justify the decision and change it when the premise changes."
+ },
+ "m126-stats": {
+  "nume": "Statistics and data profiling · decision and counterexample",
+  "scurt": "The average hides a weak group",
+  "final": "You justify the decision and change it when the premise changes."
+ },
+ "m126-stream": {
+  "nume": "Streaming & ingestion · decision and counterexample",
+  "scurt": "Accepted delay and publishing",
+  "final": "You justify the decision and change it when the premise changes."
+ },
+ "m128-core-ai": {
+  "nume": "AI & unstructured data · contract, diagnosis and design",
+  "scurt": "Original situations with changed premises and evidence.",
+  "final": "You justify the decision and recognise the limits of the evidence."
+ },
+ "m128-core-algo": {
+  "nume": "Algorithms & structures · contract, diagnosis and design",
+  "scurt": "Original situations with changed premises and evidence.",
+  "final": "You justify the decision and recognise the limits of the evidence."
+ },
+ "m128-core-bi": {
+  "nume": "Power BI & semantic layer · contract, diagnosis and design",
+  "scurt": "Original situations with changed premises and evidence.",
+  "final": "You justify the decision and recognise the limits of the evidence."
+ },
+ "m128-core-capcane": {
+  "nume": "Practical pitfalls · contract, diagnosis and design",
+  "scurt": "Original situations with changed premises and evidence.",
+  "final": "You justify the decision and recognise the limits of the evidence."
+ },
+ "m128-core-dbt": {
+  "nume": "dbt & transformation · contract, diagnosis and design",
+  "scurt": "Original situations with changed premises and evidence.",
+  "final": "You justify the decision and recognise the limits of the evidence."
+ },
+ "m128-core-delta": {
+  "nume": "Delta Lake · contract, diagnosis and design",
+  "scurt": "Original situations with changed premises and evidence.",
+  "final": "You justify the decision and recognise the limits of the evidence."
+ },
+ "m128-core-distributed": {
+  "nume": "Distributed systems · contract, diagnosis and design",
+  "scurt": "Original situations with changed premises and evidence.",
+  "final": "You justify the decision and recognise the limits of the evidence."
+ },
+ "m128-core-docker": {
+  "nume": "Docker & containers · contract, diagnosis and design",
+  "scurt": "Original situations with changed premises and evidence.",
+  "final": "You justify the decision and recognise the limits of the evidence."
+ },
+ "m128-core-finante": {
+  "nume": "Financial data · contract, diagnosis and design",
+  "scurt": "Original situations with changed premises and evidence.",
+  "final": "You justify the decision and recognise the limits of the evidence."
+ },
+ "m128-core-iceberg": {
+  "nume": "Iceberg & formats · contract, diagnosis and design",
+  "scurt": "Original situations with changed premises and evidence.",
+  "final": "You justify the decision and recognise the limits of the evidence."
+ },
+ "m128-core-interviu": {
+  "nume": "DE interview · contract, diagnosis and design",
+  "scurt": "Original situations with changed premises and evidence.",
+  "final": "You justify the decision and recognise the limits of the evidence."
+ },
+ "m128-core-kafka": {
+  "nume": "Kafka & Event Hubs · contract, diagnosis and design",
+  "scurt": "Original situations with changed premises and evidence.",
+  "final": "You justify the decision and recognise the limits of the evidence."
+ },
+ "m128-core-kql": {
+  "nume": "KQL & event analysis · contract, diagnosis and design",
+  "scurt": "Original situations with changed premises and evidence.",
+  "final": "You justify the decision and recognise the limits of the evidence."
+ },
+ "m128-core-model": {
+  "nume": "Modelling & architecture · contract, diagnosis and design",
+  "scurt": "Original situations with changed premises and evidence.",
+  "final": "You justify the decision and recognise the limits of the evidence."
+ },
+ "m128-core-net": {
+  "nume": "Networks for data · contract, diagnosis and design",
+  "scurt": "Original situations with changed premises and evidence.",
+  "final": "You justify the decision and recognise the limits of the evidence."
+ },
+ "m128-core-openlake": {
+  "nume": "Open formats and maintenance · contract, diagnosis and design",
+  "scurt": "Original situations with changed premises and evidence.",
+  "final": "You justify the decision and recognise the limits of the evidence."
+ },
+ "m128-core-orchestrare": {
+  "nume": "Orchestration & Airflow · contract, diagnosis and design",
+  "scurt": "Original situations with changed premises and evidence.",
+  "final": "You justify the decision and recognise the limits of the evidence."
+ },
+ "m128-core-perf": {
+  "nume": "Performance & costs · contract, diagnosis and design",
+  "scurt": "Original situations with changed premises and evidence.",
+  "final": "You justify the decision and recognise the limits of the evidence."
+ },
+ "m128-core-quality": {
+  "nume": "Quality & governance · contract, diagnosis and design",
+  "scurt": "Original situations with changed premises and evidence.",
+  "final": "You justify the decision and recognise the limits of the evidence."
+ },
+ "m128-core-relational": {
+  "nume": "Relational databases · contract, diagnosis and design",
+  "scurt": "Original situations with changed premises and evidence.",
+  "final": "You justify the decision and recognise the limits of the evidence."
+ },
+ "m128-core-secur": {
+  "nume": "Security & access · contract, diagnosis and design",
+  "scurt": "Original situations with changed premises and evidence.",
+  "final": "You justify the decision and recognise the limits of the evidence."
+ },
+ "m128-core-stream": {
+  "nume": "Streaming & ingestion · contract, diagnosis and design",
+  "scurt": "Original situations with changed premises and evidence.",
+  "final": "You justify the decision and recognise the limits of the evidence."
+ },
+ "m128-handbook-python": {
+  "nume": "Python · fundamentals and transfer",
+  "scurt": "Original situations, ordered by the competences of the path.",
+  "final": "You justify the result and re-evaluate the rule when a condition changes."
+ },
+ "m128-handbook-sql": {
+  "nume": "SQL · fundamentals and transfer",
+  "scurt": "Original situations, ordered by the competences of the path.",
+  "final": "You justify the result and re-evaluate the rule when a condition changes."
+ },
+ "m129-capcane": {
+  "nume": "Practical pitfalls · boundaries and contracts",
+  "scurt": "Cases with explicit premises and results.",
+  "final": "You verify the initial limit and re-evaluate the solution after the condition changes."
+ },
+ "m129-iac": {
+  "nume": "Infrastructure as code · boundaries and contracts",
+  "scurt": "Cases with explicit premises and results.",
+  "final": "You verify the initial limit and re-evaluate the solution after the condition changes."
+ },
+ "m129-kql": {
+  "nume": "KQL & event analysis · boundaries and contracts",
+  "scurt": "Cases with explicit premises and results.",
+  "final": "You verify the initial limit and re-evaluate the solution after the condition changes."
+ },
+ "m13": {
+  "nume": "Who can see the result?",
+  "scurt": "RAG, masks, secrets, sharing and retention",
+  "final": "You can verify permissions on every access path and avoid exposure through results or artefacts."
+ },
+ "m134-distributed": {
+  "nume": "Verified fundamentals · distributed",
+  "scurt": "Premises, counterexamples and changed conditions.",
+  "final": "You justify the answer through the relevant condition."
+ },
+ "m134-formats": {
+  "nume": "Verified fundamentals · formats",
+  "scurt": "Premises, counterexamples and changed conditions.",
+  "final": "You justify the answer through the relevant condition."
+ },
+ "m134-linux": {
+  "nume": "Verified fundamentals · linux",
+  "scurt": "Premises, counterexamples and changed conditions.",
+  "final": "You justify the answer through the relevant condition."
+ },
+ "m134-model": {
+  "nume": "Verified fundamentals · model",
+  "scurt": "Premises, counterexamples and changed conditions.",
+  "final": "You justify the answer through the relevant condition."
+ },
+ "m134-quality": {
+  "nume": "Verified fundamentals · quality",
+  "scurt": "Premises, counterexamples and changed conditions.",
+  "final": "You justify the answer through the relevant condition."
+ },
+ "m134-relational": {
+  "nume": "Verified fundamentals · relational",
+  "scurt": "Premises, counterexamples and changed conditions.",
+  "final": "You justify the answer through the relevant condition."
+ },
+ "m134-secur": {
+  "nume": "Verified fundamentals · secur",
+  "scurt": "Premises, counterexamples and changed conditions.",
+  "final": "You justify the answer through the relevant condition."
+ },
+ "m14": {
+  "nume": "How do we replay without breaking production?",
+  "scurt": "Backfill, CDC log, publishing, outbox and dependencies",
+  "final": "You can scope a recovery, protect the sources and confirm the replayed effects."
+ },
+ "m15": {
+  "nume": "How do we verify the figures people consume?",
+  "scurt": "Finance, grain, rates, BI corrections and audit",
+  "final": "You can tie a numeric result to the population, period, units and reporting policy."
+ },
+ "m16": {
+  "nume": "How do we deliver and operate safely?",
+  "scurt": "IaC, containers, dbt, data for AI and performance comparisons",
+  "final": "You can tell a technically valid delivery from a solution verified under real operating conditions."
+ },
+ "m17": {
+  "nume": "AWS: ingestion, storage, operations and security",
+  "scurt": "Offline cases: decision and verification of the result.",
+  "final": "You can argue for the choice and recognise its conditions and errors."
+ },
+ "m18": {
+  "nume": "Google Cloud: platform design and operations",
+  "scurt": "Offline cases: decision and verification of the result.",
+  "final": "You can argue for the choice and recognise its conditions and errors."
+ },
+ "m19": {
+  "nume": "Snowflake: architecture, data, protection and performance",
+  "scurt": "Offline cases: decision and verification of the result.",
+  "final": "You can argue for the choice and recognise its conditions and errors."
+ },
+ "m2": {
+  "nume": "How is information connected?",
+  "scurt": "Relationships, cardinality, keys, integrity",
+  "final": "You can say how a link affects the number of rows and the result of calculations."
+ },
+ "m20": {
+  "nume": "Databricks: production decisions",
+  "scurt": "Offline cases: decision and verification of the result.",
+  "final": "You can argue for the choice and recognise its conditions and errors."
+ },
+ "m21": {
+  "nume": "Spark: correctness and diagnosis",
+  "scurt": "Offline cases: decision and verification of the result.",
+  "final": "You can argue for the choice and recognise its conditions and errors."
+ },
+ "m22": {
+  "nume": "Fabric: operations, ingestion and optimisation",
+  "scurt": "Offline cases: decision and verification of the result.",
+  "final": "You can argue for the choice and recognise its conditions and errors."
+ },
+ "m23": {
+  "nume": "Linux and shell for pipelines",
+  "scurt": "Offline cases: decision and verification of the result.",
+  "final": "You can argue for the choice and recognise its conditions and errors."
+ },
+ "m24": {
+  "nume": "NoSQL and distributed storage",
+  "scurt": "Offline cases: decision and verification of the result.",
+  "final": "You can argue for the choice and recognise its conditions and errors."
+ },
+ "m25": {
+  "nume": "Formats, serialisation and compatibility",
+  "scurt": "Offline cases: decision and verification of the result.",
+  "final": "You can argue for the choice and recognise its conditions and errors."
+ },
+ "m26": {
+  "nume": "Flink and Beam: state and time",
+  "scurt": "Offline cases: decision and verification of the result.",
+  "final": "You can argue for the choice and recognise its conditions and errors."
+ },
+ "m27": {
+  "nume": "Statistics and data profiling",
+  "scurt": "Offline cases: decision and verification of the result.",
+  "final": "You can argue for the choice and recognise its conditions and errors."
+ },
+ "m28": {
+  "nume": "Testing and code design",
+  "scurt": "Offline cases: decision and verification of the result.",
+  "final": "You can argue for the choice and recognise its conditions and errors."
+ },
+ "m29": {
+  "nume": "Data products and architecture",
+  "scurt": "Offline cases: decision and verification of the result.",
+  "final": "You can argue for the choice and recognise its conditions and errors."
+ },
+ "m3": {
+  "nume": "What are we actually measuring?",
+  "scurt": "Grain, facts, dimensions, aggregation",
+  "final": "You can choose the level of detail that suits an analysis."
+ },
+ "m30": {
+  "nume": "Open formats and maintenance",
+  "scurt": "Offline cases: decision and verification of the result.",
+  "final": "You can argue for the choice and recognise its conditions and errors."
+ },
+ "m31": {
+  "nume": "Data for AI and evaluation",
+  "scurt": "Offline cases: decision and verification of the result.",
+  "final": "You can argue for the choice and recognise its conditions and errors."
+ },
+ "m4": {
+  "nume": "Can we trust the result?",
+  "scurt": "Quality, validation, reconciliation",
+  "final": "You can name the quality problem and the check that would have caught it."
+ },
+ "m5": {
+  "nume": "How does data change?",
+  "scurt": "History, updates, deletions, schema changes",
+  "final": "You can decide what information must be kept and how to interpret the past."
+ },
+ "m6": {
+  "nume": "How do we handle time?",
+  "scurt": "Event time, processing time, delays",
+  "final": "You can say which period an event must be included in."
+ },
+ "m7": {
+  "nume": "What happens when something fails?",
+  "scurt": "Retry, duplicates, idempotence, recovery",
+  "final": "You can analyse the consequences of a retry and the risk of duplicated effects."
+ },
+ "m8": {
+  "nume": "How do we choose between options?",
+  "scurt": "Correctness, latency, cost, complexity",
+  "final": "You can justify a decision starting from requirements and trade-offs."
+ },
+ "m9": {
+  "nume": "How do we receive data without gaps?",
+  "scurt": "CDC, snapshot, boundary, pagination and redelivery",
+  "final": "You can design ingestion and completeness checks without confusing the batch with the population."
+ }
+}
