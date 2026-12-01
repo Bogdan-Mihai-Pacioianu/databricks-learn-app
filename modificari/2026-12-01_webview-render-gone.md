@@ -1,7 +1,7 @@
 # Aplicația nu se mai închide când procesul WebView se oprește
 
-- **Stare:** în lucru (PR deschis)
-- **Versiune:** fără versiune nouă încă (candidat pentru 2.10.1)
+- **Stare:** îmbinat în `claude/etapa-d-private-repo-fo4avo` (`2b32ed8`); publicat în v2.10.1
+- **Versiune:** 2.10.1 (versionCode 12064)
 - **Branch și PR:** `fix/webview-render-gone` → `claude/etapa-d-private-repo-fo4avo`, https://github.com/Bogdan-Mihai-Pacioianu/databricks-learn-app/pull/8
 - **Data:** 2026-12-01
 
@@ -20,3 +20,4 @@ Testul pe emulator `inapoiRevineLaAzi` a picat intermitent după Valul 3 și a �
 
 ## Verificare
 - Proiectul Android nu se poate construi local (lipsește SDK-ul); construirea și testele pe emulator rulează în CI, în joburile `android` și `android-test`.
+- În CI pe PR #8: construirea Android trece, iar pe emulator rulează 4 teste (3 vechi și cel nou), fără niciun eșec.
