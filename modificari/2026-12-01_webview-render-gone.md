@@ -1,8 +1,8 @@
 # Aplicația nu se mai închide când procesul WebView se oprește
 
-- **Stare:** în lucru
+- **Stare:** în lucru (PR deschis)
 - **Versiune:** fără versiune nouă încă (candidat pentru 2.10.1)
-- **Branch și PR:** `fix/webview-render-gone` → `claude/etapa-d-private-repo-fo4avo`
+- **Branch și PR:** `fix/webview-render-gone` → `claude/etapa-d-private-repo-fo4avo`, https://github.com/Bogdan-Mihai-Pacioianu/databricks-learn-app/pull/8
 - **Data:** 2026-12-01
 
 ## De ce
