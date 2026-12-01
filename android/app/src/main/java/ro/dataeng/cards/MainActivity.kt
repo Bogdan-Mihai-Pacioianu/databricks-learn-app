@@ -14,9 +14,12 @@ import android.os.Build
 import android.os.Bundle
 import android.os.Environment
 import android.provider.MediaStore
+import android.util.Log
 import android.view.View
+import android.view.ViewGroup
 import android.view.WindowInsets
 import android.webkit.JavascriptInterface
+import android.webkit.RenderProcessGoneDetail
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
@@ -26,6 +29,7 @@ import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.annotation.RequiresApi
 import androidx.core.content.ContextCompat
 import androidx.webkit.WebViewAssetLoader
 import org.json.JSONObject
@@ -44,9 +48,17 @@ import java.util.Locale
  * - fișierele se servesc prin WebViewAssetLoader (https://appassets.androidplatform.net), deci Python poate rula
  *   într-un Web Worker care se oprește la timeout;
  * - butonul Înapoi pe OnBackPressedCallback (mecanismul nou, cu gestul predictiv);
- * - memento zilnic cu WorkManager (setReminder / reminderInfo).
+ * - memento zilnic cu WorkManager (setReminder / reminderInfo);
+ * - 2.10.1: dacă procesul WebView se oprește (de exemplu din lipsă de memorie), pagina se reîncarcă,
+ *   în loc ca Android să închidă aplicația; Înapoi închide aplicația doar când pagina răspunde explicit „nimic de închis”.
  */
 class MainActivity : ComponentActivity() {
+    companion object {
+        private const val TAG = "DataEngLearn"
+        /** Momentele în care procesul WebView s-a oprit, ca să nu repornim pagina la nesfârșit. */
+        private val renderRestarts = mutableListOf<Long>()
+    }
+
     internal lateinit var web: WebView
     private lateinit var prefs: SharedPreferences
     private var pageReady = false
@@ -96,6 +108,24 @@ class MainActivity : ComponentActivity() {
                 pageReady = true
                 pushInsets()
             }
+
+            // Fără această tratare, oprirea procesului WebView închide toată aplicația (API 26+; înainte nu e apelată).
+            @RequiresApi(Build.VERSION_CODES.O)
+            override fun onRenderProcessGone(view: WebView, detail: RenderProcessGoneDetail): Boolean {
+                Log.w(TAG, "procesul WebView s-a oprit (crash=" + detail.didCrash() + "); reîncarc pagina")
+                pageReady = false
+                (view.parent as? ViewGroup)?.removeView(view)
+                view.destroy()
+                val now = System.currentTimeMillis()
+                renderRestarts.removeAll { now - it > 60_000 }
+                renderRestarts.add(now)
+                if (renderRestarts.size > 3) {
+                    // pagina cade din nou imediat după repornire: nu o luăm la nesfârșit de la capăt
+                    toast("Aplicația nu se poate încărca. Repornește telefonul și încearcă din nou.")
+                    finish()
+                } else recreate()
+                return true
+            }
         }
         web.setOnApplyWindowInsetsListener { _, insets -> onInsets(insets); insets }
         setContentView(web)
@@ -104,7 +134,12 @@ class MainActivity : ComponentActivity() {
             override fun handleOnBackPressed() {
                 web.evaluateJavascript(
                     "(function(){try{return window.onBackPressed&&window.onBackPressed()?1:0}catch(e){return 0}})()"
-                ) { r -> if (r != "1") finish() }
+                ) { r ->
+                    // „0”: pagina spune că nu mai e nimic de închis. Fără răspuns (pagina se reîncarcă sau
+                    // procesul ei s-a oprit) aplicația rămâne deschisă: altfel s-ar închide la un Înapoi obișnuit.
+                    if (r == "0") finish()
+                    else if (r != "1") Log.w(TAG, "Înapoi fără răspuns de la pagină: $r")
+                }
             }
         })
 
