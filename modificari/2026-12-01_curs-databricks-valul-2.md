@@ -1,8 +1,8 @@
 # Cursul „Databricks în practică” (Valul 2)
 
-- **Stare:** în lucru
+- **Stare:** în lucru (PR deschis)
 - **Versiune:** fără versiune nouă încă (pregătit pentru 2.10.0)
-- **Branch și PR:** `content/curs-databricks-valul-2` → `claude/etapa-d-private-repo-fo4avo`
+- **Branch și PR:** `content/curs-databricks-valul-2` → `claude/etapa-d-private-repo-fo4avo`, https://github.com/Bogdan-Mihai-Pacioianu/databricks-learn-app/pull/5
 - **Data:** 2026-12-01
 
 ## De ce
