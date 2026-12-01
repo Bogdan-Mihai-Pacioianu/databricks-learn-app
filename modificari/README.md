@@ -43,3 +43,4 @@ Limite, decizii amânate, capcane pentru următoarea modificare.
 | 2026-12-01 | [`main` adus la zi cu v2.9.0](2026-12-01_sincronizare-main.md) | fără versiune nouă | gata |
 | 2026-12-01 | [Cursul „Databricks în practică” (Valul 1)](2026-12-01_curs-databricks-in-practica.md) | fără versiune nouă | gata |
 | 2026-12-01 | [Cursul „Databricks în practică” (Valul 2)](2026-12-01_curs-databricks-valul-2.md) | fără versiune nouă | gata |
+| 2026-12-01 | [Cursul „Databricks în practică” (Valul 3)](2026-12-01_curs-databricks-valul-3.md) | fără versiune nouă | în lucru |

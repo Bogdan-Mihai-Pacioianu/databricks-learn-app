@@ -9,7 +9,7 @@
     "deckIds": [],
     "certIds": [],
     "intro": [
-      "Cursul te duce de la un fișier încărcat într-un volum până la un proiect în producție: pipeline declarativ cu reguli de calitate, joburi cu ramificații, drepturi și politici în Unity Catalog, livrare din CI și controlul costului. Este organizat pe **module → capitole → lecții**.",
+      "Cursul te duce de la un fișier încărcat într-un volum până la un proiect în producție: pipeline declarativ cu reguli de calitate, joburi cu ramificații, drepturi și politici în Unity Catalog, livrare din CI și controlul costului, plus streaming avansat și funcții AI. Este organizat pe **module → capitole → lecții**.",
       "",
       "Fiecare lecție se poate parcurge în trei feluri:",
       "- **citire**: explicația, detaliile și exemplul lucrat;",
@@ -53,6 +53,20 @@
             "unitIds": [
               "u172-b2-auto-loader"
             ]
+          },
+          {
+            "id": "c172-variant",
+            "title": "Capitolul 3 · JSON și tipul VARIANT",
+            "unitIds": [
+              "u172-b3-variant"
+            ]
+          },
+          {
+            "id": "c172-connect-share",
+            "title": "Capitolul 4 · Copiezi, interoghezi la sursă sau partajezi",
+            "unitIds": [
+              "u172-b4-connect-share"
+            ]
           }
         ]
       },
@@ -63,28 +77,28 @@
         "chapters": [
           {
             "id": "c172-tables",
-            "title": "Capitolul 3 · Tabele gestionate, rescrieri și constrângeri",
+            "title": "Capitolul 5 · Tabele gestionate, rescrieri și constrângeri",
             "unitIds": [
               "u172-c1-tables"
             ]
           },
           {
             "id": "c172-history",
-            "title": "Capitolul 4 · Istoric, time travel și recuperare",
+            "title": "Capitolul 6 · Istoric, time travel și recuperare",
             "unitIds": [
               "u172-c2-history"
             ]
           },
           {
             "id": "c172-cdf",
-            "title": "Capitolul 5 · Change Data Feed: schimbările la nivel de rând",
+            "title": "Capitolul 7 · Change Data Feed: schimbările la nivel de rând",
             "unitIds": [
               "u172-c3-cdf"
             ]
           },
           {
             "id": "c172-layout",
-            "title": "Capitolul 6 · Layoutul tabelelor și mentenanța automată",
+            "title": "Capitolul 8 · Layoutul tabelelor și mentenanța automată",
             "unitIds": [
               "u172-c4-layout"
             ]
@@ -98,23 +112,44 @@
         "chapters": [
           {
             "id": "c172-first-pipeline",
-            "title": "Capitolul 7 · Primul pipeline declarativ",
+            "title": "Capitolul 9 · Primul pipeline declarativ",
             "unitIds": [
               "u172-a1-first-pipeline"
             ]
           },
           {
             "id": "c172-quality",
-            "title": "Capitolul 8 · Calitatea datelor cu expectations",
+            "title": "Capitolul 10 · Calitatea datelor cu expectations",
             "unitIds": [
               "u172-a2-expectations"
             ]
           },
           {
             "id": "c172-cdc",
-            "title": "Capitolul 9 · Schimbări și istoric cu AUTO CDC",
+            "title": "Capitolul 11 · Schimbări și istoric cu AUTO CDC",
             "unitIds": [
               "u172-a3-auto-cdc"
+            ]
+          },
+          {
+            "id": "c172-flows",
+            "title": "Capitolul 12 · Flows și reîmprospătarea completă",
+            "unitIds": [
+              "u172-a4-flows"
+            ]
+          },
+          {
+            "id": "c172-event-log",
+            "title": "Capitolul 13 · Event log-ul și modurile pipeline-ului",
+            "unitIds": [
+              "u172-a5-event-log"
+            ]
+          },
+          {
+            "id": "c172-sdp-vs-ss",
+            "title": "Capitolul 14 · Pipeline declarativ sau Structured Streaming",
+            "unitIds": [
+              "u172-a6-sdp-vs-streaming"
             ]
           }
         ]
@@ -126,14 +161,14 @@
         "chapters": [
           {
             "id": "c172-tasks",
-            "title": "Capitolul 10 · Taskuri, parametri și task values",
+            "title": "Capitolul 15 · Taskuri, parametri și task values",
             "unitIds": [
               "u172-d1-job-parameters"
             ]
           },
           {
             "id": "c172-control",
-            "title": "Capitolul 11 · If/else, For each, retry și repair",
+            "title": "Capitolul 16 · If/else, For each, retry și repair",
             "unitIds": [
               "u172-d2-control-flow"
             ]
@@ -147,21 +182,21 @@
         "chapters": [
           {
             "id": "c172-privileges",
-            "title": "Capitolul 12 · Ierarhia și moștenirea privilegiilor",
+            "title": "Capitolul 17 · Ierarhia și moștenirea privilegiilor",
             "unitIds": [
               "u172-e1-privileges"
             ]
           },
           {
             "id": "c172-filters",
-            "title": "Capitolul 13 · Filtre pe rânduri și măști pe coloane",
+            "title": "Capitolul 18 · Filtre pe rânduri și măști pe coloane",
             "unitIds": [
               "u172-e2-filters"
             ]
           },
           {
             "id": "c172-abac",
-            "title": "Capitolul 14 · Etichete, politici ABAC, lineage și audit",
+            "title": "Capitolul 19 · Etichete, politici ABAC, lineage și audit",
             "unitIds": [
               "u172-e3-abac"
             ]
@@ -175,14 +210,14 @@
         "chapters": [
           {
             "id": "c172-bundles",
-            "title": "Capitolul 15 · Declarative Automation Bundles",
+            "title": "Capitolul 20 · Declarative Automation Bundles",
             "unitIds": [
               "u172-d3-bundles"
             ]
           },
           {
             "id": "c172-cicd",
-            "title": "Capitolul 16 · CI/CD: teste, Git și identitate de serviciu",
+            "title": "Capitolul 21 · CI/CD: teste, Git și identitate de serviciu",
             "unitIds": [
               "u172-d4-cicd"
             ]
@@ -196,16 +231,44 @@
         "chapters": [
           {
             "id": "c172-system-tables",
-            "title": "Capitolul 17 · Tabele de sistem: cost și rulări",
+            "title": "Capitolul 22 · Tabele de sistem: cost și rulări",
             "unitIds": [
               "u172-f1-system-tables"
             ]
           },
           {
             "id": "c172-compute",
-            "title": "Capitolul 18 · Alegerea și depanarea compute-ului",
+            "title": "Capitolul 23 · Alegerea și depanarea compute-ului",
             "unitIds": [
               "u172-f2-compute"
+            ]
+          },
+          {
+            "id": "c172-alerts",
+            "title": "Capitolul 24 · Alerte și monitorizarea calității datelor",
+            "unitIds": [
+              "u172-f3-alerts"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "m172-advanced",
+        "title": "Modulul 8 · Streaming avansat, AI și dezvoltare locală",
+        "goal": "Scrii logică de streaming pe care pipeline-ul nu o acoperă, îmbogățești datele cu funcții AI și dezvolți din editorul tău.",
+        "chapters": [
+          {
+            "id": "c172-stateful",
+            "title": "Capitolul 25 · foreachBatch idempotent și transformWithState",
+            "unitIds": [
+              "u172-g1-stateful"
+            ]
+          },
+          {
+            "id": "c172-ai-connect",
+            "title": "Capitolul 26 · Funcții AI și Databricks Connect",
+            "unitIds": [
+              "u172-g2-ai-connect"
             ]
           }
         ]
@@ -1339,7 +1402,7 @@
         "În Python, acțiunile sunt decoratorii `@dp.expect`, `@dp.expect_or_drop` și `@dp.expect_or_fail`; pentru mai multe reguli odată există `@dp.expect_all`, `@dp.expect_all_or_drop` și `@dp.expect_all_or_fail`."
       ],
       "workedExample": {
-        "context": "`orders_bronze` din capitolul 7 primește și rândurile `(NULL, RO, 4.00)` și `(5, RO, -2.00)`.",
+        "context": "`orders_bronze` din capitolul 9 primește și rândurile `(NULL, RO, 4.00)` și `(5, RO, -2.00)`.",
         "language": "sql",
         "code": [
           "CREATE OR REFRESH STREAMING TABLE orders_silver (",
@@ -1435,7 +1498,7 @@
         }
       ],
       "lab": {
-        "intro": "Extinzi pipeline-ul `orders_pipeline` din capitolul 7.",
+        "intro": "Extinzi pipeline-ul `orders_pipeline` din capitolul 9.",
         "steps": [
           {
             "text": "Încarcă în volum fișierul `orders_3.csv`.",
@@ -1920,7 +1983,7 @@
         }
       ],
       "lab": {
-        "intro": "Ai nevoie de tabelul `orders_silver` din capitolul 3, cu cel puțin un rând.",
+        "intro": "Ai nevoie de tabelul `orders_silver` din capitolul 5, cu cel puțin un rând.",
         "steps": [
           {
             "text": "Creează două notebook-uri, `ingest` și `report`, cu codul din exemplul lucrat."
@@ -2174,7 +2237,7 @@
         }
       ],
       "lab": {
-        "intro": "Extinzi jobul din capitolul 10.",
+        "intro": "Extinzi jobul din capitolul 15.",
         "steps": [
           {
             "text": "Creează notebook-ul `publish_region` cu codul de mai jos.",
@@ -2557,7 +2620,7 @@
         "Pe tabelele gestionate cu predictive optimization, VACUUM rulează automat; nu trebuie programat de mână."
       ],
       "workedExample": {
-        "context": "Pe tabelul `orders_copy` din capitolul 3, cineva șterge din greșeală comenzile din RO.",
+        "context": "Pe tabelul `orders_copy` din capitolul 5, cineva șterge din greșeală comenzile din RO.",
         "language": "sql",
         "code": [
           "DELETE FROM workspace.default.orders_copy WHERE region = 'RO';",
@@ -2655,7 +2718,7 @@
         }
       ],
       "lab": {
-        "intro": "Lucrezi în SQL editor, pe tabelul `orders_copy` creat în capitolul 3.",
+        "intro": "Lucrezi în SQL editor, pe tabelul `orders_copy` creat în capitolul 5.",
         "steps": [
           {
             "text": "Rulează `DESCRIBE HISTORY workspace.default.orders_copy;` și notează ultima versiune."
@@ -4398,7 +4461,7 @@
             "text": "Rulează `SELECT usage_date, sku_name, SUM(usage_quantity) FROM system.billing.usage GROUP BY ALL ORDER BY usage_date DESC LIMIT 20;`."
           },
           {
-            "text": "Rulează interogarea din exemplul lucrat și compară joburile tale din capitolele 10–11."
+            "text": "Rulează interogarea din exemplul lucrat și compară joburile tale din capitolele 15–16."
           },
           {
             "text": "Caută rulările eșuate.",
@@ -4406,10 +4469,10 @@
             "code": "SELECT job_id, run_id, period_end_time, result_state\nFROM system.lakeflow.job_run_timeline\nWHERE result_state IS NOT NULL AND result_state <> 'SUCCEEDED'\n  AND period_end_time >= current_date() - INTERVAL 7 DAYS\nORDER BY period_end_time DESC;"
           },
           {
-            "text": "Pune eticheta `team = curs` pe jobul din capitolul 10, rulează-l, iar a doua zi caută consumul după `custom_tags['team']`."
+            "text": "Pune eticheta `team = curs` pe jobul din capitolul 15, rulează-l, iar a doua zi caută consumul după `custom_tags['team']`."
           }
         ],
-        "verify": "Ai un tabel cu consumul pe job și o listă de rulări eșuate. Rularea forțată să eșueze în capitolul 11 apare în rezultat."
+        "verify": "Ai un tabel cu consumul pe job și o listă de rulări eșuate. Rularea forțată să eșueze în capitolul 16 apare în rezultat."
       },
       "drills": [
         {
@@ -4662,7 +4725,7 @@
             "text": "Creează un view temporar cu nume unic: `import uuid; df.createOrReplaceTempView('nums_' + uuid.uuid4().hex)`. Pe serverless (Spark Connect), numele unice evită ciocnirile între sesiuni."
           },
           {
-            "text": "În jobul din capitolul 10, deschide setările de compute serverless și găsește setarea pentru modul de performanță."
+            "text": "În jobul din capitolul 15, deschide setările de compute serverless și găsește setarea pentru modul de performanță."
           }
         ],
         "verify": "Versiunea pandas e cea fixată, agregarea întoarce 10 rânduri fără probleme de memorie, iar în setările jobului vezi cele două moduri de performanță."
@@ -4761,6 +4824,1961 @@
         [
           "Depanarea compute-ului",
           "https://docs.databricks.com/aws/en/compute/troubleshooting/"
+        ]
+      ]
+    },
+    {
+      "id": "u172-b3-variant",
+      "level": "mid",
+      "title": "JSON imbricat și tipul VARIANT: parse_json, căi și conversii sigure",
+      "objective": "Să încarci JSON cu structură variabilă într-o coloană VARIANT, să extragi câmpuri cu `:` și `variant_get`, să alegi între eroare și NULL la conversie și să desfaci listele în rânduri.",
+      "understand": [
+        "**VARIANT** este un tip de coloană pentru date semi-structurate, de exemplu JSON. Păstrează orice structură, fără să declari schema dinainte, și se citește eficient. E potrivit pentru evenimente ale căror câmpuri se schimbă des.",
+        "",
+        "Transformi un text JSON în VARIANT cu `parse_json(text)`. Apoi extragi câmpuri în două feluri:",
+        "- cu sintaxa scurtă: `raw:owner` pentru un câmp de pe primul nivel, `raw:store.city` pentru un câmp imbricat, `raw:items[0]` pentru un element de listă, iar `::string` convertește rezultatul;",
+        "- cu funcția `variant_get(raw, '$.owner', 'string')`.",
+        "",
+        "Numele câmpurilor țin cont de majuscule: `raw:Owner` și `raw:owner` sunt câmpuri diferite."
+      ],
+      "detail": [
+        "Conversia poate da eroare sau NULL:",
+        "- `variant_get` întoarce NULL dacă câmpul nu există, dar ridică `INVALID_VARIANT_CAST` dacă există și nu se poate converti la tipul cerut;",
+        "- `try_variant_get` întoarce NULL în ambele cazuri.",
+        "",
+        "Alege după ce vrei să se întâmple cu o valoare greșită: eroarea oprește pipeline-ul și te obligă să afli cauza; NULL lasă rândul să treacă, dar trebuie numărat și verificat, altfel se pierde fără urmă.",
+        "",
+        "Pentru câmpuri cu caractere speciale în nume folosești paranteze și ghilimele: `raw:['zip code']`.",
+        "",
+        "Listele și obiectele se desfac în rânduri cu funcția tabelară `variant_explode`, care întoarce pentru fiecare element poziția (`pos`), cheia (`key`) și valoarea (`value`)."
+      ],
+      "workedExample": {
+        "context": "Evenimentele de comandă sosesc ca text JSON, iar unele au câmpuri în plus sau o sumă scrisă greșit.",
+        "language": "sql",
+        "code": [
+          "CREATE OR REPLACE TABLE workspace.default.events_raw AS",
+          "SELECT parse_json(j) AS raw FROM VALUES",
+          "  ('{\"id\": 1, \"customer\": {\"city\": \"Cluj\"}, \"amount\": 12.5, \"items\": [\"a\", \"b\"]}'),",
+          "  ('{\"id\": 2, \"customer\": {\"city\": \"Iași\"}, \"amount\": \"n/a\", \"items\": []}') AS t(j);",
+          "",
+          "SELECT raw:id::int AS id,",
+          "       raw:customer.city::string AS city,",
+          "       try_variant_get(raw, '$.amount', 'decimal(10,2)') AS amount",
+          "FROM workspace.default.events_raw;"
+        ],
+        "expected": "Două rânduri: (1, Cluj, 12.50) și (2, Iași, NULL). Cu `variant_get` în loc de `try_variant_get`, interogarea ar fi eșuat cu `INVALID_VARIANT_CAST` la rândul 2.",
+        "explanation": "Câmpul există la rândul 2, dar valoarea \"n/a\" nu e număr. `try_variant_get` îl transformă în NULL; în producție numeri aceste NULL-uri ca să nu le pierzi."
+      },
+      "steps": [
+        {
+          "title": "De ce VARIANT",
+          "text": "VARIANT păstrează JSON cu structură variabilă fără schemă declarată dinainte. Îl creezi cu `parse_json(text)`.",
+          "check": {
+            "q": "Evenimentele unei aplicații primesc câmpuri noi aproape în fiecare lună. Ce tip de coloană e potrivit pentru conținutul lor brut?",
+            "o": [
+              "STRING, ca text, parsat de fiecare dată",
+              "VARIANT",
+              "Un STRUCT cu schema fixată la prima încărcare",
+              "BINARY"
+            ],
+            "correct": 1,
+            "e": [
+              "Funcționează, dar reparsezi textul la fiecare citire.",
+              "Corect.",
+              "Câmpurile noi n-ar avea loc fără schimbarea schemei.",
+              "Pierzi accesul ușor la câmpuri."
+            ]
+          }
+        },
+        {
+          "title": "Căi către câmpuri",
+          "text": "`raw:id` pentru primul nivel, `raw:customer.city` pentru imbricat, `raw:items[0]` pentru liste; `::tip` convertește. Numele țin cont de majuscule.",
+          "check": {
+            "q": "JSON-ul are câmpul `City`. Ce întoarce `raw:city`?",
+            "o": [
+              "Valoarea lui `City`, numele nu țin cont de majuscule",
+              "NULL, pentru că numele țin cont de majuscule",
+              "O eroare de sintaxă",
+              "Prima valoare de tip text din obiect"
+            ],
+            "correct": 1,
+            "e": [
+              "La VARIANT, numele câmpurilor țin cont de majuscule.",
+              "Corect.",
+              "Sintaxa e corectă; câmpul pur și simplu nu există.",
+              "Calea caută un nume exact."
+            ]
+          }
+        },
+        {
+          "title": "Eroare sau NULL",
+          "text": "`variant_get` ridică eroare dacă valoarea există, dar nu se poate converti. `try_variant_get` întoarce NULL.",
+          "check": {
+            "q": "Un raport financiar nu trebuie să ignore sume scrise greșit. Ce folosești?",
+            "o": [
+              "`try_variant_get`, ca pipeline-ul să nu se oprească",
+              "`variant_get`, ca o sumă greșită să oprească procesarea",
+              "`raw:amount` fără conversie",
+              "`parse_json` de două ori"
+            ],
+            "correct": 1,
+            "e": [
+              "Ai obține NULL-uri pe care trebuie să le numeri separat.",
+              "Corect: eroarea te obligă să afli cauza.",
+              "Ai rămâne cu un VARIANT, nu cu un număr.",
+              "Nu schimbă conversia."
+            ]
+          }
+        },
+        {
+          "title": "Liste în rânduri",
+          "text": "`variant_explode` desface o listă sau un obiect în rânduri, cu poziția, cheia și valoarea fiecărui element.",
+          "check": {
+            "q": "Cum obții câte un rând pentru fiecare element din `raw:items`?",
+            "o": [
+              "Cu `variant_explode` aplicat pe `raw:items`",
+              "Cu `raw:items::string`",
+              "Cu `try_variant_get(raw, '$.items', 'int')`",
+              "Cu `parse_json(raw:items)`"
+            ],
+            "correct": 0,
+            "e": [
+              "Corect.",
+              "Ai obține lista ca text, într-un singur rând.",
+              "O listă nu se convertește la int.",
+              "Valoarea e deja VARIANT."
+            ]
+          }
+        }
+      ],
+      "lab": {
+        "intro": "Lucrezi în SQL editor, pe compute serverless.",
+        "steps": [
+          {
+            "text": "Rulează exemplul lucrat și verifică rezultatul pentru cele două rânduri."
+          },
+          {
+            "text": "Înlocuiește `try_variant_get` cu `variant_get` și citește eroarea."
+          },
+          {
+            "text": "Numără sumele care nu s-au putut converti: `SELECT count(*) FROM workspace.default.events_raw WHERE raw:amount IS NOT NULL AND try_variant_get(raw, '$.amount', 'decimal(10,2)') IS NULL;`."
+          },
+          {
+            "text": "Desfă lista de produse.",
+            "language": "sql",
+            "code": "SELECT raw:id::int AS id, e.pos, e.value::string AS item\nFROM workspace.default.events_raw,\n     LATERAL variant_explode(raw:items) AS e;"
+          },
+          {
+            "text": "Încearcă `raw:Customer.city` și observă că întoarce NULL."
+          }
+        ],
+        "verify": "Interogarea cu `try_variant_get` dă NULL pentru suma \"n/a\", numărătoarea întoarce 1, iar lista produselor are două rânduri pentru comanda 1 și niciunul pentru comanda 2."
+      },
+      "drills": [
+        {
+          "id": "d172-b3-1",
+          "type": "mcq",
+          "q": "Ce face `variant_get(raw, '$.amount', 'int')` dacă `amount` lipsește din JSON?",
+          "o": [
+            "Ridică `INVALID_VARIANT_CAST`",
+            "Întoarce NULL",
+            "Întoarce 0",
+            "Întoarce textul \"amount\""
+          ],
+          "correct": 1,
+          "e": [
+            "Eroarea apare doar când valoarea există, dar nu se poate converti.",
+            "Corect.",
+            "Nu există o valoare implicită.",
+            "Calea nu întoarce numele câmpului."
+          ]
+        },
+        {
+          "id": "d172-b3-2",
+          "type": "code",
+          "language": "sql",
+          "prompt": "Completează: transformi textul în VARIANT, apoi extragi orașul clientului ca text.",
+          "code": "SELECT [[1]](j) AS raw FROM staging;\n\nSELECT raw:customer.city[[2]] AS city FROM events_raw;",
+          "blanks": [
+            {
+              "answers": [
+                "parse_json"
+              ],
+              "hint": "Funcția care face din text un VARIANT."
+            },
+            {
+              "answers": [
+                "::string"
+              ],
+              "hint": "Conversia la text, în sintaxa scurtă."
+            }
+          ],
+          "explanation": "`parse_json` creează valoarea VARIANT; `::string` convertește rezultatul căii."
+        },
+        {
+          "id": "d172-b3-3",
+          "type": "mcq",
+          "q": "Un câmp se numește `zip code`, cu spațiu. Cum îl citești dintr-un VARIANT?",
+          "o": [
+            "`raw:zip code`",
+            "`raw:['zip code']`",
+            "`raw.zip_code`",
+            "`raw:zip-code`"
+          ],
+          "correct": 1,
+          "e": [
+            "Spațiul strică sintaxa.",
+            "Corect: parantezele și ghilimelele protejează caracterele speciale.",
+            "Ar căuta alt nume, cu altă sintaxă.",
+            "Ar căuta alt nume."
+          ]
+        },
+        {
+          "id": "d172-b3-4",
+          "type": "code",
+          "language": "sql",
+          "prompt": "Completează: suma greșită devine NULL în loc să oprească interogarea.",
+          "code": "SELECT [[1]](raw, '$.amount', [[2]]) AS amount\nFROM workspace.default.events_raw;",
+          "blanks": [
+            {
+              "answers": [
+                "try_variant_get"
+              ],
+              "hint": "Varianta care întoarce NULL la conversie eșuată."
+            },
+            {
+              "answers": [
+                "'decimal(10,2)'"
+              ],
+              "hint": "Tipul țintă, ca șir de caractere."
+            }
+          ],
+          "explanation": "`try_variant_get` primește valoarea, calea și tipul țintă ca șir; la conversie eșuată întoarce NULL."
+        }
+      ],
+      "sources": [
+        [
+          "VARIANT",
+          "https://docs.databricks.com/aws/en/semi-structured/variant"
+        ],
+        [
+          "parse_json",
+          "https://docs.databricks.com/aws/en/sql/language-manual/functions/parse_json"
+        ],
+        [
+          "variant_get",
+          "https://docs.databricks.com/aws/en/sql/language-manual/functions/variant_get"
+        ],
+        [
+          "try_variant_get",
+          "https://docs.databricks.com/aws/en/sql/language-manual/functions/try_variant_get"
+        ]
+      ]
+    },
+    {
+      "id": "u172-b4-connect-share",
+      "level": "senior",
+      "title": "Lakeflow Connect, Lakehouse Federation și OpenSharing: cum ajung datele la tine",
+      "objective": "Să alegi între ingestia cu Lakeflow Connect, interogarea la sursă cu Lakehouse Federation și partajarea cu OpenSharing, după prospețime, cost, guvernanță și cine deține datele.",
+      "understand": [
+        "Trei feluri de a folosi date din afara lakehouse-ului:",
+        "- **Lakeflow Connect** **copiază** datele: conectorii gestionați creează pipeline-uri de ingestie incrementală din baze de date (de exemplu SQL Server, MySQL, PostgreSQL) și aplicații SaaS, pe serverless, cu tabele guvernate de Unity Catalog;",
+        "- **Lakehouse Federation** **interoghează la sursă**: o conexiune și un **catalog extern** (foreign catalog) îți permit să citești tabelele altei baze de date fără să le copiezi; interogarea e trimisă, cât se poate, bazei externe. Accesul e doar de citire;",
+        "- **OpenSharing** (fost Delta Sharing) **partajează** date între organizații: furnizorul creează un **share** cu tabele și îl dă unui **destinatar**, fără să copieze datele."
+      ],
+      "detail": [
+        "Cum alegi:",
+        "- ai nevoie de istorie, transformări grele și performanță constantă → copiezi cu Lakeflow Connect;",
+        "- ai nevoie de acces ocazional, de rapoarte ad-hoc sau de o probă de concept pe o bază operațională → federation; fiecare interogare încarcă însă baza sursă;",
+        "- datele trebuie să ajungă la altă organizație, care le citește fără copii trimise prin fișiere → OpenSharing.",
+        "",
+        "OpenSharing are două protocoale:",
+        "- **Databricks-to-Databricks**: destinatarul are și el un workspace cu Unity Catalog; se pot partaja și alte obiecte, nu doar tabele;",
+        "- **Databricks-to-Open**: destinatarul folosește orice platformă și primește date tabulare.",
+        "",
+        "Dacă ștergi un share sau un destinatar, accesul încetează imediat. Pentru colaborare pe date sensibile, fără ca părțile să-și vadă datele brute, există **Clean Rooms**."
+      ],
+      "workedExample": {
+        "context": "Echipa de analiză vrea să citească tabelele dintr-o bază PostgreSQL operațională, fără să construiască încă o ingestie.",
+        "language": "sql",
+        "code": [
+          "CREATE CONNECTION pg_orders TYPE postgresql",
+          "OPTIONS (host 'pg.example.internal', port '5432',",
+          "         user secret('orders', 'pg_user'), password secret('orders', 'pg_password'));",
+          "",
+          "CREATE FOREIGN CATALOG pg_catalog USING CONNECTION pg_orders",
+          "OPTIONS (database 'orders');",
+          "",
+          "GRANT USE CATALOG ON CATALOG pg_catalog TO `analysts`;",
+          "SELECT count(*) FROM pg_catalog.public.orders WHERE created_at >= current_date();"
+        ],
+        "expected": "Analiștii interoghează `pg_catalog.public.orders` ca pe orice tabel Unity Catalog. Filtrul pe dată e trimis bazei PostgreSQL, iar datele nu sunt copiate în lakehouse.",
+        "explanation": "Parola stă într-un secret, nu în text. Drepturile se dau pe catalogul extern, ca pe orice catalog. Dacă interogările devin dese sau grele, trecerea la o ingestie cu Lakeflow Connect protejează baza operațională."
+      },
+      "steps": [
+        {
+          "title": "Trei verbe: copiezi, interoghezi, partajezi",
+          "text": "Lakeflow Connect copiază incremental, Federation interoghează la sursă, OpenSharing dă acces altei organizații fără copii.",
+          "check": {
+            "q": "Un partener extern trebuie să citească zilnic tabelul tău de prețuri, din propria lui platformă. Ce folosești?",
+            "o": [
+              "Lakeflow Connect, pe workspace-ul partenerului",
+              "OpenSharing, cu un share și un destinatar",
+              "Lakehouse Federation, pe baza ta",
+              "Un export CSV trimis pe email"
+            ],
+            "correct": 1,
+            "e": [
+              "Lakeflow Connect aduce date în lakehouse-ul tău, nu dă acces altora.",
+              "Corect.",
+              "Federation e pentru a citi tu baze externe.",
+              "Copiile trimise pe email ies de sub guvernanță."
+            ]
+          }
+        },
+        {
+          "title": "Federation: citire la sursă",
+          "text": "O conexiune și un catalog extern îți dau acces de citire la tabelele altei baze, cu interogarea trimisă, cât se poate, bazei externe.",
+          "check": {
+            "q": "Poți scrie dintr-un notebook într-un tabel dintr-un catalog extern creat cu Lakehouse Federation?",
+            "o": [
+              "Da, ca în orice tabel Delta",
+              "Nu, accesul prin query federation e doar de citire",
+              "Da, dar numai cu MERGE",
+              "Da, dacă ai MODIFY pe catalog"
+            ],
+            "correct": 1,
+            "e": [
+              "Tabelele externe nu sunt tabele Delta gestionate de tine.",
+              "Corect.",
+              "Scrierea nu e suportată.",
+              "Dreptul nu schimbă faptul că scrierea nu e suportată."
+            ]
+          }
+        },
+        {
+          "title": "Lakeflow Connect: copie incrementală",
+          "text": "Conectorii gestionați creează pipeline-uri de ingestie incrementală pe serverless, cu tabele guvernate de Unity Catalog.",
+          "check": {
+            "q": "Rapoartele interoghează de sute de ori pe zi o bază operațională prin federation, iar baza încetinește. Ce schimbi?",
+            "o": [
+              "Mai multe drepturi pe catalogul extern",
+              "Ingestie incrementală cu Lakeflow Connect și rapoarte pe copie",
+              "Un share OpenSharing către propria echipă",
+              "Un SQL warehouse mai mare"
+            ],
+            "correct": 1,
+            "e": [
+              "Drepturile nu micșorează încărcarea bazei.",
+              "Corect: baza sursă e citită o dată, incremental.",
+              "OpenSharing e pentru alte organizații.",
+              "Interogările ar ajunge tot la baza sursă."
+            ]
+          }
+        },
+        {
+          "title": "OpenSharing: două protocoale",
+          "text": "Databricks-to-Databricks pentru destinatari cu Unity Catalog; Databricks-to-Open pentru orice platformă, cu date tabulare.",
+          "check": {
+            "q": "Ce se întâmplă cu accesul destinatarului dacă ștergi share-ul?",
+            "o": [
+              "Rămâne până la expirarea tokenului",
+              "Încetează: destinatarul nu mai poate citi datele",
+              "Rămâne pentru tabelele deja citite",
+              "Se transferă automat altui share"
+            ],
+            "correct": 1,
+            "e": [
+              "Share-ul e obiectul care dă accesul.",
+              "Corect.",
+              "Nu există o copie la destinatar care să rămână legată de share.",
+              "Nu există un transfer automat."
+            ]
+          }
+        }
+      ],
+      "lab": {
+        "intro": "Federation și OpenSharing cer o bază externă și un destinatar, pe care Free Edition poate să nu le permită. Faci partea disponibilă și citești restul în interfață.",
+        "steps": [
+          {
+            "text": "În Catalog Explorer, deschide External data → Connections și citește ce tipuri de conexiuni sunt disponibile în contul tău."
+          },
+          {
+            "text": "Deschide Delta Sharing / OpenSharing din Catalog Explorer și găsește unde se creează un share și un destinatar."
+          },
+          {
+            "text": "Dacă interfața permite, creează un share: `CREATE SHARE IF NOT EXISTS curs_share;` și adaugă un tabel: `ALTER SHARE curs_share ADD TABLE workspace.default.orders_copy;`."
+          },
+          {
+            "text": "Rulează `SHOW ALL IN SHARE curs_share;` și verifică tabelul adăugat."
+          },
+          {
+            "text": "În Jobs & Pipelines → Create, găsește intrarea pentru ingestie (Lakeflow Connect) și notează ce surse gestionate apar."
+          }
+        ],
+        "verify": "Știi unde se configurează fiecare dintre cele trei variante în workspace-ul tău și, dacă ai avut acces, share-ul conține tabelul `orders_copy`."
+      },
+      "drills": [
+        {
+          "id": "d172-b4-1",
+          "type": "mcq",
+          "q": "Ai nevoie de o probă de concept rapidă pe datele unei baze MySQL, fără o ingestie nouă. Ce alegi?",
+          "o": [
+            "Lakeflow Connect, cu un conector gestionat",
+            "Lakehouse Federation, cu un catalog extern",
+            "OpenSharing, cu un destinatar Databricks-to-Open",
+            "Clean Rooms, cu un partener"
+          ],
+          "correct": 1,
+          "e": [
+            "Ar construi o ingestie, exact ce vrei să eviți acum.",
+            "Corect: citești la sursă, fără copii.",
+            "OpenSharing partajează datele tale cu alții.",
+            "Clean Rooms e pentru colaborare pe date sensibile între organizații."
+          ]
+        },
+        {
+          "id": "d172-b4-2",
+          "type": "code",
+          "language": "sql",
+          "prompt": "Completează: conexiunea la PostgreSQL și catalogul extern care o folosește.",
+          "code": "CREATE [[1]] pg_orders TYPE postgresql\nOPTIONS (host 'pg.example.internal', port '5432',\n         user secret('orders', 'pg_user'), password secret('orders', 'pg_password'));\n\nCREATE [[2]] CATALOG pg_catalog USING CONNECTION pg_orders\nOPTIONS (database 'orders');",
+          "blanks": [
+            {
+              "answers": [
+                "CONNECTION"
+              ],
+              "hint": "Obiectul cu datele de conectare."
+            },
+            {
+              "answers": [
+                "FOREIGN"
+              ],
+              "hint": "Tipul catalogului care citește o bază externă."
+            }
+          ],
+          "explanation": "Conexiunea ține datele de acces (cu secrete); catalogul extern expune tabelele bazei în Unity Catalog."
+        },
+        {
+          "id": "d172-b4-3",
+          "type": "mcq",
+          "q": "Destinatarul nu folosește Databricks. Ce protocol OpenSharing folosești?",
+          "o": [
+            "Databricks-to-Databricks",
+            "Databricks-to-Open",
+            "Lakehouse Federation",
+            "Nu se poate: OpenSharing cere Databricks la ambele capete"
+          ],
+          "correct": 1,
+          "e": [
+            "Cere ca destinatarul să aibă un workspace cu Unity Catalog.",
+            "Corect.",
+            "Federation nu e un protocol de partajare.",
+            "Protocolul deschis funcționează cu orice platformă."
+          ]
+        },
+        {
+          "id": "d172-b4-4",
+          "type": "code",
+          "language": "sql",
+          "prompt": "Completează: creezi un share și îi adaugi tabelul de prețuri.",
+          "code": "CREATE [[1]] IF NOT EXISTS prices_share;\nALTER SHARE prices_share [[2]] TABLE workspace.sales.prices;",
+          "blanks": [
+            {
+              "answers": [
+                "SHARE"
+              ],
+              "hint": "Obiectul care grupează ce partajezi."
+            },
+            {
+              "answers": [
+                "ADD"
+              ],
+              "hint": "Adaugi un tabel în share."
+            }
+          ],
+          "explanation": "Share-ul grupează tabelele partajate; accesul se dă apoi unui destinatar."
+        }
+      ],
+      "sources": [
+        [
+          "Lakeflow Connect",
+          "https://docs.databricks.com/aws/en/ingestion/lakeflow-connect/"
+        ],
+        [
+          "Lakehouse Federation",
+          "https://docs.databricks.com/aws/en/query-federation/"
+        ],
+        [
+          "OpenSharing",
+          "https://docs.databricks.com/aws/en/opensharing"
+        ]
+      ]
+    },
+    {
+      "id": "u172-a4-flows",
+      "level": "mid",
+      "title": "Flows: mai multe surse într-o țintă și riscul reîmprospătării complete",
+      "objective": "Să adaugi o sursă nouă într-un streaming table cu un append flow, fără reîmprospătare completă, să faci o umplere istorică o singură dată și să protejezi un tabel de o reîmprospătare care ar pierde date.",
+      "understand": [
+        "Într-un pipeline, datele circulă prin **flows**. Când scrii `CREATE OR REFRESH STREAMING TABLE t AS SELECT ...`, se creează automat un flow cu același nume. Poți declara și flows separate de țintă:",
+        "```sql",
+        "CREATE OR REFRESH STREAMING TABLE orders_all;",
+        "CREATE FLOW orders_ro AS INSERT INTO orders_all BY NAME SELECT * FROM STREAM(orders_ro_raw);",
+        "CREATE FLOW orders_de AS INSERT INTO orders_all BY NAME SELECT * FROM STREAM(orders_de_raw);",
+        "```",
+        "Fiecare flow are checkpoint-ul lui. Adaugi o regiune nouă cu încă un flow, fără să reprocesezi celelalte surse și fără UNION.",
+        "",
+        "`INSERT INTO ONCE` creează un flow care rulează o singură dată, de exemplu pentru o umplere istorică (backfill)."
+      ],
+      "detail": [
+        "Tipurile de actualizare:",
+        "- **actualizare** (refresh, implicit): streaming table-ul procesează doar ce e nou;",
+        "- **reîmprospătare completă** (full refresh): golește streaming table-ul, șterge checkpoint-urile flows-urilor și reprocesează tot ce există **acum** la sursă;",
+        "- **resetarea checkpoint-urilor**: reprocesează sursa fără să golească tabelul.",
+        "",
+        "Pericolul reîmprospătării complete: dacă sursa nu mai are datele vechi, ele dispar și din țintă. De exemplu, Kafka cu retenție scurtă sau fișiere șterse de o politică de ciclu de viață.",
+        "",
+        "Protecția: proprietatea de tabel `pipelines.reset.allowed = false` împiedică reîmprospătarea completă a tabelului. Pentru schimbări de logică, adaugi un flow nou în loc să refaci tot."
+      ],
+      "workedExample": {
+        "context": "Comenzile din RO și DE vin din directoare diferite; tabelul păstrează istoric pe care sursa nu îl mai are (fișierele vechi sunt șterse după 30 de zile).",
+        "language": "sql",
+        "code": [
+          "CREATE OR REFRESH STREAMING TABLE orders_all",
+          "  TBLPROPERTIES ('pipelines.reset.allowed' = 'false');",
+          "",
+          "CREATE FLOW orders_ro AS INSERT INTO orders_all BY NAME",
+          "  SELECT *, 'RO' AS src FROM STREAM read_files('/Volumes/workspace/default/landing/ro/', format => 'json');",
+          "",
+          "CREATE FLOW orders_de AS INSERT INTO orders_all BY NAME",
+          "  SELECT *, 'DE' AS src FROM STREAM read_files('/Volumes/workspace/default/landing/de/', format => 'json');",
+          "",
+          "-- umplere istorică, o singură dată",
+          "CREATE FLOW orders_backfill AS INSERT INTO ONCE orders_all BY NAME",
+          "  SELECT *, 'ARCHIVE' AS src FROM read_files('/Volumes/workspace/default/archive/', format => 'json');"
+        ],
+        "expected": "`orders_all` primește rândurile din ambele regiuni și, o singură dată, arhiva. O reîmprospătare completă cerută pentru `orders_all` e refuzată, deci istoricul fără sursă nu se pierde.",
+        "explanation": "Fiecare flow are progresul lui. O regiune nouă înseamnă un flow nou, nu reprocesarea celorlalte. Proprietatea `pipelines.reset.allowed` protejează datele care nu mai există la sursă."
+      },
+      "steps": [
+        {
+          "title": "Fiecare țintă are flows",
+          "text": "Un streaming table definit cu o interogare are un flow implicit cu același nume. Poți adăuga flows separate, cu `CREATE FLOW ... AS INSERT INTO`.",
+          "check": {
+            "q": "De ce adaugi o regiune nouă cu un flow nou, nu cu un UNION în interogarea tabelului?",
+            "o": [
+              "Pentru că UNION nu e permis în pipeline-uri",
+              "Ca să nu reprocesezi sursele existente: fiecare flow are checkpoint-ul lui",
+              "Pentru că un flow e mai rapid decât UNION la citire",
+              "Pentru că UNION șterge duplicatele"
+            ],
+            "correct": 1,
+            "e": [
+              "UNION e permis, dar schimbarea interogării poate cere reprocesare.",
+              "Corect.",
+              "Avantajul e la progres, nu la viteză.",
+              "UNION ALL nu șterge duplicate; problema e alta."
+            ]
+          }
+        },
+        {
+          "title": "Umplere istorică, o dată",
+          "text": "`INSERT INTO ONCE` creează un flow care rulează o singură dată: potrivit pentru o arhivă veche adăugată într-un tabel existent.",
+          "check": {
+            "q": "Ce se întâmplă cu flow-ul `INSERT INTO ONCE` la actualizările următoare?",
+            "o": [
+              "Rulează din nou și dublează arhiva",
+              "Nu mai rulează",
+              "Rulează doar dacă arhiva are fișiere noi",
+              "Golește tabelul și încarcă arhiva din nou"
+            ],
+            "correct": 1,
+            "e": [
+              "Exact asta evită ONCE.",
+              "Corect: rulează o dată.",
+              "Comportamentul acesta e al unui flow de streaming obișnuit.",
+              "Nu golește tabelul."
+            ]
+          }
+        },
+        {
+          "title": "Reîmprospătarea completă",
+          "text": "Golește streaming table-ul și reprocesează tot ce există acum la sursă. Ce nu mai e la sursă dispare din țintă.",
+          "check": {
+            "q": "Sursa Kafka păstrează mesajele 7 zile, iar tabelul are un an de istoric. Ce rămâne după o reîmprospătare completă?",
+            "o": [
+              "Tot anul, pentru că tabelul are istoric Delta",
+              "Doar ultimele 7 zile",
+              "Nimic, tabelul rămâne gol",
+              "Anul întreg, dublat"
+            ],
+            "correct": 1,
+            "e": [
+              "Tabelul e golit înainte de reprocesare.",
+              "Corect: restul nu mai există la sursă.",
+              "Ce există la sursă se reprocesează.",
+              "Golirea previne dublarea."
+            ]
+          }
+        },
+        {
+          "title": "Protecția",
+          "text": "`pipelines.reset.allowed = false` pe tabel împiedică reîmprospătarea completă. Schimbările le faci prin flows noi.",
+          "check": {
+            "q": "Unde pui `pipelines.reset.allowed = false`?",
+            "o": [
+              "În setările jobului care pornește pipeline-ul",
+              "În proprietățile tabelului (TBLPROPERTIES)",
+              "În `databricks.yml`, la target",
+              "În expectations"
+            ],
+            "correct": 1,
+            "e": [
+              "E o proprietate a tabelului, nu a jobului.",
+              "Corect.",
+              "Nu e o setare a bundle-ului.",
+              "Expectations țin de calitate."
+            ]
+          }
+        }
+      ],
+      "lab": {
+        "intro": "Extinzi pipeline-ul `orders_pipeline` din capitolul 9.",
+        "steps": [
+          {
+            "text": "Creează în volumul `landing` directoarele `ro` și `de` și încarcă în fiecare un fișier JSON cu două comenzi."
+          },
+          {
+            "text": "Adaugă în pipeline `orders_all` și cele două flows din exemplul lucrat (fără backfill) și pornește actualizarea."
+          },
+          {
+            "text": "Adaugă un fișier nou doar în `de` și pornește o actualizare. Verifică în detaliile ei că flow-ul `orders_ro` nu a scris nimic."
+          },
+          {
+            "text": "Creează directorul `archive`, încarcă un fișier, adaugă flow-ul `orders_backfill` și pornește de două ori. Verifică faptul că arhiva apare o singură dată."
+          },
+          {
+            "text": "Cere o reîmprospătare completă pentru `orders_all` și citește mesajul care o refuză."
+          }
+        ],
+        "verify": "`orders_all` are rândurile ambelor regiuni și arhiva o singură dată, iar reîmprospătarea completă e refuzată de proprietatea tabelului."
+      },
+      "drills": [
+        {
+          "id": "d172-a4-1",
+          "type": "mcq",
+          "q": "Ce face o reîmprospătare completă unui streaming table?",
+          "o": [
+            "Procesează doar fișierele noi",
+            "Golește tabelul, șterge checkpoint-urile și reprocesează tot ce e acum la sursă",
+            "Compactează fișierele tabelului fără să-i schimbe datele",
+            "Reprocesează sursa fără să golească tabelul"
+          ],
+          "correct": 1,
+          "e": [
+            "Asta face actualizarea obișnuită.",
+            "Corect.",
+            "Compactarea e OPTIMIZE.",
+            "Asta face resetarea checkpoint-urilor."
+          ]
+        },
+        {
+          "id": "d172-a4-2",
+          "type": "code",
+          "language": "sql",
+          "prompt": "Completează: o sursă nouă se adaugă în tabelul existent printr-un flow separat.",
+          "code": "CREATE OR REFRESH STREAMING TABLE orders_all;\n\nCREATE [[1]] orders_fr AS [[2]] orders_all BY NAME\n  SELECT * FROM STREAM(orders_fr_raw);",
+          "blanks": [
+            {
+              "answers": [
+                "FLOW"
+              ],
+              "hint": "Obiectul care scrie în țintă."
+            },
+            {
+              "answers": [
+                "INSERT INTO"
+              ],
+              "hint": "Două cuvinte: adaugă în țintă."
+            }
+          ],
+          "explanation": "`CREATE FLOW ... AS INSERT INTO țintă` adaugă o sursă nouă, cu checkpoint propriu."
+        },
+        {
+          "id": "d172-a4-3",
+          "type": "mcq",
+          "q": "Ai schimbat logica unui materialized view. Ce se întâmplă cu datele lui la actualizarea următoare?",
+          "o": [
+            "Rămân rezultatele vechi până la o reîmprospătare completă",
+            "Rezultatul e recalculat ca să corespundă noii interogări",
+            "Pipeline-ul refuză actualizarea",
+            "Rândurile vechi și cele noi se adaugă împreună"
+          ],
+          "correct": 1,
+          "e": [
+            "Un materialized view reflectă mereu interogarea curentă.",
+            "Corect: riscul de pierdere ține de streaming tables.",
+            "Schimbarea e permisă.",
+            "Un materialized view nu adaugă rânduri, ci recalculează."
+          ]
+        },
+        {
+          "id": "d172-a4-4",
+          "type": "code",
+          "language": "sql",
+          "prompt": "Completează: protejezi tabelul de reîmprospătarea completă și adaugi arhiva o singură dată.",
+          "code": "CREATE OR REFRESH STREAMING TABLE orders_all\n  TBLPROPERTIES ('pipelines.[[1]]' = 'false');\n\nCREATE FLOW orders_backfill AS INSERT INTO [[2]] orders_all BY NAME\n  SELECT * FROM read_files('/Volumes/workspace/default/archive/', format => 'json');",
+          "blanks": [
+            {
+              "answers": [
+                "reset.allowed"
+              ],
+              "hint": "Proprietatea care permite sau nu reîmprospătarea completă."
+            },
+            {
+              "answers": [
+                "ONCE"
+              ],
+              "hint": "Flow-ul rulează o singură dată."
+            }
+          ],
+          "explanation": "`pipelines.reset.allowed = false` blochează reîmprospătarea completă; `INSERT INTO ONCE` face umplerea istorică o dată."
+        }
+      ],
+      "sources": [
+        [
+          "Flows",
+          "https://docs.databricks.com/aws/en/ldp/concepts/flows"
+        ],
+        [
+          "Exemple de flows",
+          "https://docs.databricks.com/aws/en/ldp/flow-examples"
+        ],
+        [
+          "Actualizările pipeline-ului",
+          "https://docs.databricks.com/aws/en/ldp/updates"
+        ]
+      ]
+    },
+    {
+      "id": "u172-a5-event-log",
+      "level": "senior",
+      "title": "Event log-ul pipeline-ului: progres, calitate și moduri de rulare",
+      "objective": "Să interoghezi event log-ul unui pipeline pentru starea actualizărilor și metricile expectations, și să alegi între modul declanșat și cel continuu.",
+      "understand": [
+        "Fiecare pipeline are un **event log**: un tabel cu evenimentele lui, de exemplu pornirea unei actualizări, progresul fiecărui flow, metricile de calitate și erorile. Îl citești cu funcția `event_log('<id-pipeline>')` sau îl publici ca tabel din setările avansate ale pipeline-ului.",
+        "",
+        "Coloane importante: `event_type` (de exemplu `create_update`, `update_progress`, `flow_progress`), `timestamp`, `origin` (pipeline, actualizare, flow) și `details`, un JSON cu detaliile evenimentului.",
+        "",
+        "Implicit, doar identitatea cu care rulează pipeline-ul poate citi event log-ul."
+      ],
+      "detail": [
+        "Metricile de calitate sunt în evenimentele `flow_progress`: `details:flow_progress.data_quality.dropped_records` și lista `details:flow_progress.data_quality.expectations`, cu numele regulii, setul de date, rândurile care au trecut și cele care au picat.",
+        "",
+        "Starea unei actualizări e în evenimentele `update_progress`: `details:update_progress.state` (de exemplu `COMPLETED`, `FAILED`, `CANCELED`).",
+        "",
+        "**Modurile pipeline-ului**:",
+        "- **declanșat** (triggered): procesează datele disponibile și se oprește; îl pornești manual sau dintr-un job programat;",
+        "- **continuu**: rămâne pornit și ține tabelele proaspete pe măsură ce vin date; costă și când nu vin date.",
+        "",
+        "Modul nu depinde de tipul tabelelor: și streaming tables, și materialized views merg în ambele moduri."
+      ],
+      "workedExample": {
+        "context": "Pipeline-ul `orders_pipeline` (capitolele 9–10) are expectations pe `orders_silver`. Iei id-ul pipeline-ului din pagina lui.",
+        "language": "sql",
+        "code": [
+          "CREATE OR REPLACE TEMPORARY VIEW ev AS",
+          "SELECT * FROM event_log('<id-pipeline>');",
+          "",
+          "SELECT timestamp, origin.flow_name AS flow,",
+          "       details:flow_progress.data_quality.dropped_records::bigint AS dropped,",
+          "       details:flow_progress.data_quality.expectations AS expectations",
+          "FROM ev",
+          "WHERE event_type = 'flow_progress'",
+          "  AND details:flow_progress.data_quality IS NOT NULL",
+          "ORDER BY timestamp DESC;"
+        ],
+        "expected": "Pentru `orders_silver`, `dropped = 1` (rândul fără `order_id`), iar `expectations` arată pentru `positive_amount` un rând picat și pentru `valid_id` un rând picat.",
+        "explanation": "Aceleași cifre apar în tabul de calitate din interfață, dar din event log le poți salva, compara în timp și folosi în alerte."
+      },
+      "steps": [
+        {
+          "title": "Ce e event log-ul",
+          "text": "Un tabel cu evenimentele pipeline-ului: actualizări, progresul flows-urilor, calitate, erori. Îl citești cu `event_log('<id-pipeline>')`.",
+          "check": {
+            "q": "Cine poate citi implicit event log-ul unui pipeline?",
+            "o": [
+              "Toți utilizatorii workspace-ului",
+              "Identitatea cu care rulează pipeline-ul",
+              "Doar administratorii contului",
+              "Nimeni, până nu e publicat ca tabel"
+            ],
+            "correct": 1,
+            "e": [
+              "Accesul e restrâns implicit.",
+              "Corect; pentru alții, îl publici și dai drepturi.",
+              "Nu doar ei: identitatea pipeline-ului îl poate citi.",
+              "Se poate citi și nepublicat, cu `event_log()`."
+            ]
+          }
+        },
+        {
+          "title": "Tipurile de evenimente",
+          "text": "`create_update` pornește o actualizare, `update_progress` îi schimbă starea, `flow_progress` arată progresul și calitatea fiecărui flow.",
+          "check": {
+            "q": "În ce evenimente găsești rândurile eliminate de expectations?",
+            "o": [
+              "`create_update`",
+              "`flow_progress`",
+              "`update_progress`",
+              "În audit log, nu în event log"
+            ],
+            "correct": 1,
+            "e": [
+              "Marchează doar pornirea.",
+              "Corect: `details:flow_progress.data_quality`.",
+              "Arată starea actualizării.",
+              "Audit log-ul arată acțiunile utilizatorilor."
+            ]
+          }
+        },
+        {
+          "title": "Câmpurile din details",
+          "text": "`details` e JSON: îl citești cu `:` (de exemplu `details:update_progress.state`) și convertești cu `::`.",
+          "check": {
+            "q": "Cum citești starea unei actualizări dintr-un eveniment `update_progress`?",
+            "o": [
+              "`details.state`",
+              "`details:update_progress.state`",
+              "`origin.state`",
+              "`event_type`"
+            ],
+            "correct": 1,
+            "e": [
+              "Starea e imbricată sub `update_progress`.",
+              "Corect.",
+              "`origin` spune de unde vine evenimentul.",
+              "Arată tipul evenimentului, nu starea."
+            ]
+          }
+        },
+        {
+          "title": "Declanșat sau continuu",
+          "text": "Declanșat: procesează ce e disponibil și se oprește. Continuu: rămâne pornit și ține datele proaspete, cu cost permanent.",
+          "check": {
+            "q": "Raportul se citește o dată pe zi, dimineața. Ce mod alegi?",
+            "o": [
+              "Continuu, ca datele să fie mereu proaspete",
+              "Declanșat, pornit dintr-un job programat",
+              "Continuu doar pentru materialized views",
+              "Niciunul: rapoartele zilnice nu folosesc pipeline-uri"
+            ],
+            "correct": 1,
+            "e": [
+              "Ai plăti tot timpul pentru o citire pe zi.",
+              "Corect.",
+              "Modul nu depinde de tipul tabelului.",
+              "Pipeline-urile se potrivesc și pentru rapoarte zilnice."
+            ]
+          }
+        }
+      ],
+      "lab": {
+        "intro": "Folosești pipeline-ul `orders_pipeline` din capitolele 9–10, după cel puțin o actualizare cu expectations.",
+        "steps": [
+          {
+            "text": "Copiază id-ul pipeline-ului din pagina lui (Pipeline details)."
+          },
+          {
+            "text": "Rulează exemplul lucrat cu id-ul tău și compară cifrele cu tabul de calitate din interfață."
+          },
+          {
+            "text": "Afișează actualizările și starea lor.",
+            "language": "sql",
+            "code": "SELECT origin.update_id, timestamp, details:update_progress.state::string AS state\nFROM event_log('<id-pipeline>')\nWHERE event_type = 'update_progress'\nORDER BY timestamp DESC;"
+          },
+          {
+            "text": "Găsește actualizarea eșuată din capitolul 10 (regiunea `XX`) și evenimentele de eroare din jurul ei (`level = 'ERROR'`)."
+          },
+          {
+            "text": "În setările pipeline-ului, găsește modul (Triggered sau Continuous) și opțiunea de publicare a event log-ului."
+          }
+        ],
+        "verify": "Ai cifrele de calitate din event log, egale cu cele din interfață, și găsești actualizarea eșuată cu starea `FAILED`."
+      },
+      "drills": [
+        {
+          "id": "d172-a5-1",
+          "type": "mcq",
+          "q": "Vrei să păstrezi metricile de calitate pe ultimele 6 luni și să le compari. De unde le iei?",
+          "o": [
+            "Din capturi de ecran ale tabului de calitate",
+            "Din event log, prin interogări SQL salvate într-un tabel",
+            "Din `DESCRIBE HISTORY` al tabelului silver",
+            "Din audit log"
+          ],
+          "correct": 1,
+          "e": [
+            "Nu se pot interoga.",
+            "Corect.",
+            "Istoricul tabelului nu are metricile expectations.",
+            "Audit log-ul nu are metricile de calitate."
+          ]
+        },
+        {
+          "id": "d172-a5-2",
+          "type": "code",
+          "language": "sql",
+          "prompt": "Completează: citești event log-ul și păstrezi doar progresul flows-urilor.",
+          "code": "SELECT timestamp, origin.flow_name,\n       details:flow_progress.data_quality.dropped_records::bigint AS dropped\nFROM [[1]]('<id-pipeline>')\nWHERE event_type = '[[2]]';",
+          "blanks": [
+            {
+              "answers": [
+                "event_log"
+              ],
+              "hint": "Funcția care citește event log-ul."
+            },
+            {
+              "answers": [
+                "flow_progress"
+              ],
+              "hint": "Tipul evenimentului cu progresul și calitatea."
+            }
+          ],
+          "explanation": "`event_log()` întoarce evenimentele; `flow_progress` conține metricile fiecărui flow, inclusiv calitatea."
+        },
+        {
+          "id": "d172-a5-3",
+          "type": "mcq",
+          "q": "Un pipeline continuu rulează și noaptea, când nu vin date. Ce schimbi ca să plătești doar când procesezi?",
+          "o": [
+            "Treci materialized views pe streaming tables",
+            "Treci pe modul declanșat, pornit dintr-un job",
+            "Ștergi expectations",
+            "Publici event log-ul"
+          ],
+          "correct": 1,
+          "e": [
+            "Tipul tabelelor nu schimbă modul de rulare.",
+            "Corect.",
+            "Nu are legătură cu costul de rulare continuă.",
+            "Publicarea nu oprește pipeline-ul."
+          ]
+        },
+        {
+          "id": "d172-a5-4",
+          "type": "code",
+          "language": "sql",
+          "prompt": "Completează: actualizările care s-au terminat cu eroare.",
+          "code": "SELECT origin.update_id, timestamp\nFROM event_log('<id-pipeline>')\nWHERE event_type = 'update_progress'\n  AND details:[[1]].state::string = '[[2]]';",
+          "blanks": [
+            {
+              "answers": [
+                "update_progress"
+              ],
+              "hint": "Obiectul din details cu starea actualizării."
+            },
+            {
+              "answers": [
+                "FAILED"
+              ],
+              "hint": "Starea unei actualizări eșuate."
+            }
+          ],
+          "explanation": "Starea e în `details:update_progress.state`; valorile finale sunt COMPLETED, FAILED și CANCELED."
+        }
+      ],
+      "sources": [
+        [
+          "Event log-ul pipeline-ului",
+          "https://docs.databricks.com/aws/en/ldp/monitor-event-logs"
+        ],
+        [
+          "Modul declanșat și cel continuu",
+          "https://docs.databricks.com/aws/en/ldp/concepts/pipeline-mode"
+        ]
+      ]
+    },
+    {
+      "id": "u172-a6-sdp-vs-streaming",
+      "level": "senior",
+      "title": "Pipeline declarativ sau Structured Streaming scris de tine",
+      "objective": "Să alegi între un pipeline declarativ și un flux Structured Streaming într-un job, după control, operare, calitate și cerințe speciale, și să-ți susții alegerea cu criterii.",
+      "understand": [
+        "Același flux de date se poate scrie în două feluri:",
+        "- **pipeline declarativ** (Lakeflow Spark Declarative Pipelines): declari seturile de date; motorul se ocupă de ordine, checkpoint-uri, infrastructură, reîncercări, calitate (expectations), CDC (AUTO CDC) și event log;",
+        "- **Structured Streaming** într-un job: scrii tu `readStream`, transformările, `writeStream` și checkpoint-ul. Ai control complet, dar operarea e a ta.",
+        "",
+        "Nu e o alegere între „modern” și „vechi”. Întrebarea e cine trebuie să controleze fiecare detaliu: motorul sau codul tău."
+      ],
+      "detail": [
+        "Când e potrivit pipeline-ul declarativ:",
+        "- ingestie și transformări bronze → silver → gold cu multe tabele dependente;",
+        "- reguli de calitate măsurate și vizibile;",
+        "- CDC cu SCD 1 sau 2;",
+        "- o echipă care vrea mai puțin cod de operare.",
+        "",
+        "Când e potrivit Structured Streaming scris de tine:",
+        "- logică cu stare personalizată (`transformWithState`, capitolul 25);",
+        "- scrieri în mai multe ținte sau în sisteme externe din `foreachBatch`, cu control fin asupra idempotenței;",
+        "- cerințe de configurare pe care pipeline-ul nu le expune.",
+        "",
+        "Cele două se pot combina: un job scris de tine poate scrie un tabel care e sursă pentru un pipeline, sau invers."
+      ],
+      "workedExample": {
+        "context": "Același pas, bronze → silver cu o regulă de calitate, scris în ambele feluri.",
+        "language": "python",
+        "code": [
+          "# 1. Pipeline declarativ",
+          "from pyspark import pipelines as dp",
+          "",
+          "@dp.table",
+          "@dp.expect_or_drop('valid_id', 'order_id IS NOT NULL')",
+          "def orders_silver():",
+          "    return spark.readStream.table('orders_bronze')",
+          "",
+          "# 2. Structured Streaming într-un job",
+          "(spark.readStream.table('workspace.default.orders_bronze')",
+          "   .where('order_id IS NOT NULL')",
+          "   .writeStream",
+          "   .option('checkpointLocation', '/Volumes/workspace/default/landing/_checkpoints/orders_silver')",
+          "   .trigger(availableNow=True)",
+          "   .toTable('workspace.default.orders_silver_ss'))"
+        ],
+        "expected": "Ambele produc aceleași rânduri în silver. În varianta 1, numărul de rânduri eliminate apare automat în metricile de calitate și în event log. În varianta 2, rândurile eliminate nu sunt numărate nicăieri decât dacă scrii tu codul.",
+        "explanation": "Diferența nu e rezultatul, ci ce primești în plus: checkpoint gestionat, metrici, graf, reîncercări. În varianta 2 le alegi și le scrii tu."
+      },
+      "steps": [
+        {
+          "title": "Ce face motorul pentru tine",
+          "text": "Într-un pipeline declarativ, motorul gestionează ordinea, checkpoint-urile, reîncercările, metricile de calitate și event log-ul.",
+          "check": {
+            "q": "Ce trebuie să scrii explicit într-un flux Structured Streaming, dar primești automat într-un pipeline declarativ?",
+            "o": [
+              "Transformarea datelor",
+              "Locația checkpoint-ului și numărarea rândurilor eliminate",
+              "Numele tabelului țintă",
+              "Sursa de date"
+            ],
+            "correct": 1,
+            "e": [
+              "Transformarea o scrii în ambele cazuri.",
+              "Corect.",
+              "Ținta o numești în ambele cazuri.",
+              "Sursa o declari în ambele cazuri."
+            ]
+          }
+        },
+        {
+          "title": "Când ai nevoie de control",
+          "text": "Logica cu stare personalizată și scrierile în mai multe ținte sau sisteme externe din `foreachBatch` sunt motive pentru Structured Streaming.",
+          "check": {
+            "q": "Ai nevoie să scrii fiecare micro-batch în două tabele Delta și într-un API extern. Ce alegi?",
+            "o": [
+              "Un materialized view",
+              "Structured Streaming cu `foreachBatch`",
+              "Un pipeline declarativ cu un singur streaming table",
+              "Un SQL warehouse"
+            ],
+            "correct": 1,
+            "e": [
+              "Un materialized view are o singură țintă și nu apelează API-uri.",
+              "Corect.",
+              "Un streaming table scrie într-o singură țintă.",
+              "Un warehouse rulează interogări, nu fluxuri."
+            ]
+          }
+        },
+        {
+          "title": "Calitate și CDC",
+          "text": "Expectations și AUTO CDC sunt funcții ale pipeline-urilor declarative. În Structured Streaming le scrii tu.",
+          "check": {
+            "q": "Echipa vrea SCD tip 2 din fluxul CDC, cu cât mai puțin cod. Ce alegi?",
+            "o": [
+              "Structured Streaming cu MERGE scris de mână",
+              "Pipeline declarativ cu AUTO CDC",
+              "Un job SQL zilnic cu INSERT OVERWRITE",
+              "Un materialized view cu GROUP BY"
+            ],
+            "correct": 1,
+            "e": [
+              "Merge, dar tratezi singur ordinea și ștergerile.",
+              "Corect.",
+              "Ar pierde istoricul.",
+              "Nu păstrează versiunile."
+            ]
+          }
+        },
+        {
+          "title": "Se pot combina",
+          "text": "Un job scris de tine poate produce un tabel folosit de un pipeline, și invers. Alegi pe fiecare pas.",
+          "check": {
+            "q": "Un singur pas are nevoie de stare personalizată, restul sunt transformări bronze → gold. Ce faci?",
+            "o": [
+              "Rescrii totul în Structured Streaming",
+              "Pasul special într-un job cu Structured Streaming, restul în pipeline",
+              "Renunți la starea personalizată",
+              "Pui tot într-un singur notebook fără job"
+            ],
+            "correct": 1,
+            "e": [
+              "Ai pierde ce oferă pipeline-ul pentru restul pașilor.",
+              "Corect.",
+              "Cerința rămâne.",
+              "Fără job nu ai programare și reîncercări."
+            ]
+          }
+        }
+      ],
+      "lab": {
+        "intro": "Compari cele două variante pe același tabel `orders_bronze`.",
+        "steps": [
+          {
+            "text": "Verifică faptul că pipeline-ul `orders_pipeline` are `orders_silver` cu `valid_id` ca DROP ROW (capitolul 10)."
+          },
+          {
+            "text": "Într-un notebook Python, rulează varianta 2 din exemplul lucrat."
+          },
+          {
+            "text": "Compară numărul de rânduri: `SELECT (SELECT count(*) FROM workspace.default.orders_silver) AS sdp, (SELECT count(*) FROM workspace.default.orders_silver_ss) AS ss;`."
+          },
+          {
+            "text": "Găsește în interfață câte rânduri a eliminat pipeline-ul. Apoi caută aceeași informație pentru varianta 2: nu există, decât dacă o scrii tu."
+          },
+          {
+            "text": "Notează trei criterii după care ai alege una sau alta pentru proiectul tău."
+          }
+        ],
+        "verify": "Cele două tabele au același număr de rânduri, dar doar pipeline-ul are metricile rândurilor eliminate."
+      },
+      "drills": [
+        {
+          "id": "d172-a6-1",
+          "type": "mcq",
+          "q": "Care e cel mai bun motiv să alegi un pipeline declarativ pentru un flux bronze → silver → gold cu 12 tabele?",
+          "o": [
+            "E singurul mod în care poți citi Delta în streaming",
+            "Motorul gestionează dependențele, checkpoint-urile și metricile de calitate",
+            "Rulează doar pe compute clasic",
+            "Nu are nevoie de Unity Catalog"
+          ],
+          "correct": 1,
+          "e": [
+            "Structured Streaming citește și el Delta.",
+            "Corect.",
+            "Rulează și pe serverless.",
+            "Folosește Unity Catalog."
+          ]
+        },
+        {
+          "id": "d172-a6-2",
+          "type": "code",
+          "language": "python",
+          "prompt": "Completează varianta declarativă a pasului silver, cu regula care elimină rândurile fără cheie.",
+          "code": "from pyspark import pipelines as dp\n\n@dp.[[1]]\n@dp.expect_or_drop('valid_id', 'order_id IS NOT NULL')\ndef orders_silver():\n    return spark.[[2]].table('orders_bronze')",
+          "blanks": [
+            {
+              "answers": [
+                "table"
+              ],
+              "hint": "Decoratorul care definește un tabel."
+            },
+            {
+              "answers": [
+                "readStream"
+              ],
+              "hint": "Citirea incrementală, pentru un streaming table."
+            }
+          ],
+          "explanation": "`@dp.table` cu o citire `readStream` definește un streaming table; regula e un decorator separat."
+        },
+        {
+          "id": "d172-a6-3",
+          "type": "mcq",
+          "q": "Ce pierzi dacă muți un pas cu expectations dintr-un pipeline într-un job cu Structured Streaming?",
+          "o": [
+            "Posibilitatea de a filtra rânduri",
+            "Metricile automate de calitate și event log-ul pipeline-ului",
+            "Posibilitatea de a scrie în Delta",
+            "Checkpoint-ul, care nu mai e posibil"
+          ],
+          "correct": 1,
+          "e": [
+            "Poți filtra cu `where`.",
+            "Corect: trebuie să le scrii tu.",
+            "Structured Streaming scrie în Delta.",
+            "Checkpoint-ul îl declari tu."
+          ]
+        },
+        {
+          "id": "d172-a6-4",
+          "type": "code",
+          "language": "python",
+          "prompt": "Completează varianta Structured Streaming: progresul e salvat, iar fluxul se oprește după datele disponibile.",
+          "code": "(spark.readStream.table('workspace.default.orders_bronze')\n   .where('order_id IS NOT NULL')\n   .writeStream\n   .option('[[1]]', '/Volumes/workspace/default/landing/_checkpoints/orders_silver')\n   .trigger([[2]])\n   .toTable('workspace.default.orders_silver_ss'))",
+          "blanks": [
+            {
+              "answers": [
+                "checkpointLocation"
+              ],
+              "hint": "Opțiunea cu locația progresului."
+            },
+            {
+              "answers": [
+                "availableNow=True"
+              ],
+              "hint": "Procesează ce e disponibil și se oprește."
+            }
+          ],
+          "explanation": "În Structured Streaming, checkpoint-ul și trigger-ul sunt responsabilitatea ta."
+        }
+      ],
+      "sources": [
+        [
+          "Lakeflow pipelines",
+          "https://docs.databricks.com/aws/en/ldp/"
+        ],
+        [
+          "Structured Streaming și Delta",
+          "https://docs.databricks.com/aws/en/structured-streaming/delta-lake"
+        ]
+      ]
+    },
+    {
+      "id": "u172-f3-alerts",
+      "level": "senior",
+      "title": "Alerte SQL și monitorizarea calității: află primul când datele întârzie",
+      "objective": "Să scrii o alertă SQL pe prospețimea și volumul unui tabel, să o rulezi ca task într-un job și să explici ce adaugă monitorizarea calității datelor (detecția anomaliilor și profilarea).",
+      "understand": [
+        "O **alertă SQL** rulează o interogare după un program sau ca task într-un job și compară rezultatul cu o condiție. Starea ei e `OK`, `TRIGGERED` (condiția e îndeplinită) sau `ERROR` (interogarea a eșuat). La schimbarea stării trimite notificări (email, webhook și altele).",
+        "",
+        "Exemple de alerte utile pentru date:",
+        "- **prospețime**: au trecut prea multe ore de la ultima scriere;",
+        "- **volum**: azi au sosit mult mai puține rânduri decât de obicei;",
+        "- **cost**: consumul din tabelele de sistem a crescut brusc.",
+        "",
+        "**Monitorizarea calității datelor** din Unity Catalog adaugă:",
+        "- **detecția anomaliilor**: învață ritmul fiecărui tabel și marchează tabelele întârziate (stale) sau incomplete;",
+        "- **profilarea datelor** (fost Lakehouse Monitoring): metrici despre distribuția coloanelor în timp, de exemplu procentul de NULL-uri."
+      ],
+      "detail": [
+        "Pentru alertele de prospețime păstrează în tabel o coloană cu momentul încărcării (de exemplu `ingested_at`, completată cu `current_timestamp()`). Alerta o compară cu ora curentă; e mai simplu și mai sigur decât să deduci momentul din istoricul tabelului.",
+        "",
+        "Rulată ca **task într-un job**, alerta poate decide ramurile din aval: de exemplu, publicarea nu pornește dacă alerta e `TRIGGERED`.",
+        "",
+        "Monitorizarea calității rulează pe serverless și se facturează separat (produsul `DATA_QUALITY_MONITORING` în tabelele de facturare). Nu modifică tabelele monitorizate și nu încarcă joburile care le scriu.",
+        "",
+        "Alertele și monitorizarea se completează: alertele verifică reguli pe care le știi; detecția anomaliilor prinde abateri pe care nu le-ai prevăzut."
+      ],
+      "workedExample": {
+        "context": "`orders_silver` primește zilnic comenzi, cu coloana `ingested_at` completată la încărcare. Vrei să afli dacă nu a mai venit nimic de 26 de ore sau dacă azi au venit sub jumătate din media ultimelor 7 zile.",
+        "language": "sql",
+        "code": [
+          "WITH daily AS (",
+          "  SELECT date(ingested_at) AS d, count(*) AS n",
+          "  FROM workspace.default.orders_silver",
+          "  WHERE ingested_at >= current_date() - INTERVAL 7 DAYS",
+          "  GROUP BY 1",
+          ")",
+          "SELECT",
+          "  (SELECT timestampdiff(HOUR, max(ingested_at), current_timestamp())",
+          "     FROM workspace.default.orders_silver) AS hours_since_last,",
+          "  coalesce((SELECT n FROM daily WHERE d = current_date()), 0) AS today,",
+          "  (SELECT avg(n) FROM daily WHERE d < current_date()) AS avg_7d;",
+          "-- condiția alertei: hours_since_last > 26 OR today < 0.5 * avg_7d"
+        ],
+        "expected": "Când datele sunt la zi și volumul e normal, alerta rămâne `OK`. Dacă încărcarea se oprește, după 26 de ore alerta trece în `TRIGGERED` și trimite notificarea.",
+        "explanation": "Pragul de 26 de ore lasă o marjă peste ritmul zilnic, ca să nu primești alarme false la mici întârzieri. Comparația cu media prinde și zilele în care vin date, dar prea puține."
+      },
+      "steps": [
+        {
+          "title": "Alerta SQL",
+          "text": "O interogare, o condiție și notificări. Stările: `OK`, `TRIGGERED`, `ERROR`.",
+          "check": {
+            "q": "Interogarea alertei eșuează pentru că tabelul a fost redenumit. În ce stare ajunge alerta?",
+            "o": [
+              "`OK`, pentru că nu s-a îndeplinit condiția",
+              "`ERROR`",
+              "`TRIGGERED`",
+              "`UNKNOWN`"
+            ],
+            "correct": 1,
+            "e": [
+              "Alerta nu a putut evalua condiția.",
+              "Corect.",
+              "Condiția nu a fost evaluată.",
+              "Alertele noi nu mai au această stare."
+            ]
+          }
+        },
+        {
+          "title": "Prospețime și volum",
+          "text": "Alertezi când a trecut prea mult de la ultima încărcare și când volumul zilei e mult sub medie.",
+          "check": {
+            "q": "Un job raportează succes, dar a încărcat 0 rânduri trei zile la rând. Ce alertă ar fi prins problema?",
+            "o": [
+              "O alertă pe eșecul jobului",
+              "O alertă pe volumul zilnic comparat cu media",
+              "O alertă pe costul jobului",
+              "Niciuna: un job reușit înseamnă date corecte"
+            ],
+            "correct": 1,
+            "e": [
+              "Jobul nu a eșuat.",
+              "Corect.",
+              "Costul ar fi putut chiar să scadă.",
+              "Un job verde nu dovedește că au sosit date."
+            ]
+          }
+        },
+        {
+          "title": "Alerta ca task",
+          "text": "Rulată într-un job, alerta poate opri ramurile din aval, de exemplu publicarea unui raport cu date lipsă.",
+          "check": {
+            "q": "Vrei ca raportul să nu se publice dacă alerta de volum e `TRIGGERED`. Cum legi pașii?",
+            "o": [
+              "Trimiți alerta pe email și oprești manual publicarea",
+              "Pui alerta ca task în job, înaintea publicării, și ramifici după rezultatul ei",
+              "Rulezi alerta după publicare",
+              "Ștergi raportul dacă alerta se declanșează"
+            ],
+            "correct": 1,
+            "e": [
+              "Depinzi de cineva care citește emailul la timp.",
+              "Corect.",
+              "Ar fi prea târziu.",
+              "Previi, nu repari după."
+            ]
+          }
+        },
+        {
+          "title": "Monitorizarea calității",
+          "text": "Detecția anomaliilor marchează tabelele întârziate sau incomplete. Profilarea urmărește distribuția coloanelor în timp.",
+          "check": {
+            "q": "Ce prinde detecția anomaliilor și nu prinde o alertă scrisă de tine?",
+            "o": [
+              "Nimic, fac același lucru",
+              "Abateri de la ritmul obișnuit al tabelelor pe care nu le-ai prevăzut",
+              "Erorile de sintaxă din interogări",
+              "Drepturile lipsă pe tabele"
+            ],
+            "correct": 1,
+            "e": [
+              "Alerta verifică doar regulile scrise de tine.",
+              "Corect: învață ritmul fiecărui tabel.",
+              "Nu verifică interogări.",
+              "Nu verifică drepturi."
+            ]
+          }
+        }
+      ],
+      "lab": {
+        "intro": "Lucrezi în SQL editor și în Alerts. Dacă tabelul tău nu are coloana `ingested_at`, adaug-o în pasul 1.",
+        "steps": [
+          {
+            "text": "Creează un tabel de test: `CREATE OR REPLACE TABLE workspace.default.orders_feed AS SELECT *, current_timestamp() AS ingested_at FROM workspace.default.orders_bronze;`."
+          },
+          {
+            "text": "Adaptează interogarea din exemplul lucrat la `orders_feed` și rulează-o."
+          },
+          {
+            "text": "Creează o alertă nouă (SQL → Alerts → Create alert) cu interogarea și condiția `hours_since_last > 26`. Setează o notificare pe emailul tău."
+          },
+          {
+            "text": "Testează condiția: schimbă temporar pragul în `hours_since_last >= 0` și rulează evaluarea alertei. Verifică starea `TRIGGERED`, apoi pune pragul înapoi."
+          },
+          {
+            "text": "În jobul din capitolul 15, adaugă alerta ca task înaintea unui task de publicare și leagă publicarea de rezultatul ei."
+          }
+        ],
+        "verify": "Alerta trece în `TRIGGERED` cu pragul de test și revine la `OK` cu pragul real, iar în job publicarea depinde de alertă."
+      },
+      "drills": [
+        {
+          "id": "d172-f3-1",
+          "type": "mcq",
+          "q": "Ce stări are o alertă SQL (versiunea curentă)?",
+          "o": [
+            "`OK`, `TRIGGERED`, `ERROR`",
+            "`SUCCEEDED`, `FAILED`, `SKIPPED`",
+            "`OK`, `UNKNOWN`, `TRIGGERED`",
+            "`COMPLETED`, `CANCELED`"
+          ],
+          "correct": 0,
+          "e": [
+            "Corect.",
+            "Acestea sunt stări ale rulărilor de joburi.",
+            "`UNKNOWN` era doar la alertele vechi.",
+            "Acestea sunt stări ale actualizărilor de pipeline."
+          ]
+        },
+        {
+          "id": "d172-f3-2",
+          "type": "code",
+          "language": "sql",
+          "prompt": "Completează: câte ore au trecut de la ultima încărcare.",
+          "code": "SELECT [[1]](HOUR, [[2]](ingested_at), current_timestamp()) AS hours_since_last\nFROM workspace.default.orders_feed;",
+          "blanks": [
+            {
+              "answers": [
+                "timestampdiff"
+              ],
+              "hint": "Diferența dintre două momente, într-o unitate."
+            },
+            {
+              "answers": [
+                "max"
+              ],
+              "hint": "Ultimul moment de încărcare."
+            }
+          ],
+          "explanation": "`timestampdiff(HOUR, max(ingested_at), current_timestamp())` dă orele de la ultima încărcare; alerta compară valoarea cu pragul."
+        },
+        {
+          "id": "d172-f3-3",
+          "type": "mcq",
+          "q": "Cum se numea înainte profilarea datelor din monitorizarea calității?",
+          "o": [
+            "Delta Live Tables",
+            "Lakehouse Monitoring",
+            "Lakehouse Federation",
+            "Data Quality Expectations"
+          ],
+          "correct": 1,
+          "e": [
+            "E vechiul nume al pipeline-urilor declarative.",
+            "Corect.",
+            "E interogarea bazelor externe.",
+            "Expectations țin de pipeline-uri."
+          ]
+        },
+        {
+          "id": "d172-f3-4",
+          "type": "code",
+          "language": "sql",
+          "prompt": "Completează: rândurile de azi și media zilnică din ultimele 7 zile anterioare.",
+          "code": "WITH daily AS (\n  SELECT date(ingested_at) AS d, count(*) AS n\n  FROM workspace.default.orders_feed\n  WHERE ingested_at >= current_date() - INTERVAL 7 DAYS\n  GROUP BY 1\n)\nSELECT coalesce((SELECT n FROM daily WHERE d = [[1]]), 0) AS today,\n       (SELECT [[2]](n) FROM daily WHERE d < current_date()) AS avg_7d;",
+          "blanks": [
+            {
+              "answers": [
+                "current_date()"
+              ],
+              "hint": "Ziua de azi."
+            },
+            {
+              "answers": [
+                "avg"
+              ],
+              "hint": "Media."
+            }
+          ],
+          "explanation": "Compari ziua curentă cu media zilelor anterioare; `coalesce` transformă o zi fără rânduri în 0, ca alerta să o prindă."
+        }
+      ],
+      "sources": [
+        [
+          "Alerte SQL",
+          "https://docs.databricks.com/aws/en/sql/user/alerts/"
+        ],
+        [
+          "Monitorizarea calității datelor",
+          "https://docs.databricks.com/aws/en/data-governance/unity-catalog/data-quality-monitoring"
+        ]
+      ]
+    },
+    {
+      "id": "u172-g1-stateful",
+      "level": "senior",
+      "title": "Streaming avansat: foreachBatch idempotent și stare personalizată cu transformWithState",
+      "objective": "Să scrii fiecare micro-batch în mai multe tabele Delta fără dubluri la reluare, folosind `txnAppId` și `txnVersion`, și să construiești o stare personalizată pe cheie cu `transformWithState`.",
+      "understand": [
+        "`foreachBatch` îți dă fiecare micro-batch ca DataFrame obișnuit, împreună cu `batchId`. În el poți face MERGE, scrie în mai multe tabele sau apela alte sisteme.",
+        "",
+        "Problema: dacă un batch eșuează după prima scriere și e reluat, prima scriere s-ar repeta. Pentru tabelele Delta, soluția sunt opțiunile de scriere:",
+        "- `txnAppId`: un șir unic pentru aplicație (de exemplu numele fluxului);",
+        "- `txnVersion`: un număr crescător, legat de `batchId`.",
+        "",
+        "Delta ignoră o scriere cu aceeași pereche deja aplicată, deci reluarea nu dublează datele.",
+        "",
+        "`transformWithState` construiește logică cu stare pe cheie: tu definești un `StatefulProcessor`, cu variabile de stare (`ValueState`, `ListState`, `MapState`), cronometre și expirare (TTL). Înlocuiește operatorii vechi `mapGroupsWithState` și `flatMapGroupsWithState`."
+      ],
+      "detail": [
+        "Reguli pentru `foreachBatch`:",
+        "- nu prinde și nu reîncerca excepțiile în cod; lasă-le să se propage, ca fluxul să reia batch-ul corect;",
+        "- scrierile în mai multe ținte se fac una după alta, deci latența crește;",
+        "- dacă folosești operatori cu stare înainte, consumă tot DataFrame-ul batch-ului.",
+        "",
+        "Pentru `transformWithState`:",
+        "- metoda `init` creează variabilele de stare prin handle-ul primit;",
+        "- `handleInputRows(key, rows, timerValues)` primește toate rândurile cheii din batch și întoarce rândurile de ieșire;",
+        "- starea se păstrează în RocksDB (implicit în runtime-urile recente);",
+        "- e disponibil în Databricks Runtime 16.2+ (în Python, pe modul de acces standard, de la 16.3)."
+      ],
+      "workedExample": {
+        "context": "Fiecare micro-batch de comenzi actualizează tabelul curent cu MERGE și adaugă rândurile într-un jurnal; o reluare nu trebuie să dubleze jurnalul.",
+        "language": "python",
+        "code": [
+          "APP_ID = 'orders_upsert_v1'",
+          "",
+          "def upsert(batch_df, batch_id):",
+          "    batch_df.createOrReplaceTempView('updates')",
+          "    batch_df.sparkSession.sql('''",
+          "        MERGE INTO workspace.default.orders_current t",
+          "        USING updates s ON t.order_id = s.order_id",
+          "        WHEN MATCHED THEN UPDATE SET *",
+          "        WHEN NOT MATCHED THEN INSERT *''')",
+          "    (batch_df.write.format('delta').mode('append')",
+          "        .option('txnAppId', APP_ID)",
+          "        .option('txnVersion', batch_id)",
+          "        .saveAsTable('workspace.default.orders_journal'))",
+          "",
+          "(spark.readStream.table('workspace.default.orders_bronze')",
+          "   .writeStream.foreachBatch(upsert)",
+          "   .option('checkpointLocation', '/Volumes/workspace/default/landing/_checkpoints/orders_upsert')",
+          "   .trigger(availableNow=True).start())"
+        ],
+        "expected": "`orders_current` are câte un rând pe comandă, iar `orders_journal` are fiecare rând o singură dată, chiar dacă un batch e reluat după o eroare între cele două scrieri.",
+        "explanation": "MERGE-ul e idempotent prin natura lui (același batch dă aceeași stare). Adăugarea în jurnal nu e, așa că o protejezi cu `txnAppId` și `txnVersion = batch_id`."
+      },
+      "steps": [
+        {
+          "title": "foreachBatch",
+          "text": "Primești fiecare micro-batch ca DataFrame, cu `batchId`, și faci cu el orice operație batch: MERGE, mai multe scrieri, apeluri externe.",
+          "check": {
+            "q": "De ce folosești `foreachBatch` pentru un MERGE în streaming?",
+            "o": [
+              "Pentru că `writeStream` nu poate scrie în Delta",
+              "Pentru că MERGE e o operație batch, iar `foreachBatch` îți dă fiecare micro-batch ca DataFrame obișnuit",
+              "Pentru că e mai rapid decât orice altă scriere",
+              "Pentru că nu are nevoie de checkpoint"
+            ],
+            "correct": 1,
+            "e": [
+              "`writeStream` scrie în Delta, dar doar prin append, complete sau update.",
+              "Corect.",
+              "Viteza nu e motivul.",
+              "Fluxul are nevoie tot de checkpoint."
+            ]
+          }
+        },
+        {
+          "title": "Reluarea dublează scrierile",
+          "text": "Dacă batch-ul eșuează după o scriere și e reluat, scrierea se repetă. Pentru Delta, `txnAppId` și `txnVersion` o fac să fie aplicată o singură dată.",
+          "check": {
+            "q": "Ce valoare dai lui `txnVersion`?",
+            "o": [
+              "Un număr aleator la fiecare apel",
+              "`batchId`-ul micro-batch-ului",
+              "Data curentă",
+              "Numărul de rânduri din batch"
+            ],
+            "correct": 1,
+            "e": [
+              "O valoare aleatoare nu recunoaște reluarea.",
+              "Corect: aceeași valoare la reluarea aceluiași batch.",
+              "Două batch-uri din aceeași zi ar avea aceeași valoare.",
+              "Două batch-uri pot avea același număr de rânduri."
+            ]
+          }
+        },
+        {
+          "title": "Lasă erorile să se propage",
+          "text": "Nu prinde și nu reîncerca excepțiile în cod. Fluxul reia singur batch-ul, iar opțiunile de idempotență previn dublurile.",
+          "check": {
+            "q": "Ce faci cu o excepție din scrierea în jurnal?",
+            "o": [
+              "O prinzi și reîncerci de 3 ori în funcție",
+              "O lași să se propage, ca fluxul să reia batch-ul",
+              "O ignori și treci la batch-ul următor",
+              "Scrii rândurile într-un fișier local"
+            ],
+            "correct": 1,
+            "e": [
+              "Reîncercările locale pot lăsa date pe jumătate scrise și ascund eroarea.",
+              "Corect.",
+              "Ai pierde datele batch-ului.",
+              "Fișierele locale nu sunt durabile."
+            ]
+          }
+        },
+        {
+          "title": "Stare personalizată",
+          "text": "`transformWithState` primește un `StatefulProcessor` cu variabile de stare pe cheie, cronometre și TTL. Înlocuiește `mapGroupsWithState`.",
+          "check": {
+            "q": "Ce primește `handleInputRows` la fiecare micro-batch?",
+            "o": [
+              "Toate rândurile din batch, pentru toate cheile",
+              "Cheia și rândurile ei din batch",
+              "Doar ultimul rând al cheii",
+              "Starea tuturor cheilor"
+            ],
+            "correct": 1,
+            "e": [
+              "Rândurile sunt grupate pe cheie.",
+              "Corect.",
+              "Primești toate rândurile cheii, ca iterator.",
+              "Starea e accesată prin variabilele cheii curente."
+            ]
+          }
+        }
+      ],
+      "lab": {
+        "intro": "Lucrezi într-un notebook Python pe serverless.",
+        "steps": [
+          {
+            "text": "Creează tabelele țintă.",
+            "language": "sql",
+            "code": "CREATE TABLE IF NOT EXISTS workspace.default.orders_current AS SELECT * FROM workspace.default.orders_bronze WHERE 1 = 0;\nCREATE TABLE IF NOT EXISTS workspace.default.orders_journal AS SELECT * FROM workspace.default.orders_bronze WHERE 1 = 0;"
+          },
+          {
+            "text": "Rulează exemplul lucrat și numără rândurile din ambele tabele."
+          },
+          {
+            "text": "Simulează o reluare: în celula de test, apelează `upsert(spark.table('workspace.default.orders_bronze'), 0)` de două ori."
+          },
+          {
+            "text": "Verifică faptul că `orders_journal` nu a primit rânduri noi: perechea (`APP_ID`, 0) fusese deja aplicată de flux, deci ambele apeluri au fost ignorate de Delta."
+          },
+          {
+            "text": "Opțional: schimbă `APP_ID` și apelează din nou; observă că acum rândurile se adaugă. De aceea `txnAppId` trebuie să rămână același pentru un flux."
+          }
+        ],
+        "verify": "Apelurile repetate cu același `batch_id` nu dublează jurnalul, iar un `txnAppId` nou e tratat ca altă aplicație."
+      },
+      "drills": [
+        {
+          "id": "d172-g1-1",
+          "type": "mcq",
+          "q": "De ce trebuie ca `txnAppId` să rămână același între rulările aceluiași flux?",
+          "o": [
+            "Pentru că e numele tabelului țintă",
+            "Pentru că Delta recunoaște o scriere deja aplicată după perechea aplicație–versiune",
+            "Pentru că determină locația checkpoint-ului",
+            "Nu trebuie: poate fi generat la fiecare pornire"
+          ],
+          "correct": 1,
+          "e": [
+            "E un identificator ales de tine, nu numele tabelului.",
+            "Corect.",
+            "Checkpoint-ul se declară separat.",
+            "Un id nou ar face ca scrierile reluate să fie aplicate din nou."
+          ]
+        },
+        {
+          "id": "d172-g1-2",
+          "type": "code",
+          "language": "python",
+          "prompt": "Completează scrierea idempotentă din `foreachBatch`.",
+          "code": "def upsert(batch_df, batch_id):\n    (batch_df.write.format('delta').mode('append')\n        .option('[[1]]', 'orders_upsert_v1')\n        .option('txnVersion', [[2]])\n        .saveAsTable('workspace.default.orders_journal'))",
+          "blanks": [
+            {
+              "answers": [
+                "txnAppId"
+              ],
+              "hint": "Identificatorul aplicației."
+            },
+            {
+              "answers": [
+                "batch_id"
+              ],
+              "hint": "Versiunea, legată de micro-batch."
+            }
+          ],
+          "explanation": "Perechea `txnAppId` + `txnVersion = batch_id` face ca scrierea unui batch să fie aplicată o singură dată."
+        },
+        {
+          "id": "d172-g1-3",
+          "type": "mcq",
+          "q": "Ce recomandă Databricks în locul `flatMapGroupsWithState` pentru logică nouă cu stare?",
+          "o": [
+            "`foreachBatch` cu variabile Python globale",
+            "`transformWithState`",
+            "Un materialized view",
+            "`dropDuplicates` fără watermark"
+          ],
+          "correct": 1,
+          "e": [
+            "Variabilele globale nu sunt stare durabilă.",
+            "Corect.",
+            "Nu oferă stare personalizată pe cheie.",
+            "E doar deduplicare, iar fără watermark starea crește fără limită."
+          ]
+        },
+        {
+          "id": "d172-g1-4",
+          "type": "code",
+          "language": "python",
+          "prompt": "Completează procesorul care numără evenimentele fiecărui client.",
+          "code": "from pyspark.sql import Row\nfrom pyspark.sql.streaming import StatefulProcessor\n\nclass CountEvents(StatefulProcessor):\n    def init(self, handle):\n        self.count = handle.[[1]]('count', 'count long')\n\n    def [[2]](self, key, rows, timerValues):\n        n = self.count.get()[0] if self.count.exists() else 0\n        n += sum(1 for _ in rows)\n        self.count.update((n,))\n        yield Row(customer_id=key[0], events=n)\n\n    def close(self):\n        pass",
+          "blanks": [
+            {
+              "answers": [
+                "getValueState"
+              ],
+              "hint": "Creează o variabilă cu o singură valoare pe cheie."
+            },
+            {
+              "answers": [
+                "handleInputRows"
+              ],
+              "hint": "Metoda care primește rândurile cheii."
+            }
+          ],
+          "explanation": "`getValueState` creează starea cheii; `handleInputRows` o citește, o actualizează și întoarce rândul de ieșire."
+        }
+      ],
+      "sources": [
+        [
+          "foreachBatch",
+          "https://docs.databricks.com/aws/en/structured-streaming/foreach"
+        ],
+        [
+          "Structured Streaming și Delta (txnAppId)",
+          "https://docs.databricks.com/aws/en/structured-streaming/delta-lake"
+        ],
+        [
+          "transformWithState",
+          "https://docs.databricks.com/aws/en/stateful-applications/"
+        ]
+      ]
+    },
+    {
+      "id": "u172-g2-ai-connect",
+      "level": "senior",
+      "title": "Funcții AI în pipeline și cod local cu Databricks Connect",
+      "objective": "Să folosești funcțiile AI (`ai_classify`, `ai_query`) ca pas de îmbogățire într-o transformare, cu atenție la cost și la rezultate nedeterministe, și să rulezi cod scris local pe compute Databricks cu Databricks Connect.",
+      "understand": [
+        "**Funcțiile AI** sunt funcții SQL care apelează modele de limbaj:",
+        "- **funcții pentru sarcini precise**: de exemplu `ai_classify(text, ARRAY('etichete'))`, `ai_analyze_sentiment`, `ai_summarize`, `ai_translate`, `ai_mask`; sunt optimizate pentru sarcina lor;",
+        "- **`ai_query(endpoint, prompt)`**: funcția generală, pentru orice model disponibil și orice prompt.",
+        "",
+        "**Databricks Connect** îți permite să scrii cod PySpark în editorul tău (VS Code, PyCharm), să-l rulezi local, iar operațiile Spark să se execute pe compute-ul Databricks. Se bazează pe Spark Connect: clientul trimite planul, serverul îl execută."
+      ],
+      "detail": [
+        "Funcțiile AI într-un pipeline:",
+        "- **cost**: fiecare rând înseamnă un apel de model, facturat (se vede în `system.billing.usage`); filtrează rândurile înainte și nu reaplica funcția pe date deja îmbogățite;",
+        "- **rezultate nedeterministe**: același text poate primi altă etichetă la o nouă rulare; salvează rezultatul și versiunea modelului, nu-l recalcula la fiecare citire (deci nu într-un view);",
+        "- **control**: pentru clasificare, `ai_classify` cu o listă închisă de etichete e mai previzibil decât un prompt liber în `ai_query`.",
+        "",
+        "Databricks Connect:",
+        "- creezi sesiunea cu `DatabricksSession.builder.getOrCreate()`, care citește profilul de autentificare (de exemplu din `.databrickscfg`);",
+        "- codul Python obișnuit rulează local, iar DataFrame-urile se execută pe cluster sau serverless;",
+        "- e util pentru teste unitare cu pytest pe tabele reale și pentru depanare în editor."
+      ],
+      "workedExample": {
+        "context": "Recenziile clienților primesc o etichetă de subiect, o singură dată, la intrarea în silver.",
+        "language": "sql",
+        "code": [
+          "CREATE OR REPLACE TABLE workspace.default.reviews_labeled AS",
+          "SELECT review_id, text,",
+          "       ai_classify(text, ARRAY('livrare', 'calitate', 'preț', 'altceva')) AS topic,",
+          "       current_timestamp() AS labeled_at",
+          "FROM workspace.default.reviews",
+          "WHERE length(text) > 0;"
+        ],
+        "expected": "Fiecare recenzie nevidă primește una dintre cele patru etichete. Rezultatul e salvat într-un tabel, deci citirile ulterioare nu mai apelează modelul și nu mai costă.",
+        "explanation": "Lista închisă de etichete face rezultatul mai ușor de folosit în rapoarte. Tabelul salvat face rezultatul stabil între citiri; pentru recenzii noi rulezi doar pe ele."
+      },
+      "steps": [
+        {
+          "title": "Funcții AI",
+          "text": "Funcțiile pentru sarcini precise (`ai_classify`, `ai_analyze_sentiment` și altele) și funcția generală `ai_query`.",
+          "check": {
+            "q": "Vrei să pui fiecare recenzie într-una din patru categorii fixe. Ce funcție e cea mai potrivită?",
+            "o": [
+              "`ai_query` cu un prompt liber",
+              "`ai_classify` cu lista celor patru etichete",
+              "`ai_summarize`",
+              "`ai_translate`"
+            ],
+            "correct": 1,
+            "e": [
+              "Funcționează, dar răspunsul liber e mai greu de controlat.",
+              "Corect.",
+              "Rezumă textul; nu îl clasifică.",
+              "Traduce textul."
+            ]
+          }
+        },
+        {
+          "title": "Cost și nedeterminism",
+          "text": "Fiecare rând e un apel facturat, iar rezultatul poate diferi între rulări. Salvezi rezultatul într-un tabel și îl calculezi doar pentru rânduri noi.",
+          "check": {
+            "q": "De ce nu pui `ai_classify` într-un view citit de un dashboard?",
+            "o": [
+              "Pentru că view-urile nu acceptă funcții AI",
+              "Pentru că fiecare citire ar apela din nou modelul, cu cost și rezultate posibil diferite",
+              "Pentru că dashboardurile nu citesc view-uri",
+              "Pentru că `ai_classify` cere Python"
+            ],
+            "correct": 1,
+            "e": [
+              "Nu asta e problema.",
+              "Corect.",
+              "Dashboardurile citesc view-uri.",
+              "E o funcție SQL."
+            ]
+          }
+        },
+        {
+          "title": "Databricks Connect",
+          "text": "Scrii cod în editorul tău; Python rulează local, iar operațiile Spark se execută pe compute Databricks, prin Spark Connect.",
+          "check": {
+            "q": "Unde se execută `df.groupBy('region').count()` când rulezi cu Databricks Connect?",
+            "o": [
+              "Pe laptop, cu un Spark local",
+              "Pe compute-ul Databricks",
+              "Într-un SQL warehouse ales automat",
+              "În browser"
+            ],
+            "correct": 1,
+            "e": [
+              "Clientul doar trimite planul.",
+              "Corect.",
+              "Sesiunea folosește compute-ul configurat, nu un warehouse.",
+              "Nu rulează în browser."
+            ]
+          }
+        },
+        {
+          "title": "Sesiunea",
+          "text": "`DatabricksSession.builder.getOrCreate()` creează sesiunea, folosind profilul de autentificare configurat.",
+          "check": {
+            "q": "De unde își ia Databricks Connect datele de autentificare, dacă nu le dai explicit?",
+            "o": [
+              "Din profilul configurat (de exemplu `.databrickscfg`) sau din variabilele de mediu",
+              "Din parola salvată în browser",
+              "Din fișierul `databricks.yml`",
+              "Nu are nevoie de autentificare"
+            ],
+            "correct": 0,
+            "e": [
+              "Corect.",
+              "Nu citește datele din browser.",
+              "`databricks.yml` descrie un bundle, nu autentificarea sesiunii.",
+              "Accesul la workspace cere autentificare."
+            ]
+          }
+        }
+      ],
+      "lab": {
+        "intro": "Funcțiile AI și Databricks Connect pot avea limite în Free Edition. Dacă o funcție nu e disponibilă, notează mesajul și treci mai departe.",
+        "steps": [
+          {
+            "text": "Creează câteva recenzii.",
+            "language": "sql",
+            "code": "CREATE OR REPLACE TABLE workspace.default.reviews AS\nSELECT * FROM VALUES (1, 'Coletul a ajuns după două săptămâni.'), (2, 'Produsul s-a stricat după o zi.'), (3, 'Prea scump pentru ce oferă.') AS t(review_id, text);"
+          },
+          {
+            "text": "Rulează exemplul lucrat și verifică etichetele."
+          },
+          {
+            "text": "Rulează din nou doar SELECT-ul cu `ai_classify` și compară etichetele cu cele salvate."
+          },
+          {
+            "text": "Opțional, pe calculator: `pip install databricks-connect` (versiunea potrivită compute-ului tău), apoi rulează un script cu `from databricks.connect import DatabricksSession` și `spark = DatabricksSession.builder.getOrCreate()`, urmat de `spark.table('workspace.default.reviews').count()`."
+          },
+          {
+            "text": "Opțional: caută a doua zi costul apelurilor AI în `system.billing.usage`."
+          }
+        ],
+        "verify": "Recenziile au etichete salvate în tabel. Dacă ai făcut partea opțională, scriptul local afișează 3."
+      },
+      "drills": [
+        {
+          "id": "d172-g2-1",
+          "type": "mcq",
+          "q": "Cum reduci costul unei îmbogățiri cu `ai_classify` care rulează zilnic pe un tabel în creștere?",
+          "o": [
+            "Rulezi funcția pe tot tabelul în fiecare zi",
+            "Clasifici doar rândurile noi și salvezi rezultatul",
+            "Pui funcția într-un view",
+            "Treci la `ai_query` cu un prompt mai lung"
+          ],
+          "correct": 1,
+          "e": [
+            "Ai plăti din nou pentru rânduri deja clasificate.",
+            "Corect.",
+            "Fiecare citire ar apela modelul.",
+            "Promptul mai lung nu reduce numărul de apeluri."
+          ]
+        },
+        {
+          "id": "d172-g2-2",
+          "type": "code",
+          "language": "sql",
+          "prompt": "Completează: fiecare recenzie primește una din etichetele date.",
+          "code": "SELECT review_id,\n       [[1]](text, [[2]]('livrare', 'calitate', 'preț', 'altceva')) AS topic\nFROM workspace.default.reviews;",
+          "blanks": [
+            {
+              "answers": [
+                "ai_classify"
+              ],
+              "hint": "Funcția AI pentru clasificare."
+            },
+            {
+              "answers": [
+                "ARRAY"
+              ],
+              "hint": "Lista etichetelor, ca tablou SQL."
+            }
+          ],
+          "explanation": "`ai_classify(text, ARRAY(...))` alege una dintre etichetele date pentru fiecare text."
+        },
+        {
+          "id": "d172-g2-3",
+          "type": "mcq",
+          "q": "Pe ce tehnologie se bazează Databricks Connect?",
+          "o": [
+            "JDBC",
+            "Spark Connect",
+            "Lakehouse Federation",
+            "OpenSharing"
+          ],
+          "correct": 1,
+          "e": [
+            "JDBC e pentru clienți SQL.",
+            "Corect: clientul trimite planul, serverul îl execută.",
+            "Federation citește baze externe.",
+            "OpenSharing partajează date."
+          ]
+        },
+        {
+          "id": "d172-g2-4",
+          "type": "code",
+          "language": "python",
+          "prompt": "Completează: un script local creează sesiunea și numără rândurile pe compute Databricks.",
+          "code": "from databricks.connect import [[1]]\n\nspark = DatabricksSession.builder.[[2]]()\nprint(spark.table('workspace.default.reviews').count())",
+          "blanks": [
+            {
+              "answers": [
+                "DatabricksSession"
+              ],
+              "hint": "Clasa sesiunii Databricks Connect."
+            },
+            {
+              "answers": [
+                "getOrCreate"
+              ],
+              "hint": "Creează sesiunea sau o refolosește."
+            }
+          ],
+          "explanation": "`DatabricksSession.builder.getOrCreate()` folosește profilul de autentificare configurat; `count()` se execută pe compute-ul Databricks."
+        }
+      ],
+      "sources": [
+        [
+          "Funcții AI",
+          "https://docs.databricks.com/aws/en/large-language-models/ai-functions"
+        ],
+        [
+          "ai_query",
+          "https://docs.databricks.com/aws/en/sql/language-manual/functions/ai_query"
+        ],
+        [
+          "Databricks Connect pentru Python",
+          "https://docs.databricks.com/aws/en/dev-tools/databricks-connect/python/"
         ]
       ]
     }
