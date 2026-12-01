@@ -47,3 +47,4 @@ Limite, decizii amânate, capcane pentru următoarea modificare.
 | 2026-12-01 | [Calitatea codului: cod mort și regula `no-unused-vars`](2026-12-01_calitate-cod.md) | 2.10.0 | gata |
 | 2026-12-01 | [v2.10.0: cursul „Databricks în practică”](2026-12-01_v2.10.0-curs-databricks.md) | 2.10.0 | publicat |
 | 2026-12-01 | [Aplicația nu se mai închide când procesul WebView se oprește](2026-12-01_webview-render-gone.md) | 2.10.1 | publicat |
+| 2026-12-01 | [`main` adus la zi cu v2.10.1](2026-12-01_sincronizare-main-2.10.1.md) | fără versiune nouă | gata |
