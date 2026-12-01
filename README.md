@@ -202,7 +202,7 @@ Din această versiune, `app/assets/app.js` e sursa de adevăr și se editează d
 - **Fișier eliminat:** o imagine nefolosită de 2,7 MB.
 
 **Calitate și release**
-- **ESLint** (`eslint.config.mjs`): verifică variabile nedeclarate, chei duplicate și cod de neatins. Rulează în suită și în CI.
+- **ESLint** (`eslint.config.mjs`): verifică variabile nedeclarate, chei duplicate, cod de neatins și, din 2.10.0, funcții și variabile declarate, dar nefolosite (`no-unused-vars`). Rulează în suită și în CI.
 - **Fișierele generate:** CI verifică dacă `cards.js`, `seed-lazy162.js`, `balance161.js` și `fixes164.js` corespund surselor.
 - **Release:** e un job în `qa.yml` (`needs: qa`) și pornește numai după ce trece toată suita. `release.yml` a fost șters.
 - **Teste noi:** `tools/test_persistence.js` rulează pe profilul Galaxy S26 Ultra din `tools/device.js` (412 px lățime CSS, atingere, densitate mare). Verifică:
@@ -715,7 +715,7 @@ Android acceptă o actualizare doar dacă e semnată cu aceeași cheie ca aplica
 
 - **Certificatul public** e în `app/signing-cert.pem` (SHA-256 `DF:86:E8:22:…:74:1D`).
 - **Cheia privată** e secretul `APK_SIGNING_KEY` al repo-ului (Settings → Secrets and variables → Actions) și o copie de rezervă păstrată de proprietar. Nu se pune niciodată în repo.
-- **Release-ul:** când versiunea din `app/AndroidManifest.xml` se schimbă, `.github/workflows/release.yml`:
+- **Release-ul:** când versiunea din `app/AndroidManifest.xml` se schimbă, jobul `release` din `.github/workflows/qa.yml` (pornește doar după `qa`, `android` și `android-test`, la push pe `claude/etapa-d-private-repo-fo4avo`):
   - construiește APK-ul din `app/`;
   - îl semnează cu secretul;
   - verifică cu `apksigner` că certificatul e cel din `app/signing-cert.pem`;
